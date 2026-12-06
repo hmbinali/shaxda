@@ -9,11 +9,11 @@ import {
   vi,
 } from "vitest";
 import { parseSetCookieHeader } from "better-auth/cookies";
+import { verifyIdentityTicket } from "@shaxda/shared/identity";
+import { onlineIdentityTicketResponseSchema } from "@shaxda/shared";
+import { handle } from "../../../hooks.server";
 import { getAuth } from "$lib/server/auth";
-import {
-  resolveAccountSession,
-  restrictPendingAccount,
-} from "$lib/server/auth/deletion";
+import { resolveAccountSession } from "$lib/server/auth/deletion";
 import { base64url } from "$lib/server/auth/native";
 import { POST as ticket } from "../../api/online/identity/+server";
 import { GET as start } from "./apple/+server";
@@ -27,13 +27,17 @@ vi.mock("better-auth/adapters/drizzle", async () => {
       memoryAdapter({ user: [], session: [], account: [], verification: [] }),
   };
 });
-vi.mock("$app/server", () => ({ getRequestEvent: () => undefined }));
+const { setCookie } = vi.hoisted(() => ({ setCookie: vi.fn() }));
+vi.mock("$app/server", () => ({
+  getRequestEvent: () => ({ cookies: { set: setCookie } }),
+}));
 
 const origin = "https://shaxda.test";
 let env: App.Platform["env"];
 let keys: CryptoKeyPair;
 let jwk: JsonWebKey;
 let browserToken: string;
+let pendingDueAt: number | null;
 const nonce = "local-nonce";
 async function signToken(
   provider: "google" | "apple",
@@ -89,10 +93,15 @@ beforeAll(async () => {
   jwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
 });
 beforeEach(async () => {
+  pendingDueAt = null;
+  setCookie.mockClear();
   const db = {
     prepare: () => ({
       bind: () => ({
-        first: async () => ({ deleted_at: null, deletion_due_at: null }),
+        first: async () => ({
+          deleted_at: null,
+          deletion_due_at: pendingDueAt,
+        }),
       }),
     }),
   };
@@ -158,6 +167,38 @@ async function social(
   );
 }
 describe("native ID tokens and web sessions", () => {
+  it("resolves only the bearer alongside cookies and keeps a rolling refresh out of the native cookie jar", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const web = await social("google", "web", {}, "web-player");
+    const native = await social("google", "native");
+    const authorization = "Bearer " + native.headers.get("set-auth-token");
+    const cookie =
+      web.headers.getSetCookie()[0].split(";")[0] +
+      "; shaxda-mobile-delete-reauth=opaque";
+    const original = await resolveAccountSession(
+      env,
+      new Headers({ authorization }),
+    );
+    vi.setSystemTime(Date.now() + 2 * 86400_000);
+    setCookie.mockClear();
+    const headers = new Headers({ authorization, cookie });
+    const refreshed = await resolveAccountSession(env, headers);
+    expect(refreshed?.user.id).toBe(original?.user.id);
+    expect(refreshed!.session.expiresAt.getTime()).toBeGreaterThan(
+      original!.session.expiresAt.getTime(),
+    );
+    expect(headers.get("cookie")).toBe(cookie);
+    expect(setCookie).not.toHaveBeenCalled();
+    expect(
+      await resolveAccountSession(
+        env,
+        new Headers({ authorization: "Bearer expired", cookie }),
+      ),
+    ).toBeNull();
+    const fromWeb = await resolveAccountSession(env, new Headers({ cookie }));
+    expect(fromWeb?.user.id).not.toBe(original?.user.id);
+    expect(setCookie).toHaveBeenCalled();
+  });
   it("keeps the existing Google browser redirect and cookie sign-in", async () => {
     const auth = getAuth(env);
     const started = await auth.handler(
@@ -226,20 +267,38 @@ describe("native ID tokens and web sessions", () => {
     expect(owner?.user.id).toBe(fromCookie?.user.id);
     // Registration is L5's operation. Supply the same confirmed owner snapshot
     // its guarded database mutation makes visible to the identity route.
-    const minted = await ticket({
-      request: new Request(origin + "/api/online/identity", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ action: "create" }),
-      }),
-      locals: { ...owner, user: { ...owner?.user, username: "fixture" } },
-      platform: { env },
-    } as Parameters<typeof ticket>[0]);
-    expect(minted.status).toBe(200);
-    expect(await minted.json()).toMatchObject({
-      ticket: expect.any(String),
-      expiresAt: expect.any(Number),
-    });
+    for (const action of ["create", "join", "reconnect"] as const) {
+      const room = action === "create" ? {} : { roomCode: "ABCDEFGH" };
+      const minted = await ticket({
+        request: new Request(origin + "/api/online/identity", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ action, ...room }),
+        }),
+        locals: { ...owner, user: { ...owner?.user, username: "fixture" } },
+        platform: { env },
+      } as Parameters<typeof ticket>[0]);
+      expect(minted.status).toBe(200);
+      const issued = onlineIdentityTicketResponseSchema.parse(
+        await minted.json(),
+      );
+      const verified = await verifyIdentityTicket(
+        issued.ticket,
+        [env.ONLINE_IDENTITY_SECRET!],
+        { allowedActions: [action], ...room },
+        Date.now(),
+      );
+      expect(verified).toMatchObject({
+        ok: true,
+        payload: {
+          action,
+          ...room,
+          userId: owner!.user.id,
+          iat: issued.expiresAt - 90_000,
+          exp: issued.expiresAt,
+        },
+      });
+    }
     expect(
       (await social("google", "web", { origin: "https://other.test", cookie }))
         .status,
@@ -339,18 +398,47 @@ async function browserFlow() {
   ).toBe(false);
   return { code: link.searchParams.get("code")!, token };
 }
-async function redeem(code: string, secret: unknown) {
+async function redeem(code: string, secret: unknown, bearer?: string) {
+  const headers = new Headers({ "content-type": "application/json" });
+  if (bearer) headers.set("authorization", "Bearer " + bearer);
+  const original = await resolveAccountSession(env, headers);
   return exchange({
     request: new Request(origin + "/auth/native/exchange", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify({ code, verifier: secret }),
     }),
     platform: { env },
-    locals: { user: null },
+    locals: { user: original?.user ?? null },
   } as Parameters<typeof exchange>[0]);
 }
 describe("Android Apple browser handoff", () => {
+  it.each([
+    ["same", 200],
+    ["different", 403],
+    ["expired", 401],
+  ] as const)(
+    "binds a returning Apple session to the %s bearer owner",
+    async (kind, status) => {
+      const signedIn = await social(
+        "apple",
+        "app.shaxda.play",
+        {},
+        kind === "different" ? "other" : "fixture",
+      );
+      const bearer =
+        kind === "expired"
+          ? "expired"
+          : signedIn.headers.get("set-auth-token")!;
+      const { code, token } = await browserFlow();
+      const result = await redeem(code, verifier, bearer);
+      expect(result.status).toBe(status);
+      expect(await result.json()).toEqual(
+        kind === "same" ? { token } : { error: "differentAccount" },
+      );
+      expect((await redeem(code, verifier)).status).toBe(400);
+    },
+  );
   it("refuses a malformed challenge", async () => {
     expect(
       (
@@ -426,27 +514,47 @@ describe("Android Apple browser handoff", () => {
       expect((await redeem(code, verifier)).status).toBe(400);
     },
   );
-  it("retains pending owners for the return and status endpoints and blocks their tickets", () => {
-    const locals = {
-      user: { id: "fixture" },
-      session: {},
-      pendingDeletion: { dueAt: 1 },
-    } as App.Locals;
-    for (const path of [
-      "/api/auth/callback/apple",
-      "/auth/native/return",
-      "/api/v1/me",
-      "/api/v1/me/deletion/cancel",
-      "/api/online/identity",
-    ]) {
-      const url = new URL(origin + path);
-      const result = restrictPendingAccount({
-        url,
-        request: new Request(url),
-        locals,
-      });
-      expect(result?.status).toBe(path.endsWith("/identity") ? 403 : undefined);
-      expect(locals.user).not.toBeNull();
-    }
+});
+
+it("passes the verified pending owner to just the permitted mobile account operations", async () => {
+  const signedIn = await social("google", "native");
+  const headers = new Headers({
+    authorization: "Bearer " + signedIn.headers.get("set-auth-token"),
   });
+  pendingDueAt = Date.now() + 7 * 86400_000;
+  const owner = await resolveAccountSession(env, headers);
+  expect(owner?.dueAt).toBe(pendingDueAt);
+  for (const [method, path, access] of [
+    ["GET", "/auth/native/return", "owner"],
+    ["GET", "/api/v1/me", "owner"],
+    ["GET", "/api/v1/me/deletion", "owner"],
+    ["POST", "/api/v1/me/deletion", "owner"],
+    ["POST", "/api/v1/me/deletion/cancel", "owner"],
+    ["GET", "/api/v1/me/deletion/cancel", "anonymous"],
+    ["PATCH", "/api/v1/me/deletion", "anonymous"],
+    ["GET", "/api/v1/history", "anonymous"],
+    ["POST", "/api/online/identity", "blocked"],
+  ]) {
+    const url = new URL(path, origin);
+    const event = {
+      url,
+      request: new Request(url, { method, headers }),
+      route: { id: path },
+      platform: { env },
+      locals: {},
+    } as Parameters<typeof handle>[0]["event"];
+    const resolve = vi.fn(async () => new Response(null));
+    const result = await handle({ event, resolve });
+    if (access === "blocked") {
+      expect(result.status).toBe(403);
+      expect(resolve).not.toHaveBeenCalled();
+    } else {
+      expect(resolve).toHaveBeenCalledOnce();
+      expect(event.locals).toMatchObject({
+        session: access === "owner" ? { id: owner!.session.id } : null,
+        user: access === "owner" ? { id: owner!.user.id } : null,
+        pendingDeletion: { dueAt: pendingDueAt },
+      });
+    }
+  }
 });

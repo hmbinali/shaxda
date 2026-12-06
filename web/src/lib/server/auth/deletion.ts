@@ -11,11 +11,14 @@ const pendingAuthPaths = new Set([
   "/auth/native/apple",
   "/auth/native/return",
   "/auth/native/exchange",
-  "/api/v1/me",
-  "/api/v1/me/deletion",
-  "/api/v1/me/deletion/cancel",
   "/api/auth/get-session",
   "/api/auth/sign-out",
+]);
+const pendingMobileOperations = new Set([
+  "GET /api/v1/me",
+  "GET /api/v1/me/deletion",
+  "POST /api/v1/me/deletion",
+  "POST /api/v1/me/deletion/cancel",
 ]);
 const accountPages = new Set([
   "/login",
@@ -29,6 +32,13 @@ export async function resolveAccountSession(
   env: AuthEnvironment,
   headers: Headers,
 ) {
+  // The native deletion request carries an HttpOnly reauth cookie. Only its
+  // bearer may identify the owner, even if the native cookie jar also has a
+  // web session. The route still receives the original cookies for A3.
+  if (headers.has("authorization") && headers.has("cookie")) {
+    headers = new Headers(headers);
+    headers.delete("cookie");
+  }
   const result = await getAuth(env).api.getSession({ headers });
   if (!result) return null;
   const deletion = await readDeletion(env.DB, result.user.id);
@@ -50,7 +60,8 @@ export function restrictPendingAccount(event: {
   if (
     path === accountDeletePath ||
     (path === "/logout" && event.request.method === "POST") ||
-    pendingAuthPaths.has(path)
+    pendingAuthPaths.has(path) ||
+    pendingMobileOperations.has(event.request.method + " " + path)
   )
     return;
   if (

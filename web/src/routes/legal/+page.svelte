@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { siteContent, type LegalPageContent } from "@shaxda/i18n";
   import PageMeta from "$components/PageMeta.svelte";
 
@@ -27,6 +28,41 @@
   </header>
 
   <article class="pb-12">
+    <section
+      id="tirtirid"
+      class="doc-section space-y-4 border-b border-board-700/15 py-8"
+    >
+      <h2 class="text-xl font-semibold">
+        {siteContent.so.accountDelete.title}
+      </h2>
+      <!-- TODO(translation-review): public deletion instructions for store visitors. -->
+      <ol class="list-decimal space-y-2 pl-6 leading-7">
+        <li>
+          Fur bogga codsiga ee hoose. Ku gal akoonka Shaxda ee aad rabto inaad
+          tirtirto.
+        </li>
+        <li>
+          Haddii lagu weydiiyo, mar kale gal. Geli magacaaga dadweynaha ama
+          iimaylka uu boggu ku weydiiyo, dabadeed calaamadee sanduuqa xaqiijinta
+          oo dir codsiga.
+        </li>
+        <li>
+          Toddoba maalmood gudahood ayaad isla akoonka ku soo geli kartaa oo
+          codsiga uga noqon kartaa. Markay muddadu dhammaato, xogta aqoonsiga
+          waa la tirtiraa.
+        </li>
+      </ol>
+      <p class="leading-7">
+        Ciyaarihii la kaydiyay iyo darajooyinkoodu way sii jiraan. Magacaaga
+        waxaa lagu beddelaa “Xubin la tirtiray”. Magacyadaada dadweynaha waxaa
+        la hayaa 30 maalmood oo kale tirtiridda kadib.
+      </p>
+      <a
+        class="inline-block font-semibold underline underline-offset-4"
+        href={resolve("/account/delete")}
+        >{siteContent.so.accountDelete.submit}</a
+      >
+    </section>
     {#each page.sections as section (section.id)}
       <section
         id={section.id}

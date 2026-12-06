@@ -23,6 +23,9 @@ export const WORKER_E2E_STATE = "wrangler-e2e";
 export const WORKER_DEV_STATE_BASELINE = "dev-state-baseline.worker.json";
 
 const worker = resolve(repoRoot, "worker");
+// Call the workspace Wrangler directly. Some pnpm launchers read
+// `--env-file` as a Node option and exit before Wrangler starts.
+const wrangler = resolve(worker, "node_modules/.bin/wrangler");
 const devState = resolve(worker, ".wrangler/state");
 
 // Guarded: `cleanE2eStateDirectory` refuses any path that is not strictly
@@ -49,10 +52,8 @@ writeFileSync(
   fixture.replace(/^ALLOWED_ORIGIN=.*$/m, `ALLOWED_ORIGIN=${origins.web}`),
 );
 const migration = spawnSync(
-  "pnpm",
+  wrangler,
   [
-    "exec",
-    "wrangler",
     "d1",
     "migrations",
     "apply",
@@ -70,10 +71,8 @@ const migration = spawnSync(
 if (migration.status !== 0) process.exit(migration.status ?? 1);
 
 spawnGroup(
-  "pnpm",
+  wrangler,
   [
-    "exec",
-    "wrangler",
     "dev",
     "--config",
     "wrangler.e2e.toml",

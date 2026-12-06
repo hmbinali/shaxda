@@ -79,9 +79,9 @@ package in the same commit, so web and app never carry two copies.
 | 1    | Survey and this file                                                                               | Done        |
 | 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done        |
 | 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done        |
-| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | In progress |
+| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Done        |
 | 5    | Design tokens and the haptic and sound stubs                                                       | Done        |
-| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Not started |
+| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Drafted     |
 | 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Not started |
 
 **Exit gate.** `pnpm check` is green; the dev client runs on iOS and
@@ -92,6 +92,32 @@ every lane has a brief.
 
 Filled in M0 step 6. Until a contract is listed here as frozen, no lane
 builds against it.
+
+| Contract          | Document                            | Status |
+| ----------------- | ----------------------------------- | ------ |
+| Board component   | [`board-api.md`](board-api.md)      | Draft  |
+| Mobile API v1     | [`api-v1.md`](api-v1.md)            | Draft  |
+| Auth flow         | [`auth-flow.md`](auth-flow.md) §1–4 | Draft  |
+| Turnstile         | [`auth-flow.md`](auth-flow.md) §5   | Draft  |
+| Navigation map    | [`navigation.md`](navigation.md)    | Draft  |
+| Migration numbers | Below                               | Draft  |
+| Dependencies      | Below                               | Draft  |
+
+### Migration numbers
+
+D1 migrations live in `packages/db/migrations/`; `0005` is the last one on
+`main`. Each lane uses only its own numbers. An unused number stays unused,
+and a lane that needs more asks the integrator.
+
+| Numbers       | Owner | Use                                                    |
+| ------------- | ----- | ------------------------------------------------------ |
+| `0006`–`0009` | L5    | H4 derivation and backfill, R3, R4 and R5 read support |
+| `0010`–`0011` | L4    | Apple provider or account changes, if any are needed   |
+| `0012`        | G1a   | The one G1 migration (`g1-progression.md`)             |
+| `0013`–`0014` | Spare | Assigned by the integrator                             |
+
+Durable Object migration tag `v3` belongs to L7 (`MatchmakingQueue`, K1 §6).
+K1 needs no D1 migration.
 
 ## Founder answers
 
@@ -106,3 +132,18 @@ Asked and answered on 2026-12-06.
 | Google OAuth client ids, Apple Services ID and key       | The founder creates them by following [`sign-in-setup.md`](sign-in-setup.md). L4 builds against local mocks until they arrive.                |
 | Store listing language                                   | Somali where the store allows it, English as the fallback. L8 researches what each store supports.                                            |
 | Notice for existing web accounts and PWA users           | None: there are no users yet.                                                                                                                 |
+
+### Dependencies
+
+Installed in M0, so lanes rarely touch the lockfile. A lane that needs
+another package asks the integrator. Versions follow `npx expo install`.
+
+| Lane | Packages                                                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1   | Already present: Skia, Reanimated, Worklets, Gesture Handler, `expo-haptics`, `react-native-audio-api`. Adds `expo-asset`.                  |
+| L2   | `@react-native-async-storage/async-storage` (saved local game)                                                                              |
+| L3   | `react-native-webview` (Turnstile), `expo-clipboard` (room code). Sharing uses React Native's built-in `Share`.                             |
+| L4   | `@react-native-google-signin/google-signin`, `expo-apple-authentication`, `expo-web-browser`, `expo-crypto`; `expo-secure-store` is present |
+| L6   | `expo-image` (avatars)                                                                                                                      |
+| L7   | None beyond L3                                                                                                                              |
+| L8   | None in M0                                                                                                                                  |

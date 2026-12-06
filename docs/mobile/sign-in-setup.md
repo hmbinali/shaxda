@@ -112,12 +112,11 @@ None of these are secret.
 | Google Android client ID (dev key)  | `438013044678-va0c01ec9j0ofj2g0brj2ntfv8j68fd1.apps.googleusercontent.com` |
 | Google Android client ID (Play key) | Not yet created: add it after the first Play upload                        |
 
-The website still signs in with its older web client. Lane L4 switches it to
-the web client above, because Google gives the app ID tokens for that client.
-The founder updates `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
-`.dev.vars` and in the Wrangler secrets. Existing accounts keep working,
-because Google sends the same `sub` for a user whichever client they sign in
-through.
+The website keeps signing in with its older web client, unchanged. The app's
+Google ID tokens are issued to the new web client above, so L4 adds that id to
+the server's accepted Google audiences (`auth-flow.md` §3). No secret changes.
+A Google user's `sub` is the same whichever client they sign in through, so
+an account made on the website is the same account in the app.
 
 The Android debug SHA-1 is the standard React Native debug key that every
 `expo prebuild` project uses. It is public, so its client is for development

@@ -119,18 +119,37 @@ its body with `<!-- Q4 native review: pending -->`; the founder changes it to
    - the drafts are copied unchanged into `packages/i18n/src/articles/`, and
      a small parser there turns them into typed blocks; it rejects anything
      outside the Markdown subset above;
-   - each page is prerendered, with its own `<html lang>`, `hreflang` links
-     to its pair, a visible "Last updated" date and an `Article` or
-     `FAQPage` JSON-LD block;
-   - the paths go into `sitemapPaths` in `web/src/lib/site/crawl.ts`;
-   - `/learn` and the home page link to the new pages.
+   - each page is rendered per request (a prerendered page would bake in a
+     guest menu for signed-in players), with its own `<html lang>`,
+     `hreflang` links to its pair if it has one, a visible "Last updated"
+     date and an `Article` or `FAQPage` JSON-LD block;
+   - the drafts are registered in reading order in
+     `packages/i18n/src/articles/drafts.ts`, and every registered article is
+     listed in the sitemap and in the related links at the end of the
+     others in its language;
+   - the site menu links to the Somali guide and FAQ.
 
    A later fix to a draft is copied again, and the parser's tests run again.
 
-6. **Release.** Production runs the V1.1 release line, not `main`. After the
-   founder approves, Claude merges `release/articles` into `release/sitemap`
-   in `/Users/mac/Developer/shaxda-sitemap-release`, and the founder deploys
-   from there:
+   Branches on the release line (2026-12-07):
+
+   | Branch                   | Worktree                  | Holds                                                |
+   | ------------------------ | ------------------------- | ---------------------------------------------------- |
+   | `release/game-head`      | `shaxda-game-head`        | sitemap release + game-page head tags + site JSON-LD |
+   | `release/articles`       | `shaxda-articles-release` | sitemap release + wave 1 pages                       |
+   | `release/head-tags`      | `shaxda-head-tags`        | `release/articles` + the same head tags and JSON-LD  |
+   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + the five wave 2 pages           |
+
+   `release/game-head` needs no review and can ship first. After it ships,
+   merge `release/head-tags` for wave 1; its versions of the shared files
+   already contain both changes.
+
+6. **Release.** Production runs the V1.1 release line, not `main`. In
+   `/Users/mac/Developer/shaxda-sitemap-release`, Claude first fast-forwards
+   `release/sitemap` to `release/game-head` when the founder says so. After
+   the founder approves the wave 1 text, Claude merges `release/head-tags`,
+   and later the wave 2 pages the founder approves. The founder deploys from
+   there:
 
    ```bash
    cd /Users/mac/Developer/shaxda-sitemap-release/web && pnpm run deploy

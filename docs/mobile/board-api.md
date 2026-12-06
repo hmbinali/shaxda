@@ -23,6 +23,7 @@ replays and the tutorial all use the same component.
 import type {
   GameAction,
   GameState,
+  JareLine,
   PlayerId,
   PointId,
 } from "@shaxda/game-engine";
@@ -47,6 +48,8 @@ export interface BoardProps {
     formedJare: boolean;
     nonce: number;
   } | null;
+  /** Static highlights for the displayed replay frame. Default off. */
+  replayCue?: { action: GameAction; jareLines: readonly JareLine[] } | null;
   /** A new nonce plays the "invalid" feedback (shake, haptic). */
   invalidNonce?: number;
   /** True silences the board's haptics and sounds. Default false. */
@@ -74,8 +77,8 @@ export interface BoardProps {
    It reports the same `onPointPress` calls, source point then target point,
    so screens never change.
 2. **No rules in the board.** What a tap means comes from `mapPointClick`
-   in `@shaxda/board`. The board highlights only what `buildBoardView`
-   returns.
+   in `@shaxda/board`. Live highlights come from `buildBoardView`.
+   A replay screen supplies its frame's highlights through `replayCue`.
 3. **Hit areas.** Each point has a circle of at least 44 pt around it, built
    from `HIT_RADIUS` and scaled with `size`, even where the drawn socket is
    smaller.
@@ -92,6 +95,19 @@ export interface BoardProps {
    run only from a new `lastAction` nonce. A screen that jumps, scrubs or
    steps backwards passes `lastAction: null`, and the board snaps to `state`
    without motion or feel.
+
+### Replay highlights
+
+Pass `replayCue={frame.cue}` on every replay position. Omit it or pass
+`null` to turn off the overlay. A placement marks its point, a move marks
+its origin and destination, and an initial removal or capture marks the
+emptied socket. A resignation has no point mark. The board highlights exactly
+the supplied completed jare lines and their points. These marks replace live
+play hints while the cue is present.
+
+The marks persist until the prop changes, including under Reduce Motion.
+Changing the cue alone produces no animation, sound, haptic or announcement.
+Forward steps may also supply a fresh `lastAction` for the usual feedback.
 
 ## `useBoardSelection`
 

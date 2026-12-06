@@ -2,9 +2,10 @@ import {
   BOARD_VIEWBOX_SIZE,
   LEGAL_HINT_RADIUS,
   PIECE_RADIUS,
+  SOCKET_RADIUS,
   buildBoardView,
 } from "@shaxda/board";
-import type { PlayerId, PointId } from "@shaxda/game-engine";
+import type { GameAction, PlayerId, PointId } from "@shaxda/game-engine";
 import {
   Canvas,
   Circle,
@@ -88,6 +89,7 @@ function BoardFace({
   onPointPress,
   onCancelSelection,
   lastAction = null,
+  replayCue,
   muted = false,
   jareContext,
   captureTrayCenters,
@@ -122,11 +124,12 @@ function BoardFace({
 
   const at = (id: PointId) => pointCenter(id, size, perspective);
   const hitSize = 2 * hitRadius(size);
-  const litPoints = new Set(
+  const jareLines =
+    replayCue?.jareLines ??
     view.jareLines
       .filter((line) => line.isCompleted)
-      .flatMap((line) => line.points),
-  );
+      .map((line) => line.points);
+  const litPoints = new Set(jareLines.flat());
   const jareLabel =
     jareContext === "irmaan"
       ? irmaanLabel
@@ -178,17 +181,15 @@ function BoardFace({
             />
           );
         })}
-        {view.jareLines
-          .filter((line) => line.isCompleted)
-          .map((line) => (
-            <JareLine
-              key={line.id}
-              line={line}
-              size={size}
-              perspective={perspective}
-              context={jareContext}
-            />
-          ))}
+        {jareLines.map((line) => (
+          <JareLine
+            key={line.join("-")}
+            line={line}
+            size={size}
+            perspective={perspective}
+            context={jareContext}
+          />
+        ))}
         {view.points.map((point) => {
           const c = at(point.id);
           const target = point.isCaptureTarget || point.isRemovalTarget;
@@ -206,10 +207,11 @@ function BoardFace({
               }
               pressed={contact?.kind === "press" && contact.point === point.id}
               inJare={litPoints.has(point.id)}
-              isSelected={point.isSelected}
-              isLegalHint={point.isLegalHint}
-              isTarget={target}
+              isSelected={!replayCue && point.isSelected}
+              isLegalHint={!replayCue && point.isLegalHint}
+              isTarget={!replayCue && target}
               isMovable={
+                !replayCue &&
                 interactive &&
                 selected === null &&
                 view.movablePoints.has(point.id)
@@ -217,11 +219,14 @@ function BoardFace({
             />
           );
         })}
+        {replayCue && (
+          <ReplayActionMarks action={replayCue.action} at={at} scale={scale} />
+        )}
       </Canvas>
       <JareGlow
         nonce={lastAction?.formedJare ? lastAction.nonce : undefined}
         reduced={reducedMotion}
-        lines={view.jareLines}
+        lines={jareLines}
         size={size}
         perspective={perspective}
       />
@@ -290,6 +295,50 @@ function BoardFace({
       )}
     </>
   );
+}
+
+function ReplayActionMarks({
+  action,
+  at,
+  scale,
+}: {
+  action: GameAction;
+  at: (id: PointId) => { x: number; y: number };
+  scale: number;
+}) {
+  function ring(id: PointId, radius: number, color: string) {
+    const { x, y } = at(id);
+    return (
+      <Circle
+        cx={x}
+        cy={y}
+        r={radius * scale}
+        style="stroke"
+        strokeWidth={0.85 * scale}
+        color={color}
+      />
+    );
+  }
+
+  // Leave room for the honey jare ring inside a marked stone.
+  const stone = PIECE_RADIUS + 2;
+  const socket = SOCKET_RADIUS + 1;
+  switch (action.type) {
+    case "place":
+      return ring(action.point, stone, palette.selected);
+    case "move":
+      return (
+        <>
+          {ring(action.from, socket, palette.selected)}
+          {ring(action.to, stone, palette.selected)}
+        </>
+      );
+    case "removeInitial":
+    case "capture":
+      return ring(action.point, socket, palette.clay);
+    case "resign":
+      return null;
+  }
 }
 
 function PointMarks(props: {

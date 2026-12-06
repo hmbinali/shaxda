@@ -1,6 +1,7 @@
 import type {
   GameAction,
   GameState,
+  JareLine,
   PlayerId,
   PointId,
 } from "@shaxda/game-engine";
@@ -19,6 +20,7 @@ export interface BoardProps {
     formedJare: boolean;
     nonce: number;
   } | null;
+  replayCue?: { action: GameAction; jareLines: readonly JareLine[] } | null;
   invalidNonce?: number;
   muted?: boolean;
   skin?: { board: BoardId; stones: StoneId };

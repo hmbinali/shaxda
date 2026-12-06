@@ -22,6 +22,19 @@ const excludedVisibleTerms = [
   "language toggle",
 ];
 
+test("the English guide links to its Somali edition", async ({ page }) => {
+  await page.goto("/shax-board-game");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Shaxda — Shax, the Somali board game",
+  );
+  const pair = page.getByRole("link", { name: /Somali guide/ });
+  await expect(pair).toBeVisible();
+  await pair.click();
+  await expect(page).toHaveURL(/\/shax$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "so");
+});
+
 test.describe("C1 public content", () => {
   for (const route of routes) {
     test(`${route.path} loads with Somali metadata`, async ({ page }) => {
@@ -155,6 +168,8 @@ test.describe("C1 public content", () => {
       "Gal",
       "Isdiiwaangeli",
       "Baro xeerarka",
+      "Hagaha shaxda",
+      "Su'aalaha",
       "Caawin",
       "Sharciga",
     ]) {

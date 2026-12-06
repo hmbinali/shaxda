@@ -1,22 +1,32 @@
 <script lang="ts">
   import { appMetadata } from "@shaxda/shared";
   import { siteContent } from "@shaxda/i18n";
-  import { absoluteUrl, ogImagePath } from "$lib/site/metadata";
+  import { absoluteUrl, ogImagePath, jsonLdScript } from "$lib/site/metadata";
 
   let {
     title,
     description,
     path,
     noindex = false,
+    ogType = "website",
+    locale,
+    alternates,
+    structuredData,
   }: {
     title: string;
     description: string;
     path: string;
     noindex?: boolean;
+    ogType?: "website" | "article";
+    locale?: string;
+    alternates?: Record<string, string>;
+    structuredData?: object;
   } = $props();
 
   const pageTitle = $derived(
-    title === appMetadata.name ? title : `${title} | ${appMetadata.name}`,
+    ogType === "article" || title === appMetadata.name
+      ? title
+      : `${title} | ${appMetadata.name}`,
   );
   const canonicalUrl = $derived(absoluteUrl(path));
   const imageUrl = $derived(absoluteUrl(ogImagePath));
@@ -29,7 +39,17 @@
   {#if noindex}<meta name="robots" content="noindex" />{/if}
   <link rel="canonical" href={canonicalUrl} />
 
-  <meta property="og:type" content="website" />
+  {#if alternates}
+    {#each Object.entries(alternates) as [lang, alternatePath] (lang)}
+      <link rel="alternate" hreflang={lang} href={absoluteUrl(alternatePath)} />
+    {/each}
+  {/if}
+  {#if structuredData}
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON-LD escapes every < before insertion into the script. -->
+    {@html jsonLdScript(structuredData)}
+  {/if}
+  <meta property="og:type" content={ogType} />
+  {#if locale}<meta property="og:locale" content={locale} />{/if}
   <meta property="og:site_name" content={appMetadata.name} />
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />

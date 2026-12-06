@@ -8,6 +8,10 @@ import { absoluteUrl } from "./metadata";
 export const sitemapPaths = [
   "/",
   "/learn",
+  "/shax",
+  "/shax-board-game",
+  "/suaalo",
+  "/faq",
   "/local",
   "/online",
   "/legal",

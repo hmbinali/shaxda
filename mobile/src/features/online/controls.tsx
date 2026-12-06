@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 import { messages } from "@shaxda/i18n";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { theme } from "@/theme";
 
 export function Action({
@@ -39,6 +40,7 @@ export function errorText(code: string) {
     return online.identity.pendingDeletion;
   if (code === "signed-out") return online.identity.signIn;
   if (code === "incomplete-account") return online.identity.incomplete;
+  if (code === "quickCancelled") return quickMatch.quickCancelled;
   return Object.hasOwn(online.errors, code)
     ? online.errors[code as keyof typeof online.errors]
     : online.connection.error;

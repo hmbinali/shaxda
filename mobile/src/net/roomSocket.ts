@@ -107,7 +107,10 @@ export class RoomSocket {
       }
       if (
         frame.type === "error" &&
-        (!joined || frame.code === "roomNotFound" || frame.code === "notJoined")
+        (!joined ||
+          frame.code === "roomNotFound" ||
+          frame.code === "notJoined" ||
+          frame.code === "quickCancelled")
       ) {
         this.fail(frame.code);
         return;
@@ -140,6 +143,8 @@ export class RoomSocket {
       if (code === 4001) {
         this.stopped = true;
         this.events.status("replaced");
+      } else if (code === 4000 && reason === "quickCancelled") {
+        this.fail("quickCancelled");
       } else if (reason === "Room expired." || /\b404\b/.test(reason ?? ""))
         this.fail("roomNotFound");
       else if (code === 4003) this.fail(reason || "identityInvalid");

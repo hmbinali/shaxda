@@ -107,6 +107,11 @@ Read these before relevant work:
 - Vitest
 - Workers Vitest pool / Miniflare
 - Playwright
+- Mobile app (mobile phase, founder 2026-12-06): Expo with dev-client builds,
+  React Native, Expo Router, `@shopify/react-native-skia` for the board,
+  `react-native-reanimated` + `react-native-gesture-handler`, `expo-haptics`,
+  `expo-secure-store`, jest-expo for app UI tests, and Maestro for app
+  end-to-end flows
 
 Better Auth and Google OAuth belong to the shipped V1.1-A account milestone and
 must live in the SvelteKit web Worker. V1.1-A2 permits the game Worker to verify
@@ -261,7 +266,9 @@ Monetization is post-V1 only after the game is finished and has users.
 - The game Worker may verify V1.1-A2 HMAC identity tickets at room create, join,
   and reconnect only. It must fail closed when a supplied ticket cannot be
   verified and must never silently downgrade that connection to a guest.
-- Google is the only provider. Do not add email/password authentication.
+- Google and Apple are the only providers (mobile phase, founder 2026-12-06;
+  Apple lands with mobile lane L4). Native apps send the provider ID token to
+  Better Auth in the web Worker. Do not add email/password authentication.
 - Every mutation derives ownership from the server session and validates all
   input. Never accept a user id from the browser.
 - Email and provider identity are private. Public profiles expose only the
@@ -285,7 +292,8 @@ Monetization is post-V1 only after the game is finished and has users.
 ## Repository Layout
 
 ```txt
-web/                # SvelteKit site + game UI + PWA
+mobile/             # Expo app for iOS and Android (mobile phase)
+web/                # SvelteKit site + game UI + PWA; API backend for the app
 worker/             # Cloudflare Worker + Durable Objects
 
 packages/
@@ -332,6 +340,30 @@ F0 remote Cloudflare deployment verification is deferred to D1/P1. Do not point 
 4. Add or update tests.
 5. Run checks.
 6. Commit one logical change.
+
+## Mobile Phase
+
+The mobile phase is activated (founder, 2026-12-06). Its source of truth is
+`docs/mobile/README.md`; the founder's decisions are in
+`docs/mobile/fable-5.2-mobile-prompt.md`.
+
+- Mobile is the product. When the app is in both stores the website becomes a
+  landing page; `/learn` and `/local` stay on the web, and the web Worker stays
+  the API backend. Web online play, history, profiles, and account pages retire
+  only at the launch gate.
+- The app imports `game-engine`, `ai`, `shared`, and `i18n`; it never forks
+  the rules. Every API payload and WebSocket frame is validated with Zod on
+  both ends.
+- After M0, work fans out into lanes, one git worktree and one session per
+  lane, each owning its paths exclusively. A change outside a lane's paths is a
+  request to the integrator, who merges lanes into `main` in order and owns the
+  lockfile, the root `package.json`, `AGENTS.md`,
+  `packages/shared/src/index.ts`, and `mobile/app/_layout.tsx`. This replaces
+  "work on local `main`" for lane work only.
+- No lane builds against a contract until `docs/mobile/README.md` lists it as
+  frozen.
+- Codex builds wherever it can; Claude Opus takes what Codex cannot do
+  properly and reviews visual work.
 
 ## Conductor Workflow
 

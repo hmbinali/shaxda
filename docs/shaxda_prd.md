@@ -223,7 +223,7 @@ When built in V1.1, it should use:
 | WebSocket cost control | Durable Object WebSocket Hibernation                  | Required.                                                                                |
 | Database               | Cloudflare D1                                         | Optional tiny V1.0 summary events; main use is V1.1 users, matches, replay, leaderboard. |
 | ORM                    | Drizzle ORM                                           | Use when D1 persistence is introduced.                                                   |
-| Auth                   | Better Auth                                           | V1.1 only, Google login only.                                                            |
+| Auth                   | Better Auth                                           | V1.1: Google. Mobile phase: Google and Apple, native ID tokens.                          |
 | Validation             | Zod                                                   | WebSocket messages, API payloads, moves, important user input.                           |
 | i18n                   | Future-friendly content structure                     | No full English/i18n in V1.0. Paraglide/Inlang may be introduced in V1.1.                |
 | PWA                    | `@vite-pwa/sveltekit`                                 | Installable app and offline local mode.                                                  |
@@ -233,6 +233,8 @@ When built in V1.1, it should use:
 | Analytics              | Cloudflare Web Analytics + optional D1 summary events | No high-volume analytics in V1.0.                                                        |
 | Error monitoring       | Cloudflare logs first                                 | Add Sentry later only if needed.                                                         |
 | Domain                 | Namecheap + Cloudflare DNS                            | Buy domain on Namecheap, manage DNS in Cloudflare.                                       |
+| Mobile app             | Expo (dev client) + React Native + Expo Router        | Mobile phase (founder, 2026-12-06). Skia board, Reanimated, Gesture Handler, haptics.    |
+| Mobile tests           | jest-expo + Maestro                                   | App UI tests and end-to-end flows on iOS and Android.                                    |
 
 ---
 
@@ -1546,9 +1548,13 @@ If there is a conflict between documents:
    where `docs/shaxda-v2.md` §6 amends a rule explicitly; each amendment is
    applied to this PRD and `AGENTS.md` in the first commit of the milestone
    that needs it. Until then the rule here stands.
-4. `docs/shaxda_brd.md` governs business strategy, sponsor policy, and pricing.
+4. `docs/mobile/README.md` governs the mobile phase (founder, 2026-12-06): the
+   app's architecture, its frozen lane contracts, and the stack and auth
+   additions recorded in §7. Everything else in this PRD and the V2 documents
+   still applies to the app.
+5. `docs/shaxda_brd.md` governs business strategy, sponsor policy, and pricing.
    It cannot add product scope that this PRD or the V2 brief excludes.
-5. Agent/config files should reference these files and not create new product
+6. Agent/config files should reference these files and not create new product
    rules.
-6. Proposal and plan files, such as `docs/specs-revision-plan.md` and roadmap
+7. Proposal and plan files, such as `docs/specs-revision-plan.md` and roadmap
    drafts, are working documents, not sources of truth.

@@ -6,9 +6,15 @@ export const webOrigin =
   process.env.EXPO_PUBLIC_WEB_ORIGIN ??
   (__DEV__ ? "http://localhost:5173" : "https://shaxda.app");
 const backend = new URL(webOrigin);
+// A separate dev origin also isolates the Maestro credential in SecureStore.
+export const maestroAccount =
+  __DEV__ &&
+  webOrigin === "http://localhost:5174" &&
+  process.env.EXPO_PUBLIC_MAESTRO_ACCOUNT === "1";
 if (
   backend.origin !== webOrigin ||
   (backend.protocol !== "https:" &&
+    !maestroAccount &&
     !(__DEV__ && webOrigin === "http://localhost:5173"))
 ) {
   throw new Error("Invalid web origin");

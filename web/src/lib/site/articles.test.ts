@@ -10,6 +10,11 @@ import { articleMetadata } from "./articleMetadata";
 import { absoluteUrl, jsonLdScript } from "./metadata";
 import { pageLanguage } from "./pageLanguage";
 
+const articleRouteModules = import.meta.glob<Record<string, unknown>>(
+  "../../routes/*/+page.server.ts",
+  { eager: true },
+);
+
 const routes = Object.keys(
   import.meta.glob("../../routes/**/+page.svelte"),
 ).map(
@@ -142,5 +147,14 @@ describe("wave 1 article drafts", () => {
       expect(pageLanguage(path)).toBe("so");
     }
     expect(pageLanguage("/faq/")).toBe("en");
+  });
+
+  it("renders article pages per request so account navigation stays current", () => {
+    for (const article of articles) {
+      const route =
+        articleRouteModules[`../../routes${article.path}/+page.server.ts`];
+      expect(route, article.path).toBeDefined();
+      expect(route).not.toHaveProperty("prerender");
+    }
   });
 });

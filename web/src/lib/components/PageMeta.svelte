@@ -9,7 +9,7 @@
     path,
     noindex = false,
     ogType = "website",
-    locale,
+    locale = "so_SO",
     alternates,
     structuredData,
   }: {
@@ -49,7 +49,7 @@
     {@html jsonLdScript(structuredData)}
   {/if}
   <meta property="og:type" content={ogType} />
-  {#if locale}<meta property="og:locale" content={locale} />{/if}
+  <meta property="og:locale" content={locale} />
   <meta property="og:site_name" content={appMetadata.name} />
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />

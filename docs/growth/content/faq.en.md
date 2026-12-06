@@ -83,7 +83,7 @@ Shaxda's iPhone and Android apps are coming. You can play Shax on the website fr
 
 ## Can I see past games or find an opponent automatically?
 
-Match history and quick match are coming with the app. The app will also bring rated play, ratings, a leaderboard, and levels and points you earn by playing. On the web today, you arrange an online game by sending a room link or code to someone you want to play.
+Match history and quick match are coming with the app. The app will also bring rated play, ratings, a leaderboard, and levels and points you earn in rated games. On the web today, you arrange an online game by sending a room link or code to someone you want to play.
 
 ## What can other people see about me?
 

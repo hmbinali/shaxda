@@ -77,7 +77,7 @@ To play a friend on another device, open the [online play page (Ciyaar marti ah)
 
 If you are sitting together, open the [local play page (Ciyaar qalabkan)](/local) and pass the device between turns. After that visit, local play works offline. You can add Shaxda to your home screen. For board diagrams, open the [rules page (Baro xeerarka)](/learn). You can also read the [Somali guide (Shaxda Soomaalida iyo sida loo ciyaaro)](/shax).
 
-Playing against the computer and an interactive tutorial are coming with the app for iPhone and Android. Apple sign-in, match history, quick match, ratings, a leaderboard, levels and points earned by playing are also coming with the app.
+Playing against the computer and an interactive tutorial are coming with the app for iPhone and Android. Apple sign-in, match history, quick match, ratings, a leaderboard, and levels and points earned in rated games are also coming with the app.
 
 Last updated: 6 December 2026
 

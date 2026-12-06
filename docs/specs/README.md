@@ -43,9 +43,9 @@ AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
 (founder, 2026-12-06). It sits outside the V2 waves and touches only
 `packages/ai`.
 G1 Progression (titles, Dhibco, levels, boards and stones) is frozen at
-`9a8e46d` (founder, 2026-12-06) for the mobile app. No G1 milestone is activated, so
-nothing in it may be built yet. G1a needs R4, and the app slices need the
-mobile M0 contracts. Codex builds G1 where it can; G1's §8 names the slices
+`9a8e46d` (founder, 2026-12-06) for the mobile app. G1a is activated for
+local implementation; `AGENTS.md` says which of its slices may start before
+R4 and mobile M0. G1b, G1c, and G1d are not activated. Codex builds G1 where it can; G1's §8 names the slices
 Claude Opus takes.
 Sponsorship (S1–S3) and publishing work are scheduled later.
 
@@ -384,3 +384,4 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-12-06 | —                   | G1 Progression spec drafted outside the V2 waves: titles, Dhibco points, levels, ten boards and ten stone sets, day, week, and month boards, and share images. F8 overridden in part by the founder. V2 brief §5 and §16 and the mobile prompt updated. Not frozen and not activated.                                                                                                                                                                       |
 | 2026-12-06 | —                   | Contract change for the G1 freeze, in one commit: F9 and P22–P28 added; `player_cosmetic`, its access rows, its deletion rule, and `PROGRESSION_ENABLED` added to the contracts (§2.6, §5, §8, §10.3, §11); R3, R4, and A3 point at G1. All wire changes are additive. Codex builds G1 where it can (G1 §8).                                                                                                                                                |
 | 2026-12-06 | —                   | G1 frozen at `9a8e46d`. No G1 milestone is activated.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 2026-12-06 | —                   | G1a activated for local implementation. Its API v1 route and app slices wait for mobile M0; profile fields wait for R4.                                                                                                                                                                                                                                                                                                                                     |

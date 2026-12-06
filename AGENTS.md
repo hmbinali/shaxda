@@ -62,6 +62,16 @@ implementation (founder, 2026-12-06). It sits outside the V2 waves, lives in
 `packages/ai`, and runs only on the player's device. AI games are never rated
 and never written to the match ledger.
 
+**G1a — Titles, Dhibco, levels** (`docs/specs/g1-progression.md`) is
+activated for local implementation (founder, 2026-12-06). G1 sits outside
+the V2 waves. Titles, Dhibco, and levels are computed from `player_rating`
+and never stored, and only processed rated events count. Slices G1a.1, .2,
+.3, and .5 may start now; G1a.3 adds the fields to the existing public
+rating route only, and the profile page gains them when R4 is activated.
+G1a.4 waits for the Mobile API v1 contract and G1a.6 for the mobile app,
+both from mobile M0. G1b, G1c, and G1d are not activated. Codex builds G1
+where it can; G1 §8 names the slices Claude Opus takes.
+
 ## Source-of-Truth Documents
 
 Read these before relevant work:

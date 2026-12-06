@@ -530,9 +530,11 @@ it("passes the verified pending owner to just the permitted mobile account opera
     ["GET", "/api/v1/me/deletion", "owner"],
     ["POST", "/api/v1/me/deletion", "owner"],
     ["POST", "/api/v1/me/deletion/cancel", "owner"],
-    ["GET", "/api/v1/me/deletion/cancel", "anonymous"],
-    ["PATCH", "/api/v1/me/deletion", "anonymous"],
-    ["GET", "/api/v1/history", "anonymous"],
+    // Every /api/v1 route applies its own pending-deletion guard.
+    ["GET", "/api/v1/me/deletion/cancel", "owner"],
+    ["PATCH", "/api/v1/me/deletion", "owner"],
+    ["GET", "/api/v1/history", "owner"],
+    ["GET", "/history", "redirect"],
     ["POST", "/api/online/identity", "blocked"],
   ]) {
     const url = new URL(path, origin);
@@ -545,8 +547,8 @@ it("passes the verified pending owner to just the permitted mobile account opera
     } as Parameters<typeof handle>[0]["event"];
     const resolve = vi.fn(async () => new Response(null));
     const result = await handle({ event, resolve });
-    if (access === "blocked") {
-      expect(result.status).toBe(403);
+    if (access === "blocked" || access === "redirect") {
+      expect(result.status).toBe(access === "blocked" ? 403 : 303);
       expect(resolve).not.toHaveBeenCalled();
     } else {
       expect(resolve).toHaveBeenCalledOnce();

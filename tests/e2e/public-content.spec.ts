@@ -23,6 +23,22 @@ const excludedVisibleTerms = [
 ];
 
 test.describe("C1 public content", () => {
+  test("the invite preview follows the browser into sign-in", async ({
+    page,
+  }) => {
+    await page.goto("/online?room=ABCDEFGH");
+    const signIn = page.locator('a[href^="/login?returnTo="]');
+    await expect(signIn).toBeVisible();
+    const title = page.locator('meta[property="og:title"]');
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(title).toHaveAttribute("content", "Ciyaar marti ah | Shaxda");
+    await expect(canonical).toHaveAttribute("href", /\/online$/);
+    await signIn.click();
+    await expect(page).toHaveURL(/\/login\?returnTo=/);
+    await expect(title).toHaveAttribute("content", "Gal Shaxda | Shaxda");
+    await expect(canonical).toHaveAttribute("href", /\/login$/);
+  });
+
   for (const route of routes) {
     test(`${route.path} loads with Somali metadata`, async ({ page }) => {
       await page.goto(route.path);

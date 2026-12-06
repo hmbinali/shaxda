@@ -1,6 +1,10 @@
 import { building } from "$app/environment";
+import { messages } from "@shaxda/i18n";
+import { render } from "svelte/server";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import type { Handle } from "@sveltejs/kit";
+import PageMeta from "$components/PageMeta.svelte";
+import StoreLinks from "$lib/landing/StoreLinks.svelte";
 import { getAuth } from "$lib/server/auth";
 import {
   accountDeletePath,
@@ -9,8 +13,6 @@ import {
 } from "$lib/server/auth/deletion";
 
 const bypassAuthHook = new Set([
-  "/local",
-  "/online",
   // Active beacons resolve their session only after the request guards pass.
   "/api/analytics/active",
   "/api/analytics/event",
@@ -22,6 +24,26 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.user = null;
   event.locals.pendingDeletion = undefined;
 
+  const path = event.route.id;
+  if (path === "/local" || path === "/online") {
+    const { title, description } =
+      path === "/local" ? messages.so.localGame : messages.so.onlineGame;
+    return resolve(event, {
+      transformPageChunk: ({ html }) => {
+        if (!html.includes("</head>")) return html;
+        const preview = render(PageMeta, {
+          props: { title, description, path },
+        }).head;
+        // Invite links share the static /online shell regardless of the room query.
+        const banner = render(StoreLinks).head;
+        return html.replace(
+          "</head>",
+          () =>
+            `<template id="game-head-start"></template>${preview}${banner}<template id="game-head-end"></template></head>`,
+        );
+      },
+    });
+  }
   if (building || bypassAuthHook.has(event.route.id ?? "")) {
     return resolve(event);
   }

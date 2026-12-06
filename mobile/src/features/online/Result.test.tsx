@@ -1,4 +1,5 @@
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { renderRouter } from "expo-router/testing-library";
 import { messages, siteContent } from "@shaxda/i18n";
 import { createInitialState, applyAction } from "@shaxda/game-engine";
 import { responseFixtures } from "@shaxda/shared/api";
@@ -48,6 +49,7 @@ function finished(): RoomState {
   };
 }
 const rated = messages.so.ratedPlay;
+const viewMatch = messages.so.onlineGame.result.viewMatch;
 const request = jest.mocked(requestApi);
 beforeEach(() => {
   request.mockReset();
@@ -118,9 +120,42 @@ test("a prior match save cannot populate a rematch and friendly results stay pri
   room.rematch!.matchNumber++;
   const view = await render(<Result room={room} />);
   expect(view.getByText(rated.status.pending)).toBeTruthy();
+  expect(view.queryByText(viewMatch)).toBeNull();
   await view.rerender(
     <Result room={{ ...room, status: { ...room.status!, rated: false } }} />,
   );
   expect(view.getByText(rated.friendlyPrivate)).toBeTruthy();
+  expect(view.queryByText(viewMatch)).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
+
+test.each([true, false])(
+  "a saved account game opens its own detail route (rated %s)",
+  async (isRated) => {
+    const room = finished();
+    room.status!.rated = isRated;
+    request
+      .mockResolvedValueOnce(responseFixtures.matchRating)
+      .mockResolvedValueOnce(responseFixtures.progress);
+    const app = await renderRouter(
+      {
+        online: () => <Result room={room} />,
+        "match/[id]/index": () => null,
+      },
+      { initialUrl: "/online" },
+    );
+    await fireEvent.press(app.getByRole("link", { name: viewMatch }));
+    expect(app.getPathname()).toBe("/match/" + id);
+  },
+  60_000,
+);
+
+test.each(["pending", "stalled"] as const)(
+  "a %s save does not link to detail",
+  async (status) => {
+    const room = finished();
+    room.status!.save = { matchNumber: 1, status };
+    const view = await render(<Result room={room} />);
+    expect(view.queryByText(viewMatch)).toBeNull();
+  },
+);

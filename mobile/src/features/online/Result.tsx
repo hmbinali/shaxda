@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { Link } from "expo-router";
 import { messages, siteContent } from "@shaxda/i18n";
 import type { MatchRatingView } from "@shaxda/shared";
 import type { PlayerId } from "@shaxda/game-engine";
@@ -168,6 +169,13 @@ export function Result({ room }: { room: RoomState }) {
             )}
             {save?.status === "stalled" && (
               <Text style={styles.body}>{copy.result.notSaved}</Text>
+            )}
+            {id && (
+              <Link href={{ pathname: "/match/[id]", params: { id } }} asChild>
+                <Pressable accessibilityRole="link" style={styles.button}>
+                  <Text style={styles.label}>{copy.result.viewMatch}</Text>
+                </Pressable>
+              </Link>
             )}
           </>
         )

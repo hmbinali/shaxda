@@ -208,7 +208,9 @@ Monetization is post-V1 only after the game is finished and has users.
 - Use Durable Object alarms for cleanup.
 - The K1 matchmaking queue Durable Object follows the same rules: it uses
   `ctx.acceptWebSocket(...)`, no `setInterval`, no lifecycle `setTimeout`, and
-  keeps an alarm only while someone waits or a handoff is unfinished.
+  keeps an alarm only while someone waits or a handoff is unfinished. It
+  accepts only verified single-use queue tickets and writes only the
+  allowlisted `queue_*` counter upserts.
 - Add tests or review checks proving idle rooms can hibernate where possible.
 - Getting hibernation wrong can bill wall-clock per match and create a large cost swing.
 

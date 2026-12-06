@@ -42,8 +42,8 @@ retention fix.
 AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
 (founder, 2026-12-06). It sits outside the V2 waves and touches only
 `packages/ai`.
-G1 Progression (titles, Dhibco, levels, boards and stones) is frozen
-(founder, 2026-12-06) for the mobile app. No G1 milestone is activated, so
+G1 Progression (titles, Dhibco, levels, boards and stones) is frozen at
+`9a8e46d` (founder, 2026-12-06) for the mobile app. No G1 milestone is activated, so
 nothing in it may be built yet. G1a needs R4, and the app slices need the
 mobile M0 contracts. Codex builds G1 where it can; G1's §8 names the slices
 Claude Opus takes.
@@ -171,7 +171,7 @@ Register IDs are defined in the tables below. "Wave" is the build wave in
 | S3  | [Sponsor page](s3-sponsor-page.md) (S3a pilot page, S3b rate card)             | `frozen@5c6d76a` | Pilot | S1, S2-min; S3b after a delivered report                              | F3 P14 Q3 Q5                       |
 | K2  | [Queue quality](k2-queue-quality.md)                                           | `frozen@5c6d76a` | L     | K1                                                                    | P13 P15 P16                        |
 | AI1 | [AI opponent](ai-opponent.md)                                                  | `frozen@cca47f2` | —     | None (`packages/game-engine` only)                                    | F8                                 |
-| G1  | [Progression](g1-progression.md) (G1a–G1d)                                     | `revised`        | —     | R1, R2, R6-core, R3, R4; A3 if shipped; mobile M0                     | F8 F9 P8 P22–P28                   |
+| G1  | [Progression](g1-progression.md) (G1a–G1d)                                     | `frozen@9a8e46d` | —     | R1, R2, R6-core, R3, R4; A3 if shipped; mobile M0                     | F8 F9 P8 P22–P28                   |
 
 Wave `L` is "later in V2": it ships only with evidence that it is needed.
 AI1 sits outside the V2 waves: the founder added it on 2026-12-06 as
@@ -383,3 +383,4 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-12-06 | —                   | AI1 frozen at `cca47f2` and activated for local implementation.                                                                                                                                                                                                                                                                                                                                                                                             |
 | 2026-12-06 | —                   | G1 Progression spec drafted outside the V2 waves: titles, Dhibco points, levels, ten boards and ten stone sets, day, week, and month boards, and share images. F8 overridden in part by the founder. V2 brief §5 and §16 and the mobile prompt updated. Not frozen and not activated.                                                                                                                                                                       |
 | 2026-12-06 | —                   | Contract change for the G1 freeze, in one commit: F9 and P22–P28 added; `player_cosmetic`, its access rows, its deletion rule, and `PROGRESSION_ENABLED` added to the contracts (§2.6, §5, §8, §10.3, §11); R3, R4, and A3 point at G1. All wire changes are additive. Codex builds G1 where it can (G1 §8).                                                                                                                                                |
+| 2026-12-06 | —                   | G1 frozen at `9a8e46d`. No G1 milestone is activated.                                                                                                                                                                                                                                                                                                                                                                                                       |

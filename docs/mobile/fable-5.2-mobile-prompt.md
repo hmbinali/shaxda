@@ -91,9 +91,12 @@ writes them into the docs** (see M0 step 2).
    (choose and justify `expo-audio` or an alternative). Use dev-client
    builds, not Expo Go. Check current versions and Expo's pnpm-monorepo
    guidance before scaffolding.
-3. **The website becomes a landing page only**, once the app is in both
-   stores. Web gameplay (`/local`, `/online`), history, profiles and account
-   pages are retired then, not earlier. The web Worker **stays as the API
+3. **The website becomes a landing page**, once the app is in both
+   stores. Online play (`/online`), history, profiles and account pages are
+   retired then, not earlier. **Exception (D2, founder, 2026-12-06):**
+   `/learn` and `/local` stay on the web permanently, with store badges and
+   the Apple smart app banner. AI answers link to the web, and the App Store
+   is not available in Somalia, Djibouti or Ethiopia. The web Worker **stays as the API
    backend** (auth, identity tickets, ratings, analytics, crons). The
    landing must still serve:
    - the privacy policy / legal page (both stores require a URL);
@@ -116,7 +119,9 @@ writes them into the docs** (see M0 step 2).
    decision F8 (already recorded for the AI in `docs/specs/README.md` as
    AI1). Chat, spectating,
    tournaments, seasons, achievements, async play, push notifications,
-   monetization and English remain **out**. Titles, Dhibco points, levels,
+   monetization and an English UI remain **out**. English discovery surfaces
+   (store listings, one guide page, FAQ, press kit) are allowed (D1 in
+   `docs/growth/discovery-plan.md`). Titles, Dhibco points, levels,
    and earned boards and stones are a separate draft spec,
    [G1](../specs/g1-progression.md) (founder, 2026-12-06). Reserve room for
    it in the lane briefs, and build it only after it is frozen and
@@ -329,16 +334,16 @@ Contracts are frozen, and the briefs are written.
 Run up to five at once. Every lane owns its paths exclusively. A change
 outside them goes to the integrator as a request, never as a direct edit.
 
-| Lane | Name                   | Owns                                                                                                                       | Done when                                                                                                                                                                                                     |
-| ---- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1   | Board & feel           | `mobile/src/board/**`, `mobile/src/feel/**`, app audio/haptic assets                                                       | Drag, snap, tap-tap, the full haptic, sound and motion vocabulary, jare/capture/irmaan moments, reduced motion, a11y labels, and 120/60 fps budgets met (with a profiling note)                               |
-| L2   | Local, AI & tutorial   | `packages/ai/**`, `mobile/src/features/local/**`, `mobile/src/features/learn/**`                                           | Pass-and-play with save/resume, AI at both levels, tutorial and learn screens, all Somali                                                                                                                     |
-| L3   | Online play            | `mobile/src/features/online/**`, `mobile/src/net/**`                                                                       | Create and join by code or link, Turnstile WebView, reconnect, disconnect grace, idle nudge, claim-win, rematch, rated consent, and the share sheet; plays against a web client too, until the web is retired |
-| L4   | Identity & accounts    | `web/src/lib/server/auth/**`, web auth routes, `mobile/src/auth/**`, `mobile/src/features/account/**`, reserved migrations | Google and Apple on both platforms, username registration, avatar, profile, A3 deletion request and cancel in the app, and the identity ticket online; Better Auth schema check and auth tests green          |
-| L5   | Mobile API v1 (server) | `web/src/routes/api/v1/**`, new read queries and jobs in `packages/db`, reserved migrations                                | Every frozen API v1 endpoint implemented with Zod, owner checks and indexed queries; H4 derivation and backfill, and R3/R4/R5 server work per their specs; Workers tests green                                |
-| L6   | Records screens        | `mobile/src/features/records/**`                                                                                           | History, match detail, H3 replay (reusing PR #50 frame logic), H4 panel, leaderboard, profile stats and head-to-head, all against fixtures first, then the live local API                                     |
-| L7   | Quick match (K1)       | the K1 parts of `worker/src/**`, `mobile/src/features/quickmatch/**`                                                       | K1 per its spec (always rated, with hibernation rules respected); `pnpm test:worker` and `check:hibernation` green                                                                                            |
-| L8   | Release & landing      | `mobile/app.config.*`, `eas.json`, store metadata, `/.well-known/*`, the web landing/legal/deletion pages                  | Universal and app links work locally, store metadata drafts exist, and the landing page is built **behind a flag**. Web gameplay retirement is prepared but lands only at the launch gate.                    |
+| Lane | Name                   | Owns                                                                                                                       | Done when                                                                                                                                                                                                                                                                                 |
+| ---- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1   | Board & feel           | `mobile/src/board/**`, `mobile/src/feel/**`, app audio/haptic assets                                                       | Drag, snap, tap-tap, the full haptic, sound and motion vocabulary, jare/capture/irmaan moments, reduced motion, a11y labels, and 120/60 fps budgets met (with a profiling note)                                                                                                           |
+| L2   | Local, AI & tutorial   | `packages/ai/**`, `mobile/src/features/local/**`, `mobile/src/features/learn/**`                                           | Pass-and-play with save/resume, AI at both levels, tutorial and learn screens, all Somali                                                                                                                                                                                                 |
+| L3   | Online play            | `mobile/src/features/online/**`, `mobile/src/net/**`                                                                       | Create and join by code or link, Turnstile WebView, reconnect, disconnect grace, idle nudge, claim-win, rematch, rated consent, and the share sheet; plays against a web client too, until the web is retired                                                                             |
+| L4   | Identity & accounts    | `web/src/lib/server/auth/**`, web auth routes, `mobile/src/auth/**`, `mobile/src/features/account/**`, reserved migrations | Google and Apple on both platforms, username registration, avatar, profile, A3 deletion request and cancel in the app, and the identity ticket online; Better Auth schema check and auth tests green                                                                                      |
+| L5   | Mobile API v1 (server) | `web/src/routes/api/v1/**`, new read queries and jobs in `packages/db`, reserved migrations                                | Every frozen API v1 endpoint implemented with Zod, owner checks and indexed queries; H4 derivation and backfill, and R3/R4/R5 server work per their specs; Workers tests green                                                                                                            |
+| L6   | Records screens        | `mobile/src/features/records/**`                                                                                           | History, match detail, H3 replay (reusing PR #50 frame logic), H4 panel, leaderboard, profile stats and head-to-head, all against fixtures first, then the live local API                                                                                                                 |
+| L7   | Quick match (K1)       | the K1 parts of `worker/src/**`, `mobile/src/features/quickmatch/**`                                                       | K1 per its spec (always rated, with hibernation rules respected); `pnpm test:worker` and `check:hibernation` green                                                                                                                                                                        |
+| L8   | Release & landing      | `mobile/app.config.*`, `eas.json`, store metadata, `/.well-known/*`, the web landing/legal/deletion pages                  | Universal and app links work locally, store metadata drafts exist, and the landing page is built **behind a flag**, meeting `docs/growth/discovery-plan.md` §5 (Phases 1 and 4). `/learn` and `/local` stay; the retirement of online play is prepared but lands only at the launch gate. |
 
 Suggested order: L1–L5 first, then L6–L8. L6 can start early against
 fixtures.
@@ -369,7 +374,7 @@ fixtures.
     low-end Android and a physical iPhone;
   - Somali copy goes to the Q4 review;
   - store prerequisites are confirmed with the founder.
-    Only then does the web gameplay retirement merge. Deployment and store
+    Only then does the retirement of web online play merge. Deployment and store
     submission stay founder-run steps.
 
 ## Begin

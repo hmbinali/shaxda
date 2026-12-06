@@ -23,13 +23,15 @@ export function nearestPoint(
   y: number,
   size: number,
   perspective: PlayerId,
-  candidates: readonly PointId[] = POINT_IDS,
+  candidates?: readonly PointId[],
 ) {
   "worklet";
   if (x < 0 || y < 0 || x > size || y > size) return null;
   let nearest: PointId | null = null;
   let distance = hitRadius(size) ** 2;
-  for (const id of candidates) {
+  // Reanimated captures only identifiers in the body, so a default
+  // parameter that names POINT_IDS is undefined on the UI thread.
+  for (const id of candidates ?? POINT_IDS) {
     const center = pointCenter(id, size, perspective);
     const squared = (x - center.x) ** 2 + (y - center.y) ** 2;
     if (squared <= distance) {

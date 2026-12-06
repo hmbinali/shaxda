@@ -44,15 +44,16 @@ Drafting started 2026-12-06, so the drafts are ready to check once wave 1 is
 live. They go live one or two at a time after wave 1, each after the
 founder's review. Each must add something `/learn` doesn't already say.
 
-| Article                     | Page                 | Writer | Draft                             |
-| --------------------------- | -------------------- | ------ | --------------------------------- |
-| Taariikhda shaxda (history) | `/taariikhda-shaxda` | Astra  | `content/taariikhda-shaxda.so.md` |
-| Habeen shax (a Shax night)  | `/habeen-shax`       | Astra  | `content/habeen-shax.so.md`       |
-| Talooyin (strategy tips)    | `/talooyin-shax`     | Sol    | `content/talooyin-shax.so.md`     |
-| Teaching Shax to children   | `/shaxda-carruurta`  | Sol    | `content/shaxda-carruurta.so.md`  |
+| Article                     | Page                                | Writer | Draft                                            |
+| --------------------------- | ----------------------------------- | ------ | ------------------------------------------------ |
+| Taariikhda shaxda (history) | `/taariikhda-shaxda`                | Astra  | `content/taariikhda-shaxda.so.md`                |
+| Habeen shax (a Shax night)  | `/habeen-shax`                      | Astra  | `content/habeen-shax.so.md`                      |
+| Talooyin (strategy tips)    | `/talooyin-shax`                    | Sol    | `content/talooyin-shax.so.md`                    |
+| Teaching Shax to children   | `/shaxda-carruurta`                 | Sol    | `content/shaxda-carruurta.so.md`                 |
+| Shax and the Morris family  | `/shaxda-iyo-ciyaaraha-la-midka-ah` | Astra  | `content/shaxda-iyo-ciyaaraha-la-midka-ah.so.md` |
 
-Still a candidate: **Shaxda iyo ciyaaraha la midka ah**, Shax and the Morris
-family, in Somali.
+Sol reviewed Astra's two drafts and Astra reviewed Sol's. Claude applied the
+fixes that make a rule clearer and left the wording choices to the founder.
 
 The same night, Sol drafts the press kit (W5, `content/press-kit.en.md` for
 `/press` and `content/press-kit.so.md` for `/saxaafad`) and the outreach

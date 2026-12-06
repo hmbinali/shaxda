@@ -1,0 +1,179 @@
+import { runInNewContext } from "node:vm";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { Share } from "react-native";
+import * as Clipboard from "expo-clipboard";
+import { InviteActions } from "./InviteActions";
+import { setAuthTokenSource } from "@/net/session";
+import { messages, siteContent } from "@shaxda/i18n";
+import { Lobby } from "./Lobby";
+import { turnstileSiteKey } from "@/net/origins";
+
+jest.mock("expo-router", () => ({
+  useFocusEffect: (onFocus: () => void) =>
+    jest.requireActual("react").useEffect(onFocus, [onFocus]),
+}));
+jest.mock("react-native-webview", () => ({
+  WebView: jest.requireActual("react-native").View,
+}));
+jest.mock("@/net/invite", () => ({
+  ...jest.requireActual("@/net/invite"),
+  guestId: jest.fn(async () => "device-id"),
+}));
+jest.mock("@/net/origins", () => ({
+  ...jest.requireActual("@/net/origins"),
+  turnstileSiteKey: jest.fn(),
+}));
+jest.mock("expo-clipboard", () => ({
+  setStringAsync: jest.fn(async () => true),
+}));
+const copy = messages.so.onlineGame;
+const roomCode = "ABCDEFGH";
+const originalFetch = globalThis.fetch;
+const wire = jest.fn(async (_url: string, _options: RequestInit) => ({
+  ok: true,
+  json: async () => ({ v: 1, type: "roomCreated", roomCode: "ABCDEFGH" }),
+}));
+beforeEach(() => {
+  globalThis.fetch = wire as unknown as typeof fetch;
+});
+afterEach(() => {
+  setAuthTokenSource(null);
+  globalThis.fetch = originalFetch;
+  jest.clearAllMocks();
+});
+
+test("guest creation passes a single widget token, expanding the same WebView for interaction", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("test-key");
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  await fireEvent.changeText(
+    await view.findByLabelText(copy.nameLabel),
+    "Marti",
+  );
+  expect(view.queryByTestId("turnstile")).toBeNull();
+  await fireEvent.press(view.getByText(copy.createRoom));
+  const widget = view.getByTestId("turnstile", { includeHiddenElements: true });
+  expect(widget.props.source.baseUrl).toBe("http://localhost:5173");
+  expect(widget.props.style).toMatchObject({ width: 0, height: 0 });
+  // Execute the inline bootstrap with a local widget and native bridge.
+  const renderWidget = jest.fn();
+  const postMessage = jest.fn();
+  const script = /<script>([\s\S]*?)<\/script>/.exec(
+    widget.props.source.html,
+  )?.[1];
+  expect(script).toBeDefined();
+  runInNewContext(script + "\nloaded()", {
+    turnstile: { render: renderWidget },
+    window: { ReactNativeWebView: { postMessage } },
+  });
+  const config = renderWidget.mock.calls[0][1];
+  expect(config).toMatchObject({
+    sitekey: "test-key",
+    appearance: "interaction-only",
+  });
+  config["before-interactive-callback"]();
+  await fireEvent(widget, "message", {
+    nativeEvent: { data: postMessage.mock.lastCall![0] },
+  });
+  expect(view.getByText(messages.so.localGame.tabletop.cancel)).toBeTruthy();
+  config.callback("mock-token");
+  await fireEvent(widget, "message", {
+    nativeEvent: { data: postMessage.mock.lastCall![0] },
+  });
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
+  expect(wire).toHaveBeenCalledWith(
+    "http://localhost:8787/rooms",
+    expect.objectContaining({
+      body: JSON.stringify({ turnstileToken: "mock-token" }),
+    }),
+  );
+});
+
+test("a valid invite joins by code without running Turnstile; a bad widget message never creates a room", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("key");
+  const onJoin = jest.fn();
+  const view = await render(<Lobby code="ABCDEFGH" onJoin={onJoin} />);
+  await fireEvent.changeText(
+    await view.findByLabelText(copy.nameLabel),
+    "Marti",
+  );
+  await fireEvent.press(view.getByText(copy.joinRoom));
+  expect(onJoin.mock.calls[0][0].roomCode).toBe("ABCDEFGH");
+  expect(view.queryByTestId("turnstile")).toBeNull();
+  await fireEvent.press(view.getByText(copy.createRoom));
+  await fireEvent(
+    view.getByTestId("turnstile", { includeHiddenElements: true }),
+    "message",
+    { nativeEvent: { data: "bad" } },
+  );
+  expect(view.getByText(copy.errors.turnstileFailed)).toBeTruthy();
+  expect(wire).not.toHaveBeenCalled();
+});
+
+test("the local bypass proceeds straight to the existing create request", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await fireEvent.changeText(
+    await view.findByLabelText(copy.nameLabel),
+    "Marti",
+  );
+  await fireEvent.press(view.getByText(copy.createRoom));
+  expect(view.queryByTestId("turnstile")).toBeNull();
+  expect(wire).toHaveBeenCalledWith(
+    "http://localhost:8787/rooms",
+    expect.objectContaining({ body: "{}" }),
+  );
+});
+
+test("copy uses the code alone; sharing uses the room URL", async () => {
+  const share = jest
+    .spyOn(Share, "share")
+    .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+  try {
+    const view = await render(<InviteActions code={roomCode} />);
+    await fireEvent.press(view.getByText(messages.so.onlineGame.copyLink));
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(roomCode);
+    await fireEvent.press(
+      view.getByText(siteContent.so.progression.share.invite),
+    );
+    expect(share).toHaveBeenCalledWith({
+      message: "http://localhost:5173/online?room=ABCDEFGH",
+    });
+  } finally {
+    share.mockRestore();
+  }
+});
+
+test("a linked complete account enters the assigned room without creating another room", async () => {
+  setAuthTokenSource({
+    getToken: async () => "session",
+    clear: async () => {},
+  });
+  const read = jest.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      status: "complete",
+      account: {
+        username: "ciyaar_a",
+        avatar: {
+          mode: "initial",
+          imageUrl: null,
+          color: "#654321",
+          initial: "C",
+        },
+      },
+    }),
+  }));
+  globalThis.fetch = read as unknown as typeof fetch;
+  const onJoin = jest.fn();
+  await render(<Lobby code={roomCode} onJoin={onJoin} />);
+  await waitFor(() =>
+    expect(onJoin).toHaveBeenCalledWith({
+      roomCode,
+      guestId: "device-id",
+      seat: { kind: "account" },
+    }),
+  );
+  expect(read).toHaveBeenCalledTimes(1);
+});

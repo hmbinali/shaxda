@@ -29,5 +29,9 @@ export {
 } from "./match";
 export type { MatchPayload } from "./match";
 
-export { matchRatingViewSchema, playerRatingViewSchema } from "./rating";
+export {
+  matchRatingViewSchema,
+  playerRatingViewSchema,
+  playerRatingReadSchema,
+} from "./rating";
 export type { MatchRatingView, PlayerRatingView } from "./rating";

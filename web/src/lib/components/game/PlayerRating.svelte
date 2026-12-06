@@ -1,7 +1,7 @@
 <script lang="ts">
   import { siteContent } from "@shaxda/i18n";
   import {
-    playerRatingViewSchema,
+    playerRatingReadSchema,
     type PlayerRatingView,
   } from "@shaxda/shared";
 
@@ -20,7 +20,7 @@
     })
       .then(async (result) => {
         if (!result.ok) return;
-        const parsed = playerRatingViewSchema.safeParse(await result.json());
+        const parsed = playerRatingReadSchema.safeParse(await result.json());
         if (!abort.signal.aborted && parsed.success)
           response = { username: name, rating: parsed.data };
       })

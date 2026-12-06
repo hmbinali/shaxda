@@ -47,3 +47,13 @@ export const playerRatingViewSchema = z.discriminatedUnion("rated", [
 ]);
 
 export type PlayerRatingView = z.infer<typeof playerRatingViewSchema>;
+
+// Cached clients can keep reading the rating when the server adds fields.
+export const playerRatingReadSchema = z.discriminatedUnion("rated", [
+  z.object({ rated: z.literal(false) }),
+  z.object({
+    rated: z.literal(true),
+    rating: z.number().int(),
+    provisional: z.boolean(),
+  }),
+]);

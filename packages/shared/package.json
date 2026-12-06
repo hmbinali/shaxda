@@ -20,6 +20,14 @@
       "types": "./src/progression.ts",
       "default": "./src/progression.ts"
     },
+    "./progression-view": {
+      "types": "./src/progression-view.ts",
+      "default": "./src/progression-view.ts"
+    },
+    "./progression-fixtures": {
+      "types": "./src/progression-fixtures.ts",
+      "default": "./src/progression-fixtures.ts"
+    },
     "./identity": {
       "types": "./src/identity/ticket.ts",
       "default": "./src/identity/ticket.ts"

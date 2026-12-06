@@ -7,9 +7,14 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./arena": {
+      "types": "./src/arena.ts",
+      "default": "./src/arena.ts"
     }
   },
   "scripts": {
+    "arena": "node --import tsx scripts/arena.mjs",
     "build": "tsc --noEmit",
     "format": "prettier --write .",
     "lint": "eslint .",

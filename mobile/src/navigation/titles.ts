@@ -1,3 +1,4 @@
+import { matchReplay } from "@shaxda/i18n/records";
 import { siteContent } from "@shaxda/i18n";
 
 const { tabs } = siteContent.so.progression;
@@ -17,7 +18,7 @@ export const routeTitles = {
   quickmatch: "Ciyaar degdeg ah", // TODO(translation-review)
   history: "Taariikhda ciyaaraha", // TODO(translation-review)
   "match/[id]/index": "Faahfaahinta ciyaarta", // TODO(translation-review)
-  "match/[id]/replay": "Dib u eeg", // TODO(translation-review)
+  "match/[id]/replay": matchReplay.title,
   "u/[username]": "Astaanta ciyaartoyga", // TODO(translation-review)
   login: "Gal", // TODO(translation-review)
   register: "Dooro magac", // TODO(translation-review)

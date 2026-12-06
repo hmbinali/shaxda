@@ -28,6 +28,9 @@ const config = {
         ...(wranglerEnvFiles?.length ? { envFiles: wranglerEnvFiles } : {}),
       },
     }),
+    // Sign in with Apple returns by a cross-origin form POST to
+    // /api/auth/callback/apple. Better Auth checks that request itself.
+    csrf: { trustedOrigins: ["https://appleid.apple.com"] },
     alias: {
       $components: "src/lib/components",
       $utils: "src/lib/utils",

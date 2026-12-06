@@ -38,17 +38,27 @@ live, so there is a baseline to compare against.
 The URLs are permanent once published. Each Somali page links to its English
 pair and the other way round.
 
-## Wave 2 (after wave 1 is live): Somali articles
+## Wave 2: Somali articles
 
-Candidates, one page each, for the founder to choose from. Each must add
-something `/learn` doesn't already say:
+Drafting started 2026-12-06, so the drafts are ready to check once wave 1 is
+live. They go live one or two at a time after wave 1, each after the
+founder's review. Each must add something `/learn` doesn't already say.
 
-- Talooyin: how to plan your placement and avoid giving away a jare.
-- Taariikhda shaxda: the history, from the sources only.
-- Sida carruurta shaxda loo baro: teaching Shax to children.
-- Habeen shax: how to run a Shax night at a mosque, school or community
-  centre.
-- Shaxda iyo ciyaaraha la midka ah: Shax and the Morris family, in Somali.
+| Article                     | Page                 | Writer | Draft                             |
+| --------------------------- | -------------------- | ------ | --------------------------------- |
+| Taariikhda shaxda (history) | `/taariikhda-shaxda` | Astra  | `content/taariikhda-shaxda.so.md` |
+| Habeen shax (a Shax night)  | `/habeen-shax`       | Astra  | `content/habeen-shax.so.md`       |
+| Talooyin (strategy tips)    | `/talooyin-shax`     | Sol    | `content/talooyin-shax.so.md`     |
+| Teaching Shax to children   | `/shaxda-carruurta`  | Sol    | `content/shaxda-carruurta.so.md`  |
+
+Still a candidate: **Shaxda iyo ciyaaraha la midka ah**, Shax and the Morris
+family, in Somali.
+
+The same night, Sol drafts the press kit (W5, `content/press-kit.en.md` for
+`/press` and `content/press-kit.so.md` for `/saxaafad`) and the outreach
+messages (W7, `outreach.md`), and Astra drafts the video scripts (W6,
+`content/video-scripts.md`). The store listings (W1) and the landing copy
+(W2) belong to mobile lane L8.
 
 ## Draft format
 
@@ -102,20 +112,30 @@ its body with `<!-- Q4 native review: pending -->`; the founder changes it to
 
 4. **Approve (founder).** Read the Somali, fix any wording, flip the marker
    to `done`, and say "approved".
-5. **Wire (Claude or Codex).** Turn the approved drafts into pages:
-   - the content goes into `packages/i18n` like `/learn`;
+5. **Wire (Claude or Codex).** Pages are built on the release line, in the
+   worktree `/Users/mac/Developer/shaxda-articles-release` (branch
+   `release/articles`, cut from `release/sitemap`):
+   - the drafts are copied unchanged into `packages/i18n/src/articles/`, and
+     a small parser there turns them into typed blocks; it rejects anything
+     outside the Markdown subset above;
    - each page is prerendered, with its own `<html lang>`, `hreflang` links
      to its pair, a visible "Last updated" date and an `Article` or
      `FAQPage` JSON-LD block;
    - the paths go into `sitemapPaths` in `web/src/lib/site/crawl.ts`;
    - `/learn` and the home page link to the new pages.
-6. **Release.** Production runs the V1.1 release line, not `main`. Claude
-   cherry-picks the article commits onto `release/sitemap` in
-   `/Users/mac/Developer/shaxda-sitemap-release`, and the founder deploys:
+
+   A later fix to a draft is copied again, and the parser's tests run again.
+
+6. **Release.** Production runs the V1.1 release line, not `main`. After the
+   founder approves, Claude merges `release/articles` into `release/sitemap`
+   in `/Users/mac/Developer/shaxda-sitemap-release`, and the founder deploys
+   from there:
 
    ```bash
    cd /Users/mac/Developer/shaxda-sitemap-release/web && pnpm run deploy
    ```
+
+   The same parser and pages reach `main` later, through the integrator.
 
 7. **Index (founder).**
    - Google Search Console → URL inspection → paste each new URL → **Request

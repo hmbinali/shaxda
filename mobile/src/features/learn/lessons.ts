@@ -1,5 +1,6 @@
 import { learnContentSo, messages } from "@shaxda/i18n";
 import type { GameAction, GameState } from "@shaxda/game-engine";
+import type { BoardProps } from "@/board";
 import {
   blockedPlayerFixture,
   emptyBoardFixture,
@@ -24,6 +25,10 @@ interface Lesson {
   explanation: string;
   initial: GameState;
   actions: readonly Exclude<GameAction, { type: "resign" }>[];
+  jareAnnotation?: {
+    step: number;
+    context: NonNullable<BoardProps["jareContext"]>;
+  };
 }
 
 export const lessons = [
@@ -75,12 +80,19 @@ export const lessons = [
     explanation: jare.subsections[1].paragraphs[0],
     initial: repeated.initialState,
     actions: repeated.actions,
+    // The first closure is an ordinary jare. The final move reforms it.
+    jareAnnotation: {
+      step: repeated.actions.length,
+      context: "repeatedJare",
+    },
   },
   {
     id: "irmaan",
     title: irmaan.navLabel,
     explanation: irmaan.paragraphs[0],
     initial: learningFixtures.repeatedJareOpened,
+    // The protected line closes again on the second action.
+    jareAnnotation: { step: 2, context: "irmaan" },
     actions: [
       repeated.actions[4],
       repeated.actions[5],
@@ -100,7 +112,7 @@ export const lessons = [
 ] as const satisfies readonly Lesson[];
 
 export type LessonId = (typeof lessons)[number]["id"];
-export type GuidedLesson = (typeof lessons)[number];
+export type GuidedLesson = Lesson & { id: LessonId };
 
 export const actionInstructions = {
   place: instructions.place,

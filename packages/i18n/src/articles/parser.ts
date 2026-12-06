@@ -22,8 +22,8 @@ export type ArticleBlock =
 type FrontMatter = {
   slug: string;
   lang: ArticleLanguage;
-  path: string;
-  pair: string;
+  path: `/${string}`;
+  pair: `/${string}` | "";
   title: string;
   description: string;
   updated: string;
@@ -90,12 +90,14 @@ function frontMatter(header: string): FrontMatter {
   ) {
     throw new Error(`Invalid updated date: ${updated}`);
   }
-  const path = /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
+  function pathField(name: "path" | "pair"): `/${string}` {
+    return field(name, /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/) as `/${string}`;
+  }
   return {
     slug: field("slug", /^[a-z0-9-]+$/),
     lang,
-    path: field("path", path),
-    pair: field("pair", path),
+    path: pathField("path"),
+    pair: fields.get("pair") === "" ? "" : pathField("pair"),
     title: field("title", undefined, 60),
     description: field("description", undefined, 155),
     updated,

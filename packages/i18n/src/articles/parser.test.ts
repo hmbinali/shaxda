@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseArticle } from "./parser";
 
@@ -17,6 +18,24 @@ const date = "Last updated: 6 December 2026";
 const sample = (body: string) => header + "# Guide\n\n" + body + "\n\n" + date;
 
 describe("article Markdown", () => {
+  const directory = new URL(".", import.meta.url);
+  for (const file of readdirSync(directory).filter((name) =>
+    name.endsWith(".md"),
+  )) {
+    it(`parses ${file}`, () => {
+      const article = parseArticle(
+        readFileSync(new URL(file, directory), "utf8"),
+      );
+      expect(`${article.slug}.${article.lang}.md`).toBe(file);
+    });
+  }
+
+  it("accepts an explicitly empty translation path", () => {
+    expect(parseArticle(sample("Text").replace("/tusaale", '""')).pair).toBe(
+      "",
+    );
+  });
+
   it("preserves text and inline semantics across all supported blocks", () => {
     const article = parseArticle(
       sample(`<!-- review
@@ -139,6 +158,12 @@ Another<!-- hidden --> line.
       /duplicate/,
     ],
     [sample("Text").replace("lang: en", "lang: fr"), /language/],
+    [
+      sample("Text").replace("pair: /tusaale\n", ""),
+      /Missing front matter: pair/,
+    ],
+    [sample("Text").replace("/tusaale", "tusaale"), /Invalid pair/],
+    [sample("Text").replace("/sample", '""'), /Missing front matter: path/],
     [
       sample("Text").replace("A short guide", "x".repeat(61)),
       /title exceeds 60/,

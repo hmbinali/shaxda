@@ -6,7 +6,7 @@ import {
 import { appMetadata } from "@shaxda/shared";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Board, useBoardSelection } from "../src/board";
+import { Board, useBoardSelection } from "@/board";
 import { colors } from "../src/theme/colors";
 
 // M0 smoke screen: a tap-only local game on one device. Lanes replace it.

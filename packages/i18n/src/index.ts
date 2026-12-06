@@ -1,4 +1,5 @@
 import { learnContentSo } from "./content/learn.so";
+import { progressionSo } from "./content/progression.so";
 import { ratedPlaySo } from "./content/rated-play.so";
 import { legalContentSo } from "./content/legal.so";
 
@@ -674,6 +675,7 @@ export const siteContent = {
       unrated: "Weli darajo ma laha",
       corrected: "Darajada waa la saxay",
     },
+    progression: progressionSo,
     // TODO(translation-review): Review the account deletion flow and disclosures.
     accountDelete: {
       title: "Tirtir akoonkaaga",

@@ -133,12 +133,12 @@ its body with `<!-- Q4 native review: pending -->`; the founder changes it to
 
    Branches on the release line (2026-12-07):
 
-   | Branch                   | Worktree                  | Holds                                                |
-   | ------------------------ | ------------------------- | ---------------------------------------------------- |
-   | `release/game-head`      | `shaxda-game-head`        | sitemap release + game-page head tags + site JSON-LD |
-   | `release/articles`       | `shaxda-articles-release` | sitemap release + wave 1 pages                       |
-   | `release/head-tags`      | `shaxda-head-tags`        | `release/articles` + the same head tags and JSON-LD  |
-   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + wave 2 and the glossary         |
+   | Branch                   | Worktree                  | Holds                                                          |
+   | ------------------------ | ------------------------- | -------------------------------------------------------------- |
+   | `release/game-head`      | `shaxda-game-head`        | sitemap release + game-page head tags + site JSON-LD           |
+   | `release/articles`       | `shaxda-articles-release` | sitemap release + wave 1 pages                                 |
+   | `release/head-tags`      | `shaxda-head-tags`        | `release/articles` + the same head tags and JSON-LD            |
+   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + wave 2, the glossary and the board how-to |
 
    `release/game-head` needs no review and can ship first. After it ships,
    merge `release/head-tags` for wave 1; its versions of the shared files

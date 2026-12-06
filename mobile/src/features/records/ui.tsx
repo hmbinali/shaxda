@@ -40,7 +40,11 @@ export function ratingChange(delta: number) {
 }
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.page}
+      contentContainerStyle={styles.content}
+    >
       {children}
     </ScrollView>
   );

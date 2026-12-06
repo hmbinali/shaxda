@@ -1,5 +1,5 @@
 import { messages, siteContent } from "@shaxda/i18n";
-import { Link } from "expo-router";
+import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import TutorialOffer from "@/features/learn/TutorialOffer";
 import { theme } from "@/theme";
@@ -39,42 +39,42 @@ export default function HomeScreen() {
       <Text accessibilityRole="header" style={styles.heading}>
         {so.progression.tabs.play}
       </Text>
-      <Link href="/quickmatch" asChild>
-        <Pressable
-          testID="home-quickmatch"
-          accessibilityRole="link"
-          style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
+      {/* Link asChild drops a function style, so these rows push directly. */}
+      <Pressable
+        testID="home-quickmatch"
+        accessibilityRole="link"
+        onPress={() => router.push("/quickmatch")}
+        style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
+      >
+        <Text style={styles.badge}>{messages.so.ratedPlay.mode.rated}</Text>
+        <Text style={styles.heroTitle}>{so.pages.history.row.quick}</Text>
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={styles.board}
         >
-          <Text style={styles.badge}>{messages.so.ratedPlay.mode.rated}</Text>
-          <Text style={styles.heroTitle}>{so.pages.history.row.quick}</Text>
-          <View
-            accessible={false}
-            importantForAccessibility="no-hide-descendants"
-            style={styles.board}
-          >
-            <View style={styles.innerBoard} />
-            <View style={styles.stone} />
-          </View>
-        </Pressable>
-      </Link>
+          <View style={styles.innerBoard} />
+          <View style={styles.stone} />
+        </View>
+      </Pressable>
       {modes.map((mode) => (
-        <Link key={mode.path} href={mode.path} asChild>
-          <Pressable
-            testID={"home-" + mode.id}
-            accessibilityRole="link"
-            accessibilityLabel={mode.title}
-            accessibilityHint={mode.detail}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          >
-            <View style={styles.words}>
-              <Text style={styles.title}>{mode.title}</Text>
-              <Text style={styles.detail}>{mode.detail}</Text>
-            </View>
-            <Text accessible={false} style={styles.arrow}>
-              ›
-            </Text>
-          </Pressable>
-        </Link>
+        <Pressable
+          key={mode.path}
+          onPress={() => router.push(mode.path satisfies Href)}
+          testID={"home-" + mode.id}
+          accessibilityRole="link"
+          accessibilityLabel={mode.title}
+          accessibilityHint={mode.detail}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        >
+          <View style={styles.words}>
+            <Text style={styles.title}>{mode.title}</Text>
+            <Text style={styles.detail}>{mode.detail}</Text>
+          </View>
+          <Text accessible={false} style={styles.arrow}>
+            ›
+          </Text>
+        </Pressable>
       ))}
       <TutorialOffer />
     </ScrollView>

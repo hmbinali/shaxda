@@ -113,7 +113,11 @@ export default function MatchBoard({
   }
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.page}
+      contentContainerStyle={styles.content}
+    >
       <View style={{ width: size }}>
         {rail(top, rotateTop)}
         <BoardWithTrays

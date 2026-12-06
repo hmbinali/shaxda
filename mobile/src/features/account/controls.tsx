@@ -56,6 +56,7 @@ export function useAction() {
 export function Page({ children }: { children: ReactNode }) {
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       style={styles.page}
       contentContainerStyle={styles.content}

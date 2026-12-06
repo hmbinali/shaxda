@@ -1,6 +1,7 @@
 import {
   endpoints,
   errorEnvelopeReadSchema,
+  playerParamsSchema,
   type ApiEndpoint,
 } from "@shaxda/shared/api";
 import type { z } from "zod";
@@ -14,6 +15,36 @@ export class ApiError extends Error {
   ) {
     super(code);
   }
+}
+
+const playersPath = "/api/v1/players/";
+
+function isProfilePath(path: string) {
+  return (
+    path.startsWith(playersPath) &&
+    playerParamsSchema.shape.username.safeParse(path.slice(playersPath.length))
+      .success
+  );
+}
+
+function canonicalProfileUrl(original: URL, location: string | null) {
+  if (location?.trim()) {
+    try {
+      const target = new URL(location, original);
+      if (
+        target.origin === original.origin &&
+        !target.username &&
+        !target.password &&
+        isProfilePath(target.pathname)
+      ) {
+        // The alias changes only the username. Keep the requested chart window.
+        return original.origin + target.pathname + original.search;
+      }
+    } catch {
+      // An unparseable Location is also an unusable alias.
+    }
+  }
+  throw new ApiError("service-unavailable", 503);
 }
 
 // Only the identity and frozen v1 clients can select a web Worker path.
@@ -35,17 +66,28 @@ export async function webRequest(
   const source = getAuthTokenSource();
   const token = await source.getToken();
   if (requireSession && !token) throw new ApiError("signed-out", 401);
-  const response = await fetch(url.toString(), {
+  const profile = method === "GET" && isProfilePath(url.pathname);
+  const options: RequestInit = {
     method,
     credentials: "omit",
-    redirect: "error",
+    redirect: profile ? "manual" : "error",
     headers: {
       Accept: "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  };
+  let response = await fetch(url.toString(), options);
+  if (profile && response.status === 302) {
+    const canonical = canonicalProfileUrl(
+      url,
+      response.headers.get("Location"),
+    );
+    response = await fetch(canonical, options);
+  }
+  if (profile && response.status >= 300 && response.status < 400)
+    throw new ApiError("service-unavailable", 503);
   if (response.status === 401 && token && (await source.getToken()) === token)
     await source.clear();
   return response;

@@ -213,7 +213,11 @@ export default function SearchScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.panel}>
         {search.state === "error" && entry?.kind === "eligible" && (
           <Text

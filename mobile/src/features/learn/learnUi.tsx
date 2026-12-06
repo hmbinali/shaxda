@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { colors } from "@/theme/colors";
+import { colors, palette } from "@/theme/colors";
 import { typography } from "@/theme/typography";
 
 export function LessonButton({
@@ -39,7 +39,8 @@ export const styles = StyleSheet.create({
   body: { ...typography.body, color: colors.text },
   label: { ...typography.label, color: colors.text },
   button: {
-    backgroundColor: colors.surface,
+    // Cream stays visible on both the white card and the paper page.
+    backgroundColor: palette.cream,
     minHeight: 48,
     borderRadius: 16,
     justifyContent: "center",

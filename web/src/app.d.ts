@@ -17,6 +17,7 @@ declare global {
 
   namespace App {
     interface Locals {
+      sessionIndependentLeaderboard?: boolean;
       pendingDeletion?: { dueAt: number };
       session: {
         id: string;

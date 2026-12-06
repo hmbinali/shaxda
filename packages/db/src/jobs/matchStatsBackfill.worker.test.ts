@@ -1,3 +1,4 @@
+import * as module from "@shaxda/shared/stats";
 import { applyD1Migrations, env, type D1Migration } from "cloudflare:test";
 import { sampleMatchPayloads } from "@shaxda/shared/match-fixtures";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -35,11 +36,6 @@ const stats = {
     longestNoCaptureRun: 0,
   },
 } as const;
-const module = {
-  deriveMatchStats: () => ({ ok: true, stats }) as const,
-  serializeMatchStats: JSON.stringify,
-};
-
 beforeAll(async () => applyD1Migrations(DB, TEST_MIGRATIONS));
 beforeEach(async () => {
   await DB.batch([
@@ -82,7 +78,9 @@ it("defaults to dry-run, fills none and error once, reports invalid rows and pre
     .bind(invalid)
     .run();
   const report = vi.fn();
-  const dry = await runStatsBackfill(DB, module, { report });
+  const onWindow = vi.fn();
+  const dry = await runStatsBackfill(DB, module, { report, onWindow });
+  expect(onWindow).toHaveBeenCalledWith(dry);
   expect(dry).toEqual({
     filled: 2,
     skipped: 0,
@@ -153,9 +151,11 @@ it("rolls back a window on lease expiry and skips a concurrent successful fill",
   let now = 0;
   const slow = {
     ...module,
-    deriveMatchStats: () => {
+    deriveMatchStats: (
+      input: Parameters<typeof module.deriveMatchStats>[0],
+    ) => {
       now += 6 * 60_000;
-      return module.deriveMatchStats();
+      return module.deriveMatchStats(input);
     },
   };
   await runNightlyStatsBackfill(DB, slow, () => now);

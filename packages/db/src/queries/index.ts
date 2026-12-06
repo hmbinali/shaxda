@@ -16,3 +16,10 @@ export {
   runNightlyStatsBackfill,
   STATS_BACKFILL_JOB,
 } from "../jobs/matchStatsBackfill";
+export {
+  readLeaderboardPage,
+  readLeaderboardStanding,
+  readPublicRankForUser,
+} from "./leaderboard";
+export { readProfileRecord } from "./profile";
+export { readRatingHistory, readHeadToHead } from "./profile-history";

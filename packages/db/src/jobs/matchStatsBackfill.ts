@@ -187,6 +187,13 @@ export async function runStatsBackfill<T extends Stats>(
     apply?: boolean;
     fromSeq?: number;
     report?: Report;
+    onWindow?: (counts: {
+      filled: number;
+      skipped: number;
+      failed: number;
+      lastSeq: number;
+      throughSeq: number;
+    }) => void;
   } = {},
 ) {
   const start = options.fromSeq ?? 0;
@@ -219,6 +226,7 @@ export async function runStatsBackfill<T extends Stats>(
       counts.filled += writes.length;
     }
     counts.lastSeq = end;
+    options.onWindow?.({ ...counts });
   }
   return counts;
 }

@@ -6,6 +6,11 @@ import type { z } from "zod";
 const headers = { "cache-control": "private, no-store" };
 
 class ApiFailure extends Error {}
+export class ProfileAlias extends Error {
+  constructor(readonly location: string) {
+    super("profile-alias");
+  }
+}
 
 export function reject(code: string): never {
   throw new ApiFailure(code);
@@ -131,7 +136,6 @@ export function route<E extends ApiEndpoint>(
       // The hook marks these URLs only when it bypasses session resolution entirely.
       const sharePage =
         (endpoint.id === "mostActive" || endpoint.id === "leaderboard") &&
-        "sessionIndependentLeaderboard" in event.locals &&
         event.locals.sessionIndependentLeaderboard === true;
       return Response.json(endpoint.response.parse(result), {
         headers: sharePage
@@ -139,6 +143,11 @@ export function route<E extends ApiEndpoint>(
           : headers,
       });
     } catch (error) {
+      if (endpoint.id === "profile" && error instanceof ProfileAlias)
+        return new Response(null, {
+          status: 302,
+          headers: { ...headers, location: error.location },
+        });
       return failure(
         endpoint,
         error instanceof ApiFailure ? error.message : "service-unavailable",

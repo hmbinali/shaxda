@@ -19,6 +19,10 @@
     "./quick-match": {
       "types": "./src/quick-match.ts",
       "default": "./src/quick-match.ts"
+    },
+    "./articles": {
+      "types": "./src/articles/index.ts",
+      "default": "./src/articles/index.ts"
     }
   },
   "scripts": {

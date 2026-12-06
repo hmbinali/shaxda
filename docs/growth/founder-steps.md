@@ -224,8 +224,11 @@ yet.
    (**URL Submission**), submit the four new addresses.
 
 The five wave 2 Somali articles follow the same path, one or two at a time.
-They are built on the branch `release/articles-wave2`, and any one can be
-held back. The Somali glossary (`erayada-shaxda.so.md`, wave 3) joins the same review, and its page is built on that branch too.
+They are built on the branch `release/articles-wave2`, and any one can be held
+back. Wave 3 is built on the same branch and joins the same review: the Somali
+glossary (`erayada-shaxda.so.md`) and the board how-to
+(`sida-loo-sameeyo-looxa-shaxda.so.md`), which links to the glossary and goes
+live with it or after it.
 
 ## 10. Wikidata and Wikipedia (15 minutes, then an hour or two of your own writing)
 

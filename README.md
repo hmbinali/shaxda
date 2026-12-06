@@ -100,6 +100,7 @@ web/                # SvelteKit site and game UI
 worker/             # Cloudflare Worker
 packages/
   game-engine/      # Pure TypeScript rules package
+  ai/               # On-device AI opponent built on the rules package
   shared/           # Zod schemas, WebSocket protocol, and fixtures
   db/               # D1/Drizzle package
   i18n/             # Somali messages/content scaffold

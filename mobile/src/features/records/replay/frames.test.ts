@@ -7,7 +7,8 @@ import {
 import { parseStoredReplay } from "@shaxda/shared";
 import { sampleMatchPayloads } from "@shaxda/shared/match-fixtures";
 import { responseFixtures, matchDetailReadSchema } from "@shaxda/shared/api";
-import { buildReplayFrames, getReplayAdapter } from "./frames";
+import { buildReplayFrames } from "./frames";
+import { getReplayAdapter } from "./adapters";
 test("only the pinned rules and encoding select the engine adapter", () => {
   expect(RULES_VERSION).toBe(1);
   expect(getReplayAdapter(1, 1)).not.toBeNull();

@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { leaderboard as copy } from "@shaxda/i18n/records";
 import { useCallback, useState } from "react";
 import {
   active,
@@ -10,7 +11,7 @@ import {
 import { useRecords, useResource } from "./resource";
 import {
   Button,
-  dayWindowLabel,
+  formatMatchDateTime,
   Card,
   Heading,
   IdentityRow,
@@ -23,27 +24,12 @@ import {
   so,
 } from "./ui";
 
-type BoardCopy = {
-  next: string;
-  empty: { title: string };
-  me: {
-    unranked: string;
-    reasons: Record<
-      "inactive" | "excluded" | "tooFewGames" | "provisional",
-      string
-    >;
-  };
-  active: { title: string };
-  form: { label: string };
-};
-const copy = (so.pages as typeof so.pages & { leaderboard?: BoardCopy })
-  .leaderboard;
 type Row = Ranking["rows"][number];
 export function Form({ form }: { form: Row["form"] }) {
   if (!form.length) return null;
   return (
     <Metric
-      label={copy?.form.label ?? h.filters.rated + " · " + h.summary.form}
+      label={copy.form.label}
       value={form.map((r) => h.row.outcome[r]).join(" · ")}
     />
   );
@@ -79,10 +65,10 @@ function RankedPlayer({ row }: { row: Row }) {
   return (
     <Card>
       <IdentityRow profile={row} />
-      <Metric label={so.progression.board.allTimeRank} value={"#" + row.rank} />
+      <Metric label={copy.columns.rank} value={"#" + row.rank} />
       <Metric label={so.rating.label} value={row.rating} />
       {row.title && <Words>{so.progression.title[row.title]}</Words>}
-      <Metric label={h.summary.games} value={row.ratedGames} />
+      <Metric label={copy.columns.games} value={row.ratedGames} />
       <RecordCounts record={row} />
     </Card>
   );
@@ -90,50 +76,56 @@ function RankedPlayer({ row }: { row: Row }) {
 function PersonalStanding({ data }: { data: Standing }) {
   if (data.status === "signedOut")
     return (
-      <Nav
-        href={data.account ? "/account/delete" : "/login"}
-        label={data.account ? so.topBar.pendingDeletion : so.pages.login.title}
-      />
+      <Card>
+        <Words>{copy.me.signedOut}</Words>
+        <Nav
+          href={data.account ? "/account/delete" : "/login"}
+          label={
+            data.account ? so.topBar.pendingDeletion : so.pages.login.title
+          }
+        />
+      </Card>
     );
   if (data.status === "incomplete")
-    return <Nav href="/register" label={so.nav.completeRegistration} />;
+    return <Nav href="/register" label={copy.me.incomplete} />;
   const me = data.standing;
+  const updated = copy.updatedAt.replace(
+    "{time}",
+    formatMatchDateTime(data.asOf),
+  );
   if (me.kind === "ranked")
     return (
       <>
-        {data.maintenance && <Words>{so.rating.updating}</Words>}
+        <Words>{copy.me.rank.replace("{rank}", String(me.rank))}</Words>
+        <Words>{updated}</Words>
+        {data.maintenance && <Words>{copy.maintenance}</Words>}
+        <Heading>{copy.me.around}</Heading>
         {[...me.above, me.row, ...me.below].map((row) => (
           <RankedPlayer key={row.rank} row={row} />
         ))}
       </>
     );
-  const reasons = {
-    tooFewGames: h.filters.rated + " · " + me.ratedGames + " / 10",
-    provisional: so.rating.provisional,
-    inactive: h.filters.rated + " · " + dayWindowLabel(90) + " · 0",
-    excluded: so.progression.board.allTimeRank + " · —",
-  };
   return (
     <Card>
-      {data.maintenance && <Words>{so.rating.updating}</Words>}
-      <Words>
-        {copy?.me.unranked ?? so.progression.board.allTimeRank + " · —"}
-      </Words>
+      <Words>{updated}</Words>
+      {data.maintenance && <Words>{copy.maintenance}</Words>}
+      <Words>{copy.me.unranked}</Words>
       <Metric
         label={so.rating.label}
         value={
           me.rating === null
-            ? so.rating.unrated
-            : me.rating + (me.provisional ? "?" : "")
+            ? copy.me.notRated
+            : me.rating +
+              (me.provisional ? "? · " + copy.me.provisionalLabel : "")
         }
       />
-      <Metric label={h.filters.rated} value={me.ratedGames} />
+      <Metric label={copy.columns.games} value={me.ratedGames} />
       {me.reasons.map((key) => (
         <Words key={key}>
-          {copy?.me.reasons[key]?.replace(
+          {copy.me.reasons[key].replace(
             "{remaining}",
             String(Math.max(0, 10 - me.ratedGames)),
-          ) ?? reasons[key]}
+          )}
         </Words>
       ))}
     </Card>
@@ -149,23 +141,29 @@ export default function LeaderboardScreen() {
   const week = useResource(useCallback(() => read(active), [read]));
   return (
     <Page>
-      <Heading>{so.progression.tabs.rank}</Heading>
+      <Heading>{copy.title}</Heading>
+      <Words>{copy.intro}</Words>
       <ReadView resource={list.value} retry={list.retry}>
         {(page) => (
           <>
-            {page.maintenance && <Words>{so.rating.updating}</Words>}
-            {!page.rows.length && (
-              <Words>
-                {copy?.empty.title ?? so.progression.board.allTimeRank + " · —"}
-              </Words>
+            <Words>
+              {copy.updatedAt.replace("{time}", formatMatchDateTime(page.asOf))}
+            </Words>
+            {page.maintenance && <Words>{copy.maintenance}</Words>}
+            {!page.rows.length && !cursor && (
+              <Card>
+                <Heading>{copy.empty.title}</Heading>
+                <Words>{copy.empty.body}</Words>
+              </Card>
             )}
+            {cursor && !page.nextCursor && <Words>{copy.endOfList}</Words>}
             {page.rows.map((row) => (
               <RankedPlayer key={row.rank} row={row} />
             ))}
             {page.nextCursor && (
               <Button
                 testID="next-ranked-page"
-                label={copy?.next ?? so.adminStats.players + " →"}
+                label={copy.next}
                 onPress={() => setCursor(page.nextCursor ?? undefined)}
               />
             )}
@@ -173,25 +171,30 @@ export default function LeaderboardScreen() {
         )}
       </ReadView>
       {cursor && (
-        <Button label={h.first} onPress={() => setCursor(undefined)} />
+        <Button label={copy.backToTop} onPress={() => setCursor(undefined)} />
       )}
-      <Heading>{so.progression.board.yourPlace}</Heading>
-      <ReadView resource={me.value} retry={me.retry}>
+      <Heading>{copy.me.title}</Heading>
+      <ReadView
+        resource={me.value}
+        retry={me.retry}
+        loadingLabel={copy.me.loading}
+        errorLabel={copy.me.error}
+      >
         {(data) => <PersonalStanding data={data} />}
       </ReadView>
-      <Heading>
-        {copy?.active.title ??
-          so.adminStats.accounts + " · " + so.adminStats.days["7d"]}
-      </Heading>
+      <Heading>{copy.active.title}</Heading>
+      <Words>{copy.active.note}</Words>
       <ReadView resource={week.value} retry={week.retry}>
         {(data) => (
           <>
-            {data.maintenance && <Words>{so.rating.updating}</Words>}
+            {data.maintenance && <Words>{copy.maintenance}</Words>}
             {!data.rows.length && <Words>{so.adminStats.unrecorded}</Words>}
             {data.rows.map((row) => (
               <Card key={row.username}>
                 <IdentityRow profile={row} />
-                <Metric label={h.filters.rated} value={row.games} />
+                <Words>
+                  {copy.active.games.replace("{n}", String(row.games))}
+                </Words>
               </Card>
             ))}
           </>

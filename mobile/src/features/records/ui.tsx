@@ -15,6 +15,7 @@ import {
 import { theme } from "@/theme";
 import type { History, Match } from "./client";
 import type { Resource } from "./resource";
+import { profile } from "@shaxda/i18n/records";
 import { ratedLabel } from "@shaxda/i18n/rated-label";
 
 export {
@@ -22,34 +23,15 @@ export {
   formatDuration,
   formatMatchDate,
   formatMatchDateTime,
-} from "../../../../web/src/lib/history/format";
+} from "./format";
 export const so = siteContent.so;
 export const historyCopy = so.pages.history;
 export const matchCopy = so.pages.match;
 export const gameCopy = messages.so.localGame;
-export function dayWindowLabel(days: 7 | 30 | 90) {
-  const labels = so.adminStats.days;
-  return days === 7 ? labels["7d"] : labels["30d"].replace("30", String(days));
-}
 export const seats = ["A", "B"] as const;
-export function comebackLabel(winner: string, opponent: string) {
-  return (
-    matchCopy.details.captures +
-    " (" +
-    winner +
-    " − " +
-    opponent +
-    " ≤ −2) → " +
-    historyCopy.row.outcome.win
-  );
-}
 export const signed = (n: number) => (n > 0 ? "+" + n : String(n));
 export function ratingChange(delta: number) {
-  const { matches } = so.pages.profile as typeof so.pages.profile & {
-    matches?: { rating?: { up: string; down: string; same: string } };
-  };
-  if (!matches?.rating)
-    return so.rating.change.replace("{delta}", signed(delta));
+  const { matches } = profile;
   if (delta === 0) return matches.rating.same;
   return matches.rating[delta > 0 ? "up" : "down"].replace(
     "{n}",
@@ -132,7 +114,11 @@ export function ReadView<T>({
   resource,
   retry,
   children,
+  loadingLabel = messages.so.onlineGame.form.busy,
+  errorLabel = so.errorPage.unexpected.description,
 }: {
+  loadingLabel?: string;
+  errorLabel?: string;
   resource: Resource<T>;
   retry: () => void;
   children: (value: T) => ReactNode;
@@ -142,7 +128,7 @@ export function ReadView<T>({
     return (
       <View accessibilityState={{ busy: true }} style={styles.row}>
         <ActivityIndicator color={theme.palette.walnut} />
-        <Words>{messages.so.onlineGame.form.busy}</Words>
+        <Words>{loadingLabel}</Words>
       </View>
     );
   switch (resource.code) {
@@ -158,7 +144,7 @@ export function ReadView<T>({
     default:
       return (
         <Card>
-          <Words>{so.errorPage.unexpected.description}</Words>
+          <Words>{errorLabel}</Words>
           <Button
             label={messages.so.onlineGame.identity.retry}
             onPress={retry}
@@ -256,7 +242,9 @@ export function ShareMatch({
 }) {
   const [failed, setFailed] = useState(false);
   const url =
-    "https://shaxda.app/match/" + id + (position ? "?a=" + position : "");
+    "https://shaxda.app/match/" +
+    id +
+    (position === undefined ? "" : "?a=" + position);
   return (
     <>
       <Button

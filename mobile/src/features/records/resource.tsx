@@ -2,11 +2,13 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
 import {
   createRecordsClient,
+  liveRecordsTransport,
   RecordsError,
   type RecordsTransport,
 } from "./client";
@@ -20,16 +22,23 @@ const RecordsContext = createContext(
   createRecordsClient(__DEV__ ? fixtureTransport() : offline),
 );
 
-// Change the provider key when the session changes to discard private screen state.
+type RecordsSource =
+  | { client: RecordsClient; fetchWeb?: never }
+  | { fetchWeb: (path: string) => Promise<Response>; client?: never };
+
+// The integrator injects L4's origin-bound fetch and keys this provider by
+// session identity. An unchanged fetch keeps paging and replay seeks local.
 export function RecordsProvider({
   client,
+  fetchWeb,
   children,
-}: {
-  client: RecordsClient;
-  children: ReactNode;
-}) {
+}: RecordsSource & { children: ReactNode }) {
+  const read = useMemo(
+    () => client ?? createRecordsClient(liveRecordsTransport(fetchWeb)),
+    [client, fetchWeb],
+  );
   return (
-    <RecordsContext.Provider value={client}>{children}</RecordsContext.Provider>
+    <RecordsContext.Provider value={read}>{children}</RecordsContext.Provider>
   );
 }
 export function useRecords() {

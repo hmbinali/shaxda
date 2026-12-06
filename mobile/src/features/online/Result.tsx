@@ -4,7 +4,7 @@ import { messages, siteContent } from "@shaxda/i18n";
 import type { MatchRatingView } from "@shaxda/shared";
 import type { PlayerId } from "@shaxda/game-engine";
 import { requestApi } from "@/net/web";
-import { ratedLabel } from "./ratedLabel";
+import { ratedLabel } from "@shaxda/i18n/rated-label";
 import { Action, styles } from "./controls";
 import type { RoomState } from "./roomState";
 import { roomMode } from "./mode";

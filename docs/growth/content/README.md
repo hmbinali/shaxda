@@ -19,13 +19,16 @@ Claude checked:
 | [talooyin-shax.so.md](talooyin-shax.so.md)                                       | `/talooyin-shax`                    | Somali   | checked, needs Q4 review     |
 | [shaxda-carruurta.so.md](shaxda-carruurta.so.md)                                 | `/shaxda-carruurta`                 | Somali   | checked, needs Q4 review     |
 | [shaxda-iyo-ciyaaraha-la-midka-ah.so.md](shaxda-iyo-ciyaaraha-la-midka-ah.so.md) | `/shaxda-iyo-ciyaaraha-la-midka-ah` | Somali   | checked, needs Q4 review     |
+| [erayada-shaxda.so.md](erayada-shaxda.so.md)                                     | `/erayada-shaxda`                   | Somali   | checked, needs Q4 review     |
 | [press-kit.en.md](press-kit.en.md)                                               | `/press`                            | English  | checked, needs your details  |
 | [press-kit.so.md](press-kit.so.md)                                               | `/saxaafad`                         | Somali   | checked, needs Q4 review     |
 | [video-scripts.md](video-scripts.md)                                             | not a page                          | both     | checked, for filming         |
 | [../outreach.md](../outreach.md)                                                 | not a page                          | both     | checked, for sending         |
 
 Wave 1 is the guide and the FAQ. Wave 2 is the five Somali articles; they go
-live one or two at a time after wave 1.
+live one or two at a time after wave 1. Wave 3 is the Somali glossary
+(`/erayada-shaxda`): one short answer per word, for people who ask "waa maxay
+jare?". It isn't wired into the site yet.
 
 ## What to look at
 
@@ -53,7 +56,9 @@ live one or two at a time after wave 1.
     student groups and community centres.
 11. Morris article: _boodista_ for "flying", when a player with three
     pieces may move to any empty point. Is there a better word?
-12. Is the Somali natural throughout? Rewrite anything that sounds
+12. Glossary: _ka saarista bilowgu_ (Astra's least certain phrase), and
+    _dhaqaaq bannayn ah_ for the move that frees a blocked player.
+13. Is the Somali natural throughout? Rewrite anything that sounds
     translated.
 
 **Cross-review.** Sol reviewed the Somali guide and Astra the Somali FAQ.

@@ -84,6 +84,11 @@ for (const { path, url, title } of [
       twitterDescription: staticTags.description,
       twitterImage: staticTags.ogImage,
     });
+    // The canonical and the preview image must share one origin. The deploy
+    // script's bundle check rejects the placeholder origin in production.
+    const origin = new URL(String(staticTags.canonical)).origin;
+    expect(staticTags.canonical).toBe(`${origin}${path}`);
+    expect(staticTags.ogImage).toBe(`${origin}/og-image.png`);
 
     await expect(page.locator("[data-prerendered-game-meta]")).toHaveCount(0);
     for (const selector of Object.values(selectors)) {

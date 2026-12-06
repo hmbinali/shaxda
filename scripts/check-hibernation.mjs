@@ -58,6 +58,12 @@ for (const filePath of (
   }
 
   const source = await readFile(filePath, "utf8");
+  if (relativePath === "worker/src/matchmaking-queue.ts") {
+    if (!/\bctx\.acceptWebSocket\s*\(/.test(source))
+      violations.push(relativePath + " must accept hibernating WebSockets");
+    if ([...source.matchAll(/\.setAlarm\s*\(/g)].length !== 1)
+      violations.push(relativePath + " must schedule alarms in one place");
+  }
   for (const check of checks) {
     if (!check.appliesTo(filePath)) {
       continue;

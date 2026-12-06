@@ -146,11 +146,15 @@ export type MatchSave = z.infer<typeof matchSaveSchema>;
 
 export const guestIdSchema = z.string().min(8).max(128);
 export const guestDisplayNameSchema = z.string().min(1).max(40);
-export const identityTicketSchema = z
-  .string()
-  .max(1_024)
-  .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
-export const ticketActionSchema = z.enum(["create", "join", "reconnect"]);
+const signedTicket = z.string().regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+export const identityTicketSchema = signedTicket.max(1_024);
+export const queueTicketSchema = signedTicket.max(3_072);
+export const ticketActionSchema = z.enum([
+  "create",
+  "join",
+  "reconnect",
+  "queue",
+]);
 
 const onlineAvatarSchema = z.object({
   mode: avatarModeSchema,
@@ -159,11 +163,13 @@ const onlineAvatarSchema = z.object({
   initial: z.string().length(1),
 });
 
+const quickMatch = z.boolean().optional();
 export const onlineIdentityStatusSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("signedOut") }),
-  z.object({ status: z.literal("incomplete") }),
+  z.object({ status: z.literal("signedOut"), quickMatch }),
+  z.object({ status: z.literal("incomplete"), quickMatch }),
   z.object({
     status: z.literal("complete"),
+    quickMatch,
     account: z.object({
       username: usernameSchema,
       avatar: onlineAvatarSchema,
@@ -171,30 +177,22 @@ export const onlineIdentityStatusSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
-export const onlineIdentityTicketRequestSchema = z
-  .object({
-    action: ticketActionSchema,
-    roomCode: roomCodeSchema.optional(),
-  })
-  .superRefine((request, ctx) => {
-    if (request.action === "create" && request.roomCode !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["roomCode"],
-        message: "Create tickets must not carry a room code.",
-      });
-    }
-    if (request.action !== "create" && request.roomCode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["roomCode"],
-        message: "Join and reconnect tickets require a room code.",
-      });
-    }
-  });
+export const onlineIdentityTicketRequestSchema = z.discriminatedUnion(
+  "action",
+  [
+    z.strictObject({
+      action: z.enum(["create", "queue"]),
+      roomCode: z.never().optional(),
+    }),
+    z.strictObject({
+      action: z.enum(["join", "reconnect"]),
+      roomCode: roomCodeSchema,
+    }),
+  ],
+);
 
 export const onlineIdentityTicketResponseSchema = z.object({
-  ticket: identityTicketSchema,
+  ticket: queueTicketSchema,
   expiresAt: z.number().int().positive(),
 });
 

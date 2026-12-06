@@ -55,6 +55,10 @@
     "./infer-action": {
       "types": "./src/infer-action.ts",
       "default": "./src/infer-action.ts"
+    },
+    "./queue": {
+      "types": "./src/queue.ts",
+      "default": "./src/queue.ts"
     }
   },
   "scripts": {

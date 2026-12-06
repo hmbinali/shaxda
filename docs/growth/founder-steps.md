@@ -225,13 +225,21 @@ yet.
 
 The five wave 2 Somali articles follow the same path, one or two at a time.
 They are built on the branch `release/articles-wave2`, and any one can be
-held back.
+held back. The Somali glossary (`erayada-shaxda.so.md`, wave 3) is drafted
+and joins the same review; Claude builds its page once you approve it.
 
-## 10. Wikidata (about 15 minutes, with your own account)
+## 10. Wikidata and Wikipedia (15 minutes, then an hour or two of your own writing)
 
 Follow `docs/growth/wikidata.md`. It lists the exact aliases, the Somali
 description and the statements to add to Shax (Q166165), each with its
 source. Don't add Shaxda's own link to Wikidata or Wikipedia.
+
+Then read `docs/growth/wikipedia.md`. It lists what the English and Somali
+Wikipedia articles on Shax are missing, each with its source and page.
+Wikipedia doesn't accept AI-written text, so the sheet holds no article
+text: read the sources and write your own words. Say on your user page and
+on the article's talk page that you make a Shax app, and propose changes on
+the talk page first.
 
 ## 11. Outreach (ongoing)
 

@@ -37,6 +37,9 @@ export const SHARED_E2E_STATE = "wrangler-e2e";
 export const WEB_DEV_STATE_BASELINE = "dev-state-baseline.web.json";
 
 const web = resolve(repoRoot, "web");
+// Call the workspace Wrangler directly. Some pnpm launchers read
+// `--env-file` as a Node option and exit before Wrangler starts.
+const wrangler = resolve(web, "node_modules/.bin/wrangler");
 const outDir = ".svelte-kit/e2e";
 const workerOutput = resolve(web, outDir, "cloudflare");
 const devState = resolve(web, ".wrangler/state");
@@ -122,10 +125,8 @@ step("Wrapping the E2E Worker", "node", [
 step("Checking the E2E bundle", "node", ["../scripts/check-e2e-bundle.mjs"]);
 // Run the wrapped entry against the same local D1 that the game launcher owns.
 spawnGroup(
-  "pnpm",
+  wrangler,
   [
-    "exec",
-    "wrangler",
     "dev",
     "--config",
     "wrangler.e2e.jsonc",

@@ -15,11 +15,18 @@ function origin(configured: string | undefined, fallback: string): string {
 }
 
 export function webOrigin(configured = process.env.EXPO_PUBLIC_WEB_ORIGIN) {
-  return origin(configured, "http://localhost:5173");
+  return origin(
+    configured,
+    __DEV__ ? "http://localhost:5173" : "https://shaxda.app",
+  );
 }
 
 export function gameOrigin(configured = process.env.EXPO_PUBLIC_GAME_ORIGIN) {
-  return origin(configured, "http://localhost:8787");
+  // The game Worker serves /rooms on the same production host.
+  return origin(
+    configured,
+    __DEV__ ? "http://localhost:8787" : "https://shaxda.app",
+  );
 }
 
 export function gameWsOrigin() {

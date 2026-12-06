@@ -20,6 +20,7 @@ export interface BoardProps {
     nonce: number;
   } | null;
   invalidNonce?: number;
+  muted?: boolean;
   skin?: { board: BoardId; stones: StoneId };
   size?: number;
   accessibilityLabel?: string;

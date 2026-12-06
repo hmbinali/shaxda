@@ -43,6 +43,7 @@ export function Board({
   onCancelSelection,
   lastAction = null,
   invalidNonce = 0,
+  muted = false,
   size: fixedSize,
   accessibilityLabel,
 }: BoardProps) {
@@ -72,7 +73,7 @@ export function Board({
         };
   const pointAt = new Map(view.points.map((point) => [point.id, point]));
 
-  useFeel(lastAction, invalidNonce);
+  useFeel(lastAction, invalidNonce, muted);
 
   const hitSize = Math.max(MIN_HIT_SIZE, HIT_RADIUS * 2 * scale);
 
@@ -272,7 +273,12 @@ function pointLabel(point: PointId, occupant: PlayerId | null): string {
     : `Bar ${point}, dhagax ${occupant}`;
 }
 
-function useFeel(lastAction: BoardProps["lastAction"], invalidNonce: number) {
+// A muted board still records each nonce, so unmuting never replays an old event.
+function useFeel(
+  lastAction: BoardProps["lastAction"],
+  invalidNonce: number,
+  muted: boolean,
+) {
   const seenAction = useRef(lastAction?.nonce);
   const seenInvalid = useRef(invalidNonce);
 
@@ -280,7 +286,7 @@ function useFeel(lastAction: BoardProps["lastAction"], invalidNonce: number) {
     if (lastAction == null || lastAction.nonce === seenAction.current) return;
     seenAction.current = lastAction.nonce;
     const { type } = lastAction.action;
-    if (type === "resign") return;
+    if (muted || type === "resign") return;
     const event = lastAction.formedJare
       ? "jare"
       : type === "capture" || type === "removeInitial"
@@ -288,14 +294,15 @@ function useFeel(lastAction: BoardProps["lastAction"], invalidNonce: number) {
         : type;
     void haptic(event);
     playSound(event);
-  }, [lastAction]);
+  }, [lastAction, muted]);
 
   useEffect(() => {
     if (invalidNonce === seenInvalid.current) return;
     seenInvalid.current = invalidNonce;
+    if (muted) return;
     void haptic("invalid");
     playSound("invalid");
-  }, [invalidNonce]);
+  }, [invalidNonce, muted]);
 }
 
 const styles = StyleSheet.create({

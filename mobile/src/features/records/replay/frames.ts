@@ -1,9 +1,5 @@
 // Adapted from the H3 v1 frame builder (PR #50).
 import {
-  applyAction,
-  createInitialState,
-  decodeCompactReplay,
-  serialize,
   completedJareLines,
   formsNewJare,
   type CompactReplay,
@@ -16,16 +12,7 @@ import {
   type PlayerId,
 } from "@shaxda/game-engine";
 
-const replayV1 = {
-  applyAction,
-  createInitialState,
-  decodeCompactReplay,
-  serialize,
-};
-
-export function getReplayAdapter(rulesV: number, replayV: number) {
-  return rulesV === 1 && replayV === 1 ? replayV1 : null;
-}
+import { getReplayAdapter } from "./adapters";
 
 type ReadyReplay = {
   rulesV: number;

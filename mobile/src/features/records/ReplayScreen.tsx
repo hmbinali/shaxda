@@ -1,6 +1,6 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
 import { getActingPlayer } from "@shaxda/game-engine";
-import { messages } from "@shaxda/i18n";
+import { matchReplay as replayCopy } from "@shaxda/i18n/records";
 import { useFocusEffect } from "expo-router";
 import {
   useCallback,
@@ -18,9 +18,9 @@ import {
   View,
 } from "react-native";
 import { Board } from "@/board";
-import { routeTitles } from "@/navigation/titles";
+import { readPosition } from "./replay/position";
 import { matchDetail, type Match } from "./client";
-import { buildReplayFrames, type ReplayFrame } from "./frames";
+import { buildReplayFrames, type ReplayFrame } from "./replay/frames";
 import { endReason, matchResult } from "./MatchScreen";
 import { useRecords, useResource } from "./resource";
 import {
@@ -34,31 +34,8 @@ import {
   gameCopy,
   matchCopy,
   nameOf,
-  so,
   styles,
 } from "./ui";
-
-type ReplayStrings = {
-  controls: Record<
-    "play" | "pause" | "start" | "end" | "next" | "previous" | "speed",
-    string
-  >;
-  unavailable: string;
-  sharePosition: string;
-  regionLabel: string;
-};
-const replayCopy = (
-  messages.so as typeof messages.so & { matchReplay?: ReplayStrings }
-).matchReplay;
-export function readPosition(
-  value: string | string[] | undefined,
-  total: number,
-) {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || /[^0-9]/.test(raw)) return 0;
-  const n = Number(raw);
-  return Number.isSafeInteger(n) ? Math.min(n, total) : 0;
-}
 
 type Playback = {
   position: number;
@@ -111,6 +88,7 @@ function description(data: Match, { state, cue }: ReplayFrame) {
   const name = (seat: "A" | "B") => nameOf(data.players[seat].participant);
   const a = gameCopy.announce;
   const lines: string[] = [];
+  if (!cue) lines.push(replayCopy.startPosition);
   if (cue) {
     const action = cue.action;
     const player = name(action.player);
@@ -143,14 +121,20 @@ function description(data: Match, { state, cue }: ReplayFrame) {
       );
     if (cue.firstAdvantage)
       lines.push(
-        [
-          gameCopy.firstAdvantageLabel,
+        replayCopy.firstAdvantage[cue.firstAdvantage.by].replace(
+          "{name}",
           name(cue.firstAdvantage.seat),
-          matchCopy.details.firstAdvantageBy[cue.firstAdvantage.by],
-        ].join(" · "),
+        ),
       );
   }
-  lines.push(gameCopy.phases[state.phase]);
+  lines.push(
+    cue?.phaseEntered
+      ? replayCopy.phaseEntered.replace(
+          "{phase}",
+          gameCopy.phases[cue.phaseEntered],
+        )
+      : gameCopy.phases[state.phase],
+  );
   if (state.phase !== "gameOver") {
     lines.push(gameCopy.actingLabel + " · " + name(getActingPlayer(state)));
     if (
@@ -208,11 +192,20 @@ export function ReplayPlayer({
         : null,
     [s.forward, s.nonce, frame],
   );
-  const c = replayCopy?.controls;
+  const c = replayCopy.controls;
   const position = s.position + " / " + total;
-  const cueText = position + " · " + description(data, frame);
-  const announcement =
-    s.position === total ? cueText + " · " + matchResult(data) : cueText;
+  const actionText = description(data, frame);
+  const cueText = position + " · " + actionText;
+  const counter = replayCopy.counter
+    .replace("{position}", String(s.position))
+    .replace("{total}", String(total));
+  const announcement = [
+    counter,
+    actionText,
+    s.position === total && matchResult(data),
+  ]
+    .filter(Boolean)
+    .join(". ");
   const previousPosition = useRef(s.position);
   useEffect(() => {
     const moved = previousPosition.current !== s.position;
@@ -221,10 +214,9 @@ export function ReplayPlayer({
     if (Platform.OS === "ios" && moved && !s.playing)
       AccessibilityInfo.announceForAccessibility(announcement);
   }, [s.position, s.playing, announcement]);
-  const targetLabel = (n: number) =>
-    matchCopy.details.actions + " · " + n + " / " + total;
   return (
     <View
+      accessibilityHint={replayCopy.keyboardHelp}
       onKeyDown={(event) => {
         if (
           event.nativeEvent.key === "ArrowLeft" ||
@@ -245,9 +237,7 @@ export function ReplayPlayer({
           perspective="B"
           muted={muted}
           lastAction={lastAction}
-          accessibilityLabel={
-            replayCopy?.regionLabel ?? routeTitles["match/[id]/replay"]
-          }
+          accessibilityLabel={replayCopy.regionLabel}
         />
         {s.position === total && (
           <View
@@ -279,37 +269,29 @@ export function ReplayPlayer({
       <View style={styles.row}>
         <Button
           label="|◀"
-          accessibilityLabel={c?.start ?? targetLabel(0)}
+          accessibilityLabel={c.start}
           disabled={!s.position}
           onPress={() => send("start")}
         />
         <Button
           label="◀"
-          accessibilityLabel={
-            c?.previous ?? targetLabel(Math.max(0, s.position - 1))
-          }
+          accessibilityLabel={c.previous}
           disabled={!s.position}
           onPress={() => send("previous")}
         />
         <Button
-          label={
-            s.playing
-              ? (c?.pause ?? so.pages.history.endReasons.idle)
-              : (c?.play ?? so.progression.tabs.play)
-          }
+          label={s.playing ? c.pause : c.play}
           onPress={() => send("toggle")}
         />
         <Button
           label="▶"
-          accessibilityLabel={
-            c?.next ?? targetLabel(Math.min(total, s.position + 1))
-          }
+          accessibilityLabel={c.next}
           disabled={s.position === total}
           onPress={() => send("next")}
         />
         <Button
           label="▶|"
-          accessibilityLabel={c?.end ?? targetLabel(total)}
+          accessibilityLabel={c.end}
           disabled={s.position === total}
           onPress={() => send("end")}
         />
@@ -319,6 +301,7 @@ export function ReplayPlayer({
           <Button
             key={v}
             label={v + "×"}
+            accessibilityLabel={c.speed + " " + v + "×"}
             selected={v === speed}
             onPress={() => setSpeed(v)}
           />
@@ -332,7 +315,7 @@ export function ReplayPlayer({
         <ShareMatch
           id={data.match.id}
           position={s.position}
-          label={replayCopy?.sharePosition ?? matchCopy.share.action}
+          label={replayCopy.sharePosition}
         />
       )}
     </View>
@@ -364,7 +347,7 @@ function CheckedReplay({
   if (!built?.ok)
     return (
       <>
-        <Words>{replayCopy?.unavailable ?? so.adminStats.unrecorded}</Words>
+        <Words>{replayCopy.unavailable}</Words>
         <Nav
           href={{ pathname: "/match/[id]", params: { id: data.match.id } }}
           label={matchCopy.details.heading}
@@ -390,7 +373,11 @@ export function ReplayScreen({ id, a }: { id: string; a?: string | string[] }) {
   const { value, retry } = useResource(load);
   return (
     <Page>
-      <ReadView resource={value} retry={retry}>
+      <ReadView
+        resource={value}
+        retry={retry}
+        loadingLabel={replayCopy.loading}
+      >
         {(checked) => <CheckedReplay {...checked} a={a} />}
       </ReadView>
     </Page>

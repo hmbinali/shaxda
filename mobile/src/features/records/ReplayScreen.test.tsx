@@ -5,7 +5,8 @@ import { Board, type BoardProps } from "@/board";
 import { RecordsProvider } from "./resource";
 import { createRecordsClient } from "./client";
 import { fixtureTransport } from "./fixtures";
-import { ReplayScreen, readPosition } from "./ReplayScreen";
+import { matchReplay } from "@shaxda/i18n/records";
+import { ReplayScreen } from "./ReplayScreen";
 import { gameCopy, so } from "./ui";
 jest.mock("@/board", () => ({ Board: jest.fn(() => null) }));
 jest.mock("expo-router", () => ({
@@ -17,23 +18,6 @@ const id = f.matchDetail.match.id;
 function board(): BoardProps {
   return jest.mocked(Board).mock.lastCall![0];
 }
-test.each([
-  ["002", 2],
-  ["200", 4],
-  ["-1", 0],
-  ["1.5", 0],
-  ["5e4", 0],
-  ["9007199254740992", 0],
-  [["2", "3"], 2],
-  [undefined, 0],
-] as const)("reads position %p", (raw, expected) =>
-  expect(
-    readPosition(
-      Array.isArray(raw) ? [...raw] : (raw as string | undefined),
-      4,
-    ),
-  ).toBe(expected),
-);
 test("positions are local, silent on open and jumps, with fresh forward cues after stepping back", async () => {
   const transport = jest.fn(fixtureTransport("signedOut"));
   const client = createRecordsClient(transport);
@@ -48,6 +32,16 @@ test("positions are local, silent on open and jumps, with fresh forward cues aft
     muted: true,
     lastAction: null,
   });
+  expect(
+    screen.getByLabelText(
+      new RegExp(
+        "^" +
+          matchReplay.counter
+            .replace("{position}", "2")
+            .replace("{total}", "4"),
+      ),
+    ),
+  ).toBeVisible();
   const share = jest
     .spyOn(Share, "share")
     .mockResolvedValue({ action: "sharedAction", activityType: undefined });
@@ -56,15 +50,21 @@ test("positions are local, silent on open and jumps, with fresh forward cues aft
     message: "https://shaxda.app/match/" + id + "?a=2",
   });
   await fireEvent.press(screen.getByText(gameCopy.controls.soundOn));
-  await fireEvent.press(screen.getByText("▶"));
+  await fireEvent.press(
+    screen.getByRole("button", { name: matchReplay.controls.next }),
+  );
   expect(board()).toMatchObject({
     muted: false,
     lastAction: { action: { type: "place", point: "I1" } },
   });
   const nonce = board().lastAction!.nonce;
-  await fireEvent.press(screen.getByText("◀"));
+  await fireEvent.press(
+    screen.getByRole("button", { name: matchReplay.controls.previous }),
+  );
   expect(board().lastAction).toBeNull();
-  await fireEvent.press(screen.getByText("▶"));
+  await fireEvent.press(
+    screen.getByRole("button", { name: matchReplay.controls.next }),
+  );
   expect(board().lastAction!.nonce).toBeGreaterThan(nonce);
   await fireEvent.press(screen.getByText("▶|"));
   expect(board().lastAction).toBeNull();
@@ -72,10 +72,18 @@ test("positions are local, silent on open and jumps, with fresh forward cues aft
   await fireEvent.press(screen.getByText("|◀"));
   expect(board().lastAction).toBeNull();
   expect(board().state.phase).toBe("placement");
-  await fireEvent(screen.getByText("▶"), "keyDown", {
-    nativeEvent: { key: "ArrowRight" },
-    stopPropagation: jest.fn(),
+  await fireEvent.press(screen.getByTestId("share-match"));
+  expect(share).toHaveBeenLastCalledWith({
+    message: "https://shaxda.app/match/" + id + "?a=0",
   });
+  await fireEvent(
+    screen.getByRole("button", { name: matchReplay.controls.next }),
+    "keyDown",
+    {
+      nativeEvent: { key: "ArrowRight" },
+      stopPropagation: jest.fn(),
+    },
+  );
   expect(board().lastAction?.action.type).toBe("place");
   expect(transport).toHaveBeenCalledTimes(1);
   share.mockRestore();
@@ -110,4 +118,23 @@ test("autoplay restarts at zero, honors speed and remains paused after backgroun
     listener.mockRestore();
     jest.useRealTimers();
   }
+});
+
+test("a legal replay that disagrees with its ledger shows the recovery link without mounting the board", async () => {
+  jest.mocked(Board).mockClear();
+  const client = createRecordsClient(async () => ({
+    status: 200,
+    body: {
+      ...f.matchDetail,
+      match: { ...f.matchDetail.match, winnerSeat: "B" },
+    },
+  }));
+  const screen = await render(
+    <RecordsProvider client={client}>
+      <ReplayScreen id={id} />
+    </RecordsProvider>,
+  );
+  expect(await screen.findByText(matchReplay.unavailable)).toBeVisible();
+  expect(screen.getByText(so.pages.match.details.heading)).toBeVisible();
+  expect(Board).not.toHaveBeenCalled();
 });

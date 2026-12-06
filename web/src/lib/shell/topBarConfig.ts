@@ -36,6 +36,8 @@ export function pagesGroup(): NavPanelGroup {
         icon: BookOpen,
         href: "/learn",
       },
+      { id: "shax", label: nav.shaxGuide, icon: BookOpen, href: "/shax" },
+      { id: "faq", label: nav.faq, icon: CircleHelp, href: "/suaalo" },
       { id: "help", label: nav.help, icon: CircleHelp, href: "/help" },
     ],
   };

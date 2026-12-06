@@ -7,7 +7,7 @@ import {
 import type { ServerMessage } from "@shaxda/shared";
 import type { BoardProps } from "@/board";
 import type { Connection } from "@/net/roomSocket";
-import { inferOpponentAction } from "../../../../web/src/lib/online/inferAction";
+import { inferOpponentAction } from "@shaxda/shared/infer-action";
 
 type Frame<T> = Extract<ServerMessage, { type: T }>;
 export interface RoomState {

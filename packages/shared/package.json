@@ -44,6 +44,10 @@
       "types": "./src/analytics/hash.ts",
       "default": "./src/analytics/hash.ts"
     },
+    "./game-view": {
+      "types": "./src/game-view/index.ts",
+      "default": "./src/game-view/index.ts"
+    },
     "./infer-action": {
       "types": "./src/infer-action.ts",
       "default": "./src/infer-action.ts"

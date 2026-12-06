@@ -1,7 +1,14 @@
+import { initializeAuth } from "@/auth/session";
+import { configureQuickMatchSession } from "@/features/quickmatch/runtime";
 import { RecordsSession } from "@/navigation/RecordsSession";
+import { getAuthTokenSource, setAuthTokenSource } from "@/net/session";
 import { Stack } from "expo-router";
 import { routeTitles } from "../src/navigation/titles";
 import { useShaxdaFonts } from "../src/theme";
+
+// Restore the stored bearer before any network client or screen asks for it.
+initializeAuth(setAuthTokenSource);
+configureQuickMatchSession(getAuthTokenSource);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useShaxdaFonts();

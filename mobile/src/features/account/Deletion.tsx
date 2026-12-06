@@ -31,7 +31,7 @@ export function Deletion({
   const [failed, setFailed] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [ack, setAck] = useState(false);
-  const { busy, error, run } = useAction();
+  const { busy, error, errorCode, run } = useAction();
   const words = copy.accountDelete;
   useEffect(() => {
     let active = true;
@@ -62,7 +62,7 @@ export function Deletion({
         <Label>
           {words.pendingBody} · {timestamp(status.dueAt)}
         </Label>
-        {status.now < status.dueAt && error !== words.errors.tooLateToCancel ? (
+        {status.now < status.dueAt && errorCode !== "tooLateToCancel" ? (
           <Button
             label={words.cancel}
             disabled={busy}
@@ -87,11 +87,16 @@ export function Deletion({
   }
   if (owner.status === "pendingDeletion")
     return <Button label={identityCopy.retry} onPress={refresh} />;
-  if (!status.recent)
+  if (
+    !status.recent ||
+    errorCode === "reauth" ||
+    errorCode === "differentAccount"
+  )
     return (
       <>
         <Heading>{words.title}</Heading>
         <Label>{copy.pages.login.title}</Label>
+        <Notice text={error} />
         <ProviderButtons reauthenticate />
       </>
     );
@@ -132,7 +137,6 @@ export function Deletion({
           })
         }
       />
-      {error === words.errors.reauth && <ProviderButtons reauthenticate />}
     </>
   );
 }

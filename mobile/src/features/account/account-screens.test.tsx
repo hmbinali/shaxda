@@ -2,7 +2,8 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { Redirect, router } from "expo-router";
 import { responseFixtures } from "@shaxda/shared/api";
 import { accountRequest, readAccount, type AccountState } from "@/auth/account";
-import { signOut } from "@/auth/session";
+import { AccountError, signOut } from "@/auth/session";
+import { signInWithApple } from "@/auth/providers";
 import LoginRoute from "../../../app/login";
 import { Deletion } from "./Deletion";
 import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
@@ -143,6 +144,47 @@ test("requires a new provider sign-in for a stale session", async () => {
   expect(
     screen.getByRole("button", { name: copy.pages.login.google }),
   ).toBeVisible();
+});
+test.each(["reauth", "differentAccount"] as const)(
+  "returns to provider reauthentication when submission gets %s",
+  async (code) => {
+    api
+      .mockResolvedValueOnce(status)
+      .mockRejectedValueOnce(new AccountError(code));
+    const onRequested = jest.fn();
+    const screen = await render(
+      <Deletion owner={owner} refresh={jest.fn()} onRequested={onRequested} />,
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText(words.confirmEmail),
+      owner.email,
+    );
+    await fireEvent.press(screen.getByRole("checkbox"));
+    await fireEvent.press(screen.getByRole("button", { name: words.submit }));
+    expect(screen.queryByRole("button", { name: words.submit })).toBeNull();
+    expect(screen.getByText(words.errors[code])).toBeVisible();
+    await fireEvent.press(screen.getByRole("button", { name: /Apple/ }));
+    expect(signInWithApple).toHaveBeenCalledWith(true);
+    expect(onRequested).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+  },
+);
+test("shows the server's late-cancel result if the deadline passes with the screen open", async () => {
+  api
+    .mockResolvedValueOnce({ ...status, now: 999, dueAt: 1000 })
+    .mockRejectedValueOnce(new AccountError("tooLateToCancel"));
+  const refresh = jest.fn();
+  const screen = await render(
+    <Deletion
+      owner={{ status: "pendingDeletion", dueAt: 1000 }}
+      refresh={refresh}
+      onRequested={jest.fn()}
+    />,
+  );
+  await fireEvent.press(screen.getByRole("button", { name: words.cancel }));
+  expect(screen.getByText(words.errors.tooLateToCancel)).toBeVisible();
+  expect(screen.queryByRole("button", { name: words.cancel })).toBeNull();
+  expect(refresh).not.toHaveBeenCalled();
 });
 test.each([999, 1000])(
   "checks pending cancellation against server time %i",

@@ -8,7 +8,7 @@ import HistoryRoute from "../../../app/history";
 import MatchRoute from "../../../app/match/[id]/index";
 import ReplayRoute from "../../../app/match/[id]/replay";
 import ProfileRoute from "../../../app/u/[username]";
-import LeaderboardRoute from "../../../app/leaderboard";
+import LeaderboardRoute from "../../../app/(tabs)/leaderboard";
 import { routeTitles } from "@/navigation/titles";
 import { historyCopy, matchCopy } from "./ui";
 

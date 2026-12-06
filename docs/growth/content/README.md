@@ -20,6 +20,7 @@ Claude checked:
 | [shaxda-carruurta.so.md](shaxda-carruurta.so.md)                                 | `/shaxda-carruurta`                 | Somali   | checked, needs Q4 review     |
 | [shaxda-iyo-ciyaaraha-la-midka-ah.so.md](shaxda-iyo-ciyaaraha-la-midka-ah.so.md) | `/shaxda-iyo-ciyaaraha-la-midka-ah` | Somali   | checked, needs Q4 review     |
 | [erayada-shaxda.so.md](erayada-shaxda.so.md)                                     | `/erayada-shaxda`                   | Somali   | checked, needs Q4 review     |
+| [sida-loo-sameeyo-looxa-shaxda.so.md](sida-loo-sameeyo-looxa-shaxda.so.md)       | `/sida-loo-sameeyo-looxa-shaxda`    | Somali   | checked, needs Q4 review     |
 | [press-kit.en.md](press-kit.en.md)                                               | `/press`                            | English  | checked, needs your details  |
 | [press-kit.so.md](press-kit.so.md)                                               | `/saxaafad`                         | Somali   | checked, needs Q4 review     |
 | [video-scripts.md](video-scripts.md)                                             | not a page                          | both     | checked, for filming         |
@@ -28,7 +29,10 @@ Claude checked:
 Wave 1 is the guide and the FAQ. Wave 2 is the five Somali articles; they go
 live one or two at a time after wave 1. Wave 3 is the Somali glossary
 (`/erayada-shaxda`): one short answer per word, for people who ask "waa maxay
-jare?". It isn't wired into the site yet.
+jare?". Its page is built on `release/articles-wave2`. Also in wave 3, the
+board how-to (`/sida-loo-sameeyo-looxa-shaxda`) shows how to draw the board on
+paper or in the sand. It links to the glossary, so it goes live with the
+glossary or after it.
 
 ## What to look at
 
@@ -58,7 +62,12 @@ jare?". It isn't wired into the site yet.
     pieces may move to any empty point. Is there a better word?
 12. Glossary: _ka saarista bilowgu_ (Astra's least certain phrase), and
     _dhaqaaq bannayn ah_ for the move that frees a blocked player.
-13. Is the Somali natural throughout? Rewrite anything that sounds
+13. Board how-to: _in isla eg u kala daa_ for "leave equal space on every
+    side" (Astra's least certain phrase).
+14. Ahmed Mohamed (1955, p. 111) says each point is called a _hog_
+    ("hole"). Do players still use that word? If so, the glossary can add it
+    next to _bar_.
+15. Is the Somali natural throughout? Rewrite anything that sounds
     translated.
 
 **Cross-review.** Sol reviewed the Somali guide and Astra the Somali FAQ.
@@ -84,6 +93,13 @@ shaxda.app_. These wording suggestions are left for you:
   waa fiid ay dadku isugu yimaaddaan si ay shax u wada ciyaaraan_), _habeen
   shax_ versus _habeen shax ah_, the one-player-per-group sentence and the
   free-prize sentence.
+
+Sol reviewed the glossary. Claude applied all 17 fixes, each checked against
+the rules and the site's own words. The answers now stand alone when quoted:
+a capture needs a newly completed jare, freeing a blocked player gives them a
+legal move, and both draw counts say whose turn counts. The board how-to's
+geometry and its two sources (Davies p. 2, Ahmed Mohamed pp. 110–111) were
+checked against the scans.
 
 **Decisions:**
 

@@ -2,6 +2,7 @@
   import ButtonLink from "$components/ui/ButtonLink.svelte";
   import { releasedStores } from "./stores";
 
+  let { class: className = "" }: { class?: string } = $props();
   const stores = releasedStores();
 </script>
 
@@ -13,7 +14,7 @@
 
 {#if stores}
   <!-- TODO(translation-review): Somali download actions for the two stores. -->
-  <div class="flex flex-wrap gap-3">
+  <div class={["flex flex-wrap gap-3", className]}>
     <ButtonLink variant="primary" href={stores.apple}
       >Ka hel App Store</ButtonLink
     >

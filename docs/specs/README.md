@@ -162,8 +162,11 @@ Register IDs are defined in the tables below. "Wave" is the build wave in
 | S2  | [Sponsor measurement](s2-sponsor-measurement-reports.md) (S2-min with S1)      | `frozen@5c6d76a` | Pilot | S1, X1                                                                | F3 P12 P14                         |
 | S3  | [Sponsor page](s3-sponsor-page.md) (S3a pilot page, S3b rate card)             | `frozen@5c6d76a` | Pilot | S1, S2-min; S3b after a delivered report                              | F3 P14 Q3 Q5                       |
 | K2  | [Queue quality](k2-queue-quality.md)                                           | `frozen@5c6d76a` | L     | K1                                                                    | P13 P15 P16                        |
+| AI1 | [AI opponent](ai-opponent.md)                                                  | `revised`        | —     | None (`packages/game-engine` only)                                    | F8                                 |
 
 Wave `L` is "later in V2": it ships only with evidence that it is needed.
+AI1 sits outside the V2 waves: the founder added it on 2026-12-06 as
+on-device scope for the mobile app, and it uses none of the V2 contracts.
 
 The contracts and all 17 specs froze together at `5c6d76a` (revision step
 12). No spec is deferred; wave-`L` parts (R6-detect, K2, S2 token links, the
@@ -177,16 +180,20 @@ commit.
 
 ### Founder-confirmed — do not reopen
 
-| ID  | Decision                                                                                                                                                                  | Source                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| F1  | Invite games are friendly by default. Rated play needs both players' acceptance. Quick match is always rated.                                                             | Founder, previous review |
-| F2  | Rated results and replays are public. Friendly matches are private to their two players. Visibility is explained before play.                                             | Founder, previous review |
-| F3  | Retention first; sponsorship runs as a measured pilot.                                                                                                                    | Founder, previous review |
-| F4  | Once both players accepted and play began, resignation or a valid disconnect/idle claim is a loss in every phase, including placement. A pre-play no-show is unrated.     | Founder, previous review |
-| F5  | A3 deletion: seven-day cancelable grace; all of the account's usernames claimable 30 days after finalization.                                                             | Founder, 2026-09-25      |
-| F6  | Quick match may pair new/provisional accounts broadly after a short wait.                                                                                                 | Founder, K1-D1           |
-| F7  | H4 match panel shows captures, jare, repeated jare, movement turns, and a comeback badge; comeback = winner trailed by at least two captures after movement began.        | Founder, H4-D1/D2        |
-| F8  | Only account-vs-account games are persisted; guest games write nothing. No seasons, tiers, achievements, chat, spectating, tournaments, async play, AI, or English in V2. | V2 brief D4, D12, §5     |
+| ID  | Decision                                                                                                                                                                     | Source                   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| F1  | Invite games are friendly by default. Rated play needs both players' acceptance. Quick match is always rated.                                                                | Founder, previous review |
+| F2  | Rated results and replays are public. Friendly matches are private to their two players. Visibility is explained before play.                                                | Founder, previous review |
+| F3  | Retention first; sponsorship runs as a measured pilot.                                                                                                                       | Founder, previous review |
+| F4  | Once both players accepted and play began, resignation or a valid disconnect/idle claim is a loss in every phase, including placement. A pre-play no-show is unrated.        | Founder, previous review |
+| F5  | A3 deletion: seven-day cancelable grace; all of the account's usernames claimable 30 days after finalization.                                                                | Founder, 2026-09-25      |
+| F6  | Quick match may pair new/provisional accounts broadly after a short wait.                                                                                                    | Founder, K1-D1           |
+| F7  | H4 match panel shows captures, jare, repeated jare, movement turns, and a comeback badge; comeback = winner trailed by at least two captures after movement began.           | Founder, H4-D1/D2        |
+| F8  | Only account-vs-account games are persisted; guest and AI games write nothing. No seasons, tiers, achievements, chat, spectating, tournaments, async play, or English in V2. | V2 brief D4, D12, §5     |
+
+The founder overrode F8 in part on 2026-12-06: an on-device AI opponent is
+allowed ([AI1](ai-opponent.md)). Its games are never rated and never written
+to the ledger, so the persistence rule stands.
 
 ### Defaults — apply until the founder overrides them
 

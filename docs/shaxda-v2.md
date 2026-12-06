@@ -145,7 +145,9 @@ Deliberately excluded. Adding any of these requires editing this file first.
 
 - English content, `/en` routes, a language toggle, Paraglide/Inlang (V1.1-D,
   reconsidered after V2).
-- AI opponent.
+- An AI opponent that plays online, is rated, or is saved to the ledger. The
+  on-device AI opponent ([AI1](specs/ai-opponent.md), founder decision
+  2026-12-06) sits outside the V2 waves.
 - Seasons, seasonal resets, seasonal leaderboards; rank tiers; achievements
   and badges.
 - Chat, friends, followers, direct messages, clans; spectating; tournaments;
@@ -581,7 +583,7 @@ log maps as follows:
 
 | Earlier ID | Earlier decision                                                      | Now                                                                    |
 | ---------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| D1         | V2 = X, H, R, K, S tracks (+ A3); no English or AI                    | Unchanged scope; F8                                                    |
+| D1         | V2 = X, H, R, K, S tracks (+ A3); no English or AI                    | V2 scope unchanged; F8. AI opponent added outside V2 (AI1)             |
 | D2         | Invite rooms start as rated, with a friendly option                   | Superseded: friendly by default, rated by mutual consent (F1, P3)      |
 | D3         | Several slots, 7/14/30-day periods, founder-vetted, off-platform      | Pilot of two slots, 7/14/30 days (P14); BRD                            |
 | D4         | Only account-vs-account games persisted                               | F8                                                                     |

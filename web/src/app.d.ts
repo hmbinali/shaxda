@@ -60,6 +60,7 @@ declare global {
       env: import("$lib/server/auth/options").AuthEnvironment & {
         ONLINE_IDENTITY_SECRET?: string;
         ANALYTICS_ENABLED?: string;
+        PROGRESSION_ENABLED?: string;
         ANALYTICS_SALT?: string;
         ANALYTICS_RATE_LIMIT?: import("$lib/server/rateLimit").RateLimitBinding;
         ADMIN_USER_IDS?: string;

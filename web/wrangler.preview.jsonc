@@ -17,6 +17,7 @@
   ],
   "vars": {
     "ANALYTICS_ENABLED": "true",
+    "PROGRESSION_ENABLED": "false",
     "AUTH_BASE_URL": "https://shaxda-web-preview.shaxda.workers.dev",
   },
   "d1_databases": [

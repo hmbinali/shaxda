@@ -6,6 +6,7 @@ import {
   STONE_IDS,
   ownerProgressSchema,
   playerProgressViewSchema,
+  playerRatingWithProgressSchema,
 } from "@shaxda/shared/progression-view";
 
 describe("equipment ids", () => {
@@ -103,19 +104,35 @@ describe("public progress", () => {
   });
 });
 
-describe("rating response compatibility", () => {
+describe.each([
+  [
+    { rated: true, rating: 1500, provisional: false },
+    ownerProgressFixtures.designSample,
+  ],
+  [{ rated: false }, ownerProgressFixtures.newcomer],
+] as const)("rating response for %o", (rating, { title, dhibco, level }) => {
+  const response = { ...rating, title, dhibco, level };
+
+  it("accepts the original and extended public records", () => {
+    expect(playerRatingWithProgressSchema.parse(rating)).toEqual(rating);
+    expect(playerRatingWithProgressSchema.parse(response)).toEqual(response);
+  });
+
+  it("keeps the extended response readable by existing clients", () => {
+    expect(playerRatingReadSchema.parse(response)).toEqual(rating);
+    expect(playerRatingViewSchema.safeParse(response).success).toBe(false);
+  });
+
   it.each([
-    [
-      { rated: true, rating: 1500, provisional: false },
-      ownerProgressFixtures.designSample,
-    ],
-    [{ rated: false }, ownerProgressFixtures.newcomer],
-  ] as const)(
-    "strips added fields only on read for %o",
-    (rating, { title, dhibco, level }) => {
-      const response = { ...rating, title, dhibco, level };
-      expect(playerRatingReadSchema.parse(response)).toEqual(rating);
-      expect(playerRatingViewSchema.safeParse(response).success).toBe(false);
-    },
-  );
+    { title, dhibco },
+    { title, level },
+    { dhibco, level },
+    { title, dhibco, level: level + 1 },
+    { title, dhibco, level, firstName: "Cali" },
+  ])("rejects invalid public progression fields %o", (fields) => {
+    expect(
+      playerRatingWithProgressSchema.safeParse({ ...rating, ...fields })
+        .success,
+    ).toBe(false);
+  });
 });

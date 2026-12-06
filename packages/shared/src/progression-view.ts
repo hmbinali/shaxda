@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { playerRatingViewSchema } from "./rating";
 import {
   LEVEL_THRESHOLDS,
   PROGRESSION_V,
@@ -50,6 +51,12 @@ export const playerProgressViewSchema = z
   .refine(({ dhibco, level }) => level === levelFromDhibco(dhibco).level, {
     path: ["level"],
   });
+
+export const playerRatingWithProgressSchema = z.union([
+  playerRatingViewSchema,
+  playerProgressViewSchema.safeExtend(playerRatingViewSchema.options[0].shape),
+  playerProgressViewSchema.safeExtend(playerRatingViewSchema.options[1].shape),
+]);
 
 export const ownerProgressSchema = playerProgressViewSchema
   .safeExtend({

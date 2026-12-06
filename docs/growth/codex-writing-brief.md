@@ -51,15 +51,15 @@ Before writing, read these:
     - local pass-and-play on one device;
     - guest online games by invite link or room code;
     - Google accounts with a public username and avatar;
-    - match history;
-    - installable on phones as a web app (PWA);
+    - installable on phones as a web app (PWA); after the first visit,
+      `/local` works offline;
     - Somali-only, free, no ads.
   - **Planned for the app:**
     - iOS and Android;
     - AI opponent;
     - interactive tutorial;
     - Apple sign-in;
-    - quick match, ratings and leaderboard;
+    - match history, quick match, ratings and leaderboard;
     - levels (Heerka), points (Dhibco) and boards and stones earned by
       playing, never bought (`docs/specs/g1-progression.md`; only G1a,
       titles, Dhibco and levels, is activated so far).

@@ -115,6 +115,35 @@ export function renderGameHead(pathname: string): string {
   ].join("\n");
 }
 
+export function siteStructuredData() {
+  const name = appMetadata.name;
+  const url = absoluteUrl("/");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name, url },
+      {
+        "@type": "Organization",
+        name,
+        alternateName: "Shax",
+        url,
+        logo: absoluteUrl("/icon-512.png"),
+        email: "hi@shaxda.app",
+      },
+      {
+        "@type": "VideoGame",
+        name,
+        url,
+        genre: "Board game",
+        inLanguage: "so",
+        gamePlatform: "Web browser",
+        playMode: "https://schema.org/MultiPlayer",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
+      },
+    ],
+  };
+}
+
 export function jsonLdScript(data: object): string {
   const json = JSON.stringify(data).replaceAll("<", "\\u003c");
   return `<script type="application/ld+json">${json}</script>`;

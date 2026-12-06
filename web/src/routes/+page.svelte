@@ -3,11 +3,17 @@
   import { siteContent } from "@shaxda/i18n";
   import PageMeta from "$components/PageMeta.svelte";
   import ButtonLink from "$components/ui/ButtonLink.svelte";
+  import { siteStructuredData } from "$lib/site/metadata";
 
   const page = siteContent.so.pages.home;
 </script>
 
-<PageMeta title={page.title} description={page.description} path={page.path} />
+<PageMeta
+  title={page.title}
+  description={page.description}
+  path={page.path}
+  structuredData={siteStructuredData()}
+/>
 
 <section class="grid min-h-full place-items-center px-4 py-12 sm:px-6 lg:px-8">
   <div class="w-full max-w-2xl text-center">

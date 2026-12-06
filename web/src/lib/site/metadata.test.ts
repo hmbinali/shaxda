@@ -1,7 +1,7 @@
 import { messages, siteContent } from "@shaxda/i18n";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { init } from "../../hooks.client";
-import { renderGameHead } from "./metadata";
+import { jsonLdScript, renderGameHead, siteStructuredData } from "./metadata";
 
 const origin = "https://shaxda.app";
 
@@ -68,5 +68,43 @@ describe("prerendered gameplay metadata", () => {
     } finally {
       document.head.innerHTML = originalHead;
     }
+  });
+});
+
+it("serializes the website, organization, and free multiplayer game as JSON-LD", () => {
+  vi.stubEnv("PUBLIC_SITE_ORIGIN", origin);
+  const { head } = new DOMParser().parseFromString(
+    `<head>${jsonLdScript(siteStructuredData())}</head>`,
+    "text/html",
+  );
+  const url = `${origin}/`;
+  expect(
+    JSON.parse(
+      head.querySelector('script[type="application/ld+json"]')?.textContent ??
+        "null",
+    ),
+  ).toEqual({
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: "Shaxda", url },
+      {
+        "@type": "Organization",
+        name: "Shaxda",
+        alternateName: "Shax",
+        url,
+        logo: `${origin}/icon-512.png`,
+        email: "hi@shaxda.app",
+      },
+      {
+        "@type": "VideoGame",
+        name: "Shaxda",
+        url,
+        genre: "Board game",
+        inLanguage: "so",
+        gamePlatform: "Web browser",
+        playMode: "https://schema.org/MultiPlayer",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url },
+      },
+    ],
   });
 });

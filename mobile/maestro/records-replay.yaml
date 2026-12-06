@@ -17,16 +17,19 @@ appId: app.shaxda.play
     index: 0
 - scrollUntilVisible:
     element:
-      text: "Dib u eeg"
+      text: "Dib u daawo"
     direction: DOWN
-- tapOn: "Dib u eeg"
+- tapOn: "Dib u daawo"
 - scrollUntilVisible:
     element:
-      text: "Tallaabooyin · 1 / [0-9]+"
+      id: replay-next
     direction: DOWN
-- tapOn: "Tallaabooyin · 1 / [0-9]+"
-- assertVisible: "1 / [0-9]+ · .*"
-- tapOn: "Tallaabooyin · 2 / [0-9]+"
-- assertVisible: "2 / [0-9]+ · .*"
-- tapOn: "Tallaabooyin · 1 / [0-9]+"
-- assertVisible: "1 / [0-9]+ · .*"
+- tapOn:
+    id: replay-next
+- assertVisible: "Tallaabo 1 ee [0-9]+"
+- tapOn:
+    id: replay-next
+- assertVisible: "Tallaabo 2 ee [0-9]+"
+- tapOn:
+    id: replay-previous
+- assertVisible: "Tallaabo 1 ee [0-9]+"

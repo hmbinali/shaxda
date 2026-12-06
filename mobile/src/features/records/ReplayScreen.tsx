@@ -237,6 +237,7 @@ export function ReplayPlayer({
           perspective="B"
           muted={muted}
           lastAction={lastAction}
+          replayCue={frame.cue}
           accessibilityLabel={replayCopy.regionLabel}
         />
         {s.position === total && (

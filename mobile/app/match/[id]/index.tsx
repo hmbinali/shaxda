@@ -1,8 +1,9 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { isMatchId } from "@/navigation/params";
 import { MatchScreen } from "@/features/records/MatchScreen";
+import { withRecordsSession } from "@/navigation/RecordsSession";
 
-export default function MatchRoute() {
+function MatchRoute() {
   const { id, a } = useLocalSearchParams<{
     id: string | string[];
     a?: string | string[];
@@ -20,3 +21,5 @@ export default function MatchRoute() {
     );
   return <MatchScreen key={id} id={id} />;
 }
+
+export default withRecordsSession(MatchRoute);

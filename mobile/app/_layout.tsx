@@ -1,6 +1,5 @@
 import { initializeAuth } from "@/auth/session";
 import { configureQuickMatchSession } from "@/features/quickmatch/runtime";
-import { RecordsSession } from "@/navigation/RecordsSession";
 import { getAuthTokenSource, setAuthTokenSource } from "@/net/session";
 import { Stack } from "expo-router";
 import { routeTitles } from "../src/navigation/titles";
@@ -15,13 +14,11 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <RecordsSession>
-      <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        {Object.entries(routeTitles).map(([name, title]) => (
-          <Stack.Screen key={name} name={name} options={{ title }} />
-        ))}
-      </Stack>
-    </RecordsSession>
+    <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal" }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {Object.entries(routeTitles).map(([name, title]) => (
+        <Stack.Screen key={name} name={name} options={{ title }} />
+      ))}
+    </Stack>
   );
 }

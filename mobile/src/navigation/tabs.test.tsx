@@ -8,8 +8,8 @@ import { Text } from "react-native";
 import { siteContent } from "@shaxda/i18n";
 import { createRecordsClient } from "@/features/records/client";
 import { fixtureTransport } from "@/features/records/fixtures";
+import LeaderboardScreen from "@/features/records/LeaderboardScreen";
 import { RecordsProvider } from "@/features/records/resource";
-import LeaderboardRoute from "../../app/(tabs)/leaderboard";
 import TabLayout from "../../app/(tabs)/_layout";
 
 test("the three tab URLs each have a single owner in the app directory", () => {
@@ -33,7 +33,8 @@ test("Ciyaar opens first and each tab keeps its public URL", async () => {
         </RecordsProvider>
       ),
       "(tabs)/index": () => <Text>home</Text>,
-      "(tabs)/leaderboard": LeaderboardRoute,
+      // The real route wraps this screen in the live session provider.
+      "(tabs)/leaderboard": () => <LeaderboardScreen />,
       "(tabs)/account": () => <Text>account</Text>,
     },
     { initialUrl: "/" },

@@ -1,13 +1,16 @@
+import {
+  MAX_QUEUE_FRAME_BYTES,
+  queueClientMessageSchema,
+  queueServerMessageSchema,
+  type QueueServerMessage,
+} from "@shaxda/shared/queue";
 import { IDENTITY_TICKET_SKEW_MS } from "@shaxda/shared/identity";
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 import type { OnlineCounterName } from "@shaxda/shared/analytics/events";
 import { generateRoomCode } from "./room-code";
 import { nextWindowAt, selectPair, waitCounter } from "./queue-policy";
 import {
-  queueClientMessageSchema,
-  queueServerMessageSchema,
   roomReportSchema,
-  type QueueServerMessage,
   type QuickSeat,
   type RoomReport,
 } from "./queue-protocol";
@@ -91,12 +94,13 @@ function randomPairId(): string {
     .replace(/=+$/, "");
 }
 function parseFrame(message: string | ArrayBuffer) {
-  if (typeof message === "string" && message.length > 4096) return;
+  if (typeof message === "string" && message.length > MAX_QUEUE_FRAME_BYTES)
+    return;
   const bytes =
     typeof message === "string"
       ? new TextEncoder().encode(message)
       : new Uint8Array(message);
-  if (bytes.byteLength > 4096) return;
+  if (bytes.byteLength > MAX_QUEUE_FRAME_BYTES) return;
   try {
     return queueClientMessageSchema.safeParse(
       JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),

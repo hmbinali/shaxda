@@ -1,4 +1,9 @@
 import {
+  queueClientMessageSchema,
+  queueServerMessageSchema,
+  type QueueServerMessage,
+} from "@shaxda/shared/queue";
+import {
   env,
   evictDurableObject,
   reset,
@@ -10,20 +15,17 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MatchmakingQueue } from "./matchmaking-queue";
 import { QueueRooms } from "./queue-rooms";
-import {
-  internalPost,
-  queueServerMessageSchema,
-  type QueueServerMessage,
-} from "./queue-protocol";
+import { internalPost } from "./queue-protocol";
 import { verifyQueueIdentity, type QueueVerification } from "./queue-identity";
+import { mintIdentityTicket } from "@shaxda/shared/identity";
 import {
-  ticketActionSchema,
-  mintIdentityTicket,
-} from "@shaxda/shared/identity";
+  joinRoomClientMessageSchema,
+  serverMessageSchema,
+} from "@shaxda/shared";
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 
 const bindings = env as {
-  MATCH_QUEUE?: DurableObjectNamespace;
+  MATCH_QUEUE: DurableObjectNamespace;
   ONLINE_IDENTITY_SECRET: string;
   DB: D1Database;
   TEST_MIGRATIONS: D1Migration[];
@@ -36,9 +38,7 @@ afterEach(async () => {
   await reset();
 });
 
-// Until the shared ticket issuer and the v3 binding land, exercise the class
-// on an isolated SQLite DO with a verified-claims fixture. Room calls still
-// use the real coordinator/MatchRoom stubs unless a case injects a failure.
+// Inject time and identity for deterministic lifecycle tests. Room calls use the real DOs.
 function fixture(state: DurableObjectState) {
   let now = Date.now() + 86_400_000;
   const settings = { ...bindings, ...flags, ANALYTICS_ENABLED: "false" };
@@ -622,79 +622,189 @@ describe("MatchmakingQueue", () => {
     }));
 });
 
-// Exercises the normal Worker route once both integrator-owned prerequisites exist.
-it.runIf(bindings.MATCH_QUEUE && ticketActionSchema.safeParse("queue").success)(
-  "authenticates the signed queue ticket and cancels the same entry after actual eviction",
-  async () => {
-    const namespace = bindings.MATCH_QUEUE!;
-    const queue = namespace.get(namespace.idFromName("global"));
-    const { webSocket } = await SELF.fetch("https://test/queue/ws", {
-      headers: { Origin: "http://127.0.0.1:4173", Upgrade: "websocket" },
-    });
-    if (!webSocket) throw new Error("missing queue upgrade");
-    webSocket.accept();
-    const frames: QueueServerMessage[] = [];
-    webSocket.addEventListener("message", (event) => {
-      frames.push(
-        queueServerMessageSchema.parse(JSON.parse(String(event.data))),
-      );
-    });
-    try {
-      const now = Date.now();
-      const claims = {
-        iss: "shaxda-web",
-        aud: "shaxda-rooms",
-        action: ticketActionSchema.parse("queue"),
-        userId: "fixture-owner",
-        usernameSnapshot: "player_a",
-        avatarMode: "initial",
-        imageUrl: null,
-        jti: crypto.randomUUID(),
-        rating: 1512.25,
-        rd: 125.5,
-      } as const;
-      const ticket = await mintIdentityTicket(
-        claims,
-        bindings.ONLINE_IDENTITY_SECRET,
+async function openPeer<T>(
+  path: string,
+  schema: { parse: (data: unknown) => T },
+) {
+  const { webSocket } = await SELF.fetch("https://test" + path, {
+    headers: { Origin: "http://127.0.0.1:4173", Upgrade: "websocket" },
+  });
+  if (!webSocket) throw new Error("missing upgrade");
+  webSocket.accept();
+  const frames: T[] = [];
+  webSocket.addEventListener("message", (event) =>
+    frames.push(schema.parse(JSON.parse(String(event.data)))),
+  );
+  return { webSocket, frames };
+}
+
+it("authenticates the signed queue ticket and cancels the same entry after actual eviction", async () => {
+  const namespace = bindings.MATCH_QUEUE;
+  const queue = namespace.get(namespace.idFromName("global"));
+  const { webSocket, frames } = await openPeer(
+    "/queue/ws",
+    queueServerMessageSchema,
+  );
+  try {
+    const now = Date.now();
+    const claims = {
+      iss: "shaxda-web",
+      aud: "shaxda-rooms",
+      action: "queue",
+      userId: "fixture-owner",
+      usernameSnapshot: "player_a",
+      avatarMode: "initial",
+      imageUrl: null,
+      jti: crypto.randomUUID(),
+      rating: 1512.25,
+      rd: 125.5,
+    } as const;
+    const ticket = await mintIdentityTicket(
+      claims,
+      bindings.ONLINE_IDENTITY_SECRET,
+      now,
+    );
+    expect(
+      await verifyQueueIdentity(
+        ticket,
+        {
+          ONLINE_IDENTITY_SECRET: "rotated-fixture",
+          ONLINE_IDENTITY_SECRET_PREVIOUS: bindings.ONLINE_IDENTITY_SECRET,
+        },
         now,
-      );
-      expect(
-        await verifyQueueIdentity(
-          ticket,
-          {
-            ONLINE_IDENTITY_SECRET: "rotated-fixture",
-            ONLINE_IDENTITY_SECRET_PREVIOUS: bindings.ONLINE_IDENTITY_SECRET,
-          },
-          now,
-        ),
-      ).toMatchObject({ ok: true, payload: { rating: 1512.25, rd: 125.5 } });
-      webSocket.send(
-        JSON.stringify({
+      ),
+    ).toMatchObject({ ok: true, payload: { rating: 1512.25, rd: 125.5 } });
+    webSocket.send(
+      JSON.stringify({
+        v: 1,
+        type: "joinQueue",
+        identityTicket: ticket,
+        disclosureV: RATED_DISCLOSURE_V,
+      }),
+    );
+    await expect
+      .poll(() => frames.at(-1))
+      .toMatchObject({ type: "queueStatus", state: "waiting" });
+    await evictDurableObject(queue);
+    webSocket.send('{"v":1,"type":"ping"}');
+    await expect.poll(() => frames.at(-1)).toMatchObject({ type: "pong" });
+    webSocket.send(JSON.stringify({ v: 1, type: "cancelQueue" }));
+    await expect
+      .poll(() => frames.at(-1))
+      .toMatchObject({ type: "queueStatus", state: "cancelled" });
+    await runInDurableObject(queue, async (_instance, { storage }) => {
+      expect([...storage.kv.list({ prefix: "entry:" })]).toEqual([]);
+      expect(await storage.getAlarm()).toBeNull();
+    });
+  } finally {
+    if (webSocket.readyState === WebSocket.OPEN) webSocket.close();
+  }
+});
+
+it("hands two signed entrants to the same rated room and receives its settlement report", async () => {
+  const sockets: WebSocket[] = [];
+  const connect = async (userId: string) => {
+    const identity = {
+      iss: "shaxda-web",
+      aud: "shaxda-rooms",
+      userId,
+      usernameSnapshot: userId,
+      avatarMode: "initial",
+      imageUrl: null,
+    } as const;
+    const queue = await openPeer("/queue/ws", queueServerMessageSchema);
+    sockets.push(queue.webSocket);
+    const ticket = await mintIdentityTicket(
+      {
+        ...identity,
+        action: "queue",
+        rating: 1500,
+        rd: 350,
+        jti: crypto.randomUUID(),
+      },
+      bindings.ONLINE_IDENTITY_SECRET,
+      Date.now(),
+    );
+    queue.webSocket.send(
+      JSON.stringify(
+        queueClientMessageSchema.parse({
           v: 1,
           type: "joinQueue",
           identityTicket: ticket,
           disclosureV: RATED_DISCLOSURE_V,
         }),
-      );
+      ),
+    );
+    return {
+      queue,
+      async enter(roomCode: string) {
+        const room = await openPeer(
+          "/rooms/" + roomCode + "/ws",
+          serverMessageSchema,
+        );
+        sockets.push(room.webSocket);
+        const join = await mintIdentityTicket(
+          { ...identity, action: "join", roomCode, jti: crypto.randomUUID() },
+          bindings.ONLINE_IDENTITY_SECRET,
+          Date.now(),
+        );
+        room.webSocket.send(
+          JSON.stringify(
+            joinRoomClientMessageSchema.parse({
+              v: 1,
+              type: "joinRoom",
+              guestId: crypto.randomUUID(),
+              roomCode,
+              identityTicket: join,
+            }),
+          ),
+        );
+        await expect
+          .poll(() => room.frames.some((f) => f.type === "joined"))
+          .toBe(true);
+        return room.frames;
+      },
+    };
+  };
+  try {
+    const [a, b] = await Promise.all([
+      connect("player_a"),
+      connect("player_b"),
+    ]);
+    for (const player of [a, b])
       await expect
-        .poll(() => frames.at(-1))
-        .toMatchObject({ type: "queueStatus", state: "waiting" });
-      await evictDurableObject(queue);
-      webSocket.send('{"v":1,"type":"ping"}');
-      await expect.poll(() => frames.at(-1)).toMatchObject({ type: "pong" });
-      webSocket.send(JSON.stringify({ v: 1, type: "cancelQueue" }));
+        .poll(() => player.queue.frames.some((f) => f.type === "matched"))
+        .toBe(true);
+    const match = a.queue.frames.find((f) => f.type === "matched")!;
+    expect(b.queue.frames).toContainEqual(match);
+    const rooms = await Promise.all([
+      a.enter(match.roomCode),
+      b.enter(match.roomCode),
+    ]);
+    expect(
+      new Set(
+        rooms.map((frames) => frames.find((f) => f.type === "joined")!.slot),
+      ),
+    ).toEqual(new Set(["A", "B"]));
+    for (const player of [a, b])
       await expect
-        .poll(() => frames.at(-1))
-        .toMatchObject({ type: "queueStatus", state: "cancelled" });
-      await runInDurableObject(queue, async (_instance, { storage }) => {
-        expect([...storage.kv.list({ prefix: "entry:" })]).toEqual([]);
-        expect(await storage.getAlarm()).toBeNull();
-      });
-    } finally {
-      if (webSocket.readyState === WebSocket.OPEN) webSocket.close();
-    }
-  },
-);
+        .poll(() => player.queue.frames.at(-1))
+        .toMatchObject({ type: "queueStatus", state: "settled" });
+    for (const frames of rooms)
+      await expect
+        .poll(() => frames)
+        .toContainEqual(
+          expect.objectContaining({
+            type: "matchStatus",
+            mode: "quick",
+            ratedRequest: true,
+            consent: { A: true, B: true },
+          }),
+        );
+  } finally {
+    for (const ws of sockets) if (ws.readyState === WebSocket.OPEN) ws.close();
+  }
+});
 
 it("leaves announced handoffs available to the room when entry is switched off", () =>
   exercise(async (h) => {

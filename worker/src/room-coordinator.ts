@@ -1,9 +1,9 @@
+import { pairIdSchema } from "@shaxda/shared/queue";
 import { roomCodeSchema } from "@shaxda/shared";
 import {
   quickReserveSchema,
   quickReserveResultSchema,
   okSchema,
-  pairIdSchema,
 } from "./queue-protocol";
 import { z } from "zod";
 

@@ -20,10 +20,18 @@ const bypassAuthHook = new Set([
 const matchHistoryRouteIds = new Set(["/history", "/match/[id]"]);
 
 export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
-  const resolve = (request: typeof event) =>
+  // Every page names its language in <html lang>. Any other page transform
+  // passed here runs first, so the two compose.
+  const resolve: typeof resolveRequest = (request, options) =>
     resolveRequest(request, {
-      transformPageChunk: ({ html }) =>
-        html.replace("%shaxda.lang%", pageLanguage(request.url.pathname)),
+      ...options,
+      transformPageChunk: async (chunk) => {
+        const html = (await options?.transformPageChunk?.(chunk)) ?? chunk.html;
+        return html.replace(
+          "%shaxda.lang%",
+          pageLanguage(request.url.pathname),
+        );
+      },
     });
   event.locals.session = null;
   event.locals.user = null;
@@ -36,7 +44,7 @@ export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
     (routeId === "/api/v1/leaderboard" ||
       routeId === "/api/v1/leaderboard/active");
   if (event.locals.sessionIndependentLeaderboard) {
-    return resolve(event);
+    return resolveRequest(event);
   }
 
   if (building || bypassAuthHook.has(event.route.id ?? "")) {
@@ -75,7 +83,7 @@ export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
     }
   }
 
-  if (isApiV1) return resolve(event);
+  if (isApiV1) return resolveRequest(event);
 
   const response = await svelteKitHandler({
     event,

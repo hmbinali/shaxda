@@ -148,8 +148,10 @@ Deliberately excluded. Adding any of these requires editing this file first.
 - An AI opponent that plays online, is rated, or is saved to the ledger. The
   on-device AI opponent ([AI1](specs/ai-opponent.md), founder decision
   2026-12-06) sits outside the V2 waves.
-- Seasons, seasonal resets, seasonal leaderboards; rank tiers; achievements
-  and badges.
+- Seasons, seasonal resets, seasonal leaderboards; an achievements or badges
+  list. Player titles, levels, and earned boards and stones
+  ([G1](specs/g1-progression.md), founder decision 2026-12-06, still a
+  draft) sit outside the V2 waves.
 - Chat, friends, followers, direct messages, clans; spectating; tournaments;
   async/correspondence play.
 - Real 3D board; app-store wrapper.
@@ -594,7 +596,7 @@ log maps as follows:
 | D9         | Random first starting seat, alternating on rematch                    | §6.5, every room                                                       |
 | D10        | Exact D1 daily rollups with salted hashes                             | Pseudonymous, approximate activity plus exact ledger metrics (X1, P12) |
 | D11        | First-party sponsor creatives, no scripts, no targeting               | §6.3                                                                   |
-| D12        | No seasons, tiers, achievements, chat, spectating, tournaments, async | F8, §5                                                                 |
+| D12        | No seasons, tiers, achievements, chat, spectating, tournaments, async | F8, §5. Titles and levels drafted outside V2 (G1)                      |
 
 ---
 

@@ -42,6 +42,9 @@ retention fix.
 AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
 (founder, 2026-12-06). It sits outside the V2 waves and touches only
 `packages/ai`.
+G1 Progression (titles, Dhibco, levels, boards and stones) is a `draft`
+added on 2026-12-06 for the mobile app. It is neither frozen nor activated,
+so nothing in it may be built yet.
 Sponsorship (S1–S3) and publishing work are scheduled later.
 
 The [build guide](../build_guide.md) maps the specs to session assignments,
@@ -166,10 +169,13 @@ Register IDs are defined in the tables below. "Wave" is the build wave in
 | S3  | [Sponsor page](s3-sponsor-page.md) (S3a pilot page, S3b rate card)             | `frozen@5c6d76a` | Pilot | S1, S2-min; S3b after a delivered report                              | F3 P14 Q3 Q5                       |
 | K2  | [Queue quality](k2-queue-quality.md)                                           | `frozen@5c6d76a` | L     | K1                                                                    | P13 P15 P16                        |
 | AI1 | [AI opponent](ai-opponent.md)                                                  | `frozen@cca47f2` | —     | None (`packages/game-engine` only)                                    | F8                                 |
+| G1  | [Progression](g1-progression.md) (G1a–G1d)                                     | `draft`          | —     | R1, R2, R6-core, R3, R4; A3 if shipped; mobile M0                     | F8 P8                              |
 
 Wave `L` is "later in V2": it ships only with evidence that it is needed.
 AI1 sits outside the V2 waves: the founder added it on 2026-12-06 as
 on-device scope for the mobile app, and it uses none of the V2 contracts.
+G1 also sits outside the V2 waves. The founder asked for it on 2026-12-06
+for the mobile app. It reads R1's public record and adds one small table.
 
 The contracts and all 17 specs froze together at `5c6d76a` (revision step
 12). No spec is deferred; wave-`L` parts (R6-detect, K2, S2 token links, the
@@ -197,6 +203,11 @@ commit.
 The founder overrode F8 in part on 2026-12-06: an on-device AI opponent is
 allowed ([AI1](ai-opponent.md)). Its games are never rated and never written
 to the ledger, so the persistence rule stands.
+
+The founder overrode F8 in part again on 2026-12-06: player titles, levels,
+and earned boards and stones are allowed ([G1](g1-progression.md), a draft).
+Nothing is bought. Seasons and an achievements list stay out. G1's
+proposed rows (F9, P22–P28) join this register when it is frozen.
 
 ### Defaults — apply until the founder overrides them
 
@@ -354,3 +365,4 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-09-29 | —                   | Contracts and all 17 specs frozen at `5c6d76a`; release-only items listed (step 12).                                                                                                                                                                                                                                                                                                                                                                        |
 | 2026-12-06 | `cca47f2`           | AI1 AI Opponent spec added outside the V2 waves. F8 overridden in part: an on-device AI opponent is allowed, and AI games are never rated or saved. V2 brief §5 and §16 updated.                                                                                                                                                                                                                                                                            |
 | 2026-12-06 | —                   | AI1 frozen at `cca47f2` and activated for local implementation.                                                                                                                                                                                                                                                                                                                                                                                             |
+| 2026-12-06 | —                   | G1 Progression spec drafted outside the V2 waves: titles, Dhibco points, levels, ten boards and ten stone sets, day, week, and month boards, and share images. F8 overridden in part by the founder. V2 brief §5 and §16 and the mobile prompt updated. Not frozen and not activated.                                                                                                                                                                       |

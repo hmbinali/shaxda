@@ -3,7 +3,13 @@ import { DEFAULT_WEIGHTS } from "./evaluate";
 import type { EvalWeights } from "./evaluate";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
-import { findBestAction, playableActions, scoreActions } from "./search";
+import {
+  bestActionSteps,
+  finishSearch,
+  playableActions,
+  scoringSteps,
+  type SearchSteps,
+} from "./search";
 
 /** Somali level names: fudud = easy, adag = hard. */
 export const AI_LEVELS = ["fudud", "adag"] as const;
@@ -61,7 +67,11 @@ export interface ChooseActionOptions {
   now?: () => number;
 }
 
-function chooseEasy(state: GameState, rng: Rng): GameAction {
+function* chooseEasy(
+  state: GameState,
+  rng: Rng,
+  cooperative: boolean,
+): SearchSteps<GameAction> {
   const actions = playableActions(state);
   const first = actions[0];
 
@@ -75,9 +85,12 @@ function chooseEasy(state: GameState, rng: Rng): GameAction {
   }
 
   const careful = rng() < FUDUD.carefulChance;
-  const scored = careful
-    ? scoreActions(state, 2)
-    : scoreActions(state, 1, CARELESS_WEIGHTS);
+  const scored = yield* scoringSteps(
+    state,
+    careful ? 2 : 1,
+    careful ? DEFAULT_WEIGHTS : CARELESS_WEIGHTS,
+    cooperative,
+  );
   let best = first;
   let bestScore = -Infinity;
 
@@ -92,11 +105,12 @@ function chooseEasy(state: GameState, rng: Rng): GameAction {
   return best;
 }
 
-function chooseHard(
+function* chooseHard(
   state: GameState,
   options: ChooseActionOptions,
   rng: Rng,
-): GameAction {
+  cooperative: boolean,
+): SearchSteps<GameAction> {
   let timeUp: (() => boolean) | undefined;
 
   if (options.timeBudgetMs !== undefined) {
@@ -105,7 +119,7 @@ function chooseHard(
     timeUp = () => now() >= deadline;
   }
 
-  return findBestAction(
+  const result = yield* bestActionSteps(
     state,
     {
       maxDepth: ADAG.maxDepth,
@@ -113,7 +127,9 @@ function chooseHard(
       timeUp,
     },
     rng,
-  ).action;
+    cooperative,
+  );
+  return result.action;
 }
 
 /**
@@ -124,13 +140,23 @@ function chooseHard(
 export function chooseAction(
   state: GameState,
   options: ChooseActionOptions,
-): GameAction {
+): GameAction;
+/** Mobile hosts advance the iterator between input frames. Each yield is a search node. */
+export function chooseAction(
+  state: GameState,
+  options: ChooseActionOptions,
+  mode: "sliced",
+): SearchSteps<GameAction>;
+export function chooseAction(
+  state: GameState,
+  options: ChooseActionOptions,
+  mode?: "sliced",
+): GameAction | SearchSteps<GameAction> {
   const rng = createRng(options.seed);
-
-  switch (options.level) {
-    case "fudud":
-      return chooseEasy(state, rng);
-    case "adag":
-      return chooseHard(state, options, rng);
-  }
+  const sliced = mode === "sliced";
+  const steps =
+    options.level === "fudud"
+      ? chooseEasy(state, rng, sliced)
+      : chooseHard(state, options, rng, sliced);
+  return sliced ? steps : finishSearch(steps);
 }

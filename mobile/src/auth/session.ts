@@ -53,6 +53,27 @@ async function forget(token: string) {
   });
 }
 
+// The root layout supplies setAuthTokenSource from @/net/session at startup.
+// The network layer can restore credentials before any account screen mounts.
+export function initializeAuth(
+  setAuthTokenSource: (source: {
+    getToken(): Promise<string | null>;
+    clear(): Promise<void>;
+  }) => void,
+) {
+  setAuthTokenSource({
+    getToken: credential,
+    async clear() {
+      const version = generation;
+      await update(async () => {
+        if (generation !== version) return false;
+        await SecureStore.deleteItemAsync(key);
+        return true;
+      });
+    },
+  });
+}
+
 type Path =
   | "/api/auth/sign-in/social"
   | "/api/auth/get-session"
@@ -68,7 +89,10 @@ async function send(
 ) {
   return fetch(webOrigin + path, {
     method,
-    credentials: "omit",
+    // Keep L5's path-scoped HttpOnly reauth cookie in the platform cookie
+    // jar across a provider hop. The browser and provider calls use their
+    // own transports. Only the deletion status and submit use this jar.
+    credentials: path === "/api/v1/me/deletion" ? "include" : "omit",
     redirect: "error",
     headers: {
       ...(token ? { Authorization: "Bearer " + token } : {}),

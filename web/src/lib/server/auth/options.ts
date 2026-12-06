@@ -65,6 +65,7 @@ function pendingName(): string {
 // username confirmation later updates `name` and `username` together.
 export function createAuthOptions(env: AuthEnvironment): BetterAuthOptions {
   const baseURL = canonicalAuthOrigin(env.AUTH_BASE_URL);
+  const webCookies = sveltekitCookies(getRequestEvent);
 
   return {
     baseURL,
@@ -236,7 +237,18 @@ export function createAuthOptions(env: AuthEnvironment): BetterAuthOptions {
     telemetry: { enabled: false },
     plugins: [
       bearer({ requireSignature: true }),
-      sveltekitCookies(getRequestEvent),
+      {
+        ...webCookies,
+        hooks: {
+          // A rolling session refresh on a bearer API call must not place the
+          // session token in the native cookie jar used for deletion reauth.
+          after: webCookies.hooks.after.map((hook) => ({
+            ...hook,
+            matcher: (ctx) =>
+              !ctx.headers?.has("authorization") && hook.matcher(),
+          })),
+        },
+      },
     ],
   };
 }

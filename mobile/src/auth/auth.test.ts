@@ -6,7 +6,13 @@ import * as Store from "expo-secure-store";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { responseFixtures } from "@shaxda/shared/api";
 import { accountRequest, readAccount, requestIdentityTicket } from "./account";
-import { restoreSession, signOut, webOrigin } from "./session";
+import {
+  initializeAuth,
+  restoreSession,
+  signOut,
+  subscribeSession,
+  webOrigin,
+} from "./session";
 import { signInWithApple, signInWithGoogle } from "./providers";
 
 jest.mock("expo-secure-store", () => ({
@@ -268,4 +274,105 @@ it("keeps the original owner after the server refuses a different reauthenticati
   await expect(signInWithGoogle(true)).rejects.toThrow("differentAccount");
   expect(attempt().headers).toMatchObject({ Authorization: "Bearer original" });
   expect(stored).toBe("original");
+});
+
+it.each(["google", "apple-ios", "apple-android"])(
+  "keeps the deletion cookie in the native jar across %s reauthentication",
+  async (provider) => {
+    stored = "original";
+    Platform.OS = provider === "apple-android" ? "android" : "ios";
+    jest.mocked(GoogleSignin.signIn).mockResolvedValue({
+      type: "success",
+      data: { idToken: "fixture" },
+    } as Awaited<ReturnType<typeof GoogleSignin.signIn>>);
+    jest.mocked(Apple.signInAsync).mockResolvedValue({
+      identityToken: "fixture",
+    } as Apple.AppleAuthenticationCredential);
+    jest.mocked(Crypto.digestStringAsync).mockResolvedValue("A".repeat(43));
+    jest.mocked(Browser.openAuthSessionAsync).mockResolvedValue({
+      type: "success",
+      url: "shaxda://auth?code=" + "C".repeat(43),
+    });
+    const deletion = webOrigin + "/api/v1/me/deletion";
+    const status = {
+      ...responseFixtures.deletionStatus,
+      dueAt: null,
+      recent: false,
+    };
+    request
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(status), {
+          headers: {
+            "set-cookie":
+              "shaxda-mobile-delete-reauth=opaque; HttpOnly; Path=/api/v1/me/deletion; SameSite=Strict",
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        provider === "apple-android" ? response({ token: "signed" }) : social(),
+      )
+      .mockResolvedValueOnce(response({ ...status, recent: true }))
+      .mockResolvedValueOnce(response(responseFixtures.requestDeletion));
+    expect((await accountRequest("deletionStatus")).recent).toBe(false);
+    expect(
+      await (provider === "google"
+        ? signInWithGoogle(true)
+        : signInWithApple(true)),
+    ).toBe(true);
+    expect((await accountRequest("deletionStatus")).recent).toBe(true);
+    await accountRequest("requestDeletion", {
+      confirm: "fixture",
+      acknowledge: "on",
+    });
+    // React Native owns the HttpOnly cookie. Only the original and returning
+    // deletion requests opt into its native jar; JS never copies the cookie.
+    expect(
+      request.mock.calls.map(([url, init]) => [
+        url,
+        init?.credentials,
+        new Headers(init?.headers).get("authorization"),
+      ]),
+    ).toEqual([
+      [deletion, "include", "Bearer original"],
+      [
+        webOrigin +
+          (provider === "apple-android"
+            ? "/auth/native/exchange"
+            : "/api/auth/sign-in/social"),
+        "omit",
+        "Bearer original",
+      ],
+      [deletion, "include", "Bearer signed"],
+      [deletion, "include", "Bearer signed"],
+    ]);
+    expect(Store.setItemAsync).toHaveBeenCalledTimes(1);
+    expect(Store.setItemAsync).toHaveBeenCalledWith(
+      expect.any(String),
+      "signed",
+      expect.any(Object),
+    );
+  },
+);
+
+it("registers the SecureStore token source at startup and publishes signed-out state on a network 401", async () => {
+  stored = "restored";
+  const register = jest.fn<
+    ReturnType<Parameters<typeof initializeAuth>[0]>,
+    Parameters<Parameters<typeof initializeAuth>[0]>
+  >();
+  initializeAuth(register);
+  const [source] = register.mock.calls[0]!;
+  expect(await source.getToken()).toBe("restored");
+  const notify = jest.fn();
+  const unsubscribe = subscribeSession(notify);
+  try {
+    await source.clear();
+    expect(Store.deleteItemAsync).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(await source.getToken()).toBeNull();
+    expect(await readAccount()).toEqual({ status: "signedOut" });
+    expect(request).not.toHaveBeenCalled();
+  } finally {
+    unsubscribe();
+  }
 });

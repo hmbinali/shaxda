@@ -32,23 +32,26 @@ function errorText(error: unknown) {
 }
 export function useAction() {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{ code?: string; text: string }>();
   const locked = useRef(false);
   async function run(task: () => Promise<unknown>) {
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
-    setError("");
+    setFailure(undefined);
     try {
       await task();
     } catch (e) {
-      setError(errorText(e));
+      setFailure({
+        code: e instanceof AccountError ? e.code : undefined,
+        text: errorText(e),
+      });
     } finally {
       locked.current = false;
       setBusy(false);
     }
   }
-  return { busy, error, run };
+  return { busy, error: failure?.text ?? "", errorCode: failure?.code, run };
 }
 export function Page({ children }: { children: ReactNode }) {
   return (

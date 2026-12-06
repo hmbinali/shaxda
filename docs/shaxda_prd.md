@@ -541,6 +541,31 @@ Requirements:
 
 English can be reconsidered in V1.1 after observing real demand from diaspora users, sponsors, app reviewers, press, or onboarding/rules feedback.
 
+### Amendment, 2026-12-06: discovery surfaces and web play
+
+The founder approved decisions D1 and D2 in `docs/growth/discovery-plan.md`.
+
+- **D1. English on discovery surfaces only.** The App Store and Google Play
+  offer no Somali listing language, and AI assistants and press lean on English
+  sources. English is therefore allowed in:
+  - the store listings;
+  - one English Shax guide page;
+  - an English FAQ;
+  - a press kit;
+  - English video titles and descriptions.
+
+  The game and app UI stay Somali-only. There is still no `/en` route tree, no
+  language toggle and no full i18n. Each English page sets its own
+  `<html lang>` and links to its Somali version. This replaces "no bilingual
+  public-page content" above for these pages only.
+
+- **D2. Web play stays after the apps launch.** `/learn` and `/local` remain on
+  shaxda.app permanently, with store badges. AI answers link to the web, and
+  Apple's App Store is not available in Somalia, Djibouti or Ethiopia.
+  `/local` stays prerendered and client-only. The account-deletion page that
+  Google Play requires also stays. Online rooms and the other account pages may
+  still retire as the mobile plan says.
+
 ---
 
 ## 15. Online Multiplayer Requirements

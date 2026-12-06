@@ -104,8 +104,9 @@ short-lived HMAC identity tickets. H1 permits a game Worker D1 binding to the
 same database as the web Worker in each environment. The Match Durable Object
 writes the match ledger. X1b permits the game Worker to increment the fixed P13
 counters in `event_daily`. The game Worker reads only its own write results and
-has no Better Auth, session-cookie access, or auth-table reads. Do not introduce Paraglide/Inlang or English
-routes/content (not part of V2), and do not start match persistence, history,
+has no Better Auth, session-cookie access, or auth-table reads. Do not introduce Paraglide/Inlang, an
+English UI, or an `/en` route tree (not part of V2; English discovery pages are
+the one exception, see UI / Content), and do not start match persistence, history,
 replays, ratings, or leaderboard work until the V2 milestone that covers it is
 activated.
 
@@ -227,11 +228,19 @@ Monetization is post-V1 only after the game is finished and has users.
 
 ### UI / Content
 
-- Somali is the only visible V1.0 language.
-- Do not add English content, `/en` routes, or a language toggle in V1.0.
+- Somali is the only language of the game and app UI.
+- Do not add an English UI, an `/en` route tree, or a language toggle.
+- Exception, approved by the founder on 2026-12-06 (D1 in
+  `docs/growth/discovery-plan.md`): English is allowed on discovery surfaces
+  only. These are the store listings, one English Shax guide page, an English
+  FAQ, a press kit and English video titles. Each English page sets its own
+  `<html lang>` and links to its Somali version.
 - Preserve Somali terms such as `shaxda`, `jare`, and `irmaan`.
 - Marketing/rules pages may use SSR once account-aware navigation is enabled;
   `/local` and `/online` must remain prerendered, client-only gameplay routes.
+- After the mobile apps launch, `/learn` and `/local` stay on the web
+  permanently (D2 in `docs/growth/discovery-plan.md`), and so does the
+  account-deletion page that Google Play requires.
 - Gameplay should be client-rendered and not invoke Workers on every local interaction.
 
 ### Accounts / Identity (V1.1-A / V1.1-A2)
@@ -261,7 +270,7 @@ Monetization is post-V1 only after the game is finished and has users.
 - A3 account deletion stops identity tickets at request time. Pending accounts
   may sign in to see or cancel their request, and open game sockets can finish.
   Finalization preserves the match ledger and rating events.
-- Replay viewing, leaderboard, and English remain later work.
+- Replay viewing, leaderboard, and an English UI remain later work.
 
 ## Repository Layout
 

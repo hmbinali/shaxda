@@ -53,6 +53,14 @@ export interface BoardProps {
   muted?: boolean;
   /** Board and stone sets (G1b). Default "asal" and "qori". */
   skin?: { board: BoardId; stones: StoneId };
+  /** A lesson or annotated position may identify its current jare. Only
+   * lines in the shared board view receive the corresponding decoration. */
+  jareContext?: "repeatedJare" | "irmaan";
+  /** Tray centers keyed by seat, in logical pixels from the board's top-left
+   * after layout. A removed stone flies to its own seat's tray (the acting
+   * player's opponent). A missing tray uses that seat's board edge. Screens
+   * may pass points outside the board. */
+  captureTrayCenters?: Partial<Record<PlayerId, { x: number; y: number }>>;
   /** Side length in logical pixels. Default: the width of the parent. */
   size?: number;
   /** Somali label read by VoiceOver and TalkBack. */

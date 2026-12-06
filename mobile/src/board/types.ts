@@ -22,6 +22,8 @@ export interface BoardProps {
   invalidNonce?: number;
   muted?: boolean;
   skin?: { board: BoardId; stones: StoneId };
+  jareContext?: "repeatedJare" | "irmaan";
+  captureTrayCenters?: Partial<Record<PlayerId, { x: number; y: number }>>;
   size?: number;
   accessibilityLabel?: string;
 }

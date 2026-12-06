@@ -40,7 +40,12 @@ async function main() {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2).filter((arg, i) => i !== 0 || arg !== "--"),
     allowPositionals: true,
-    options: { database: { type: "string" }, reason: { type: "string" } },
+    options: {
+      apply: { type: "boolean" },
+      "from-seq": { type: "string" },
+      database: { type: "string" },
+      reason: { type: "string" },
+    },
   });
   const [command, roomCode, number] = positionals;
   const environment = Object.hasOwn(environments, values.database)
@@ -48,6 +53,20 @@ async function main() {
     : null;
   if (!environment)
     throw new Error("Use --database local, preview, or production.");
+  if (command === "stats-backfill") {
+    const fromSeq = Number(values["from-seq"] ?? "0");
+    if (
+      positionals.length !== 1 ||
+      values.reason !== undefined ||
+      !/^\d+$/.test(values["from-seq"] ?? "0") ||
+      !Number.isSafeInteger(fromSeq)
+    )
+      throw new Error("Use stats-backfill [--from-seq <sequence>] [--apply].");
+    await backfill(values.database, { fromSeq, apply: values.apply === true });
+    return;
+  }
+  if (values.apply !== undefined || values["from-seq"] !== undefined)
+    throw new Error("--apply and --from-seq require stats-backfill.");
   const matchNumber = Number(number);
   const reason = values.reason;
   const mutates = command === "retry" || command === "discard";
@@ -183,6 +202,54 @@ async function main() {
   }
   audit("done", JSON.stringify(result));
   console.log(JSON.stringify(result));
+}
+
+async function backfill(target, options) {
+  const { register } = await import("tsx/esm/api");
+  const unregister = register();
+  try {
+    const { runStatsBackfill } = await import("@shaxda/db");
+    const stats = await import("@shaxda/shared/stats");
+    const { getPlatformProxy } = await import("wrangler");
+    const local = target === "local";
+    process.env.CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV = "true";
+    process.env.CLOUDFLARE_INCLUDE_PROCESS_ENV = "false";
+    const proxy = await getPlatformProxy({
+      configPath: fileURLToPath(
+        new URL(`./rating-admin/wrangler.${target}.jsonc`, import.meta.url),
+      ),
+      envFiles: ["bindings.env"],
+      remoteBindings: !local,
+      persist: local
+        ? {
+            path: fileURLToPath(
+              new URL("../web/.wrangler/state/v3", import.meta.url),
+            ),
+          }
+        : false,
+    });
+    try {
+      const result = await runStatsBackfill(proxy.env.DB, stats, {
+        ...options,
+        onWindow: (counts) =>
+          console.log(
+            JSON.stringify({
+              database: target,
+              dryRun: !options.apply,
+              window: counts,
+            }),
+          ),
+      });
+      console.log(
+        JSON.stringify({ database: target, dryRun: !options.apply, ...result }),
+      );
+      if (result.failed) process.exitCode = 1;
+    } finally {
+      await proxy.dispose();
+    }
+  } finally {
+    await unregister();
+  }
 }
 
 async function verifyMatch(match, players) {

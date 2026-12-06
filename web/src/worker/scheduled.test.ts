@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scheduled } from "./scheduled";
 
-const { run, rate, deletion } = vi.hoisted(() => ({
+const { run, rate, deletion, stats } = vi.hoisted(() => ({
+  stats: vi.fn(),
   run: vi.fn(),
   rate: vi.fn(),
   deletion: vi.fn(),
 }));
 vi.mock("@shaxda/db", () => ({
+  STATS_BACKFILL_JOB: "h4.statsBackfill",
+  runNightlyStatsBackfill: stats,
   FINALIZE_DELETION_JOB: "a3.finalize",
   RELEASE_USERNAME_JOB: "a3.release",
   runAccountDeletionJob: deletion,
@@ -46,6 +49,10 @@ describe("scheduled dispatcher", () => {
     expect(prepare).not.toHaveBeenCalled();
     expect(rate).toHaveBeenCalledWith(env.DB);
     await tick(start);
+    expect(stats).toHaveBeenCalledWith(
+      env.DB,
+      expect.objectContaining({ deriveMatchStats: expect.any(Function) }),
+    );
     expect(deletion.mock.calls).toEqual([
       [env.DB, "a3.finalize", start],
       [env.DB, "a3.release", start],

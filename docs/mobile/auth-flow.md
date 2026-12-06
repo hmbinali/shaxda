@@ -83,6 +83,12 @@ app: verifier = 32 random bytes (base64url); challenge = base64url(SHA-256(verif
 - **Accounts.** New accounts take the same pending-name path as every other
   sign-in. A3-pending accounts complete this flow like any other sign-in, so
   they can reach status and cancel.
+- **Re-authentication.** When the app re-authenticates for account deletion,
+  it sends its current bearer with the exchange. If the code belongs to a
+  different account, the exchange returns
+  `403 { "error": "differentAccount" }`, or `401` with the same body when the
+  current bearer is no longer valid. The app keeps its current session. This
+  is the only exchange reply other than `invalid_code`.
 
 ## 3. Server changes (L4)
 

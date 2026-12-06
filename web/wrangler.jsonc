@@ -17,6 +17,7 @@
     "ANALYTICS_ENABLED": "true",
     "PROGRESSION_ENABLED": "false",
     "AUTH_BASE_URL": "https://shaxda.app",
+    "GOOGLE_NATIVE_AUDIENCES": "438013044678-4kn2us4pc4t15qdcbrr0fjm915ascm1m.apps.googleusercontent.com",
   },
   "d1_databases": [
     {

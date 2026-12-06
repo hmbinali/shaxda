@@ -13,12 +13,15 @@ import {
 } from "@shaxda/game-engine";
 import { serverMessageSchema, type ServerMessage } from "@shaxda/shared";
 import { sampleMatchPayloads } from "@shaxda/shared/match-fixtures";
-import { mintIdentityTicket } from "@shaxda/shared/identity";
+import {
+  mintIdentityTicket,
+  verifyIdentityTicket,
+} from "@shaxda/shared/identity";
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueueRooms } from "./queue-rooms";
 import { internalPost } from "./queue-protocol";
-import type { MatchRoom } from "./match-room";
+import { MatchRoom } from "./match-room";
 
 const envs = env as {
   MATCH_ROOM: DurableObjectNamespace;
@@ -57,7 +60,7 @@ async function roomState() {
     }>("room"),
   );
 }
-async function peer(userId?: string) {
+async function openPeer(userId?: string) {
   const response = await stub().fetch("https://test/rooms/" + code + "/ws", {
     headers: { Upgrade: "websocket" },
   });
@@ -99,15 +102,18 @@ async function peer(userId?: string) {
     });
     await expect.poll(() => frames.length).toBeGreaterThan(before);
   }
-  client.send(
-    JSON.stringify({
-      v: 1,
-      type: "joinRoom",
-      roomCode: code,
-      guestId: device,
-      identityTicket: joinTicket,
-    }),
-  );
+  const joinFrame = JSON.stringify({
+    v: 1,
+    type: "joinRoom",
+    roomCode: code,
+    guestId: device,
+    identityTicket: joinTicket,
+  });
+  return { client, frames, send, joinFrame };
+}
+async function peer(userId?: string) {
+  const { client, frames, send, joinFrame } = await openPeer(userId);
+  client.send(joinFrame);
   await expect
     .poll(() =>
       frames.some((frame) => frame.type === "joined" || frame.type === "error"),
@@ -297,42 +303,56 @@ it.each([0, 1] as const)(
   },
 );
 
-// Skipped: holding a spied crypto.subtle.verify open across Durable Objects
-// crashes workerd ("Promise callback destroyed itself") and takes the pool
-// down with it. TODO(L7): reproduce this overlap without the spy.
-it.skip("settles when the second seat is verifying its join as the no-show resolver arrives", async () => {
+it("settles when the second seat is verifying its join as the no-show resolver arrives", async () => {
   await init();
   const a = await peer("a");
-  let signal!: () => void, resume!: () => void;
-  const checking = new Promise<void>((done) => {
-    signal = done;
-  });
-  const gate = new Promise<void>((done) => {
-    resume = done;
-  });
-  const verify = crypto.subtle.verify.bind(crypto.subtle);
-  vi.spyOn(crypto.subtle, "verify").mockImplementationOnce(async (...args) => {
-    signal();
-    await gate;
-    return verify(...args);
-  });
-  const joining = peer("b");
-  await checking;
-  const resolution = rooms.resolve(code, id);
+  const b = await openPeer("b");
   try {
-    // Yield to another DO while the room request and verified claim overlap.
-    const coordinator = envs.MATCH_COORDINATOR.get(
-      envs.MATCH_COORDINATOR.idFromName("global"),
-    );
-    await coordinator.fetch("https://test/internal/coordinator/unsaved");
+    const outcome = await runInDurableObject(stub(), async (_instance, ctx) => {
+      const socket = ctx
+        .getWebSockets()
+        .find((ws) => !ws.deserializeAttachment()?.slot);
+      if (!socket) throw new Error("missing second seat socket");
+
+      // Keep both latches in this room event. Only the resolver goes through
+      // the DO stub, so it has to pass the runtime's actual input gate.
+      let entered!: () => void;
+      let release!: () => void;
+      const verifying = new Promise<void>((done) => {
+        entered = done;
+      });
+      const released = new Promise<void>((done) => {
+        release = done;
+      });
+      const room = new MatchRoom(ctx, envs, async (...args) => {
+        entered();
+        await released;
+        // Let workerd deliver the submitted fetch while this verifier is still
+        // pending. The latches establish the order independently of elapsed time.
+        await scheduler.wait(0);
+        return verifyIdentityTicket(...args);
+      });
+      const joining = room.webSocketMessage(socket, b.joinFrame);
+      await Promise.race([
+        verifying,
+        joining.then(() => {
+          throw new Error("join returned before ticket verification");
+        }),
+      ]);
+      const resolving = rooms.resolve(code, id);
+      release();
+      const [result] = await Promise.all([resolving, joining]);
+      return result;
+    });
+    expect(outcome).toEqual({ outcome: "settled" });
+    await expect
+      .poll(() => b.frames)
+      .toContainEqual(expect.objectContaining({ type: "joined", slot: "B" }));
+    expect(await roomState()).toMatchObject({
+      quick: { connected: { A: true, B: true } },
+    });
   } finally {
-    resume();
+    a.client.close();
+    b.client.close();
   }
-  const b = await joining;
-  expect(await resolution).toEqual({ outcome: "settled" });
-  expect(b.frames).toContainEqual(
-    expect.objectContaining({ type: "joined", slot: "B" }),
-  );
-  a.client.close();
-  b.client.close();
 });

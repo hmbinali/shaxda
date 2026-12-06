@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { messages } from "@shaxda/i18n";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { guestDisplayNameSchema, roomCodeSchema } from "@shaxda/shared";
 import {
   createInvite,
@@ -22,6 +23,7 @@ export function Lobby({
   code?: string;
   onJoin: (invite: RoomInvite) => void;
 }) {
+  const router = useRouter();
   const [input, setInput] = useState(code);
   const [name, setName] = useState("");
   const [identity, setIdentity] = useState<LobbyIdentity>();
@@ -191,6 +193,7 @@ export function Lobby({
             <>
               <Text style={styles.label}>{copy.nameLabel}</Text>
               <TextInput
+                testID="online-guest-name"
                 style={styles.input}
                 accessibilityLabel={copy.nameLabel}
                 editable={!working}
@@ -202,6 +205,13 @@ export function Lobby({
             </>
           )}
         </View>
+        {identity?.status === "complete" && identity.quickMatch === true && (
+          <Action
+            label={quickMatch.start}
+            disabled={working}
+            onPress={() => router.push("/quickmatch")}
+          />
+        )}
         <View style={styles.card}>
           <Text style={styles.label}>{copy.roomCodeLabel}</Text>
           <TextInput

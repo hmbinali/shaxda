@@ -21,7 +21,11 @@ export default function LearnScreen() {
     }, []),
   );
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.page}
+      contentContainerStyle={styles.content}
+    >
       <Text style={styles.body}>{learnContentSo.description}</Text>
       <LessonButton
         title={learnContentSo.title}

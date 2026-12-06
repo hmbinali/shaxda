@@ -103,7 +103,11 @@ function Exercise({
       ? copy.tabletop.instructions.makeSpace
       : expected && actionInstructions[expected.type];
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={styles.page}
+      contentContainerStyle={styles.content}
+    >
       <Text accessibilityRole="header" style={styles.heading}>
         {lesson.title}
       </Text>

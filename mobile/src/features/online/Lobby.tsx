@@ -155,6 +155,7 @@ export function Lobby({
   return (
     <View style={styles.page}>
       <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         accessibilityElementsHidden={challenge}

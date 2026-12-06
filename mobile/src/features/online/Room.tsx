@@ -137,6 +137,7 @@ export function Room({
   const notice = rematchNotice();
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={styles.page}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

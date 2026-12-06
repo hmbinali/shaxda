@@ -56,9 +56,13 @@ const CONFLICTING_WORKER_DEV_VARS = {
 const CONFLICTING_PUBLIC = {
   PUBLIC_SITE_ORIGIN: "https://contaminated-site.example",
   PUBLIC_WORKER_ORIGIN: "https://contaminated-worker.example",
+  PUBLIC_MOBILE_LANDING: "true",
+  PUBLIC_APP_STORE_ID: "1234567890",
+  PUBLIC_ANDROID_APP_LINKS_SHA256: Array(32).fill("AB").join(":"),
 };
 
 const CONFLICTING_PRODUCTION_PUBLIC = {
+  ...CONFLICTING_PUBLIC,
   PUBLIC_SITE_ORIGIN: "https://production-site.example",
   PUBLIC_WORKER_ORIGIN: "https://production-worker.example",
 };
@@ -154,10 +158,9 @@ process.stdout.write(process.env.SHAXDA_PROBE_MARKER + JSON.stringify({
 const PUBLIC_ENV_PROBE = `
 import { loadEnv } from "vite";
 const loaded = loadEnv(process.env.SHAXDA_PROBE_MODE, process.env.SHAXDA_PROBE_DIR, ["PUBLIC_"]);
-process.stdout.write(process.env.SHAXDA_PROBE_MARKER + JSON.stringify({
-  PUBLIC_SITE_ORIGIN: loaded.PUBLIC_SITE_ORIGIN,
-  PUBLIC_WORKER_ORIGIN: loaded.PUBLIC_WORKER_ORIGIN,
-}) + "\\n");
+const keys = ${JSON.stringify(Object.keys(CONFLICTING_PUBLIC))};
+const values = Object.fromEntries(keys.map(key => [key, loaded[key]]));
+process.stdout.write(process.env.SHAXDA_PROBE_MARKER + JSON.stringify(values) + "\\n");
 `;
 
 function writeEnvFile(path, values) {
@@ -277,6 +280,9 @@ function checkDevVarsIsolation({
 }
 
 const fixture = await readE2eFixture();
+const expectedPublic = Object.fromEntries(
+  Object.keys(CONFLICTING_PUBLIC).map((key) => [key, fixture[key]]),
+);
 const temp = mkdtempSync(resolve(tmpdir(), "shaxda-e2e-isolation-"));
 
 try {
@@ -317,10 +323,7 @@ try {
       SHAXDA_PROBE_DIR: envFixture,
       SHAXDA_PROBE_MODE: "e2e",
     }),
-    {
-      PUBLIC_SITE_ORIGIN: fixture.PUBLIC_SITE_ORIGIN,
-      PUBLIC_WORKER_ORIGIN: fixture.PUBLIC_WORKER_ORIGIN,
-    },
+    expectedPublic,
   );
   check(
     "control: production mode takes the conflicting values",
@@ -344,10 +347,7 @@ try {
       SHAXDA_PROBE_DIR: envFixture,
       SHAXDA_PROBE_MODE: "e2e",
     }),
-    {
-      PUBLIC_SITE_ORIGIN: fixture.PUBLIC_SITE_ORIGIN,
-      PUBLIC_WORKER_ORIGIN: fixture.PUBLIC_WORKER_ORIGIN,
-    },
+    expectedPublic,
   );
   check(
     "control: an inherited environment leaks the exported values",

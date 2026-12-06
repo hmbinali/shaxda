@@ -1,4 +1,10 @@
 import { roomCodeSchema } from "@shaxda/shared";
+import {
+  quickReserveSchema,
+  quickReserveResultSchema,
+  okSchema,
+  pairIdSchema,
+} from "./queue-protocol";
 import { z } from "zod";
 
 export const CREATE_WINDOW_MS = 60_000;
@@ -9,19 +15,24 @@ export const ACTIVE_ROOM_TTL_MS = 70 * 60 * 1_000;
 
 const COORDINATOR_STATE_KEY = "coordinator";
 
-const reserveRequestSchema = z.object({
-  ip: z.string().min(1).max(128),
-  roomCode: z.string().min(1).max(64),
-});
+const reserveRequestSchema = z.union([
+  quickReserveSchema,
+  z.strictObject({
+    ip: z.string().min(1).max(128),
+    roomCode: z.string().min(1).max(64),
+  }),
+]);
 
 const releaseRequestSchema = z.object({
   roomCode: z.string().min(1).max(64),
   roomCreatedAt: z.number().int().optional(),
+  quickPairId: pairIdSchema.optional(),
 });
 const holdRequestSchema = z.object({
   roomCode: roomCodeSchema,
   roomCreatedAt: z.number().int(),
   holdsUnsaved: z.boolean(),
+  quickPairId: pairIdSchema.optional(),
 });
 
 type CoordinatorDenyCode =
@@ -34,6 +45,7 @@ type CoordinatorState = {
     {
       ip: string | null;
       createdAt: number;
+      quickPairId?: string;
       roomCreatedAt?: number;
       holdsUnsaved?: true;
     }
@@ -111,6 +123,26 @@ export class RoomCoordinator implements DurableObject {
 
     const now = Date.now();
     const state = this.pruneState(await this.readState(), now);
+    if ("quickPairId" in parsed.data) {
+      const { roomCode, quickPairId } = parsed.data;
+      const existing = state.activeRooms[roomCode];
+      if (existing?.quickPairId === quickPairId)
+        return Response.json(okSchema.parse({ ok: true }));
+      const active = Object.values(state.activeRooms);
+      if (existing || active.some((room) => room.quickPairId === quickPairId))
+        return Response.json(
+          quickReserveResultSchema.parse({ ok: false, code: "roomCodeTaken" }),
+        );
+      if (
+        active.filter((room) => !room.holdsUnsaved).length >= ACTIVE_MAX_GLOBAL
+      )
+        return Response.json(
+          quickReserveResultSchema.parse({ ok: false, code: "capacityFull" }),
+        );
+      state.activeRooms[roomCode] = { ip: null, createdAt: now, quickPairId };
+      await this.persistState(state);
+      return Response.json(okSchema.parse({ ok: true }));
+    }
     const result = this.reserveRoom(
       state,
       parsed.data.ip,
@@ -140,6 +172,8 @@ export class RoomCoordinator implements DurableObject {
     const state = await this.readState();
     const activeRooms = { ...state.activeRooms };
     const current = activeRooms[parsed.data.roomCode];
+    if (current?.quickPairId !== parsed.data.quickPairId)
+      return Response.json({ ok: true });
     if (
       current?.holdsUnsaved &&
       current.roomCreatedAt !== parsed.data.roomCreatedAt
@@ -165,10 +199,12 @@ export class RoomCoordinator implements DurableObject {
     );
     if (!parsed.success)
       return Response.json({ error: "invalidRequest" }, { status: 400 });
-    const { roomCode, roomCreatedAt, holdsUnsaved } = parsed.data;
+    const { roomCode, roomCreatedAt, holdsUnsaved, quickPairId } = parsed.data;
     const now = Date.now();
     const state = this.pruneState(await this.readState(), now);
     const current = state.activeRooms[roomCode];
+    if (current && current.quickPairId !== quickPairId)
+      return Response.json({ error: "roomMismatch" }, { status: 409 });
     if (
       current?.roomCreatedAt !== undefined &&
       current.roomCreatedAt !== roomCreatedAt
@@ -181,17 +217,23 @@ export class RoomCoordinator implements DurableObject {
         ip: current?.ip ?? null,
         createdAt: current?.createdAt ?? roomCreatedAt,
         roomCreatedAt,
+        quickPairId,
         holdsUnsaved: true,
       };
     } else if (current) {
       if (
         now - current.createdAt >= ACTIVE_ROOM_TTL_MS ||
-        current.ip === null
+        (current.ip === null && !current.quickPairId)
       ) {
         delete state.activeRooms[roomCode];
       } else {
         const { ip, createdAt } = current;
-        state.activeRooms[roomCode] = { ip, createdAt, roomCreatedAt };
+        state.activeRooms[roomCode] = {
+          ip,
+          createdAt,
+          roomCreatedAt,
+          quickPairId: current.quickPairId,
+        };
       }
     }
     await this.persistState(state);

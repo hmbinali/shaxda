@@ -62,8 +62,9 @@ glossary or after it.
     pieces may move to any empty point. Is there a better word?
 12. Glossary: _ka saarista bilowgu_ (Astra's least certain phrase), and
     _dhaqaaq bannayn ah_ for the move that frees a blocked player.
-13. Board how-to: _in isla eg u kala daa_ for "leave equal space on every
-    side" (Astra's least certain phrase).
+13. Board how-to: _Masaafada u dhexaysa labada afar-gees ha isku mid ahaato_
+    for "leave equal space on every side". Sol replaced Astra's _in isla eg u
+    kala daa_, which Astra was least sure of.
 14. Ahmed Mohamed (1955, p. 111) says each point is called a _hog_
     ("hole"). Do players still use that word? If so, the glossary can add it
     next to _bar_.
@@ -99,7 +100,9 @@ the rules and the site's own words. The answers now stand alone when quoted:
 a capture needs a newly completed jare, freeing a blocked player gives them a
 legal move, and both draw counts say whose turn counts. The board how-to's
 geometry and its two sources (Davies p. 2, Ahmed Mohamed pp. 110–111) were
-checked against the scans.
+checked against the scans. Sol then reviewed the how-to. Claude applied all 13
+fixes: the drawing steps now name each midpoint line and where it stops, and
+the check counts both cross-square links of a middle-square midpoint.
 
 **Decisions:**
 

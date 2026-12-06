@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./rated-label": {
+      "types": "./src/rated-label.ts",
+      "default": "./src/rated-label.ts"
     }
   },
   "scripts": {

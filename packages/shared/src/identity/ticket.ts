@@ -3,6 +3,7 @@ import { avatarModeSchema } from "../account/avatar";
 import { usernameSchema } from "../account/username";
 import {
   identityTicketSchema,
+  queueTicketSchema,
   roomCodeSchema,
   ticketActionSchema,
 } from "../schemas";
@@ -18,35 +19,44 @@ const httpsUrlSchema = z
 
 export type TicketAction = z.infer<typeof ticketActionSchema>;
 
+const common = {
+  iss: z.literal("shaxda-web"),
+  aud: z.literal("shaxda-rooms"),
+  userId: z.string().min(1).max(64),
+  usernameSnapshot: usernameSchema,
+  avatarMode: avatarModeSchema,
+  imageUrl: z.union([httpsUrlSchema, z.null()]),
+  jti: z.string().min(16).max(64).regex(base64UrlPattern),
+  iat: z.number().int().positive(),
+  exp: z.number().int().positive(),
+};
+const noSnapshot = { rating: z.never().optional(), rd: z.never().optional() };
 export const identityTicketPayloadSchema = z
-  .object({
-    iss: z.literal("shaxda-web"),
-    aud: z.literal("shaxda-rooms"),
-    action: ticketActionSchema,
-    roomCode: roomCodeSchema.optional(),
-    userId: z.string().min(1).max(64),
-    usernameSnapshot: usernameSchema,
-    avatarMode: avatarModeSchema,
-    imageUrl: z.union([httpsUrlSchema, z.null()]),
-    jti: z.string().min(16).max(64).regex(base64UrlPattern),
-    iat: z.number().int().positive(),
-    exp: z.number().int().positive(),
-  })
+  .discriminatedUnion("action", [
+    z.object({
+      ...common,
+      ...noSnapshot,
+      action: z.literal("create"),
+      roomCode: z.never().optional(),
+    }),
+    z.object({
+      ...common,
+      ...noSnapshot,
+      action: z.enum(["join", "reconnect"]),
+      roomCode: roomCodeSchema,
+    }),
+    z.object({
+      ...common,
+      action: z.literal("queue"),
+      // Raw controls and lone surrogates are not URL text. Their JSON escapes
+      // could exceed the ticket budget even for a 512-code-unit input.
+      imageUrl: httpsUrlSchema.regex(/^[^\p{Cc}\p{Cs}]+$/u).nullable(),
+      roomCode: z.never().optional(),
+      rating: z.number().gt(-10_000).lt(10_000),
+      rd: z.number().positive().max(350),
+    }),
+  ])
   .superRefine((payload, ctx) => {
-    if (payload.action === "create" && payload.roomCode !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["roomCode"],
-        message: "Create tickets must not carry a room code.",
-      });
-    }
-    if (payload.action !== "create" && payload.roomCode === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["roomCode"],
-        message: "Join and reconnect tickets require a room code.",
-      });
-    }
     if (payload.exp <= payload.iat) {
       ctx.addIssue({
         code: "custom",
@@ -95,7 +105,9 @@ export async function mintIdentityTicket(
   );
   const signature = await sign(encodedPayload, secret);
   const ticket = `${encodedPayload}.${encodeBase64Url(signature)}`;
-  return identityTicketSchema.parse(ticket);
+  return (
+    claims.action === "queue" ? queueTicketSchema : identityTicketSchema
+  ).parse(ticket);
 }
 
 export async function verifyIdentityTicket(
@@ -104,7 +116,10 @@ export async function verifyIdentityTicket(
   expected: IdentityTicketExpectedScope,
   now: number,
 ): Promise<IdentityTicketVerifyResult> {
-  if (!identityTicketSchema.safeParse(ticket).success) {
+  const wire = expected.allowedActions.includes("queue")
+    ? queueTicketSchema
+    : identityTicketSchema;
+  if (!wire.safeParse(ticket).success) {
     return { ok: false, code: "malformed" };
   }
 
@@ -152,6 +167,11 @@ export async function verifyIdentityTicket(
   }
 
   const payload = parsed.data;
+  if (
+    payload.action !== "queue" &&
+    !identityTicketSchema.safeParse(ticket).success
+  )
+    return { ok: false, code: "malformed" };
   if (
     payload.iat > now + IDENTITY_TICKET_SKEW_MS ||
     payload.exp <= now - IDENTITY_TICKET_SKEW_MS ||

@@ -1,27 +1,26 @@
 import {
   type IdentityTicketPayload,
-  ticketActionSchema,
   verifyIdentityTicket,
 } from "@shaxda/shared/identity";
-import { z } from "zod";
 
 export interface QueueIdentityEnv {
   ONLINE_IDENTITY_SECRET?: string;
   ONLINE_IDENTITY_SECRET_PREVIOUS?: string;
 }
 
-// Only authenticated, queue-scoped claims from the shared verifier may enter storage.
-const snapshotSchema = z.object({
-  action: z.literal("queue"),
-  roomCode: z.never().optional(),
-  rating: z.number().gt(-10_000).lt(10_000),
-  rd: z.number().positive().max(350),
-});
+type QueueClaims = Extract<IdentityTicketPayload, { action: "queue" }>;
 export type QueueIdentity = Pick<
-  IdentityTicketPayload,
-  "userId" | "usernameSnapshot" | "avatarMode" | "imageUrl" | "jti" | "exp"
-> &
-  z.infer<typeof snapshotSchema>;
+  QueueClaims,
+  | "action"
+  | "userId"
+  | "usernameSnapshot"
+  | "avatarMode"
+  | "imageUrl"
+  | "jti"
+  | "exp"
+  | "rating"
+  | "rd"
+>;
 export type QueueVerification =
   | { ok: true; payload: QueueIdentity }
   | {
@@ -43,13 +42,11 @@ export async function verifyQueueIdentity(
     env.ONLINE_IDENTITY_SECRET_PREVIOUS,
   ].filter((s): s is string => Boolean(s?.trim()));
   if (!secrets.length) return { ok: false, code: "identityUnavailable" };
-  // An older shared package cannot authenticate the new scope. Fail closed.
-  const action = ticketActionSchema.safeParse("queue");
   try {
     const result = await verifyIdentityTicket(
       ticket,
       secrets,
-      { allowedActions: action.success ? [action.data] : [] },
+      { allowedActions: ["queue"] },
       now,
     );
     if (!result.ok)
@@ -62,13 +59,9 @@ export async function verifyQueueIdentity(
               ? "identityScope"
               : "identityInvalid",
       };
-    const snapshot = snapshotSchema.safeParse(result.payload);
-    return snapshot.success
-      ? {
-          ok: true,
-          payload: { ...result.payload, ...snapshot.data, roomCode: undefined },
-        }
-      : { ok: false, code: "identityInvalid" };
+    return result.payload.action === "queue"
+      ? { ok: true, payload: result.payload }
+      : { ok: false, code: "identityScope" };
   } catch {
     return { ok: false, code: "identityInvalid" };
   }

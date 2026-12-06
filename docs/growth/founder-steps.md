@@ -7,6 +7,14 @@ dashboard for the bold words.
 
 Contact email for every form: **hi@shaxda.app**.
 
+**Checked on shaxda.app, 2026-12-07:**
+
+- Step 1 is done. GPTBot, ClaudeBot, PerplexityBot, CCBot and Google-Extended
+  all get 200, and `robots.txt` is clean.
+- The sitemap is live, so the sitemap parts of steps 3 and 4 can be done now.
+- Step 8 (invite-link previews) and step 9 (the guide and FAQ pages) aren't
+  live yet.
+
 ---
 
 ## 0. Before the 2-day launch: what the stores allow

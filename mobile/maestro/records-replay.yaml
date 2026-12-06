@@ -1,0 +1,32 @@
+appId: app.shaxda.play
+---
+# Local account with a ready replay of at least three actions at the top of history.
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: tab-account
+- tapOn:
+    id: account-history
+- scrollUntilVisible:
+    element:
+      text: "Eeg ciyaarta"
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: "Eeg ciyaarta"
+    index: 0
+- scrollUntilVisible:
+    element:
+      text: "Dib u eeg"
+    direction: DOWN
+- tapOn: "Dib u eeg"
+- scrollUntilVisible:
+    element:
+      text: "Tallaabooyin · 1 / [0-9]+"
+    direction: DOWN
+- tapOn: "Tallaabooyin · 1 / [0-9]+"
+- assertVisible: "1 / [0-9]+ · .*"
+- tapOn: "Tallaabooyin · 2 / [0-9]+"
+- assertVisible: "2 / [0-9]+ · .*"
+- tapOn: "Tallaabooyin · 1 / [0-9]+"
+- assertVisible: "1 / [0-9]+ · .*"

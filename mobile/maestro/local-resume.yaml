@@ -1,0 +1,45 @@
+appId: app.shaxda.play
+---
+# Start with a fresh local game, retaining the other device settings.
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: home-local
+- scrollUntilVisible:
+    element:
+      text: "Faahfaahinta ciyaarta"
+    direction: DOWN
+- tapOn: "Faahfaahinta ciyaarta"
+- scrollUntilVisible:
+    element:
+      text: "Ciyaar cusub"
+    direction: DOWN
+- tapOn: "Ciyaar cusub"
+- tapOn:
+    text: "(?i)Xaqiiji"
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: board-point-O1
+    direction: UP
+- tapOn:
+    id: board-point-O1
+- assertVisible:
+    id: board-point-O1
+    text: "O1, Dhagaxa ciyaaryahan A"
+- stopApp
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: home-local
+- assertVisible:
+    id: board-point-O1
+    text: "O1, Dhagaxa ciyaaryahan A"
+- assertVisible:
+    id: board-point-O2
+    text: "O2, Bar bannaan"
+- tapOn:
+    id: board-point-O2
+- assertVisible:
+    id: board-point-O2
+    text: "O2, Dhagaxa ciyaaryahan B"

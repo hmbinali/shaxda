@@ -1,0 +1,24 @@
+appId: app.shaxda.play
+---
+# Signed-out device and local Workers with the existing local Turnstile bypass.
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: home-invite
+# Both the label and its input are accessible. The input follows the label.
+- tapOn:
+    text: "Magaca martida|Magacaaga"
+    index: 1
+- inputText: "Marti"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Samee qol"
+    direction: DOWN
+- tapOn: "Samee qol"
+- extendedWaitUntil:
+    visible: "Koobi garee"
+    timeout: 15000
+- assertVisible: "^[A-HJ-NP-Z2-9]{8}$"
+- tapOn: "Koobi garee"
+- assertVisible: "Waa la koobiyeeyay"

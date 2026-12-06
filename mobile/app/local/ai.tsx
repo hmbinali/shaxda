@@ -1,4 +1,5 @@
 import { AI_LEVELS, type AiLevel } from "@shaxda/ai";
+import { messages } from "@shaxda/i18n";
 import { createInitialState, getActingPlayer } from "@shaxda/game-engine";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -57,7 +58,7 @@ export default function AiScreen() {
           onPress={() => setLevel(level)}
         >
           {/* TODO(translation-review): AI1 canonical Somali level names. */}
-          <Text style={styles.name}>{level}</Text>
+          <Text style={styles.name}>{messages.so.aiLevels[level]}</Text>
         </Pressable>
       ))}
     </View>

@@ -15,7 +15,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { Board, useBoardSelection } from "@/board";
+import { useBoardSelection } from "@/board";
 import { colors, palette } from "@/theme/colors";
 import { typography } from "@/theme/typography";
 import {
@@ -27,6 +27,8 @@ import {
   type SeatingInput,
 } from "@shaxda/shared/game-view";
 import type { Position } from "./position";
+import { PlayerRail } from "./PlayerRail";
+import { BoardWithTrays } from "./BoardWithTrays";
 
 const copy = messages.so.localGame;
 
@@ -70,7 +72,7 @@ export default function MatchBoard({
       ? copy.playerNames[player]
       : player === "A"
         ? messages.so.onlineGame.youLabel
-        : `${messages.so.onlineGame.opponentLabel} · ${computerLevel}`;
+        : `${messages.so.onlineGame.opponentLabel} · ${messages.so.aiLevels[computerLevel]}`;
     const railState = railStateFor(status, player);
     const label = railStateLabelKeyFor(
       railState,
@@ -79,18 +81,12 @@ export default function MatchBoard({
     );
     const instruction = instructionKeyFor(status, player, seating);
     return (
-      <View
-        testID={`rail-${player}`}
-        style={[styles.rail, flipped && styles.flipped]}
-      >
-        <View>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.caption}>
-            {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
-            {state.players[player].inHand} · {copy.capturedLabel}{" "}
-            {state.players[player].captured}
-          </Text>
-        </View>
+      <PlayerRail state={state} player={player} flipped={flipped} name={name}>
+        <Text style={styles.caption}>
+          {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
+          {state.players[player].inHand} · {copy.capturedLabel}{" "}
+          {state.players[player].captured}
+        </Text>
         <Text
           accessibilityLiveRegion="polite"
           style={[styles.status, railState === "acting" && styles.acting]}
@@ -101,7 +97,7 @@ export default function MatchBoard({
               ? copy.tabletop.instructions[instruction]
               : copy.tabletop.states[label]}
         </Text>
-      </View>
+      </PlayerRail>
     );
   }
   function confirmNewGame() {
@@ -120,10 +116,11 @@ export default function MatchBoard({
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <View style={{ width: size }}>
         {rail(top, rotateTop)}
-        <Board
+        <BoardWithTrays
           state={state}
           lastAction={lastAction}
           interactive={enabled}
+          perspective={bottom}
           {...selection}
           size={size}
         />
@@ -185,9 +182,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 16,
   },
-  rail: { paddingVertical: 12, gap: 6 },
-  flipped: { transform: [{ rotate: "180deg" }] },
-  name: { ...typography.heading, color: colors.text },
   caption: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.text },
   status: { ...typography.label, color: colors.textMuted },

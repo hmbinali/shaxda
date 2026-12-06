@@ -1,6 +1,25 @@
-import { routeTitles } from "../../src/navigation/titles";
-import StubScreen from "../../src/ui/StubScreen";
+import { createInitialState, type GameState } from "@shaxda/game-engine";
+import { useEffect, useState } from "react";
+import { ActivityIndicator } from "react-native";
+import MatchBoard from "@/features/local/MatchBoard";
+import { loadGame, saveGame } from "@/features/local/savedGame";
+import { useMatch } from "@/features/local/useMatch";
+
+function PassAndPlay({ initial }: { initial: GameState }) {
+  const { position, play, restart } = useMatch(initial, saveGame);
+  return <MatchBoard position={position} onAction={play} onNewGame={restart} />;
+}
 
 export default function LocalScreen() {
-  return <StubScreen title={routeTitles["local/index"]} lane="L2" />;
+  const [initial, setInitial] = useState<GameState | null>(null);
+  useEffect(() => {
+    let active = true;
+    void loadGame().then((saved) => {
+      if (active) setInitial(saved ?? createInitialState("A"));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  return initial ? <PassAndPlay initial={initial} /> : <ActivityIndicator />;
 }

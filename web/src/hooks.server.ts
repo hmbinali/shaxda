@@ -8,6 +8,7 @@ import {
   resolveAccountSession,
   restrictPendingAccount,
 } from "$lib/server/auth/deletion";
+import { pageLanguage } from "$lib/site/pageLanguage";
 
 const bypassAuthHook = new Set([
   "/local",
@@ -18,7 +19,12 @@ const bypassAuthHook = new Set([
 ]);
 const matchHistoryRouteIds = new Set(["/history", "/match/[id]"]);
 
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
+  const resolve = (request: typeof event) =>
+    resolveRequest(request, {
+      transformPageChunk: ({ html }) =>
+        html.replace("%shaxda.lang%", pageLanguage(request.url.pathname)),
+    });
   event.locals.session = null;
   event.locals.user = null;
   event.locals.pendingDeletion = undefined;

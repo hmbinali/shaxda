@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { pageLanguage } from "$lib/site/pageLanguage";
   import { page } from "$app/state";
   import { onMount } from "svelte";
   import ActiveBeacon from "$lib/analytics/ActiveBeacon.svelte";
@@ -27,6 +29,9 @@
   const shell = createAppShell();
   setPwaController(pwa);
   setAppShell(shell);
+  afterNavigate(() => {
+    document.documentElement.lang = pageLanguage(page.url.pathname);
+  });
 
   onMount(() => {
     const cleanupBrowser = pwa.startBrowser({

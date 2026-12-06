@@ -16,6 +16,10 @@
       "types": "./src/rated-play.ts",
       "default": "./src/rated-play.ts"
     },
+    "./progression": {
+      "types": "./src/progression.ts",
+      "default": "./src/progression.ts"
+    },
     "./identity": {
       "types": "./src/identity/ticket.ts",
       "default": "./src/identity/ticket.ts"

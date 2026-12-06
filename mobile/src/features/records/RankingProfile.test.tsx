@@ -3,11 +3,12 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { responseFixtures as f } from "@shaxda/shared/api";
 import { useState, type ReactNode } from "react";
 import {
-  createRecordsClient,
+  leaderboard as leaderboardEndpoint,
   profile as profileEndpoint,
   type RecordsTransport,
 } from "./client";
 import { RecordsProvider } from "./resource";
+import { liveFixtureClient } from "./testing/fixtureFetch";
 import { fixtureTransport } from "./fixtures";
 import LeaderboardScreen from "./LeaderboardScreen";
 import { ProfileScreen } from "./ProfileScreen";
@@ -25,7 +26,7 @@ function ProfileFixture({ initialDays }: { initialDays: 7 | 30 | 90 }) {
 }
 function show(element: ReactNode, transport: RecordsTransport) {
   return render(
-    <RecordsProvider client={createRecordsClient(transport)}>
+    <RecordsProvider client={liveFixtureClient(transport)}>
       {element}
     </RecordsProvider>,
   );
@@ -33,12 +34,20 @@ function show(element: ReactNode, transport: RecordsTransport) {
 test("public ranks page independently of the private standing and weekly activity", async () => {
   const transport = jest.fn(fixtureTransport("signedOut"));
   const screen = await show(<LeaderboardScreen />, transport);
+  expect(
+    screen.getByRole("header", { name: so.progression.tabs.rank }),
+  ).toBeVisible();
   expect(await screen.findByText(so.pages.login.title)).toBeVisible();
   expect(screen.getByText(leaderboard.me.signedOut)).toBeVisible();
   expect(screen.getByText(leaderboard.active.note)).toBeVisible();
   expect(screen.getByText("#1")).toBeVisible();
   await fireEvent.press(screen.getByTestId("next-ranked-page"));
   expect(await screen.findByText("#2")).toBeVisible();
+  const firstPage = await transport.mock.results[0].value;
+  expect(transport.mock.lastCall![0].query).toEqual({
+    limit: 50,
+    cursor: leaderboardEndpoint.read.parse(firstPage.body).nextCursor,
+  });
   expect(transport.mock.calls.map(([r]) => r.endpoint.id)).toEqual([
     "leaderboard",
     "leaderboardMe",
@@ -207,7 +216,7 @@ test("public matches keep every rating decision and only a counted match gets a 
 
 test("no shared games and an empty chart keep the private rating explanation and lifetime peak", async () => {
   const chart = f.profile.ratingHistory;
-  const other = await createRecordsClient(fixtureTransport("unrelated"))(
+  const other = await liveFixtureClient(fixtureTransport("unrelated"))(
     profileEndpoint,
     { params: { username } },
   );

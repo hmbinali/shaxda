@@ -16,6 +16,11 @@ import {
   parseStoredReplay,
 } from "@shaxda/shared";
 import type { MatchPayload } from "@shaxda/shared";
+import {
+  STATS_V,
+  deriveMatchStats,
+  serializeMatchStats,
+} from "@shaxda/shared/stats";
 import { generateMatchId } from "./room-code";
 
 export type MatchLog = CompactReplay & { matchNumber: number };
@@ -78,6 +83,12 @@ export async function createOutboxEntry(
   facts: MatchFacts,
 ): Promise<OutboxEntry> {
   const replay = JSON.stringify({ v: log.v, s: log.s, a: log.a });
+  const id = generateMatchId();
+  let stats: Statistics = {
+    statsStatus: "none",
+    statsV: null,
+    statsJson: null,
+  };
   let firstAdvantageBy: MatchPayload["firstAdvantageBy"] = null;
   let lastError: string | null = null;
   let actionIndex: number | null = null;
@@ -90,6 +101,41 @@ export async function createOutboxEntry(
       lastError = "Replay does not reconstruct the final game state.";
     } else {
       firstAdvantageBy = summary.firstAdvantageBy;
+      let code = "invariant";
+      let statsActionIndex: number | undefined;
+      stats = deriveStatistics({
+        version: STATS_V,
+        run() {
+          const result = deriveMatchStats({
+            replayV: log.v,
+            startingSeat: log.s,
+            actions: summary.actions,
+          });
+          if (!result.ok) {
+            code = result.code;
+            statsActionIndex = result.actionIndex;
+            throw new Error(code);
+          }
+          for (const seat of ["A", "B"] as const) {
+            const player = result.stats.players[seat];
+            if (
+              player.capturesMade !== state.players[seat].captured ||
+              player.firstPlacementJare !==
+                (firstAdvantageBy === "placementJare" &&
+                  state.firstAdvantage === seat)
+            )
+              throw new Error(code);
+          }
+          return serializeMatchStats(result.stats);
+        },
+      });
+      if (stats.statsStatus === "error")
+        console.warn("matchStatsError", {
+          matchId: id,
+          statsV: STATS_V,
+          code,
+          actionIndex: statsActionIndex,
+        });
     }
   } catch {
     lastError = "Stored replay is invalid.";
@@ -99,7 +145,6 @@ export async function createOutboxEntry(
   const pieces = { A: 0, B: 0 };
   for (const player of Object.values(state.board))
     if (player !== null) pieces[player]++;
-  const stats = deriveStatistics();
   const player = <Seat extends PlayerId>(seat: Seat) => ({
     seat,
     userId: userIds[seat],
@@ -114,7 +159,7 @@ export async function createOutboxEntry(
   });
   const payload: MatchPayload = {
     ...columns,
-    id: generateMatchId(),
+    id,
     matchNumber: log.matchNumber,
     rulesV: RULES_VERSION,
     replayV: REPLAY_VERSION,

@@ -1,43 +1,12 @@
 import { readMatchPanels } from "@shaxda/db";
 import { parseStoredReplay, type MatchPayload } from "@shaxda/shared";
-import { countSchema } from "@shaxda/shared/api";
-import { z } from "zod";
+import { readMatchStats, type MatchStatsV1 } from "@shaxda/shared/stats";
 
 type Stored = NonNullable<Awaited<ReturnType<typeof readMatchPanels>>>;
 type Match = Pick<MatchPayload, "id" | "startingSeat" | "actionCount">;
 const unavailable = { kind: "unavailable" } as const;
 
-// The H4 v1 storage shape (§3.2–3.3). The mobile response projects five fields.
-const seat = z.strictObject({
-  capturesMade: countSchema,
-  capturesSuffered: countSchema,
-  jareEvents: countSchema,
-  repeatedJareEvents: countSchema,
-  firstPlacementJare: z.boolean(),
-  movementTurns: countSchema,
-  turnsBeforeFirstCapture: countSchema.nullable(),
-  maxPieceAdvantage: countSchema,
-  blockedPlayerEvents: countSchema,
-  spaceMakingTurns: countSchema,
-  comeback: z.boolean(),
-});
-const storedStats = z.strictObject({
-  v: z.literal(1),
-  replayV: z.literal(1),
-  players: z.strictObject({ A: seat, B: seat }),
-  match: z.strictObject({
-    phaseTransitions: z.array(
-      z.strictObject({
-        afterAction: z.int().positive(),
-        from: z.enum(["placement", "initialRemoval", "movement", "capture"]),
-        to: z.enum(["initialRemoval", "movement", "capture", "gameOver"]),
-      }),
-    ),
-    longestNoCaptureRun: countSchema,
-  }),
-});
-
-function comparisons(player: z.output<typeof seat>) {
+function comparisons(player: MatchStatsV1["players"]["A"]) {
   return {
     captures: player.capturesMade,
     jare: player.jareEvents,
@@ -48,27 +17,26 @@ function comparisons(player: z.output<typeof seat>) {
 }
 
 function stats(row: Stored, id: string) {
-  if (row.stats_status !== "ok") return unavailable;
-  if (row.stats_v !== 1) {
-    console.warn("matchStatsUnavailable", {
-      matchId: id,
-      reason: "unsupportedVersion",
-    });
+  const result = readMatchStats({
+    statsStatus: row.stats_status,
+    statsV: row.stats_v,
+    statsJson: row.stats_json,
+  });
+  if (!result.ok) {
+    if (result.reason === "invalid" || result.reason === "unsupportedVersion")
+      console.warn("matchStatsUnavailable", {
+        matchId: id,
+        reason: result.reason,
+      });
     return unavailable;
   }
-  try {
-    const parsed = storedStats.parse(JSON.parse(row.stats_json ?? "null"));
-    return {
-      kind: "ok",
-      seats: {
-        A: comparisons(parsed.players.A),
-        B: comparisons(parsed.players.B),
-      },
-    } as const;
-  } catch {
-    console.warn("matchStatsUnavailable", { matchId: id, reason: "invalid" });
-    return unavailable;
-  }
+  return {
+    kind: "ok",
+    seats: {
+      A: comparisons(result.stats.players.A),
+      B: comparisons(result.stats.players.B),
+    },
+  } as const;
 }
 
 function replay(row: Stored, match: Match) {

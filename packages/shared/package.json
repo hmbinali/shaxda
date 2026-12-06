@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./stats": {
+      "types": "./src/stats/index.ts",
+      "default": "./src/stats/index.ts"
+    },
     "./api": {
       "types": "./src/api/index.ts",
       "default": "./src/api/index.ts"

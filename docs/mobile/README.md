@@ -74,15 +74,15 @@ package in the same commit, so web and app never carry two copies.
 
 ## M0 status
 
-| Step | What                                                                                               | Status      |
-| ---- | -------------------------------------------------------------------------------------------------- | ----------- |
-| 1    | Survey and this file                                                                               | Done        |
-| 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done        |
-| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done        |
-| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Done        |
-| 5    | Design tokens and the haptic and sound stubs                                                       | Done        |
-| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Drafted     |
-| 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Not started |
+| Step | What                                                                                               | Status  |
+| ---- | -------------------------------------------------------------------------------------------------- | ------- |
+| 1    | Survey and this file                                                                               | Done    |
+| 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done    |
+| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done    |
+| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Done    |
+| 5    | Design tokens and the haptic and sound stubs                                                       | Done    |
+| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Drafted |
+| 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Drafted |
 
 **Exit gate.** `pnpm check` is green; the dev client runs on iOS and
 Android with a playable tap-only local game; the contracts below are frozen;

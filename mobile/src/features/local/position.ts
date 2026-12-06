@@ -3,7 +3,7 @@ import {
   type GameAction,
   type GameState,
 } from "@shaxda/game-engine";
-import { classifyActionFeedback } from "../../../../web/src/lib/game/status";
+import { classifyActionFeedback } from "@shaxda/shared/game-view";
 
 export interface Position {
   state: GameState;

@@ -18,14 +18,14 @@ import {
 import { Board, useBoardSelection } from "@/board";
 import { colors, palette } from "@/theme/colors";
 import { typography } from "@/theme/typography";
-import { buildGameStatus } from "../../../../web/src/lib/game/status";
 import {
+  buildGameStatus,
   instructionKeyFor,
   railStateFor,
   railStateLabelKeyFor,
   resolveSeating,
   type SeatingInput,
-} from "../../../../web/src/lib/game/seating";
+} from "@shaxda/shared/game-view";
 import type { Position } from "./position";
 
 const copy = messages.so.localGame;

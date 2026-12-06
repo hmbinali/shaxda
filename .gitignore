@@ -7,6 +7,10 @@ dist/
 build/
 .svelte-kit/
 .turbo/
+mobile/.expo/
+mobile/ios/
+mobile/android/
+mobile/expo-env.d.ts
 
 # Tests
 coverage/

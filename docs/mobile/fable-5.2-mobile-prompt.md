@@ -116,10 +116,18 @@ writes them into the docs** (see M0 step 2).
    decision F8 (already recorded for the AI in `docs/specs/README.md` as
    AI1). Chat, spectating,
    tournaments, seasons, achievements, async play, push notifications,
-   monetization and English remain **out**.
-6. **Look: evolve the current wood identity.** Keep it recognizably the same
-   game, with more depth, lighting, piece shadows, tactile motion and a
-   proper dark mode.
+   monetization and English remain **out**. Titles, Dhibco points, levels,
+   and earned boards and stones are a separate draft spec,
+   [G1](../specs/g1-progression.md) (founder, 2026-12-06). Reserve room for
+   it in the lane briefs, and build it only after it is frozen and
+   activated.
+6. **Look: the Alwaax design.** The founder's design review on 2026-12-06
+   replaced "evolve the current wood identity" with a finished design. Use
+   the screens, palette, type and logo in
+   [`docs/design/rebrand/`](../design/rebrand/README.md). The app is **light
+   only, with no dark mode**. It has three tabs: Ciyaar, Darajo, Adiga. The
+   board a player sees first is the one live on the web today, rebuilt with
+   more depth, lighting, piece shadows and tactile motion.
 7. **Parallel work uses one git worktree per lane**, with strict file
    ownership and an integrator merging to `main` in order. This overrides
    the "work on local main, no worktrees" habit for this phase only. Do not
@@ -267,11 +275,10 @@ Do these in order, committing as you go:
      the local web Worker. The iOS Simulator reaches `localhost`; Android
      needs `adb reverse` or `10.0.2.2`.
    - Add the scripts to the root `package.json` and document them.
-5. **Design system.** In `mobile/src/theme/`, add tokens that evolve the
-   current wood palette (from `packages/ui` and `web/`): light and dark
-   themes, typography, spacing, radii, elevation, and motion curves and
-   durations. Add the haptic and sound vocabulary stubs in
-   `mobile/src/feel/`.
+5. **Design system.** In `mobile/src/theme/`, add tokens taken from
+   `docs/design/rebrand/` (decision 6): one light theme, typography,
+   spacing, radii, elevation, and motion curves and durations. Add the
+   haptic and sound vocabulary stubs in `mobile/src/feel/`.
 6. **Freeze the contracts lanes build against.** Commit these as
    `feat(contracts): ...` and record them as frozen in `docs/mobile/README.md`:
    - **Board component API.** Props, events and imperative animation hooks

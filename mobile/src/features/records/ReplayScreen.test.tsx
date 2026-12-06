@@ -3,7 +3,7 @@ import { AppState, Share, type AppStateStatus } from "react-native";
 import { responseFixtures as f } from "@shaxda/shared/api";
 import { Board, type BoardProps } from "@/board";
 import { RecordsProvider } from "./resource";
-import { createRecordsClient } from "./client";
+import { liveFixtureClient } from "./testing/fixtureFetch";
 import { fixtureTransport } from "./fixtures";
 import { matchReplay } from "@shaxda/i18n/records";
 import { ReplayScreen } from "./ReplayScreen";
@@ -20,7 +20,7 @@ function board(): BoardProps {
 }
 test("positions are local, silent on open and jumps, with fresh forward cues after stepping back", async () => {
   const transport = jest.fn(fixtureTransport("signedOut"));
-  const client = createRecordsClient(transport);
+  const client = liveFixtureClient(transport);
   const screen = await render(
     <RecordsProvider client={client}>
       <ReplayScreen id={id} a="2" />
@@ -50,17 +50,17 @@ test("positions are local, silent on open and jumps, with fresh forward cues aft
     message: "https://shaxda.app/match/" + id + "?a=2",
   });
   await fireEvent.press(screen.getByText(gameCopy.controls.soundOn));
-  await fireEvent.press(
-    screen.getByRole("button", { name: matchReplay.controls.next }),
-  );
+  const next = screen.getByTestId("replay-next");
+  expect(next).toHaveAccessibleName(matchReplay.controls.next);
+  await fireEvent.press(next);
   expect(board()).toMatchObject({
     muted: false,
     lastAction: { action: { type: "place", point: "I1" } },
   });
   const nonce = board().lastAction!.nonce;
-  await fireEvent.press(
-    screen.getByRole("button", { name: matchReplay.controls.previous }),
-  );
+  const previous = screen.getByTestId("replay-previous");
+  expect(previous).toHaveAccessibleName(matchReplay.controls.previous);
+  await fireEvent.press(previous);
   expect(board().lastAction).toBeNull();
   await fireEvent.press(
     screen.getByRole("button", { name: matchReplay.controls.next }),
@@ -98,9 +98,21 @@ test("autoplay restarts at zero, honors speed and remains paused after backgroun
       return { remove: jest.fn() };
     });
   try {
-    const screen = await render(<ReplayScreen id={id} a="99" />);
+    const screen = await render(
+      <RecordsProvider client={liveFixtureClient()}>
+        <ReplayScreen id={id} a="99" />
+      </RecordsProvider>,
+    );
     await fireEvent.press(screen.getByText("2×"));
-    await fireEvent.press(screen.getByText(so.progression.tabs.play));
+    const play = screen.getByTestId("replay-play");
+    expect(play).toHaveAccessibleName(matchReplay.controls.play);
+    await fireEvent.press(play);
+    expect(play).toHaveAccessibleName(matchReplay.controls.pause);
+    await fireEvent.press(play);
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(board().lastAction).toBeNull();
+    expect(play).toHaveAccessibleName(matchReplay.controls.play);
+    await fireEvent.press(play);
     expect(board().lastAction).toBeNull();
     await act(async () => jest.advanceTimersByTime(499));
     expect(board().lastAction).toBeNull();
@@ -122,7 +134,7 @@ test("autoplay restarts at zero, honors speed and remains paused after backgroun
 
 test("a legal replay that disagrees with its ledger shows the recovery link without mounting the board", async () => {
   jest.mocked(Board).mockClear();
-  const client = createRecordsClient(async () => ({
+  const client = liveFixtureClient(async () => ({
     status: 200,
     body: {
       ...f.matchDetail,

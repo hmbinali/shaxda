@@ -15,7 +15,7 @@ import {
 import { theme } from "@/theme";
 import type { History, Match } from "./client";
 import type { Resource } from "./resource";
-import { ratedLabel } from "../../../../web/src/lib/rated-play/label";
+import { ratedLabel } from "@shaxda/i18n/rated-label";
 
 export {
   computeStreak,

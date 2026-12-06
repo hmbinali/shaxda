@@ -52,6 +52,15 @@ import {
 import type { MatchLog, OutboxEntry, OutboxSummary } from "./match-outbox";
 import { recordOnlineCounter, type OnlineCounterEnv } from "./online-counters";
 
+import {
+  internalPost,
+  okSchema,
+  quickResolveSchema,
+  quickResolveResultSchema,
+  roomReportSchema,
+  type RoomReport,
+} from "./queue-protocol";
+
 import { discardRequestSchema, entryRequestSchema, opsJson } from "./match-ops";
 
 const LOG_KEY = "log";
@@ -99,6 +108,11 @@ type RematchVotes = Record<PlayerSlot, RematchVote | null>;
 type RematchDisclosures = Record<PlayerSlot, number | null>;
 
 type RoomState = {
+  quick?: {
+    pairId: string;
+    connected: Record<PlayerSlot, boolean>;
+    reported: Partial<Record<RoomReport["event"], true>>;
+  };
   roomCode: string;
   createdAt: number;
   lastActivityAt: number;
@@ -147,6 +161,7 @@ type JoinedSocketAttachment = {
 };
 
 export interface MatchRoomEnv extends OnlineCounterEnv {
+  MATCH_QUEUE?: DurableObjectNamespace;
   MATCH_COORDINATOR: DurableObjectNamespace;
   RATINGS?: { processNow(): Promise<{ accepted: true }> };
   RATED_PLAY_ENABLED?: string;
@@ -169,6 +184,12 @@ export class MatchRoom implements DurableObject {
     if (request.method === "POST" && url.pathname === "/internal/rooms/init") {
       return this.initializeRoom(request);
     }
+
+    if (
+      request.method === "POST" &&
+      url.pathname === "/internal/rooms/quick-resolve"
+    )
+      return this.resolveQuick(request);
 
     if (url.pathname.startsWith("/internal/ops/"))
       return this.handleOps(request, url.pathname);
@@ -222,9 +243,17 @@ export class MatchRoom implements DurableObject {
     }
 
     switch (parsed.message.type) {
-      case "joinRoom":
-        await this.handleJoin(ws, room, parsed.message, now);
+      case "joinRoom": {
+        const join = parsed.message;
+        // A no-show decision must see the outcome of a seat claim already
+        // verifying its HMAC. This gate covers local crypto and room storage.
+        if (room.quick)
+          await this.ctx.blockConcurrencyWhile(() =>
+            this.handleJoin(ws, room, join, now),
+          );
+        else await this.handleJoin(ws, room, join, now);
         return;
+      }
       case "gameAction":
         await this.handleGameAction(ws, room, parsed.message, now);
         return;
@@ -333,7 +362,14 @@ export class MatchRoom implements DurableObject {
     }
 
     const existingRoom = await this.readRoom();
+    const quick = "quick" in body.data ? body.data.quick : undefined;
     if (existingRoom) {
+      if (
+        quick &&
+        existingRoom.quick?.pairId === quick.pairId &&
+        existingRoom.expiredAt === null
+      )
+        return Response.json(okSchema.parse({ ok: true }));
       return Response.json(
         { error: "Room code already exists" },
         { status: 409 },
@@ -362,7 +398,8 @@ export class MatchRoom implements DurableObject {
       rematchDisclosure: { A: null, B: null },
       options: {
         mode: "invite",
-        ratedRequest: body.data.options?.ratedRequest ?? false,
+        ratedRequest:
+          "options" in body.data && body.data.options?.ratedRequest === true,
       },
       consent: { A: null, B: null },
       rated: null,
@@ -375,11 +412,81 @@ export class MatchRoom implements DurableObject {
       holdsUnsaved: false,
     };
 
+    if (quick) {
+      room.quick = {
+        pairId: quick.pairId,
+        connected: { A: false, B: false },
+        reported: {},
+      };
+      room.options = { mode: "quick", ratedRequest: true };
+      for (const slot of PLAYER_SLOTS) {
+        const seat = quick.seats[slot];
+        room.slots[slot] = "account:" + seat.userId;
+        room.seats[slot] = {
+          kind: "account",
+          userId: seat.userId,
+          usernameSnapshot: seat.username,
+          avatarMode: seat.avatarMode,
+          imageUrl:
+            seat.avatarMode === "google"
+              ? allowedGoogleAvatarUrl(seat.imageUrl)
+              : null,
+          connectionEpoch: 0,
+          usedTickets: [],
+        };
+        room.consent[slot] = { accept: true, disclosureV: seat.disclosureV };
+      }
+    }
     await this.persistRoom(room, {
       [LOG_KEY]: emptyLog(room.matchNumber, startingSeat),
     });
 
-    return Response.json({ ok: true });
+    return Response.json(okSchema.parse({ ok: true }));
+  }
+
+  private async resolveQuick(request: Request): Promise<Response> {
+    const body = quickResolveSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!body.success) return new Response(null, { status: 400 });
+    const room = await this.readRoom();
+    if (!room?.quick || room.quick.pairId !== body.data.pairId)
+      return Response.json(quickResolveResultSchema.parse({ outcome: "gone" }));
+    const joined = room.quick.connected;
+    if (joined.A && joined.B)
+      return Response.json(
+        quickResolveResultSchema.parse({ outcome: "settled" }),
+      );
+    if (room.expiredAt === null) {
+      room.expiredAt = Date.now();
+      await this.persistRoom(room);
+      for (const ws of this.ctx.getWebSockets()) {
+        if (ws.readyState !== WebSocket.OPEN) continue;
+        this.sendError(ws, "quickCancelled", "quickCancelled");
+        ws.close(4000, "quickCancelled");
+      }
+    }
+    // The expiry marker prevents a concurrent join from reviving this room.
+    await this.reconcileRetention();
+    if (await this.readRoom()) return new Response(null, { status: 503 });
+    return Response.json(
+      quickResolveResultSchema.parse({ outcome: "cancelled", joined }),
+    );
+  }
+
+  private reportQuick(pairId: string, event: RoomReport["event"]): void {
+    const queue = this.env.MATCH_QUEUE;
+    if (!queue) return;
+    const body = roomReportSchema.parse({ pairId, event });
+    this.ctx.waitUntil(
+      queue
+        .get(queue.idFromName("global"))
+        .fetch(internalPost("/internal/queue/room-report", body))
+        .then((response) => {
+          if (response.status !== 204) throw new Error("queue report failed");
+        })
+        .catch(() => console.warn("queueReportFailed", { event })),
+    );
   }
 
   private async handleJoin(
@@ -509,6 +616,8 @@ export class MatchRoom implements DurableObject {
       }
     }
 
+    const wasReady = bothJoined(authoritativeRoom);
+    if (updated.room.quick) updated.room.quick.connected[slot] = true;
     const updatedRoom = this.reconcileClaimability(
       this.ensureTurnStarted(
         this.markSlotConnected(updated.room, slot, now),
@@ -517,7 +626,15 @@ export class MatchRoom implements DurableObject {
       now,
     );
     const state = deserialize(updatedRoom.gameState);
+    const joinedPair =
+      updatedRoom.quick &&
+      bothJoined(updatedRoom) &&
+      !updatedRoom.quick.reported.seatsJoined;
+    if (joinedPair && updatedRoom.quick)
+      updatedRoom.quick.reported.seatsJoined = true;
     await this.persistRoom(updatedRoom);
+    if (joinedPair && updatedRoom.quick)
+      this.reportQuick(updatedRoom.quick.pairId, "seatsJoined");
 
     ws.send(
       JSON.stringify(
@@ -553,11 +670,7 @@ export class MatchRoom implements DurableObject {
         updatedRoom.onlineEndReason,
       );
     }
-    if (
-      !(authoritativeRoom.slots.A && authoritativeRoom.slots.B) &&
-      updatedRoom.slots.A &&
-      updatedRoom.slots.B
-    ) {
+    if (!wasReady && bothJoined(updatedRoom)) {
       recordOnlineCounter(
         this.env,
         this.ctx,
@@ -588,7 +701,7 @@ export class MatchRoom implements DurableObject {
 
     if (!this.checkMatchNumber(ws, room, message.matchNumber)) return;
 
-    if (!room.slots.A || !room.slots.B) {
+    if (!bothJoined(room)) {
       await this.refreshActivityIfStale(room, now);
       this.sendError(ws, "waitingForOpponent", "Wait for an opponent.");
       return;
@@ -956,6 +1069,13 @@ export class MatchRoom implements DurableObject {
     claim?: OnlineMatchEndReason,
   ): Promise<void> {
     const started = state.phase !== "gameOver" && room.playBeganAt === null;
+    const completed = state.phase === "gameOver" && room.playBeganAt !== null;
+    const event = started ? "started" : completed ? "completed" : null;
+    const report =
+      room.quick && event && !room.quick.reported[event]
+        ? ({ pairId: room.quick.pairId, event } as const)
+        : null;
+    if (room.quick && report) room.quick.reported[report.event] = true;
     const entry = await this.ctx.blockConcurrencyWhile(async () => {
       const stored = await this.ctx.storage.get<MatchLog>(LOG_KEY);
       const isInitial =
@@ -978,7 +1098,9 @@ export class MatchRoom implements DurableObject {
           room.seats.A?.kind === "account" &&
           room.seats.B?.kind === "account" &&
           PLAYER_SLOTS.every((seat) => consentAnswer(room, seat) === true);
-        room.consentPolicyV = room.rated ? RATED_DISCLOSURE_V : null;
+        room.consentPolicyV = room.rated
+          ? (room.consent.A?.disclosureV ?? null)
+          : null;
       }
 
       const writes: Record<string, unknown> = log ? { [LOG_KEY]: log } : {};
@@ -1045,9 +1167,8 @@ export class MatchRoom implements DurableObject {
     if (claim && state.winner !== null)
       this.broadcastMatchEnded(room, state.winner, claim);
 
-    const completed = state.phase === "gameOver" && room.playBeganAt !== null;
-    if (started || completed) {
-      const event = started ? "started" : "completed";
+    if (report) this.reportQuick(report.pairId, report.event);
+    if (event) {
       recordOnlineCounter(
         this.env,
         this.ctx,
@@ -1243,6 +1364,7 @@ export class MatchRoom implements DurableObject {
             body: JSON.stringify({
               roomCode: sent.roomCode,
               roomCreatedAt: sent.createdAt,
+              quickPairId: sent.quick?.pairId,
               holdsUnsaved: sent.holdsUnsaved,
             }),
           },
@@ -1408,7 +1530,12 @@ export class MatchRoom implements DurableObject {
     const existingSlot = PLAYER_SLOTS.find(
       (slot) => room.slots[slot] === identityKey,
     );
-    if (payload.action === "reconnect" && existingSlot === undefined) {
+    if (room.quick && !existingSlot) return null;
+    if (
+      payload.action === "reconnect" &&
+      (existingSlot === undefined ||
+        room.quick?.connected[existingSlot] === false)
+    ) {
       return { error: "identityScope" };
     }
 
@@ -1529,8 +1656,7 @@ export class MatchRoom implements DurableObject {
     const state = deserialize(room.gameState);
     if (
       room.turnStartedAt !== null ||
-      !room.slots.A ||
-      !room.slots.B ||
+      !bothJoined(room) ||
       state.phase === "gameOver"
     ) {
       return room;
@@ -1609,7 +1735,7 @@ export class MatchRoom implements DurableObject {
   }
 
   private isActiveMatch(room: RoomState): boolean {
-    if (!room.slots.A || !room.slots.B) {
+    if (!bothJoined(room)) {
       return false;
     }
 
@@ -1626,7 +1752,7 @@ export class MatchRoom implements DurableObject {
           A: room.slots.A ? presencePlayer(room.seats.A) : null,
           B: room.slots.B ? presencePlayer(room.seats.B) : null,
         },
-        started: Boolean(room.slots.A && room.slots.B),
+        started: bothJoined(room),
       }),
     );
 
@@ -1897,6 +2023,7 @@ export class MatchRoom implements DurableObject {
     }
 
     const baseRoom: RoomState = {
+      quick: stored.quick,
       roomCode: stored.roomCode ?? "",
       createdAt: stored.createdAt ?? Date.now(),
       lastActivityAt: stored.lastActivityAt ?? Date.now(),
@@ -2040,6 +2167,7 @@ export class MatchRoom implements DurableObject {
         body: JSON.stringify({
           roomCode: room.roomCode,
           roomCreatedAt: room.createdAt,
+          quickPairId: room.quick?.pairId,
         }),
         headers: { "Content-Type": "application/json" },
       }),
@@ -2137,8 +2265,15 @@ function emptyRematchVotes(): RematchVotes {
   return { A: null, B: null };
 }
 
+function bothJoined(room: RoomState): boolean {
+  return room.quick
+    ? room.quick.connected.A && room.quick.connected.B
+    : Boolean(room.slots.A && room.slots.B);
+}
+
 function consentAnswer(room: RoomState, seat: PlayerSlot): boolean | null {
   const answer = room.consent[seat];
+  if (room.quick && answer) return answer.accept;
   return answer?.disclosureV === RATED_DISCLOSURE_V ? answer.accept : null;
 }
 

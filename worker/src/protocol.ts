@@ -10,12 +10,16 @@ import {
   roomCodeSchema,
   roomOptionsSchema,
 } from "@shaxda/shared";
+import { quickInitSchema } from "./queue-protocol";
 import { z } from "zod";
 
-export const roomInitRequestSchema = z.object({
-  roomCode: roomCodeSchema,
-  options: roomOptionsSchema.optional(),
-});
+export const roomInitRequestSchema = z.union([
+  quickInitSchema,
+  z.strictObject({
+    roomCode: roomCodeSchema,
+    options: roomOptionsSchema.optional(),
+  }),
+]);
 
 export const roomInboundSchema = z.discriminatedUnion("type", [
   joinRoomClientMessageSchema,

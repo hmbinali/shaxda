@@ -1,0 +1,20 @@
+// Keys are Expo Router screen names relative to the root Stack.
+export const routeTitles = {
+  "local/index": "Ciyaar gudaha", // TODO(translation-review)
+  "local/ai": "Ka ciyaar kombiyuutarka", // TODO(translation-review)
+  "learn/index": "Baro Shaxda", // TODO(translation-review)
+  "learn/[lesson]": "Cashar", // TODO(translation-review)
+  online: "Ciyaar khadka", // TODO(translation-review)
+  quickmatch: "Ciyaar degdeg ah", // TODO(translation-review)
+  history: "Taariikhda ciyaaraha", // TODO(translation-review)
+  "match/[id]/index": "Faahfaahinta ciyaarta", // TODO(translation-review)
+  "match/[id]/replay": "Dib u eeg", // TODO(translation-review)
+  leaderboard: "Kaalinta", // TODO(translation-review)
+  "u/[username]": "Astaanta ciyaartoyga", // TODO(translation-review)
+  login: "Gal", // TODO(translation-review)
+  register: "Dooro magac", // TODO(translation-review)
+  "account/index": "Akoonkaaga", // TODO(translation-review)
+  "account/avatar": "Sawirka", // TODO(translation-review)
+  "account/delete": "Tirtir akoonka", // TODO(translation-review)
+  "+not-found": "Boggan lama helin", // TODO(translation-review)
+} as const;

@@ -24,7 +24,7 @@ import {
   type GameStatus,
 } from "$lib/game/status";
 import type { SoundCue } from "$lib/audio/sound";
-import { inferOpponentAction } from "./inferAction";
+import { inferOpponentAction } from "@shaxda/shared/infer-action";
 import {
   OnlineGameClient,
   type OnlineConnectionStatus,

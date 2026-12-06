@@ -2,6 +2,8 @@
 
 Copy the block in the recipient’s language after the founder approves it. Replace the bracketed links before sending.
 
+One voice choice is the founder’s. The Somali drafts write _ab_ and _abka_ for “app”. If you write _app_ and _appka_ in your own messages, change it in every block.
+
 ## Google Play closed test
 
 Recruit 15–20 Android testers. At least 12 must still be opted in when the founder applies for production access, each for the preceding 14 consecutive days. Add each Gmail address to the tester list before sending the link. Count each person’s reminders from the day they join. [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
@@ -13,7 +15,7 @@ Recruit 15–20 Android testers. At least 12 must still be opted in when the fou
 <!-- Q4 native review: pending -->
 
 ```text
-Asalaamu calaykum. Waxaan sameeyay Shaxda, ab bilaash ah oo shax lagu ciyaaro. Yaa Android iigu tijaabin kara 14 maalmood intaanan dadka oo dhan u furin?
+Asalaamu calaykum. Waxaan sameeyay Shaxda, ab bilaash ah oo shax lagu ciyaaro. Yaa taleefan Android ah haysta oo Shaxda ii tijaabin kara 14 maalmood intaanan dadka kale u furin?
 
 Ii soo dir farriin gaar ah oo uu ku qoran yahay cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta abka iPhone soo baxayo.
 ```
@@ -33,7 +35,7 @@ Please message me privately with the Gmail address you use for Google Play on yo
 <!-- Q4 native review: pending -->
 
 ```text
-Salaan. Shaxda waa ab aan u sameeyay ciyaarta dhaqanka Soomaaliyeed ee shaxda. Ma ii tijaabin kartaa 14 maalmood intaanan dadka oo dhan u furin?
+Salaan. Waxaan sameeyay Shaxda, ab aad taleefankaaga shax kaga ciyaari karto. Ma ii tijaabin kartaa 14 maalmood intaanan dadka oo dhan u furin?
 
 Tijaabadu waa Android oo keliya. Haddii aad diyaar tahay, ii soo dir cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta abka iPhone soo baxayo.
 ```
@@ -53,9 +55,9 @@ If you’re up for it, send me the Gmail address you use for Google Play on your
 <!-- Q4 native review: pending -->
 
 ```text
-1. Akoonka Gmail ee aad ii soo dirtay ku fur [OPT-IN LINK]. Taabo “Become a tester” si aad tijaabada ugu biirto.
+1. Fur [OPT-IN LINK] adigoo Google ku galay Gmail-ka aad ii soo dirtay. Taabo “Become a tester” si aad tijaabada ugu biirto.
 2. Isla akoonkaas ku gal Google Play oo ku rakib Shaxda.
-3. 14 maalmood oo xiriir ah tijaabada ku jir, abkana taleefanka ku hay. Dhowrkii maalmoodba mar fur oo qof la ciyaar.
+3. Fadlan 14 maalmood oo isku xiga tijaabada Google Play ha ka bixin. Intaas Shaxda taleefanka ku hay. Dhowrkii maalmoodba mar fur oo qof la ciyaar.
 
 Haddii aad cilad aragto, halkan WhatsApp iigu soo jawaab ama iigu soo qor hi@shaxda.app.
 ```
@@ -77,7 +79,7 @@ If something goes wrong, reply here on WhatsApp or email hi@shaxda.app.
 <!-- Q4 native review: pending -->
 
 ```text
-Toddobaad ayaad Shaxda ii tijaabinaysay. Mahadsanid. Fadlan weli ha ka tirtirin taleefanka, tijaabadana ku jir. Ma jiraan wax kugu adkaaday intaad ciyaaraysay?
+Toddobaad ayaad Shaxda ii tijaabinaysay. Mahadsanid. Fadlan toddobaad kale Shaxda taleefanka ku hay, tijaabadana ha ka bixin. Ma jiraan wax kugu adkaaday intaad ciyaaraysay?
 ```
 
 **English**
@@ -111,7 +113,7 @@ Send once the founder confirms the closed test has ended.
 <!-- Q4 native review: pending -->
 
 ```text
-Tijaabadii Shaxda ee Android way dhammaatay. Waad ku mahadsan tahay waqtigii aad ciyaarta gelisay. Haddii ay jiraan wax aad jeclaan lahayd inaan hagaajiyo, ii soo sheeg.
+Tijaabadii Shaxda ee Android way dhammaatay. Waad ku mahadsan tahay inaad Shaxda ii tijaabisay. Haddii ay jiraan wax aad jeclaan lahayd inaan hagaajiyo, ii soo sheeg.
 ```
 
 **English**
@@ -131,9 +133,9 @@ During the first public week, send the message for each store when its public li
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda: Somali Shax hadda App Store ayaad ka heli kartaa. Qof kula jooga hal iPhone kula ciyaar shax. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Shaxda: Somali Shax hadda App Store ayaad ka heli kartaa. Hal iPhone ku wada ciyaara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 
-Ii sheeg sida ay kula tahay iyo wixii aan hagaajin karo. Haddii aad ka heshay, App Store ku qiimee. [APP STORE LINK]
+Ii sheeg sida ay kula tahay iyo wixii aan hagaajin karo. Haddii aad waqti hayso, Shaxda App Store ku qiimee sida ay kula tahay. [APP STORE LINK]
 ```
 
 **English**
@@ -141,7 +143,7 @@ Ii sheeg sida ay kula tahay iyo wixii aan hagaajin karo. Haddii aad ka heshay, A
 ```text
 Shaxda: Somali Shax is out on iPhone. Sit down with someone and try a round on one phone. It’s free, with no ads or purchases.
 
-Tell me honestly how it felt and what I could improve. If you enjoyed it, I’d appreciate a rating on the App Store. [APP STORE LINK]
+Tell me honestly how it felt and what I could improve. If you have a moment, I’d appreciate an honest rating on the App Store. [APP STORE LINK]
 ```
 
 ### Android release
@@ -151,17 +153,17 @@ Tell me honestly how it felt and what I could improve. If you enjoyed it, I’d 
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda: Somali Shax Board Game hadda qof walba Google Play ayuu ka soo dejisan karaa. Hal taleefan ku wada ciyaara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Shaxda hadda Google Play ayaad ka soo dejisan kartaan. Hal taleefan ku wada ciyaara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 
-Markaad ciyaartaan, ii sheega waxa idiin shaqeeyay iyo wixii idinku adkaaday. Haddii aad ka hesheen, Google Play ku qiimeeya. [PLAY STORE LINK]
+Markaad ciyaartaan, ii sheega wixii aad ka hesheen iyo wixii idinku adkaaday. Haddii aad waqti haysaan, Shaxda Google Play ku qiimeeya sida aad u aragtaan. [PLAY STORE LINK]
 ```
 
 **English**
 
 ```text
-Shaxda: Somali Shax Board Game is now open to everyone on Google Play. Try a game together on one phone. It’s free, with no ads or purchases.
+Shaxda is now on Google Play. Try a game together on one phone. It’s free, with no ads or purchases.
 
-What worked for you? What got in the way? I’d love an honest reply and, if you enjoyed playing, a rating on Google Play. [PLAY STORE LINK]
+What worked for you? What got in the way? I’d love an honest reply and, if you have a moment, an honest rating on Google Play. [PLAY STORE LINK]
 ```
 
 ## Launch day in both stores
@@ -175,7 +177,7 @@ Send these together on one day after the soft launch. Check that both store link
 <!-- Q4 native review: pending -->
 
 ```text
-Shax ma wada ciyaaraysaan? Waxaan sameeyay Shaxda si aad hal taleefan ugu wada ciyaartaan ciyaarta dhaqanka Soomaaliyeed ee shaxda. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh. U sii dir qof aad jeclaan lahayd inaad la ciyaarto.
+Shax ma wada ciyaaraysaan? Laba qof ayaa Shaxda hal taleefan ku wada ciyaari kara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh. U sii dir qof aad jeclaan lahayd inaad la ciyaarto.
 
 iPhone · [APP STORE LINK]
 Android · [PLAY STORE LINK]
@@ -185,7 +187,7 @@ Bogga ciyaarta · shaxda.app
 **English**
 
 ```text
-Fancy a game of Shax? I built Shaxda so we can play Shax, the traditional Somali board game, taking turns on one phone. It’s free, with no ads or purchases. Pass this on to someone you’d like to play with.
+Fancy a game of Shax? With Shaxda, two people can play Shax, the traditional Somali board game, taking turns on one phone. It’s free, with no ads or purchases. Pass this on to someone you’d like to play with.
 
 iPhone · [APP STORE LINK]
 Android · [PLAY STORE LINK]
@@ -249,7 +251,7 @@ Pause here. Where would you put your stone? Try a round of Shaxda with a friend 
 <!-- Q4 native review: pending -->
 
 ```text
-Qoyskiinna yaa shaxda ugu fiican? Farriintan u dir oo la ciyaar. Haddii lagaa badiyo, weydii halka ay ku fiicnayd inaad dhagaxa dhigto. Shaxda waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Qoyskiinna yaa shaxda ugu fiican? Farriintan u dir oo la ciyaar. Haddii lagaa badiyo, weydii, “Adigu xaggee dhagaxa dhigi lahayd?” Shaxda waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 
 iPhone · [APP STORE LINK]
 Android · [PLAY STORE LINK]
@@ -259,7 +261,7 @@ Android · [PLAY STORE LINK]
 **English**
 
 ```text
-Who in your family is hardest to beat at Shax? Send them this and ask for a game. If they beat you, ask where they’d have put your stone. Shaxda is free, with no ads or purchases.
+Who in your family is hardest to beat at Shax? Send them this and ask for a game. If they beat you, ask them, “Where would you have put that stone?” Shaxda is free, with no ads or purchases.
 
 iPhone · [APP STORE LINK]
 Android · [PLAY STORE LINK]
@@ -273,7 +275,7 @@ Android · [PLAY STORE LINK]
 <!-- Q4 native review: pending -->
 
 ```text
-Ciyaarta dhaqanka Soomaaliyeed ee shaxda ayaan ab u sameeyay. Shaxda qof kula jooga ayaad hal taleefan kula ciyaari kartaa. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Waxaan sameeyay Shaxda. Laba qof ayaa hal taleefan ku wada ciyaari kara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 
 iPhone [APP STORE LINK]
 Android [PLAY STORE LINK]
@@ -299,7 +301,7 @@ Send to student associations, community centres or dugsi teachers. If they want 
 <!-- Q4 native review: pending -->
 
 ```text
-Asalaamu calaykum. Waxaan sameeyay Shaxda si ay laba qof hal taleefan ugu wada ciyaaraan shax. Ma la wadaagi kartaan xubnihiinna ama ardaydiinna? Waa ab Af-Soomaali ah oo bilaash ah, xayeysiis iyo wax la iibsadana ma leh. Abka iPhone iyo kan Android waxaad ka heli kartaan shaxda.app. Mahadsanidiin.
+Asalaamu calaykum. Waxaan sameeyay Shaxda si ay laba qof hal taleefan ugu wada ciyaaraan shax. Bogga shaxda.app ma la wadaagi kartaan xubnihiinna ama ardaydiinna? Waa ab Af-Soomaali ah oo bilaash ah, xayeysiis iyo wax la iibsadana ma leh. Abka iPhone iyo kan Android waxaad ka heli kartaan shaxda.app. Mahadsanidiin.
 ```
 
 **English**
@@ -339,7 +341,7 @@ Shaxda
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda waa ab bilaash ah oo laba qof hal taleefan ugu wada ciyaari karaan shax.
+Shaxda waa bilaash. Laba qof ayaa hal taleefan ku wada ciyaari kara.
 ```
 
 **English**
@@ -386,22 +388,22 @@ Counts cover the copy inside each block, including spaces, punctuation and line 
 
 | Message or field         | Channel                     | Somali characters | English characters | Brief limit |
 | ------------------------ | --------------------------- | ----------------: | -----------------: | ----------: |
-| Family and friends group | WhatsApp group              |               330 |                336 |           — |
-| One-to-one ask           | WhatsApp direct             |               342 |                322 |           — |
-| Opt-in steps             | WhatsApp direct             |               377 |                341 |           — |
-| Day 7                    | WhatsApp direct             |               159 |                163 |           — |
+| Family and friends group | WhatsApp group              |               354 |                336 |           — |
+| One-to-one ask           | WhatsApp direct             |               341 |                322 |           — |
+| Opt-in steps             | WhatsApp direct             |               420 |                341 |           — |
+| Day 7                    | WhatsApp direct             |               173 |                163 |           — |
 | Day 13                   | WhatsApp direct             |               153 |                131 |           — |
-| Thank you                | WhatsApp direct             |               169 |                144 |           — |
-| iPhone release           | WhatsApp family and friends |               271 |                260 |           — |
-| Android release          | WhatsApp family and friends |               312 |                281 |           — |
-| Forwardable broadcast    | WhatsApp broadcast          |               318 |                289 |           — |
+| Thank you                | WhatsApp direct             |               166 |                144 |           — |
+| iPhone release           | WhatsApp family and friends |               283 |                271 |           — |
+| Android release          | WhatsApp family and friends |               311 |                246 |           — |
+| Forwardable broadcast    | WhatsApp broadcast          |               269 |                292 |           — |
 | Status                   | WhatsApp Status             |               121 |                104 |       < 140 |
 | Instagram caption        | Instagram                   |               203 |                187 |           — |
 | TikTok caption           | TikTok                      |               203 |                179 |           — |
-| Facebook caption         | Facebook                    |               265 |                256 |           — |
-| X post                   | X                           |               245 |                227 |       < 280 |
-| Community partners       | WhatsApp or email           |               299 |                240 |           — |
+| Facebook caption         | Facebook                    |               260 |                267 |           — |
+| X post                   | X                           |               194 |                227 |       < 280 |
+| Community partners       | WhatsApp or email           |               316 |                240 |           — |
 | Product name             | AlternativeTo               |                 6 |                  6 |           — |
-| Short description        | AlternativeTo               |                79 |                 61 |           — |
+| Short description        | AlternativeTo               |                68 |                 61 |           — |
 | Full description         | AlternativeTo               |               401 |                301 |           — |
 | Suggested tags           | AlternativeTo               |                51 |                 56 |           — |

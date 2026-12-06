@@ -10,6 +10,7 @@ import {
 import { verifyIdentityTicket } from "@shaxda/shared/identity";
 import { handleMatchOps, opsJson } from "./match-ops";
 import type { MatchOpsEnv } from "./match-ops";
+import { MatchmakingQueue } from "./matchmaking-queue";
 import { MatchRoom } from "./match-room";
 import { RoomCoordinator } from "./room-coordinator";
 import { recordOnlineCounter, type OnlineCounterEnv } from "./online-counters";
@@ -20,7 +21,7 @@ import { z } from "zod";
 const MAX_ROOM_CREATION_ATTEMPTS = 5;
 const COORDINATOR_NAME = "global";
 
-const createRoomRequestSchema = z.object({
+const createRoomRequestSchema = z.strictObject({
   turnstileToken: z.string().min(1).max(4096).optional(),
   identityTicket: identityTicketSchema.optional(),
   options: roomOptionsSchema.optional(),
@@ -51,6 +52,7 @@ type PublicCreateRoomErrorCode =
   | "createFailed";
 
 interface Env extends MatchOpsEnv, OnlineCounterEnv {
+  MATCH_QUEUE?: DurableObjectNamespace;
   ALLOWED_ORIGIN?: string;
   TURNSTILE_SECRET?: string;
   ONLINE_IDENTITY_SECRET?: string;
@@ -206,6 +208,22 @@ const worker = {
       return withCors(createErrorResponse("capacityFull", 503), env);
     }
 
+    if (request.method === "GET" && url.pathname === "/queue/ws") {
+      if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
+        return new Response(null, { status: 426 });
+      if (
+        env.ALLOWED_ORIGIN &&
+        request.headers.get("Origin") !== env.ALLOWED_ORIGIN
+      )
+        return new Response(null, { status: 403 });
+      if (!env.MATCH_QUEUE) return new Response(null, { status: 503 });
+      return env.MATCH_QUEUE.get(env.MATCH_QUEUE.idFromName("global")).fetch(
+        new Request("https://shaxda.internal/queue/ws", {
+          headers: { Upgrade: "websocket" },
+        }),
+      );
+    }
+
     const roomMatch = /^\/rooms\/([^/]+)\/ws$/.exec(url.pathname);
     if (request.method === "GET" && roomMatch) {
       const roomCode = roomCodeSchema.safeParse(roomMatch[1]);
@@ -297,4 +315,4 @@ function withCors(response: Response, env: Env): Response {
 }
 
 export default worker;
-export { MatchRoom, RoomCoordinator };
+export { MatchRoom, RoomCoordinator, MatchmakingQueue };

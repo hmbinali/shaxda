@@ -17,7 +17,7 @@ import type {
 import {
   mapPointClick,
   type PointInteractionInvalidReason,
-} from "$lib/game/interaction";
+} from "@shaxda/board";
 import {
   buildGameStatus,
   classifyActionFeedback,

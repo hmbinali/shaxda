@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { POINT_COORDS, type BoardCoord } from "@shaxda/board";
   import type { PointId } from "@shaxda/game-engine";
-  import { POINT_COORDS, type BoardCoord } from "$lib/board/layout";
   import type { DiagramMark, DiagramMarkStatus } from "$lib/learn/diagrams";
 
   interface Props {

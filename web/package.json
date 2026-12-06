@@ -20,6 +20,7 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.6.25",
     "@lucide/svelte": "^1.23.0",
+    "@shaxda/board": "workspace:*",
     "@shaxda/db": "workspace:*",
     "@shaxda/game-engine": "workspace:*",
     "@shaxda/i18n": "workspace:*",

@@ -9,7 +9,7 @@ import type { GameAction, GameState, PointId } from "@shaxda/game-engine";
 import {
   mapPointClick,
   type PointInteractionInvalidReason,
-} from "./interaction";
+} from "@shaxda/board";
 import {
   clearSavedLocalGame,
   loadResumableLocalGame,

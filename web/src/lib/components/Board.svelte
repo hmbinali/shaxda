@@ -1,4 +1,12 @@
 <script lang="ts">
+  import {
+    buildBoardView,
+    HIT_RADIUS,
+    LEGAL_HINT_RADIUS,
+    PIECE_RADIUS,
+    POINT_COORDS,
+    SOCKET_RADIUS,
+  } from "@shaxda/board";
   import { ADJACENCY } from "@shaxda/game-engine";
   import type {
     GameAction,
@@ -8,14 +16,6 @@
   } from "@shaxda/game-engine";
   import { messages } from "@shaxda/i18n";
   import { tick, type Snippet } from "svelte";
-  import {
-    HIT_RADIUS,
-    LEGAL_HINT_RADIUS,
-    PIECE_RADIUS,
-    POINT_COORDS,
-    SOCKET_RADIUS,
-  } from "$lib/board/layout";
-  import { buildBoardView } from "$lib/board/view-model";
 
   interface Props {
     state: GameState;

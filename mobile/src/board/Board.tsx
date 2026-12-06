@@ -1,9 +1,7 @@
 import {
   BOARD_VIEWBOX_SIZE,
-  HIT_RADIUS,
   LEGAL_HINT_RADIUS,
   PIECE_RADIUS,
-  SOCKET_RADIUS,
   buildBoardView,
 } from "@shaxda/board";
 import type { PlayerId, PointId } from "@shaxda/game-engine";
@@ -12,29 +10,77 @@ import {
   Circle,
   Line,
   RoundedRect,
+  RadialGradient,
   vec,
 } from "@shopify/react-native-skia";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
+  Animated,
   type LayoutChangeEvent,
   Pressable,
   StyleSheet,
   View,
 } from "react-native";
-import { haptic, playSound } from "../feel";
+import { haptic } from "../feel";
 import { palette } from "../theme/colors";
+import { Socket, Stone } from "./Stone";
 import type { BoardProps } from "./types";
 
-// M0 board: tap only, flat Asal colours. L1 owns drawing, motion and skins
-// behind the same props (docs/mobile/board-api.md).
-const MIN_HIT_SIZE = 44;
+import { StoneSprite } from "./StoneSprite";
+import { useActionMotion, type ReleasedMove } from "./useActionMotion";
+import { useInvalidShake } from "./useInvalidShake";
+import { JareGlow, JareLine } from "./JareLine";
+import { BoardInput } from "./BoardInput";
+import { hitRadius, pointCenter } from "./geometry";
+import { useBoardFeedback } from "./useBoardFeedback";
+import { useReducedMotion } from "../feel/useReducedMotion";
+import { learnContentSo, messages } from "@shaxda/i18n";
 
-const pieceFill: Record<PlayerId, string> = {
-  A: palette.walnut,
-  B: palette.paper,
-};
+export function Board(props: BoardProps) {
+  const { state, size: fixedSize } = props;
+  const [measured, setMeasured] = useState(0);
+  const size = fixedSize ?? measured;
+  useBoardFeedback(props);
+  const reducedMotion = useReducedMotion();
+  const shake = useInvalidShake(props.invalidNonce ?? 0, reducedMotion);
+  // A new position, orientation or seat must cancel any in-flight touch.
+  const position = Object.values(state.board)
+    .map((p) => p ?? "-")
+    .join("");
+  return (
+    <View
+      style={
+        fixedSize === undefined ? styles.fill : { width: size, height: size }
+      }
+      onLayout={
+        fixedSize === undefined
+          ? (event: LayoutChangeEvent) =>
+              setMeasured(event.nativeEvent.layout.width)
+          : undefined
+      }
+      accessibilityLabel={props.accessibilityLabel}
+    >
+      {size > 0 && (
+        <Animated.View
+          style={{
+            width: size,
+            height: size,
+            transform: [{ translateX: shake }],
+          }}
+        >
+          <BoardFace
+            inputKey={`${position}:${state.phase}:${state.currentPlayer}:${props.perspective}:${size}:${props.interactive}`}
+            {...props}
+            size={size}
+            reducedMotion={reducedMotion}
+          />
+        </Animated.View>
+      )}
+    </View>
+  );
+}
 
-export function Board({
+function BoardFace({
   state,
   selected,
   interactive,
@@ -42,15 +88,26 @@ export function Board({
   onPointPress,
   onCancelSelection,
   lastAction = null,
-  invalidNonce = 0,
   muted = false,
-  size: fixedSize,
-  accessibilityLabel,
-}: BoardProps) {
-  const [measured, setMeasured] = useState(0);
-  const size = fixedSize ?? measured;
+  jareContext,
+  captureTrayCenters,
+  size,
+  reducedMotion,
+  inputKey,
+}: BoardProps & { size: number; reducedMotion: boolean; inputKey: string }) {
+  const [contact, setContact] = useState<{
+    point: PointId;
+    kind: "press" | "lift";
+    key: string;
+  } | null>(null);
+  if (contact && contact.key !== inputKey) setContact(null);
+  const [released, setReleased] = useState<ReleasedMove | null>(null);
+  const flight = useActionMotion(
+    { state, lastAction, size, perspective, captureTrayCenters },
+    reducedMotion,
+    released,
+  );
   const scale = size / BOARD_VIEWBOX_SIZE;
-
   const view = useMemo(
     () =>
       buildBoardView(state, {
@@ -63,131 +120,175 @@ export function Board({
     [state, selected, lastAction],
   );
 
-  // Perspective "B" turns the board half a turn so seat B sits at the bottom.
-  const at = (x: number, y: number) =>
-    perspective === "A"
-      ? { x: x * scale, y: y * scale }
-      : {
-          x: (BOARD_VIEWBOX_SIZE - x) * scale,
-          y: (BOARD_VIEWBOX_SIZE - y) * scale,
-        };
-  const pointAt = new Map(view.points.map((point) => [point.id, point]));
-
-  useFeel(lastAction, invalidNonce, muted);
-
-  const hitSize = Math.max(MIN_HIT_SIZE, HIT_RADIUS * 2 * scale);
+  const at = (id: PointId) => pointCenter(id, size, perspective);
+  const hitSize = 2 * hitRadius(size);
+  const litPoints = new Set(
+    view.jareLines
+      .filter((line) => line.isCompleted)
+      .flatMap((line) => line.points),
+  );
+  const jareLabel =
+    jareContext === "irmaan"
+      ? irmaanLabel
+      : jareContext === "repeatedJare"
+        ? messages.so.boardGallery.fixtureLabels.repeatedJare
+        : undefined;
+  function press(id: PointId) {
+    if (!muted && selected !== id && view.movablePoints.has(id))
+      void haptic("select");
+    onPointPress?.(id);
+  }
 
   return (
-    <View
-      style={
-        fixedSize === undefined ? styles.fill : { width: size, height: size }
-      }
-      onLayout={
-        fixedSize === undefined
-          ? (event: LayoutChangeEvent) =>
-              setMeasured(event.nativeEvent.layout.width)
-          : undefined
-      }
-      accessibilityLabel={accessibilityLabel}
-    >
-      {size > 0 && (
-        <>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={selected !== null ? onCancelSelection : undefined}
-            accessible={false}
+    <>
+      <Canvas style={{ width: size, height: size }} pointerEvents="none">
+        <RoundedRect
+          x={0}
+          y={0}
+          width={size}
+          height={size}
+          r={5.4 * scale}
+          color={palette.walnut}
+        />
+        <RoundedRect
+          x={3 * scale}
+          y={3 * scale}
+          width={size - 6 * scale}
+          height={size - 6 * scale}
+          r={3.6 * scale}
+          color={palette.maple}
+        >
+          <RadialGradient
+            c={vec(size / 2, size * 0.45)}
+            r={size * 0.76}
+            colors={[palette.creamWarm, palette.maple, palette.umber]}
+            positions={[0, 0.58, 1]}
           />
-          <Canvas style={{ width: size, height: size }} pointerEvents="none">
-            <RoundedRect
-              x={0}
-              y={0}
-              width={size}
-              height={size}
-              r={16}
-              color={palette.maple}
+        </RoundedRect>
+        {view.lines.map((line) => {
+          const p1 = at(line.a);
+          const p2 = at(line.b);
+          return (
+            <Line
+              key={`${line.a}-${line.b}`}
+              p1={vec(p1.x, p1.y)}
+              p2={vec(p2.x, p2.y)}
+              color={palette.walnut}
+              strokeWidth={Math.max(1, 0.7 * scale)}
             />
-            {view.lines.map((line) => {
-              const a = pointAt.get(line.a)!;
-              const b = pointAt.get(line.b)!;
-              const p1 = at(a.x, a.y);
-              const p2 = at(b.x, b.y);
-              return (
-                <Line
-                  key={`${line.a}-${line.b}`}
-                  p1={vec(p1.x, p1.y)}
-                  p2={vec(p2.x, p2.y)}
-                  color={palette.walnut}
-                  strokeWidth={Math.max(1, 0.7 * scale)}
-                />
-              );
-            })}
-            {view.jareLines
-              .filter((line) => line.isCompleted)
-              .map((line) => {
-                const first = pointAt.get(line.points[0])!;
-                const last = pointAt.get(line.points[2])!;
-                const p1 = at(first.x, first.y);
-                const p2 = at(last.x, last.y);
-                return (
-                  <Line
-                    key={line.id}
-                    p1={vec(p1.x, p1.y)}
-                    p2={vec(p2.x, p2.y)}
-                    color={palette.honey}
-                    strokeWidth={1.6 * scale}
-                    strokeCap="round"
-                  />
-                );
-              })}
-            {view.points.map((point) => {
-              const c = at(point.x, point.y);
-              const target = point.isCaptureTarget || point.isRemovalTarget;
-              return (
-                <PointMarks
-                  key={point.id}
-                  cx={c.x}
-                  cy={c.y}
-                  scale={scale}
-                  occupant={point.occupant}
-                  isSelected={point.isSelected}
-                  isLegalHint={point.isLegalHint}
-                  isTarget={target}
-                  isMovable={
-                    interactive &&
-                    selected === null &&
-                    view.movablePoints.has(point.id)
-                  }
-                />
-              );
-            })}
-          </Canvas>
-          {view.points.map((point) => {
-            const c = at(point.x, point.y);
-            return (
-              <Pressable
-                key={point.id}
-                testID={`board-point-${point.id}`}
-                accessibilityRole="button"
-                accessibilityLabel={pointLabel(point.id, point.occupant)}
-                accessibilityState={{
-                  selected: point.isSelected,
-                  disabled: !interactive,
-                }}
-                disabled={!interactive}
-                onPress={() => onPointPress?.(point.id)}
-                style={{
-                  position: "absolute",
-                  left: c.x - hitSize / 2,
-                  top: c.y - hitSize / 2,
-                  width: hitSize,
-                  height: hitSize,
-                }}
-              />
-            );
-          })}
-        </>
+          );
+        })}
+        {view.jareLines
+          .filter((line) => line.isCompleted)
+          .map((line) => (
+            <JareLine
+              key={line.id}
+              line={line}
+              size={size}
+              perspective={perspective}
+              context={jareContext}
+            />
+          ))}
+        {view.points.map((point) => {
+          const c = at(point.id);
+          const target = point.isCaptureTarget || point.isRemovalTarget;
+          return (
+            <PointMarks
+              key={point.id}
+              cx={c.x}
+              cy={c.y}
+              scale={scale}
+              occupant={
+                (contact?.kind === "lift" && contact.point === point.id) ||
+                flight?.hidden === point.id
+                  ? null
+                  : point.occupant
+              }
+              pressed={contact?.kind === "press" && contact.point === point.id}
+              inJare={litPoints.has(point.id)}
+              isSelected={point.isSelected}
+              isLegalHint={point.isLegalHint}
+              isTarget={target}
+              isMovable={
+                interactive &&
+                selected === null &&
+                view.movablePoints.has(point.id)
+              }
+            />
+          );
+        })}
+      </Canvas>
+      <JareGlow
+        nonce={lastAction?.formedJare ? lastAction.nonce : undefined}
+        reduced={reducedMotion}
+        lines={view.jareLines}
+        size={size}
+        perspective={perspective}
+      />
+      {view.points.map((point) => {
+        const c = at(point.id);
+        return (
+          <Pressable
+            key={point.id}
+            testID={`board-point-${point.id}`}
+            accessibilityRole={interactive ? "button" : "text"}
+            accessibilityLabel={pointLabel(
+              point.id,
+              point.occupant,
+              litPoints.has(point.id) ? jareLabel : undefined,
+            )}
+            accessibilityState={{
+              selected: point.isSelected,
+              disabled: !interactive,
+            }}
+            disabled={!interactive}
+            onPress={() => press(point.id)}
+            style={{
+              position: "absolute",
+              left: c.x - hitSize / 2,
+              top: c.y - hitSize / 2,
+              width: hitSize,
+              height: hitSize,
+            }}
+          />
+        );
+      })}
+      {flight && (
+        <StoneSprite
+          {...flight.from}
+          scale={scale}
+          player={flight.player}
+          style={{ transform: flight.transform }}
+        />
       )}
-    </View>
+      {interactive && (
+        <BoardInput
+          key={inputKey}
+          state={state}
+          size={size}
+          perspective={perspective}
+          selected={selected}
+          movable={view.movablePoints}
+          muted={muted}
+          reducedMotion={reducedMotion}
+          onPress={press}
+          onCancel={onCancelSelection}
+          onDrop={(from, to) => setReleased({ state, from, to })}
+          onPreview={(point) =>
+            setContact((current) =>
+              point
+                ? { point, kind: "press", key: inputKey }
+                : current?.kind === "press"
+                  ? null
+                  : current,
+            )
+          }
+          onLift={(point) =>
+            setContact(point ? { point, kind: "lift", key: inputKey } : null)
+          }
+        />
+      )}
+    </>
   );
 }
 
@@ -200,31 +301,28 @@ function PointMarks(props: {
   isLegalHint: boolean;
   isTarget: boolean;
   isMovable: boolean;
+  pressed: boolean;
+  inJare: boolean;
 }) {
   const { cx, cy, scale, occupant } = props;
   const pieceR = PIECE_RADIUS * scale;
   return (
     <>
-      <Circle
-        cx={cx}
-        cy={cy}
-        r={SOCKET_RADIUS * scale}
-        color={palette.walnut}
-      />
+      <Socket cx={cx} cy={cy} scale={scale} />
       {occupant !== null && (
-        <>
-          <Circle cx={cx} cy={cy} r={pieceR} color={pieceFill[occupant]} />
-          <Circle
-            cx={cx}
-            cy={cy}
-            r={pieceR}
-            color={palette.walnut}
-            style="stroke"
-            strokeWidth={Math.max(1, 0.4 * scale)}
-          />
-        </>
+        <Stone cx={cx} cy={cy} scale={scale} player={occupant} />
       )}
-      {props.isSelected && (
+      {props.inJare && (
+        <Circle
+          cx={cx}
+          cy={cy}
+          r={pieceR + 0.9 * scale}
+          color={palette.honey}
+          style="stroke"
+          strokeWidth={0.85 * scale}
+        />
+      )}
+      {(props.isSelected || props.pressed) && (
         <Circle
           cx={cx}
           cy={cy}
@@ -266,43 +364,24 @@ function PointMarks(props: {
   );
 }
 
-// TODO(translation-review): M0 point labels; L1 moves them to @shaxda/i18n.
-function pointLabel(point: PointId, occupant: PlayerId | null): string {
-  return occupant === null
-    ? `Bar ${point}, bannaan`
-    : `Bar ${point}, dhagax ${occupant}`;
-}
+const irmaanLabel = learnContentSo.sections.find(
+  (section) => section.id === "irmaan",
+)?.navLabel;
 
-// A muted board still records each nonce, so unmuting never replays an old event.
-function useFeel(
-  lastAction: BoardProps["lastAction"],
-  invalidNonce: number,
-  muted: boolean,
-) {
-  const seenAction = useRef(lastAction?.nonce);
-  const seenInvalid = useRef(invalidNonce);
-
-  useEffect(() => {
-    if (lastAction == null || lastAction.nonce === seenAction.current) return;
-    seenAction.current = lastAction.nonce;
-    const { type } = lastAction.action;
-    if (muted || type === "resign") return;
-    const event = lastAction.formedJare
-      ? "jare"
-      : type === "capture" || type === "removeInitial"
-        ? "capture"
-        : type;
-    void haptic(event);
-    playSound(event);
-  }, [lastAction, muted]);
-
-  useEffect(() => {
-    if (invalidNonce === seenInvalid.current) return;
-    seenInvalid.current = invalidNonce;
-    if (muted) return;
-    void haptic("invalid");
-    playSound("invalid");
-  }, [invalidNonce, muted]);
+// TODO(translation-review): Review the spoken order of the shared Somali labels.
+function pointLabel(
+  point: PointId,
+  occupant: PlayerId | null,
+  jareLabel?: string,
+): string {
+  const copy = messages.so.boardGallery;
+  return [
+    point,
+    occupant ? copy.playerPiece[occupant] : copy.emptyPoint,
+    jareLabel,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 const styles = StyleSheet.create({

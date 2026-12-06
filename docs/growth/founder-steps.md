@@ -196,6 +196,37 @@ Do this once your Apple Developer membership is active.
 3. Record whether Shaxda appears.
 4. Repeat once a month. This is how you'll know the plan is working.
 
+## 8. Publish the guide and FAQ pages (about 1 hour of review, then 10 minutes)
+
+The four wave 1 pages (`/shax`, `/shax-board-game`, `/suaalo`, `/faq`) are
+built and committed on the branch `release/articles`, on top of the sitemap
+release. They are not live yet.
+
+1. Read the drafts and the questions in
+   `docs/growth/content/README.md` ("What to look at"). Fix the Somali or
+   tell Claude your fixes, and say "approved".
+2. Claude copies the approved text into `release/articles` and runs the
+   checks again.
+3. Claude fast-forwards `release/sitemap` to `release/articles` when you say
+   so. Then deploy from the release worktree you already use:
+   `cd /Users/mac/Developer/shaxda-sitemap-release/web && pnpm run deploy`.
+4. In Search Console (**URL inspection → Request indexing**) and Bing
+   (**URL Submission**), submit the four new addresses.
+
+The five wave 2 Somali articles follow the same path, one or two at a time.
+
+## 9. Wikidata (about 15 minutes, with your own account)
+
+Follow `docs/growth/wikidata.md`. It lists the exact aliases, the Somali
+description and the statements to add to Shax (Q166165), each with its
+source. Don't add Shaxda's own link to Wikidata or Wikipedia.
+
+## 10. Outreach (ongoing)
+
+`docs/growth/outreach-targets.md` lists list articles, Somali media,
+community events and calendar dates, each with where to write. The drafts
+to send are in `docs/growth/outreach.md`. Fill their placeholders first.
+
 ## Later (not needed now)
 
 - Social handles (`shaxda` on YouTube, TikTok and Instagram): when you're

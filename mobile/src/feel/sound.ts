@@ -1,27 +1,92 @@
-/**
- * react-native-audio-api 1.0 supports SDK 58's RN 0.88. Its native
- * AudioContext can schedule a buffer source through a gain node, the same
- * low-latency playback path the web game uses for its six cached WAV cues.
- * expo-audio also preloads clips, but Expo Doctor requires expo-asset as
- * another direct dependency. The buffer-source API fits the M0 package limit.
- * https://docs.swmansion.com/react-native-audio-api/docs/other/compatibility/
- * https://docs.swmansion.com/react-native-audio-api/docs/core/audio-context/
- * https://docs.expo.dev/versions/v58.0.0/sdk/audio/
- */
-import type { SoundEvent } from "./soundEvents";
+import type { AudioBuffer, AudioContext } from "react-native-audio-api";
+import { feedbackEnabled, setPreference } from "./preferences";
+import { soundEvents, type SoundEvent } from "./soundEvents";
 
-let enabled = true;
+/* eslint-disable @typescript-eslint/no-require-imports -- Metro bundles audio assets through require(). */
+const assets = {
+  place: require("../../assets/sounds/place.wav"),
+  move: require("../../assets/sounds/move.wav"),
+  capture: require("../../assets/sounds/capture.wav"),
+  jare: require("../../assets/sounds/jare.wav"),
+  invalid: require("../../assets/sounds/invalid.wav"),
+  win: require("../../assets/sounds/win.wav"),
+} satisfies Record<(typeof soundEvents)[number], number>;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+let context: AudioContext | undefined;
+const buffers = new Map<SoundEvent, AudioBuffer>();
+let loading: Promise<void> | undefined;
 let lastEvent: SoundEvent | undefined;
 
-export function setSoundEnabled(value: boolean): void {
-  enabled = value;
+export function preloadSounds(): Promise<void> {
+  if (buffers.size === soundEvents.length) return Promise.resolve();
+  return (loading ??= (async () => {
+    const audio =
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- Load the native audio runtime only when warming cues.
+      require("react-native-audio-api") as typeof import("react-native-audio-api");
+    const ctx = (context ??= new audio.AudioContext({
+      latencyHint: "interactive",
+    }));
+    await Promise.allSettled(
+      soundEvents.map(async (cue) => {
+        if (!buffers.has(cue))
+          buffers.set(cue, await ctx.decodeAudioData(assets[cue]));
+      }),
+    );
+  })()
+    .catch(() => {
+      // Native audio can be unavailable. Gameplay stays synchronous.
+    })
+    .finally(() => {
+      loading = undefined;
+    }));
+}
+
+export function setSoundEnabled(enabled: boolean): void {
+  setPreference("sound", enabled);
+  if (enabled) void preloadSounds();
 }
 
 export function playSound(event: SoundEvent): void {
-  if (enabled) lastEvent = event;
+  if (!feedbackEnabled("sound")) return;
+  lastEvent = event;
+  const ctx = context;
+  const buffer = buffers.get(event === "draw" ? "move" : event);
+  if (!ctx || !buffer) {
+    // Warm the next event. Never play this one late after a scrub or mute.
+    void preloadSounds();
+    return;
+  }
+
+  function strike(
+    context: AudioContext,
+    buffer: AudioBuffer,
+    when: number,
+    rate: number,
+  ) {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.connect(context.destination);
+    source.onended = () => {
+      source.onended = null;
+      source.disconnect();
+    };
+    source.start(when);
+  }
+  try {
+    if (event === "draw") {
+      const now = ctx.currentTime;
+      strike(ctx, buffer, now, 0.85);
+      strike(ctx, buffer, now + 0.14, 0.68);
+    } else {
+      strike(ctx, buffer, 0, 1);
+    }
+  } catch {
+    // Device or route changes must not interrupt a move.
+  }
 }
 
-// L1 replaces this in-memory recorder with playback. Keep it off the feel API.
 export function getLastSoundEvent(): SoundEvent | undefined {
   return lastEvent;
 }

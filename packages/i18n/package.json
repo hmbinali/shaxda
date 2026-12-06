@@ -11,6 +11,14 @@
     "./rated-label": {
       "types": "./src/rated-label.ts",
       "default": "./src/rated-label.ts"
+    },
+    "./records": {
+      "types": "./src/records.ts",
+      "default": "./src/records.ts"
+    },
+    "./quick-match": {
+      "types": "./src/quick-match.ts",
+      "default": "./src/quick-match.ts"
     }
   },
   "scripts": {

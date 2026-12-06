@@ -1,3 +1,4 @@
+import { errorEnvelopeSchema } from "@shaxda/shared/api";
 import { building } from "$app/environment";
 import { messages } from "@shaxda/i18n";
 import { render } from "svelte/server";
@@ -44,6 +45,17 @@ export const handle: Handle = async ({ event, resolve }) => {
       },
     });
   }
+
+  const routeId = event.route.id ?? "";
+  const isApiV1 = routeId.startsWith("/api/v1/");
+  event.locals.sessionIndependentLeaderboard =
+    event.request.method === "GET" &&
+    (routeId === "/api/v1/leaderboard" ||
+      routeId === "/api/v1/leaderboard/active");
+  if (event.locals.sessionIndependentLeaderboard) {
+    return resolve(event);
+  }
+
   if (building || bypassAuthHook.has(event.route.id ?? "")) {
     return resolve(event);
   }
@@ -55,18 +67,32 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const env = event.platform?.env;
-  if (env === undefined) {
-    throw new Error("Cloudflare platform environment is unavailable.");
+  let resolved;
+  try {
+    if (!env)
+      throw new Error("Cloudflare platform environment is unavailable.");
+    resolved = await resolveAccountSession(env, event.request.headers);
+  } catch (error) {
+    if (!isApiV1) throw error;
+    return Response.json(
+      errorEnvelopeSchema.parse({ error: { code: "service-unavailable" } }),
+      {
+        status: 503,
+        headers: { "cache-control": "private, no-store" },
+      },
+    );
   }
-
-  const resolved = await resolveAccountSession(env, event.request.headers);
   event.locals.session = resolved?.session ?? null;
   event.locals.user = resolved?.user ?? null;
   if (resolved?.dueAt != null) {
     event.locals.pendingDeletion = { dueAt: resolved.dueAt };
-    const restricted = restrictPendingAccount(event);
-    if (restricted) return restricted;
+    if (!isApiV1) {
+      const restricted = restrictPendingAccount(event);
+      if (restricted) return restricted;
+    }
   }
+
+  if (isApiV1) return resolve(event);
 
   const response = await svelteKitHandler({
     event,

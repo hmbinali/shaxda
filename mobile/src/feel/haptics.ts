@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 
-const settings = { enabled: true };
+import { feedbackEnabled, setPreference } from "./preferences";
 
 const effects = {
   select: () => Haptics.selectionAsync(),
@@ -19,11 +19,11 @@ const effects = {
 export type HapticEvent = keyof typeof effects;
 
 export function setHapticsEnabled(enabled: boolean): void {
-  settings.enabled = enabled;
+  setPreference("haptics", enabled);
 }
 
 export async function haptic(event: HapticEvent): Promise<void> {
-  if (!settings.enabled) return;
+  if (!feedbackEnabled("haptics")) return;
 
   try {
     await effects[event]();

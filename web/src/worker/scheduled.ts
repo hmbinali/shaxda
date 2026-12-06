@@ -1,5 +1,8 @@
+import * as stats from "@shaxda/shared/stats";
 import { processPendingRatings } from "@shaxda/db/rating";
 import {
+  STATS_BACKFILL_JOB,
+  runNightlyStatsBackfill,
   FINALIZE_DELETION_JOB,
   RELEASE_USERNAME_JOB,
   runAccountDeletionJob,
@@ -33,6 +36,12 @@ export const jobs: readonly ScheduledJob[] = [
     testCron: "15 0 * * *",
     due: nightlyDue,
     run: (env, now) => runAnalyticsNightly(env.DB, now),
+  },
+  {
+    name: STATS_BACKFILL_JOB,
+    testCron: "15 0 * * *",
+    due: nightlyDue,
+    run: (env) => runNightlyStatsBackfill(env.DB, stats),
   },
   ...([FINALIZE_DELETION_JOB, RELEASE_USERNAME_JOB] as const).map(
     (name, index) => ({

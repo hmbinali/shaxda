@@ -1,0 +1,270 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import { messages } from "@shaxda/i18n";
+import { guestDisplayNameSchema, roomCodeSchema } from "@shaxda/shared";
+import {
+  createInvite,
+  guestId,
+  type RoomInvite,
+  type RoomSeat,
+} from "@/net/invite";
+import { readIdentity, type LobbyIdentity } from "@/net/identity";
+import { turnstileSiteKey } from "@/net/origins";
+import { Turnstile } from "./Turnstile";
+import { Action, errorText, styles } from "./controls";
+
+const { onlineGame: copy, ratedPlay: rated } = messages.so;
+export function Lobby({
+  code = "",
+  onJoin,
+}: {
+  code?: string;
+  onJoin: (invite: RoomInvite) => void;
+}) {
+  const [input, setInput] = useState(code);
+  const [name, setName] = useState("");
+  const [identity, setIdentity] = useState<LobbyIdentity>();
+  const [explicitGuest, setExplicitGuest] = useState(false);
+  const [ratedRequest, setRatedRequest] = useState(false);
+  const [error, setError] = useState("");
+  const [working, setWorking] = useState(false);
+  const [challenge, setChallenge] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      // A session may change on another screen while this route stays mounted.
+      setIdentity(undefined);
+      setExplicitGuest(false);
+      setRatedRequest(false);
+      void readIdentity().then(async (value) => {
+        if (!active) return;
+        setIdentity(value);
+        if (!code || refresh !== 0 || value.status !== "complete") return;
+        // Complete accounts can follow an invite or a matched queue handoff
+        // directly. A guest first supplies their own display name.
+        busy.current = true;
+        setWorking(true);
+        try {
+          const id = await guestId();
+          if (active)
+            onJoin({ roomCode: code, guestId: id, seat: { kind: "account" } });
+        } catch {
+          if (active) setError(copy.connection.error);
+        } finally {
+          if (active) {
+            busy.current = false;
+            setWorking(false);
+          }
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }, [code, onJoin, refresh]),
+  );
+  const account = identity?.status === "complete" ? identity.account : null;
+  const guestAllowed = identity?.status === "signedOut" || explicitGuest;
+  const ready = !!account || guestAllowed;
+  const guestNotice =
+    identity &&
+    identity.status !== "complete" &&
+    identity.status !== "signedOut"
+      ? identity.status
+      : null;
+  const siteKey = turnstileSiteKey();
+
+  const cancel = useCallback(() => {
+    setChallenge(false);
+    busy.current = false;
+    setWorking(false);
+  }, []);
+  const failedCheck = useCallback(() => {
+    cancel();
+    setError(copy.errors.turnstileFailed);
+  }, [cancel]);
+
+  async function enter(create: boolean, token?: string) {
+    setChallenge(false);
+    try {
+      const seat: RoomSeat = account
+        ? { kind: "account" }
+        : {
+            kind: "guest",
+            displayName: guestDisplayNameSchema.parse(name.trim()),
+          };
+      const id = await guestId();
+      if (!mounted.current) return;
+      const roomCode = create
+        ? await createInvite(seat, token, ratedRequest)
+        : roomCodeSchema.parse(input.trim().toUpperCase());
+      if (mounted.current)
+        onJoin({
+          roomCode,
+          guestId: id,
+          seat,
+          creatorRequestedRated: create && !!account && ratedRequest,
+        });
+    } catch (err) {
+      if (!mounted.current) return;
+      const code = err instanceof Error ? err.message : "";
+      setError(errorText(code));
+      if (account) {
+        setIdentity(undefined);
+        setRatedRequest(false);
+        setRefresh((n) => n + 1);
+      }
+    } finally {
+      if (mounted.current) {
+        busy.current = false;
+        setWorking(false);
+      }
+    }
+  }
+  function start(create: boolean) {
+    if (!ready || busy.current) return;
+    setError("");
+    if (!account && !guestDisplayNameSchema.safeParse(name.trim()).success) {
+      setError(copy.errors.nameRequired);
+      return;
+    }
+    if (
+      !create &&
+      !roomCodeSchema.safeParse(input.trim().toUpperCase()).success
+    ) {
+      setError(copy.errors.roomNotFound);
+      return;
+    }
+    Keyboard.dismiss();
+    busy.current = true;
+    setWorking(true);
+    if (create && siteKey) setChallenge(true);
+    else void enter(create);
+  }
+  return (
+    <View style={styles.page}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        accessibilityElementsHidden={challenge}
+      >
+        <Text style={styles.heading}>{copy.heading}</Text>
+        <View style={styles.card}>
+          {!identity && <Text style={styles.body}>{copy.form.busy}</Text>}
+          {account && (
+            <Text style={styles.body}>
+              {copy.identity.completePrefix} {account.username}
+            </Text>
+          )}
+          {guestNotice && (
+            <>
+              <Text style={styles.body}>{copy.identity[guestNotice]}</Text>
+              {!explicitGuest && (
+                <Action
+                  label={copy.identity.continueAsGuest}
+                  onPress={() => setExplicitGuest(true)}
+                />
+              )}
+              {guestNotice === "unavailable" && (
+                <Action
+                  label={copy.identity.retry}
+                  disabled={working}
+                  onPress={() => {
+                    setIdentity(undefined);
+                    setExplicitGuest(false);
+                    setRefresh((n) => n + 1);
+                  }}
+                />
+              )}
+            </>
+          )}
+          {guestAllowed && (
+            <>
+              <Text style={styles.label}>{copy.nameLabel}</Text>
+              <TextInput
+                style={styles.input}
+                accessibilityLabel={copy.nameLabel}
+                editable={!working}
+                maxLength={40}
+                value={name}
+                onChangeText={setName}
+                placeholder={copy.form.namePlaceholder}
+              />
+            </>
+          )}
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.label}>{copy.roomCodeLabel}</Text>
+          <TextInput
+            style={styles.input}
+            accessibilityLabel={copy.roomCodeLabel}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            editable={!working}
+            value={input}
+            onChangeText={setInput}
+            placeholder={copy.form.codePlaceholder}
+          />
+          <Action
+            label={copy.joinRoom}
+            primary={!!input}
+            onPress={() => start(false)}
+            disabled={!ready || working}
+          />
+        </View>
+        <View style={styles.card}>
+          {account && (
+            <>
+              <Text style={styles.label}>{rated.create.legend}</Text>
+              <View style={styles.row}>
+                {[false, true].map((value) => (
+                  <Action
+                    key={String(value)}
+                    label={value ? rated.mode.rated : rated.mode.friendly}
+                    selected={ratedRequest === value}
+                    disabled={working}
+                    onPress={() => setRatedRequest(value)}
+                  />
+                ))}
+              </View>
+              <Text style={styles.body}>
+                {ratedRequest
+                  ? rated.disclosure.rated
+                  : rated.disclosure.friendly}
+              </Text>
+            </>
+          )}
+          <Action
+            label={copy.createRoom}
+            primary={!input}
+            disabled={!ready || working}
+            onPress={() => start(true)}
+          />
+        </View>
+        {working && <Text style={styles.body}>{copy.form.busy}</Text>}
+        {!!error && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        )}
+      </ScrollView>
+      {challenge && (
+        <Turnstile
+          siteKey={siteKey}
+          onToken={(token) => void enter(true, token)}
+          onError={failedCheck}
+          onCancel={cancel}
+        />
+      )}
+    </View>
+  );
+}

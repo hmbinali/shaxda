@@ -21,13 +21,45 @@ describe("Better Auth options", () => {
     expect(Object.keys(options.socialProviders ?? {})).toEqual(["google"]);
     expect(options.emailAndPassword).toBeUndefined();
     expect(options.baseURL).toBe("https://shaxda.app");
-    expect(options.trustedOrigins).toEqual(["https://shaxda.app"]);
+
     expect(options.advanced?.useSecureCookies).toBe(true);
     expect(options.telemetry).toEqual({ enabled: false });
     expect(options.account?.storeStateStrategy).toBe("database");
     expect(options.user?.deleteUser?.enabled).not.toBe(true);
     expect(options.user?.changeEmail?.enabled).not.toBe(true);
-    expect(options.plugins?.map(({ id }) => id)).toEqual(["sveltekit-cookies"]);
+    expect(options.plugins?.map(({ id }) => id)).toEqual([
+      "bearer",
+      "sveltekit-cookies",
+    ]);
+  });
+
+  it("keeps the web audience first and trusts the Apple form origin only on its callback", async () => {
+    const options = createAuthOptions({
+      ...environment(),
+      GOOGLE_NATIVE_AUDIENCES: " native, extra, ",
+      APPLE_CLIENT_SECRET: "fixture",
+    });
+    expect(options.socialProviders?.google).toMatchObject({
+      clientId: ["google-client", "native", "extra"],
+    });
+    expect(options.socialProviders?.apple).toMatchObject({
+      appBundleIdentifier: "app.shaxda.play",
+      clientId: "app.shaxda.play.signin",
+    });
+    const trusted = options.trustedOrigins;
+    if (typeof trusted !== "function")
+      throw new Error("Expected request-specific origins");
+    const url = "https://shaxda.app";
+    expect(
+      await trusted(
+        new Request(url + "/api/auth/callback/apple", { method: "POST" }),
+      ),
+    ).toEqual([url, "https://appleid.apple.com"]);
+    expect(
+      await trusted(
+        new Request(url + "/api/auth/sign-in/social", { method: "POST" }),
+      ),
+    ).toEqual([url]);
   });
 
   it("resolves the client IP from the Cloudflare edge header", () => {

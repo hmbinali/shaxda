@@ -8,4 +8,4 @@ export const soundEvents = [
   "win",
 ] as const;
 
-export type SoundEvent = (typeof soundEvents)[number];
+export type SoundEvent = (typeof soundEvents)[number] | "draw";

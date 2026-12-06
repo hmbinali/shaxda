@@ -1,6 +1,12 @@
-import { routeTitles } from "../src/navigation/titles";
-import StubScreen from "../src/ui/StubScreen";
+import { Stack } from "expo-router";
+import { quickMatch } from "@shaxda/i18n/quick-match";
+import SearchScreen from "@/features/quickmatch/SearchScreen";
 
-export default function QuickMatchScreen() {
-  return <StubScreen title={routeTitles.quickmatch} lane="L7" />;
+export default function QuickMatchRoute() {
+  return (
+    <>
+      <Stack.Screen options={{ title: quickMatch.title }} />
+      <SearchScreen />
+    </>
+  );
 }

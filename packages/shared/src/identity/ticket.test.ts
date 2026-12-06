@@ -202,3 +202,97 @@ describe("online identity tickets", () => {
     expect(code).toBe("payload");
   });
 });
+
+describe("queue scope", () => {
+  const queue = {
+    ...BASE_PAYLOAD,
+    roomCode: undefined,
+    action: "queue" as const,
+    rating: 1500.125,
+    rd: 350,
+  };
+  it("fits a maximum-length snapshot and its first frame", async () => {
+    const prefix = "https://a/";
+    const now = Number.MAX_SAFE_INTEGER - IDENTITY_TICKET_TTL_MS;
+    const ticket = await mintIdentityTicket(
+      {
+        ...queue,
+        avatarMode: "initial",
+        usernameSnapshot: "u".repeat(20),
+        userId: "\u0001".repeat(64),
+        jti: "a".repeat(64),
+        imageUrl: prefix + "界".repeat(512 - prefix.length),
+        rating: -2.2250738585072014e-308,
+        rd: 2.2250738585072014e-308,
+      },
+      SECRET,
+      now,
+    );
+    expect(ticket.length).toBeGreaterThan(1024);
+    expect(ticket.length).toBeLessThanOrEqual(3072);
+    expect(
+      new TextEncoder().encode(
+        JSON.stringify({
+          v: 1,
+          type: "joinQueue",
+          identityTicket: ticket,
+          disclosureV: 1,
+        }),
+      ).length,
+    ).toBeLessThanOrEqual(4096);
+    await expect(
+      verifyIdentityTicket(
+        ticket,
+        [SECRET],
+        { allowedActions: ["queue"] },
+        now,
+      ),
+    ).resolves.toMatchObject({ ok: true, payload: { action: "queue" } });
+    await expect(
+      verifyIdentityTicket(
+        "a".repeat(3071) + ".b",
+        [SECRET],
+        { allowedActions: ["queue"] },
+        now,
+      ),
+    ).resolves.toEqual({ ok: false, code: "malformed" });
+  });
+  it.each([
+    { imageUrl: "https://a/x\u0000y" },
+    { imageUrl: "https://a/\ud800" },
+    { rating: undefined },
+    { rd: undefined },
+    { rating: NaN },
+    { rating: Infinity },
+    { rating: -10000 },
+    { rating: 10000 },
+    { rd: 0 },
+    { rd: 351 },
+    { rd: NaN },
+    { rd: Infinity },
+    { roomCode: "ABCDEFGH" },
+  ])("rejects invalid queue claims %#", async (change) => {
+    await expect(
+      mintIdentityTicket({ ...queue, ...change }, SECRET, NOW),
+    ).rejects.toThrow();
+  });
+  it.each(["create", "join", "reconnect"] as const)(
+    "forbids either queue claim on %s",
+    async (action) => {
+      for (const claim of [{ rd: 350 }, { rating: 1500 }]) {
+        await expect(
+          mintIdentityTicket(
+            {
+              ...BASE_PAYLOAD,
+              action,
+              roomCode: action === "create" ? undefined : BASE_PAYLOAD.roomCode,
+              ...claim,
+            },
+            SECRET,
+            NOW,
+          ),
+        ).rejects.toThrow();
+      }
+    },
+  );
+});

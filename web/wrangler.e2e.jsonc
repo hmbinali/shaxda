@@ -19,6 +19,7 @@
     },
   ],
   "vars": {
+    "QUICK_MATCH_ENABLED": "true",
     "ANALYTICS_ENABLED": "true",
     "PROGRESSION_ENABLED": "false",
     "ANALYTICS_SALT": "shaxda-analytics-e2e-test-salt-0000000000000001",

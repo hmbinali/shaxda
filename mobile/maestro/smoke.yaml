@@ -1,4 +1,10 @@
 appId: app.shaxda.play
 ---
 - launchApp
-- assertVisible: "Shaxda waa diyaar"
+- openLink: "shaxda:///"
+- assertVisible:
+    id: "home-quickmatch"
+- assertVisible:
+    id: "tab-leaderboard"
+- assertVisible:
+    id: "tab-account"

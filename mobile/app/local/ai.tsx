@@ -1,6 +1,83 @@
-import { routeTitles } from "../../src/navigation/titles";
-import StubScreen from "../../src/ui/StubScreen";
+import { AI_LEVELS, type AiLevel } from "@shaxda/ai";
+import { createInitialState, getActingPlayer } from "@shaxda/game-engine";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import MatchBoard from "@/features/local/MatchBoard";
+import { scheduleComputerMove } from "@/features/local/computerMove";
+import { useMatch } from "@/features/local/useMatch";
+import { colors } from "@/theme/colors";
+import { typography } from "@/theme/typography";
+
+function ComputerGame({
+  level,
+  onNewGame,
+}: {
+  level: AiLevel;
+  onNewGame: () => void;
+}) {
+  const [initial] = useState(() => createInitialState("A"));
+  const { position, play } = useMatch(initial);
+  useFocusEffect(
+    useCallback(() => {
+      if (
+        position.state.phase === "gameOver" ||
+        getActingPlayer(position.state) !== "B"
+      )
+        return;
+      return scheduleComputerMove(
+        position.state,
+        level,
+        Math.floor(Math.random() * 2 ** 32),
+        play,
+      );
+    }, [position, level, play]),
+  );
+  return (
+    <MatchBoard
+      position={position}
+      onAction={play}
+      onNewGame={onNewGame}
+      computerLevel={level}
+    />
+  );
+}
 
 export default function AiScreen() {
-  return <StubScreen title={routeTitles["local/ai"]} lane="L2" />;
+  const [level, setLevel] = useState<AiLevel | null>(null);
+  if (level !== null)
+    return <ComputerGame level={level} onNewGame={() => setLevel(null)} />;
+  return (
+    <View style={styles.picker}>
+      {AI_LEVELS.map((level) => (
+        <Pressable
+          accessibilityRole="button"
+          key={level}
+          style={styles.level}
+          onPress={() => setLevel(level)}
+        >
+          {/* TODO(translation-review): AI1 canonical Somali level names. */}
+          <Text style={styles.name}>{level}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  picker: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+    gap: 12,
+    backgroundColor: colors.background,
+  },
+  level: {
+    minHeight: 56,
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    justifyContent: "center",
+    backgroundColor: colors.surface,
+  },
+  name: { ...typography.heading, color: colors.text },
+});

@@ -1,0 +1,134 @@
+import { useCallback, useRef, useState } from "react";
+import { Redirect, router, useFocusEffect } from "expo-router";
+import { type AccountState, readAccount } from "@/auth/account";
+import { signOut, subscribeSession } from "@/auth/session";
+import { AvatarSettings, Register, SettingsForm } from "./ProfileForms";
+import { Deletion } from "./Deletion";
+import { ProviderButtons } from "./ProviderButtons";
+import {
+  Busy,
+  Button,
+  Heading,
+  Label,
+  Notice,
+  Page,
+  copy,
+  identityCopy,
+  timestamp,
+} from "./controls";
+
+type Route = "login" | "register" | "account" | "avatar" | "delete";
+export function AccountScreen({ route }: { route: Route }) {
+  const [state, setState] = useState<AccountState | "unavailable" | null>(null);
+  const reload = useRef<() => void>(() => {});
+  const [receipt, setReceipt] = useState<number>();
+  const refresh = () => reload.current();
+  useFocusEffect(
+    useCallback(() => {
+      let current = 0;
+      function load() {
+        const version = ++current;
+        setState(null);
+        void readAccount().then(
+          (value) => {
+            if (current === version) setState(value);
+          },
+          () => {
+            if (current === version) setState("unavailable");
+          },
+        );
+      }
+      reload.current = load;
+      load();
+      const unsubscribe = subscribeSession(load);
+      return () => {
+        current++;
+        reload.current = () => {};
+        unsubscribe();
+        // A blurred screen stays mounted in the navigation stack. Drop its
+        // private view and receipt before another owner can return to it.
+        setState(null);
+        setReceipt(undefined);
+      };
+    }, []),
+  );
+  if (receipt !== undefined)
+    return (
+      <Page>
+        <Heading>{copy.accountDelete.pendingTitle}</Heading>
+        <Label>
+          {copy.accountDelete.pendingBody} · {timestamp(receipt)}
+        </Label>
+        <Button
+          label={copy.nav.login}
+          onPress={() => {
+            setReceipt(undefined);
+            router.replace("/login");
+          }}
+        />
+      </Page>
+    );
+  if (state === null)
+    return (
+      <Page>
+        <Busy />
+      </Page>
+    );
+  if (state === "unavailable")
+    return (
+      <Page>
+        <Notice text={identityCopy.unavailable} />
+        <Button label={identityCopy.retry} onPress={refresh} />
+        <Button
+          label={identityCopy.continueAsGuest}
+          onPress={() => router.replace("/")}
+        />
+        <Button
+          label={copy.nav.logout}
+          onPress={() => void signOut().catch(refresh)}
+        />
+      </Page>
+    );
+  if (state.status === "signedOut") {
+    if (route !== "login") return <Redirect href="/login" />;
+    return (
+      <Page>
+        <Heading>{copy.pages.login.title}</Heading>
+        <ProviderButtons />
+        <Button
+          label={identityCopy.continueAsGuest}
+          onPress={() => router.replace("/")}
+        />
+      </Page>
+    );
+  }
+  if (route === "delete")
+    return (
+      <Page>
+        <Deletion owner={state} refresh={refresh} onRequested={setReceipt} />
+      </Page>
+    );
+  if (state.status === "pendingDeletion")
+    return <Redirect href="/account/delete" />;
+  if (state.status === "incomplete")
+    return route === "register" ? (
+      <Page>
+        <Register me={state} refresh={refresh} />
+      </Page>
+    ) : (
+      <Redirect href="/register" />
+    );
+  if (route === "avatar")
+    return (
+      <Page>
+        <AvatarSettings settings={state.settings} />
+      </Page>
+    );
+  return route === "account" ? (
+    <Page>
+      <SettingsForm settings={state.settings} refresh={refresh} />
+    </Page>
+  ) : (
+    <Redirect href="/account" />
+  );
+}

@@ -1,0 +1,94 @@
+import { Pressable, StyleSheet, Text } from "react-native";
+import { messages } from "@shaxda/i18n";
+import { theme } from "@/theme";
+
+export function Action({
+  label,
+  onPress,
+  disabled = false,
+  primary = false,
+  selected,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  primary?: boolean;
+  selected?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={selected === undefined ? "button" : "radio"}
+      accessibilityState={{ disabled, selected }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        (primary || selected) && styles.primary,
+        (disabled || pressed) && styles.dim,
+      ]}
+    >
+      <Text style={[styles.label, (primary || selected) && styles.light]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+export function errorText(code: string) {
+  const online = messages.so.onlineGame;
+  if (code === "account-pending-deletion")
+    return online.identity.pendingDeletion;
+  if (code === "signed-out") return online.identity.signIn;
+  if (code === "incomplete-account") return online.identity.incomplete;
+  return Object.hasOwn(online.errors, code)
+    ? online.errors[code as keyof typeof online.errors]
+    : online.connection.error;
+}
+const { colors, palette, typography, radii } = theme;
+export const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 16, gap: 14, flexGrow: 1 },
+  card: {
+    padding: 16,
+    gap: 10,
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+  },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  button: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radii.secondaryButton,
+    backgroundColor: palette.cream,
+  },
+  primary: { backgroundColor: palette.walnut },
+  dim: { opacity: 0.55 },
+  light: { color: palette.paper },
+  heading: { ...typography.heading, color: colors.text },
+  body: { ...typography.body, color: colors.text },
+  label: { ...typography.label, color: colors.text },
+  error: { ...typography.body, color: colors.danger },
+  input: {
+    ...typography.body,
+    color: colors.text,
+    backgroundColor: palette.cream,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(42,26,18,0.35)",
+  },
+  sheet: {
+    padding: 20,
+    paddingBottom: 36,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    gap: 12,
+  },
+});

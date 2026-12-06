@@ -7,6 +7,7 @@ enabled = true
 
 # Dev/test only. Preview and production use Wrangler secrets instead.
 [vars]
+QUICK_MATCH_ENABLED = "true"
 RATED_PLAY_ENABLED = "true"
 ANALYTICS_ENABLED = "true"
 ONLINE_IDENTITY_SECRET = "shaxda-online-identity-dev-test-secret-000000000001"
@@ -19,6 +20,10 @@ class_name = "MatchRoom"
 name = "MATCH_COORDINATOR"
 class_name = "RoomCoordinator"
 
+[[durable_objects.bindings]]
+name = "MATCH_QUEUE"
+class_name = "MatchmakingQueue"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MatchRoom"]
@@ -26,6 +31,10 @@ new_sqlite_classes = ["MatchRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["RoomCoordinator"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["MatchmakingQueue"]
 
 [[d1_databases]]
 binding = "DB"

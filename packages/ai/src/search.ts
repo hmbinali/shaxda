@@ -34,7 +34,17 @@ export interface ScoredAction {
   score: number;
 }
 
+export type SearchSteps<T> = Generator<void, T, void>;
+
+/** Synchronous callers run the same search without scheduling pauses. */
+export function finishSearch<T>(steps: SearchSteps<T>): T {
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
 interface Context {
+  cooperative: boolean;
   me: PlayerId;
   nodes: number;
   maxNodes: number;
@@ -84,14 +94,15 @@ function next(state: GameState, action: GameAction): GameState {
   return result.state;
 }
 
-function search(
+function* search(
   state: GameState,
   depth: number,
   alpha: number,
   beta: number,
   ply: number,
   context: Context,
-): number {
+): SearchSteps<number> {
+  if (context.cooperative) yield;
   context.nodes += 1;
 
   if (context.nodes > context.maxNodes) {
@@ -100,7 +111,7 @@ function search(
   }
   if (
     context.timeUp !== undefined &&
-    (context.nodes & TIME_CHECK_MASK) === 0 &&
+    (context.cooperative || (context.nodes & TIME_CHECK_MASK) === 0) &&
     context.timeUp()
   ) {
     context.stopped = true;
@@ -130,7 +141,7 @@ function search(
   let best = maximizing ? -Infinity : Infinity;
 
   for (const action of actions) {
-    const value = search(
+    const value = yield* search(
       next(state, action),
       depth - 1,
       alpha,
@@ -155,8 +166,13 @@ function search(
   return best;
 }
 
-function createContext(me: PlayerId, limits: SearchLimits): Context {
+function createContext(
+  me: PlayerId,
+  limits: SearchLimits,
+  cooperative: boolean,
+): Context {
   return {
+    cooperative,
     me,
     nodes: 0,
     maxNodes: limits.maxNodes,
@@ -176,6 +192,15 @@ export function findBestAction(
   limits: SearchLimits,
   rng: Rng,
 ): SearchOutcome {
+  return finishSearch(bestActionSteps(state, limits, rng, false));
+}
+
+export function* bestActionSteps(
+  state: GameState,
+  limits: SearchLimits,
+  rng: Rng,
+  cooperative: boolean,
+): SearchSteps<SearchOutcome> {
   let actions = ordered(state, shuffled(playableActions(state), rng));
   const first = actions[0];
 
@@ -186,7 +211,7 @@ export function findBestAction(
     return { action: first, score: 0, depth: 0, nodes: 0 };
   }
 
-  const context = createContext(first.player, limits);
+  const context = createContext(first.player, limits, cooperative);
   let best: SearchOutcome = { action: first, score: 0, depth: 0, nodes: 0 };
 
   for (let depth = 1; depth <= limits.maxDepth; depth += 1) {
@@ -194,7 +219,7 @@ export function findBestAction(
     let leader = first;
 
     for (const action of actions) {
-      const value = search(
+      const value = yield* search(
         next(state, action),
         depth - 1,
         alpha,
@@ -236,6 +261,15 @@ export function scoreActions(
   depth: number,
   weights: EvalWeights = DEFAULT_WEIGHTS,
 ): ScoredAction[] {
+  return finishSearch(scoringSteps(state, depth, weights, false));
+}
+
+export function* scoringSteps(
+  state: GameState,
+  depth: number,
+  weights: EvalWeights,
+  cooperative: boolean,
+): SearchSteps<ScoredAction[]> {
   const actions = playableActions(state);
   const first = actions[0];
 
@@ -243,21 +277,27 @@ export function scoreActions(
     throw new Error("no playable action: the game is over");
   }
 
-  const context = createContext(first.player, {
-    maxDepth: depth,
-    maxNodes: Number.MAX_SAFE_INTEGER,
-    weights,
-  });
+  const context = createContext(
+    first.player,
+    {
+      maxDepth: depth,
+      maxNodes: Number.MAX_SAFE_INTEGER,
+      weights,
+    },
+    cooperative,
+  );
 
-  return actions.map((action) => ({
-    action,
-    score: search(
+  const scores: ScoredAction[] = [];
+  for (const action of actions) {
+    const score = yield* search(
       next(state, action),
       depth - 1,
       -Infinity,
       Infinity,
       1,
       context,
-    ),
-  }));
+    );
+    scores.push({ action, score });
+  }
+  return scores;
 }

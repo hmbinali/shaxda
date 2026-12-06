@@ -636,7 +636,11 @@ Non-negotiable:
 - do not use normal WebSocket `accept()` in match rooms;
 - no `setInterval` in match Durable Objects;
 - avoid `setTimeout` for lifecycle;
-- use Durable Object alarms for cleanup.
+- use Durable Object alarms for cleanup;
+- the K1 matchmaking queue follows the same rules and keeps an alarm only
+  while someone waits or a handoff is unfinished (V2 §6.4); it accepts only
+  verified single-use queue tickets and writes only the allowlisted `queue_*`
+  counter upserts.
 
 Getting hibernation wrong can bill wall-clock per match and create a large cost swing.
 

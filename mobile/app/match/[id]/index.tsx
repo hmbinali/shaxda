@@ -1,13 +1,22 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
-import { isMatchId } from "../../../src/navigation/params";
-import { routeTitles } from "../../../src/navigation/titles";
-import StubScreen from "../../../src/ui/StubScreen";
+import { isMatchId } from "@/navigation/params";
+import { MatchScreen } from "@/features/records/MatchScreen";
 
-export default function MatchScreen() {
-  const { id } = useLocalSearchParams<{ id: string | string[] }>();
-  if (!isMatchId(id)) {
+export default function MatchRoute() {
+  const { id, a } = useLocalSearchParams<{
+    id: string | string[];
+    a?: string | string[];
+  }>();
+  if (typeof id !== "string" || !isMatchId(id))
     return <Redirect href="/+not-found" />;
-  }
-
-  return <StubScreen title={routeTitles["match/[id]/index"]} lane="L6" />;
+  if (a !== undefined)
+    return (
+      <Redirect
+        href={{
+          pathname: "/match/[id]/replay",
+          params: { id, a: Array.isArray(a) ? a[0] : a },
+        }}
+      />
+    );
+  return <MatchScreen key={id} id={id} />;
 }

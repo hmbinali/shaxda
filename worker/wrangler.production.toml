@@ -7,9 +7,14 @@ workers_dev = false
 enabled = true
 
 [vars]
+QUICK_MATCH_ENABLED = "false"
 RATED_PLAY_ENABLED = "false"
 ANALYTICS_ENABLED = "true"
 ALLOWED_ORIGIN = "https://shaxda.app"
+
+[[routes]]
+pattern = "shaxda.app/queue/*"
+zone_name = "shaxda.app"
 
 [[routes]]
 pattern = "shaxda.app/rooms*"
@@ -31,6 +36,10 @@ class_name = "MatchRoom"
 name = "MATCH_COORDINATOR"
 class_name = "RoomCoordinator"
 
+[[durable_objects.bindings]]
+name = "MATCH_QUEUE"
+class_name = "MatchmakingQueue"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["MatchRoom"]
@@ -38,6 +47,10 @@ new_sqlite_classes = ["MatchRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["RoomCoordinator"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["MatchmakingQueue"]
 
 [[d1_databases]]
 binding = "DB"

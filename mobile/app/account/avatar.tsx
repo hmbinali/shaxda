@@ -1,6 +1,5 @@
-import { routeTitles } from "../../src/navigation/titles";
-import StubScreen from "../../src/ui/StubScreen";
+import { AccountScreen } from "@/features/account/AccountScreen";
 
-export default function AvatarScreen() {
-  return <StubScreen title={routeTitles["account/avatar"]} lane="L4" />;
+export default function AvatarRoute() {
+  return <AccountScreen route="avatar" />;
 }

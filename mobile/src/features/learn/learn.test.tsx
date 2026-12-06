@@ -1,0 +1,115 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { applyAction, legalActions, type GameState } from "@shaxda/game-engine";
+import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import LessonRoute from "../../../app/learn/[lesson]";
+import LearnScreen from "../../../app/learn";
+import TutorialOffer from "./TutorialOffer";
+import { lessons } from "./lessons";
+import { completedLessons, shouldOfferTutorial } from "./progress";
+
+let mockLesson: string | string[] = "hage";
+const mockRouter = { push: jest.fn(), replace: jest.fn() };
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useFocusEffect: (callback: () => void | (() => void)) =>
+    jest.requireActual("react").useEffect(callback, [callback]),
+  useLocalSearchParams: () => ({ lesson: mockLesson }),
+  Redirect: ({ href }: { href: string }) => {
+    const { Text } = jest.requireActual("react-native");
+    return <Text>{href}</Text>;
+  },
+}));
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+);
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  jest.clearAllMocks();
+  mockLesson = "hage";
+});
+
+test.each(lessons)(
+  "the entire $id lesson is playable through the engine",
+  (lesson) => {
+    let state: GameState = lesson.initial;
+    for (const action of lesson.actions) {
+      expect(legalActions(state)).toContainEqual(action);
+      const result = applyAction(state, action);
+      if (!result.ok) throw new Error(result.error);
+      state = result.state;
+    }
+  },
+);
+
+test("the guided game rejects an off-hint tap, completes every lesson and survives relaunch", async () => {
+  const screen = await render(<LessonRoute />);
+  await fireEvent.press(screen.getByTestId("board-point-I4"));
+  expect(screen.getByText(/Ciyaaryahan A · Dhagax dhig · O1/)).toBeVisible();
+  for (const [index, lesson] of lessons.entries()) {
+    for (const action of lesson.actions) {
+      const points =
+        action.type === "move" ? [action.from, action.to] : [action.point];
+      for (const point of points)
+        await fireEvent.press(screen.getByTestId("board-point-" + point));
+    }
+    expect(screen.getByText(siteContent.so.adminStats.completed)).toBeVisible();
+    await fireEvent.press(
+      screen.getByRole("button", {
+        name: lessons[index + 1]?.title ?? learnContentSo.navigationLabel,
+      }),
+    );
+  }
+  expect(mockRouter.replace).toHaveBeenCalledWith("/learn");
+  await screen.unmount();
+  expect(await completedLessons()).toEqual(
+    new Set(lessons.map((lesson) => lesson.id)),
+  );
+  expect(await shouldOfferTutorial()).toBe(false);
+  const index = await render(<LearnScreen />);
+  const done = await index.findByRole("button", {
+    name: lessons[0].title + " · " + siteContent.so.adminStats.completed,
+  });
+  await fireEvent.press(done);
+  expect(mockRouter.push).toHaveBeenCalledWith({
+    pathname: "/learn/[lesson]",
+    params: { lesson: lessons[0].id },
+  });
+}, 30_000);
+
+test("one individual lesson never marks the guided run complete", async () => {
+  mockLesson = "jare";
+  const screen = await render(<LessonRoute />);
+  await fireEvent.press(screen.getByTestId("board-point-O4"));
+  await fireEvent.press(screen.getByTestId("board-point-O3"));
+  expect(await completedLessons()).toEqual(new Set(["jare"]));
+  expect(await shouldOfferTutorial()).toBe(true);
+});
+
+test.each([["unknown"], [["jare"]], [""]])(
+  "an invalid lesson opens not-found",
+  async (input) => {
+    mockLesson = input;
+    const screen = await render(<LessonRoute />);
+    expect(screen.getByText("/+not-found")).toBeVisible();
+  },
+);
+
+test.each([true, false])(
+  "the first-launch offer is remembered after accepting or dismissing (%s)",
+  async (accept) => {
+    const offer = await render(<TutorialOffer />);
+    await fireEvent.press(
+      await offer.findByRole("button", {
+        name: accept
+          ? siteContent.so.nav.learn
+          : messages.so.pwa.install.dismiss,
+      }),
+    );
+    if (accept) expect(mockRouter.push).toHaveBeenCalledWith("/learn/hage");
+    else expect(mockRouter.push).not.toHaveBeenCalled();
+    await waitFor(async () => expect(await shouldOfferTutorial()).toBe(false));
+  },
+);

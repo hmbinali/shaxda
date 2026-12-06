@@ -17,7 +17,7 @@ export type OnlineConnectionStatus =
   | "closed"
   | "replaced"
   | "error";
-export type RoomTicketAction = Exclude<TicketAction, "create">;
+export type RoomTicketAction = Extract<TicketAction, "join" | "reconnect">;
 
 export interface JoinRoomOptions {
   roomCode: string;

@@ -1,0 +1,234 @@
+import { messages } from "@shaxda/i18n";
+import { fireEvent, render } from "@testing-library/react-native";
+import { responseFixtures as f } from "@shaxda/shared/api";
+import { useState, type ReactNode } from "react";
+import {
+  createRecordsClient,
+  profile as profileEndpoint,
+  type RecordsTransport,
+} from "./client";
+import { RecordsProvider } from "./resource";
+import { fixtureTransport } from "./fixtures";
+import LeaderboardScreen from "./LeaderboardScreen";
+import { ProfileScreen } from "./ProfileScreen";
+import { so } from "./ui";
+import { leaderboard, profile } from "@shaxda/i18n/records";
+jest.mock("expo-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => children,
+}));
+const username = f.profile.profile.username;
+function ProfileFixture({ initialDays }: { initialDays: 7 | 30 | 90 }) {
+  const [days, setDays] = useState(initialDays);
+  return (
+    <ProfileScreen username={username} days={days} onDaysChange={setDays} />
+  );
+}
+function show(element: ReactNode, transport: RecordsTransport) {
+  return render(
+    <RecordsProvider client={createRecordsClient(transport)}>
+      {element}
+    </RecordsProvider>,
+  );
+}
+test("public ranks page independently of the private standing and weekly activity", async () => {
+  const transport = jest.fn(fixtureTransport("signedOut"));
+  const screen = await show(<LeaderboardScreen />, transport);
+  expect(await screen.findByText(so.pages.login.title)).toBeVisible();
+  expect(screen.getByText(leaderboard.me.signedOut)).toBeVisible();
+  expect(screen.getByText(leaderboard.active.note)).toBeVisible();
+  expect(screen.getByText("#1")).toBeVisible();
+  await fireEvent.press(screen.getByTestId("next-ranked-page"));
+  expect(await screen.findByText("#2")).toBeVisible();
+  expect(transport.mock.calls.map(([r]) => r.endpoint.id)).toEqual([
+    "leaderboard",
+    "leaderboardMe",
+    "mostActive",
+    "leaderboard",
+  ]);
+});
+test("profile changes the window and displays a private comparison from the viewer side", async () => {
+  const transport = jest.fn(fixtureTransport("opponent"));
+  const screen = await show(<ProfileFixture initialDays={30} />, transport);
+  expect(
+    await screen.findByText(so.progression.title[f.profile.title], {
+      exact: false,
+    }),
+  ).toBeVisible();
+  expect(screen.queryByText(profile.matches.history)).toBeNull();
+  expect(
+    screen.getByText(profile.headToHead.rating.below.replace("{n}", "70")),
+  ).toBeVisible();
+  const label = profile.ratingHistory.window[90];
+  await fireEvent.press(screen.getByRole("button", { name: label }));
+  expect(transport.mock.lastCall![0].query.days).toBe(90);
+});
+test("owner sees full history and a section failure never implies zero meetings", async () => {
+  const view = await show(
+    <ProfileFixture initialDays={7} />,
+    fixtureTransport(),
+  );
+  expect(await view.findByText(profile.matches.history)).toBeVisible();
+  await view.unmount();
+  const failed = await show(<ProfileFixture initialDays={7} />, async () => ({
+    status: 200,
+    body: {
+      ...f.profile,
+      headToHead: { kind: "unavailable" },
+      ratingHistory: { kind: "unavailable" },
+    },
+  }));
+  expect(await failed.findByText(profile.headToHead.unavailable)).toBeVisible();
+  expect(failed.getByText(profile.ratingHistory.unavailable)).toBeVisible();
+  expect(failed.queryByText(profile.headToHead.empty)).toBeNull();
+  expect(failed.queryByText(profile.matches.history)).toBeNull();
+});
+
+test("an empty public board shows its criteria while the private card explains unranked reasons in order", async () => {
+  const reasons = [
+    "tooFewGames",
+    "provisional",
+    "inactive",
+    "excluded",
+  ] as const;
+  const fixture = fixtureTransport("unrelated");
+  const screen = await show(<LeaderboardScreen />, async (request) => {
+    if (request.endpoint.id === "leaderboard")
+      return {
+        status: 200,
+        body: { ...f.leaderboard, rows: [], maintenance: true },
+      };
+    if (request.endpoint.id === "leaderboardMe")
+      return {
+        status: 200,
+        body: {
+          ...f.leaderboardMe,
+          standing: {
+            kind: "unranked",
+            ratedGames: 2,
+            rating: 1460,
+            provisional: true,
+            reasons,
+          },
+        },
+      };
+    return fixture(request);
+  });
+  expect(await screen.findByText(leaderboard.empty.title)).toBeVisible();
+  expect(screen.getByText(leaderboard.intro)).toBeVisible();
+  expect(screen.getByText(leaderboard.maintenance)).toBeVisible();
+  const expected = reasons.map((reason) =>
+    leaderboard.me.reasons[reason].replace("{remaining}", "8"),
+  );
+  const rendered = screen.getAllByText(new RegExp(expected.join("|")));
+  expect(rendered.map((row) => row.props.children)).toEqual(expected);
+  expect(screen.queryByText("#1")).toBeNull();
+});
+
+test("the lifetime peak is marked only inside the window and the drawn events have a text alternative", async () => {
+  const view = (inWindow: boolean) =>
+    show(<ProfileFixture initialDays={7} />, async () => ({
+      status: 200,
+      body: {
+        ...f.profile,
+        ratingHistory: {
+          ...f.profile.ratingHistory,
+          peak: { ...f.profile.ratingHistory.peak, inWindow },
+          points: f.profile.ratingHistory.points.map((point) => ({
+            ...point,
+            peak: inWindow,
+          })),
+        },
+      },
+    }));
+  const inside = await view(true);
+  expect(
+    await inside.findByRole("image", {
+      name: new RegExp(profile.ratingHistory.title),
+    }),
+  ).toBeVisible();
+  expect(inside.getByText(/^◆ /)).toBeVisible();
+  expect(
+    inside.getByText(profile.stats.incomplete.replace("{n}", "2")),
+  ).toBeVisible();
+  await inside.unmount();
+  const outside = await view(false);
+  expect(
+    outside.getByText(profile.ratingHistory.peakCaption.split("{rating}")[0], {
+      exact: false,
+    }),
+  ).toBeVisible();
+  expect(outside.queryByText(/^◆ /)).toBeNull();
+});
+
+test("public matches keep every rating decision and only a counted match gets a change in words", async () => {
+  const kinds = [
+    "processed",
+    "pending",
+    "held",
+    "notCounted",
+    "removed",
+  ] as const;
+  const matches = Array.from({ length: 10 }, (_, i) => {
+    const kind = kinds[i % kinds.length];
+    const matchId = f.matchDetail.match.id.slice(0, -1) + "ABCDEFGHJK"[i];
+    return {
+      ...f.profile.matches[0],
+      matchId,
+      href: "/match/" + matchId,
+      endedAt: f.profile.matches[0].endedAt - 1000 * i,
+      rating: kind === "processed" ? { kind, delta: 3 } : { kind },
+      corrected: i === 0,
+    };
+  });
+  const screen = await show(<ProfileFixture initialDays={7} />, async () => ({
+    status: 200,
+    body: {
+      ...f.profile,
+      title: undefined,
+      level: undefined,
+      dhibco: undefined,
+      matches,
+    },
+  }));
+  expect(await screen.findByText(profile.matches.title)).toBeVisible();
+  expect(
+    screen.getAllByText(profile.matches.rating.up.replace("{n}", "3")),
+  ).toHaveLength(2);
+  for (const kind of ["pending", "held", "notCounted", "removed"] as const)
+    expect(
+      screen.getAllByText(messages.so.ratedPlay.status[kind]),
+    ).toHaveLength(2);
+  expect(screen.getByText(so.rating.corrected)).toBeVisible();
+  expect(screen.queryByText(so.progression.points.label)).toBeNull();
+  expect(
+    screen.queryByText(so.progression.title[f.profile.title], { exact: false }),
+  ).toBeNull();
+});
+
+test("no shared games and an empty chart keep the private rating explanation and lifetime peak", async () => {
+  const chart = f.profile.ratingHistory;
+  const other = await createRecordsClient(fixtureTransport("unrelated"))(
+    profileEndpoint,
+    { params: { username } },
+  );
+  const screen = await show(<ProfileFixture initialDays={7} />, async () => ({
+    status: 200,
+    body: {
+      ...other,
+      ratingHistory: {
+        ...chart,
+        points: [],
+        games: 0,
+        start: null,
+        high: null,
+        low: null,
+        peak: { ...chart.peak, inWindow: false },
+      },
+    },
+  }));
+  expect(await screen.findByText(profile.headToHead.empty)).toBeVisible();
+  expect(screen.getByText(profile.headToHead.privacy)).toBeVisible();
+  expect(screen.getByText(profile.headToHead.rating.unavailable)).toBeVisible();
+  expect(screen.getByText(profile.ratingHistory.empty)).toBeVisible();
+  expect(screen.queryByRole("image")).toBeNull();
+});

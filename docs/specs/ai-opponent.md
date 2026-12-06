@@ -2,7 +2,7 @@
 
 | Field      | Value                                                                           |
 | ---------- | ------------------------------------------------------------------------------- |
-| Status     | `revised` (see [README](README.md#spec-index))                                  |
+| Status     | `frozen@cca47f2` (see [README](README.md#spec-index))                           |
 | Wave       | Outside the V2 waves. On-device scope for the mobile app (founder, 2026-12-06). |
 | Depends on | `packages/game-engine` only                                                     |
 | Register   | F8 (overridden in part on 2026-12-06)                                           |

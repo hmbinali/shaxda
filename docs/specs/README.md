@@ -39,6 +39,9 @@ Wave 2 integration commit `103f391`, with H1, X1a, and R2 integrated.
 A3 Account Deletion is approved for V2 before public rated play (Q1,
 2026-11-14) and activated for local implementation after the sign-in token
 retention fix.
+AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
+(founder, 2026-12-06). It sits outside the V2 waves and touches only
+`packages/ai`.
 Sponsorship (S1–S3) and publishing work are scheduled later.
 
 The [build guide](../build_guide.md) maps the specs to session assignments,
@@ -162,7 +165,7 @@ Register IDs are defined in the tables below. "Wave" is the build wave in
 | S2  | [Sponsor measurement](s2-sponsor-measurement-reports.md) (S2-min with S1)      | `frozen@5c6d76a` | Pilot | S1, X1                                                                | F3 P12 P14                         |
 | S3  | [Sponsor page](s3-sponsor-page.md) (S3a pilot page, S3b rate card)             | `frozen@5c6d76a` | Pilot | S1, S2-min; S3b after a delivered report                              | F3 P14 Q3 Q5                       |
 | K2  | [Queue quality](k2-queue-quality.md)                                           | `frozen@5c6d76a` | L     | K1                                                                    | P13 P15 P16                        |
-| AI1 | [AI opponent](ai-opponent.md)                                                  | `revised`        | —     | None (`packages/game-engine` only)                                    | F8                                 |
+| AI1 | [AI opponent](ai-opponent.md)                                                  | `frozen@cca47f2` | —     | None (`packages/game-engine` only)                                    | F8                                 |
 
 Wave `L` is "later in V2": it ships only with evidence that it is needed.
 AI1 sits outside the V2 waves: the founder added it on 2026-12-06 as
@@ -349,3 +352,5 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-09-29 | `15e7c29`           | V2 brief rewritten against the revised specs; the BRD owns its planning inputs (step 9).                                                                                                                                                                                                                                                                                                                                                                    |
 | 2026-09-29 | `5c6d76a`           | Cross-spec drift resolved and the M1–M10 walkthrough recorded (step 11). Contracts: one lease and time per job (§10.1), an R6-detect row, K2's cooldown-row alarm, K1's rollout, H4's rollout; register: P7 stated per game, Q4 and Q5 wording.                                                                                                                                                                                                             |
 | 2026-09-29 | —                   | Contracts and all 17 specs frozen at `5c6d76a`; release-only items listed (step 12).                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-06 | `cca47f2`           | AI1 AI Opponent spec added outside the V2 waves. F8 overridden in part: an on-device AI opponent is allowed, and AI games are never rated or saved. V2 brief §5 and §16 updated.                                                                                                                                                                                                                                                                            |
+| 2026-12-06 | —                   | AI1 frozen at `cca47f2` and activated for local implementation.                                                                                                                                                                                                                                                                                                                                                                                             |

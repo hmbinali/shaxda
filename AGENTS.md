@@ -57,6 +57,11 @@ Do not pre-apply the V2 §6 rule changes; each lands in the first
 commit of the milestone that needs it. Precedence between the PRD and the V2
 documents is set in `docs/shaxda_prd.md` §27.
 
+**AI1 — AI Opponent** (`docs/specs/ai-opponent.md`) is activated for local
+implementation (founder, 2026-12-06). It sits outside the V2 waves, lives in
+`packages/ai`, and runs only on the player's device. AI games are never rated
+and never written to the match ledger.
+
 ## Source-of-Truth Documents
 
 Read these before relevant work:
@@ -124,6 +129,8 @@ It must be pure TypeScript with no dependency on:
 The web UI and the server must both call this engine.
 
 `packages/shared` may import `game-engine` to expose Zod schemas, WebSocket protocol contracts, and canonical fixtures. The engine must never import `shared`.
+
+`packages/ai` may import `game-engine` and nothing else. It never re-implements the rules: every action it returns comes from the engine's `legalActions`, and every position it looks at from `applyAction`.
 
 ### 2. Functional Before Beautiful
 
@@ -264,6 +271,7 @@ worker/             # Cloudflare Worker + Durable Objects
 
 packages/
   game-engine/      # Pure TypeScript Shaxda rules and dependency-free contracts
+  ai/               # On-device AI opponent (AI1); imports game-engine only
   shared/           # Zod schemas + WebSocket protocol + canonical fixtures
   db/               # D1 + Drizzle schema and queries when persistence is needed
   i18n/             # Somali messages/content scaffold; English later if added
@@ -371,6 +379,7 @@ Use Conventional Commits with scopes:
 ```txt
 feat(engine): ...
 test(engine): ...
+feat(ai): ...
 feat(web): ...
 fix(online): ...
 perf(db): ...

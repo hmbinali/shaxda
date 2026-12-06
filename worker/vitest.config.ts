@@ -26,6 +26,7 @@ export default defineConfig({
           ALLOWED_ORIGIN: "http://127.0.0.1:4173",
           // Empty on purpose: the Worker skips Turnstile when this is unset.
           TURNSTILE_SECRET: "",
+          QUICK_MATCH_ENABLED: "true",
           RATED_PLAY_ENABLED: "true",
           ANALYTICS_ENABLED: "false",
           ONLINE_IDENTITY_SECRET:

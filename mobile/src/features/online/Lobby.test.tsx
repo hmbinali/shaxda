@@ -29,7 +29,7 @@ jest.mock("expo-clipboard", () => ({
 const copy = messages.so.onlineGame;
 const roomCode = "ABCDEFGH";
 const originalFetch = globalThis.fetch;
-const wire = jest.fn(async (_url: string, _options: RequestInit) => ({
+const wire = jest.fn<Promise<unknown>, [string, RequestInit]>(async () => ({
   ok: true,
   json: async () => ({ v: 1, type: "roomCreated", roomCode: "ABCDEFGH" }),
 }));

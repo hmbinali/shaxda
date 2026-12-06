@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { profile as copy } from "@shaxda/i18n/records";
 import { messages } from "@shaxda/i18n";
 import { useState } from "react";
 import { View } from "react-native";
@@ -6,7 +7,6 @@ import { theme } from "@/theme";
 import type { Profile } from "./client";
 import {
   Button,
-  dayWindowLabel,
   Card,
   Heading,
   Metric,
@@ -23,31 +23,6 @@ import {
 
 export type Days = 7 | 30 | 90;
 type Window = Extract<Profile["ratingHistory"], { kind: "window" }>;
-type ChartCopy = Partial<
-  Record<
-    | "title"
-    | "summary"
-    | "highLow"
-    | "peakCaption"
-    | "empty"
-    | "unavailable"
-    | "listPartial"
-    | "firstGame",
-    string
-  >
->;
-type ComparisonCopy = {
-  title: string;
-  privacy: string;
-  empty: string;
-  unavailable: string;
-  lastMeeting: string;
-  rating: { above: string; below: string; equal: string; unavailable: string };
-};
-const copy = so.pages.profile as typeof so.pages.profile & {
-  ratingHistory?: ChartCopy;
-  headToHead?: ComparisonCopy;
-};
 function fill(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (token, key: string) =>
     values[key] === undefined ? token : String(values[key]),
@@ -166,62 +141,55 @@ export function RatingChart({
 }) {
   if (history.kind === "notRated") return null;
   const text = copy.ratingHistory;
-  const title = text?.title ?? h.eyebrow + " · " + so.rating.label;
+  const title = text.title;
   const last = history.kind === "window" ? history.points.at(-1) : null;
   const from = history.kind === "window" ? history.start?.rating : null;
   const summary =
     history.kind === "window" && last && from !== null && from !== undefined
-      ? fill(
-          text?.summary ??
-            h.summary.games + " {games} · {from} → {to} ({change})",
-          {
-            games: history.games,
-            from,
-            to: last.after,
-            change: signed(last.after - from),
-          },
-        )
+      ? fill(text.summary, {
+          games: history.games,
+          from,
+          to: last.after,
+          change: signed(last.after - from),
+        })
       : "";
   const highLow =
     history.kind === "window" && history.high !== null && history.low !== null
-      ? fill(text?.highLow ?? "↑ {high} · ↓ {low}", {
+      ? fill(text.highLow, {
           high: history.high,
           low: history.low,
         })
       : "";
   const peak =
-    history.kind === "window"
-      ? fill(
-          text?.peakCaption ?? "↑ " + so.rating.label + " · {rating} {date}",
-          {
+    history.kind !== "window"
+      ? ""
+      : history.peak.endedAt === null
+        ? copy.overview.peak + " · " + history.peak.rating
+        : fill(text.peakCaption, {
             rating: history.peak.rating,
-            date:
-              history.peak.endedAt === null
-                ? ""
-                : formatMatchDate(history.peak.endedAt),
-          },
-        )
-      : "";
+            date: formatMatchDate(history.peak.endedAt),
+          });
   return (
     <Card>
       <Heading>{title}</Heading>
-      <View style={styles.row}>
+      <View accessibilityLabel={text.windowLabel} style={styles.row}>
         {([7, 30, 90] as const).map((n) => (
           <Button
             key={n}
             selected={days === n}
-            label={dayWindowLabel(n)}
+            label={text.window[n]}
             onPress={() => onChange(n)}
           />
         ))}
       </View>
-      {busy && <Words>{messages.so.onlineGame.form.busy}</Words>}
-      {history.kind === "unavailable" ? (
-        <Words>{text?.unavailable ?? so.errorPage.unexpected.title}</Words>
+      {busy ? (
+        <Words>{messages.so.onlineGame.form.busy}</Words>
+      ) : history.kind === "unavailable" ? (
+        <Words>{text.unavailable}</Words>
       ) : (
         <>
           {history.games === 0 ? (
-            <Words>{text?.empty ?? h.emptyFiltered}</Words>
+            <Words>{text.empty}</Words>
           ) : (
             <>
               <StepChart
@@ -230,15 +198,16 @@ export function RatingChart({
               />
               <Words>{summary}</Words>
               <Words>{highLow}</Words>
-              {history.start &&
-                !history.start.beforeWindow &&
-                text?.firstGame && <Words>{text.firstGame}</Words>}
+              {history.start && !history.start.beforeWindow && (
+                <Words>{text.firstGame}</Words>
+              )}
             </>
           )}
           <Words>{peak}</Words>
+          {history.points.length > 0 && <Heading>{text.listTitle}</Heading>}
           {history.points.length < history.games && (
             <Words>
-              {fill(text?.listPartial ?? "{shown} / {games}", {
+              {fill(text.listPartial, {
                 shown: history.points.length,
                 games: history.games,
               })}
@@ -270,51 +239,43 @@ export function HeadToHead({ data }: { data: Profile }) {
   if (data.isOwner || card === null) return null;
   const text = copy.headToHead;
   const target = "@" + data.profile.username;
-  const title = text
-    ? fill(text.title, { username: data.profile.username })
-    : matchCopy.pageTitle
-        .replace("{a}", matchCopy.youLabel)
-        .replace("{b}", target);
+  const title = fill(text.title, { username: data.profile.username });
   return (
     <Card>
       <Heading>{title}</Heading>
       {"kind" in card ? (
-        <Words>{text?.unavailable ?? so.errorPage.unexpected.title}</Words>
+        <Words>{text.unavailable}</Words>
       ) : (
         <>
-          {text?.privacy && <Words>{text.privacy}</Words>}
+          <Words>{text.privacy}</Words>
           {card.rated.games + card.friendly.games === 0 ? (
-            <Words>{text?.empty ?? h.empty.title}</Words>
+            <Words>{text.empty}</Words>
           ) : (
             (["rated", "friendly"] as const).map((mode) => (
               <View key={mode}>
-                <Metric label={h.filters[mode]} value={card[mode].games} />
-                <Words>
-                  {matchCopy.youLabel} · {h.row.outcome.win}{" "}
-                  {card[mode].viewerWins}
-                </Words>
-                <Words>
-                  {target} · {h.row.outcome.win} {card[mode].targetWins}
-                </Words>
-                <Words>
-                  {h.row.outcome.draw} {card[mode].draws}
-                </Words>
+                <Metric
+                  label={text[mode]}
+                  value={fill(text.games, { n: card[mode].games })}
+                />
+                <Metric label={text.viewerWins} value={card[mode].viewerWins} />
+                <Metric
+                  label={fill(text.targetWins, {
+                    username: data.profile.username,
+                  })}
+                  value={card[mode].targetWins}
+                />
+                <Metric label={text.draws} value={card[mode].draws} />
               </View>
             ))
           )}
           {card.lastMeeting && (
             <>
               <Metric
-                label={
-                  text?.lastMeeting
-                    ? fill(text.lastMeeting, {
-                        date: formatMatchDate(card.lastMeeting.endedAt),
-                      })
-                    : formatMatchDate(card.lastMeeting.endedAt)
-                }
+                label={fill(text.lastMeeting, {
+                  date: formatMatchDate(card.lastMeeting.endedAt),
+                })}
                 value={[
-                  matchCopy.youLabel,
-                  h.row.outcome[card.lastMeeting.result],
+                  text.lastResult[card.lastMeeting.result],
                   h.filters[card.lastMeeting.rated ? "rated" : "friendly"],
                 ].join(" · ")}
               />
@@ -328,9 +289,7 @@ export function HeadToHead({ data }: { data: Profile }) {
             </>
           )}
           {"kind" in card.rating ? (
-            <Words>
-              {text?.rating.unavailable ?? so.rating.label + " · —"}
-            </Words>
+            <Words>{text.rating.unavailable}</Words>
           ) : (
             <>
               <Metric
@@ -348,20 +307,14 @@ export function HeadToHead({ data }: { data: Profile }) {
                 }
               />
               <Words>
-                {text
-                  ? card.rating.difference === 0
-                    ? text.rating.equal
-                    : fill(
-                        text.rating[
-                          card.rating.difference > 0 ? "above" : "below"
-                        ],
-                        { n: Math.abs(card.rating.difference) },
-                      )
-                  : matchCopy.youLabel +
-                    " − " +
-                    target +
-                    " = " +
-                    signed(card.rating.difference)}
+                {card.rating.difference === 0
+                  ? text.rating.equal
+                  : fill(
+                      text.rating[
+                        card.rating.difference > 0 ? "above" : "below"
+                      ],
+                      { n: Math.abs(card.rating.difference) },
+                    )}
               </Words>
             </>
           )}

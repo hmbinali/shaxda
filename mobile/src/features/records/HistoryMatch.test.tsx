@@ -1,3 +1,4 @@
+import { matchStats, matchReplay } from "@shaxda/i18n/records";
 import { Redirect } from "expo-router";
 import { fireEvent, render } from "@testing-library/react-native";
 import {
@@ -84,6 +85,8 @@ test("a ratings read failure leaves the public detail, unavailable stats, and sh
     await screen.findByRole("button", { name: m.share.action }),
   ).toBeVisible();
   expect(screen.getAllByText(m.details.captures)).toHaveLength(2);
+  expect(screen.getByText(matchStats.unavailable)).toBeVisible();
+  expect(screen.getByText(matchReplay.unavailable)).toBeVisible();
   expect(screen.getByText(so.errorPage.unexpected.description)).toBeVisible();
 });
 test("a late history response cannot replace a signed-out or empty account", async () => {
@@ -106,4 +109,34 @@ test("a late history response cannot replace a signed-out or empty account", asy
     await screen.findByText(h.empty.title, { exact: false }),
   ).toBeVisible();
   expect(screen.queryByText(h.summary.caption)).toBeNull();
+});
+
+test("a comeback is explained once beside the qualified winner", async () => {
+  const base = f.matchDetail;
+  const screen = await render(
+    withTransport(<MatchScreen id={base.match.id} />, async ({ endpoint }) => ({
+      status: 200,
+      body:
+        endpoint.id === "matchRating"
+          ? f.matchRating
+          : {
+              ...base,
+              stats: {
+                kind: "ok",
+                seats: {
+                  A: { ...base.stats.seats.A, comeback: true },
+                  B: base.stats.seats.B,
+                },
+              },
+            },
+    })),
+  );
+  const winner = base.players.A.participant.profile.username;
+  expect(
+    await screen.findByText(
+      new RegExp("^A · @" + winner + "\\s+" + matchStats.comebackBadge),
+    ),
+  ).toBeVisible();
+  expect(screen.getAllByText(matchStats.comebackHelp)).toHaveLength(1);
+  expect(screen.getAllByText(matchStats.captures)).toHaveLength(1);
 });

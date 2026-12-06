@@ -1,76 +1,35 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
-import { messages } from "@shaxda/i18n";
+import { matchStats as copy } from "@shaxda/i18n/records";
 import { Text, View } from "react-native";
 import type { Match } from "./client";
-import {
-  Card,
-  comebackLabel,
-  Heading,
-  Words,
-  gameCopy,
-  matchCopy,
-  nameOf,
-  seats,
-  so,
-  styles,
-} from "./ui";
+import { Card, Heading, Words, nameOf, seats, styles } from "./ui";
 
-// H4 §7 supplies these shared labels when the integrator lands the copy.
-type StatsCopy = Partial<
-  Record<
-    | "heading"
-    | "comebackBadge"
-    | "comebackHelp"
-    | "unavailable"
-    | "movementTurns"
-    | "jare"
-    | "captures"
-    | "repeatedJare",
-    string
-  >
->;
-const copy = (messages.so as typeof messages.so & { matchStats?: StatsCopy })
-  .matchStats;
 export function StatsPanel({ data }: { data: Match }) {
   if (data.stats.kind === "unavailable")
-    return <Words>{copy?.unavailable ?? so.adminStats.unrecorded}</Words>;
+    return <Words>{copy.unavailable}</Words>;
   const { seats: counts } = data.stats;
-  const rows = [
-    [copy?.captures ?? matchCopy.details.captures, "captures"],
-    [
-      copy?.jare ??
-        so.pages.learn.sections.find((section) => section.id === "jare")!
-          .navLabel,
-      "jare",
-    ],
-    [
-      copy?.repeatedJare ?? messages.so.boardGallery.fixtureLabels.repeatedJare,
-      "repeatedJare",
-    ],
-    [copy?.movementTurns ?? gameCopy.phases.movement, "movementTurns"],
-  ] as const;
+  const rows = ["captures", "jare", "repeatedJare", "movementTurns"] as const;
   const winner = data.match.winnerSeat;
   return (
     <Card>
-      <Heading>{copy?.heading ?? matchCopy.details.heading}</Heading>
+      <Heading>{copy.heading}</Heading>
       <View style={styles.row}>
         <View style={{ flex: 1.4 }} />
         {seats.map((s) => (
           <Text key={s} style={[styles.label, { flex: 1 }]}>
             {s} · {nameOf(data.players[s].participant)}
             {s === winner && counts[s].comeback
-              ? "\n" +
-                (copy?.comebackBadge ?? comebackLabel(s, s === "A" ? "B" : "A"))
+              ? "\n" + copy.comebackBadge
               : ""}
           </Text>
         ))}
       </View>
-      {rows.map(([label, key]) => (
+      {rows.map((key) => (
         <View
           key={key}
           accessible
           accessibilityLabel={[
-            label,
+            copy[key],
             ...seats.map(
               (s) =>
                 s +
@@ -82,7 +41,7 @@ export function StatsPanel({ data }: { data: Match }) {
           ].join(" · ")}
           style={styles.row}
         >
-          <Text style={[styles.body, { flex: 1.4 }]}>{label}</Text>
+          <Text style={[styles.body, { flex: 1.4 }]}>{copy[key]}</Text>
           {seats.map((s) => (
             <Text key={s} style={[styles.value, { flex: 1 }]}>
               {counts[s][key]}
@@ -90,9 +49,7 @@ export function StatsPanel({ data }: { data: Match }) {
           ))}
         </View>
       ))}
-      {winner && counts[winner].comeback && copy?.comebackHelp && (
-        <Words>{copy.comebackHelp}</Words>
-      )}
+      {winner && counts[winner].comeback && <Words>{copy.comebackHelp}</Words>}
     </Card>
   );
 }

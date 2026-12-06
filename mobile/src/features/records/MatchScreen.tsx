@@ -22,7 +22,7 @@ import {
   signed,
   gameCopy,
 } from "./ui";
-import { routeTitles } from "@/navigation/titles";
+import { matchReplay } from "@shaxda/i18n/records";
 import { StatsPanel } from "./StatsPanel";
 
 export function matchResult(data: Match) {
@@ -164,13 +164,10 @@ export function MatchScreen({ id }: { id: string }) {
               {data.replay.kind === "ready" ? (
                 <Nav
                   href={{ pathname: "/match/[id]/replay", params: { id } }}
-                  label={routeTitles["match/[id]/replay"]}
+                  label={matchReplay.title}
                 />
               ) : (
-                <Words>
-                  {routeTitles["match/[id]/replay"]} ·{" "}
-                  {so.adminStats.unrecorded}
-                </Words>
+                <Words>{matchReplay.unavailable}</Words>
               )}
               <StatsPanel data={data} />
               {data.visibility === "public" ? (

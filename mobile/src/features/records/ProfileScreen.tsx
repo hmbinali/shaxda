@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { profile as copy } from "@shaxda/i18n/records";
 import { Redirect } from "expo-router";
 import { messages } from "@shaxda/i18n";
 import { useCallback, useMemo } from "react";
@@ -6,7 +7,6 @@ import { profile, type Profile } from "./client";
 import { useRecords, useResource } from "./resource";
 import {
   Card,
-  comebackLabel,
   Heading,
   IdentityRow,
   Metric,
@@ -18,126 +18,43 @@ import {
   formatDuration,
   formatMatchDate,
   historyCopy as h,
-  matchCopy,
   ratingChange,
   so,
 } from "./ui";
 import { RecordCounts } from "./LeaderboardScreen";
 import { RatingChart, HeadToHead, type Days } from "./RatingChart";
 
-type StatsText = Record<
-  | "title"
-  | "incomplete"
-  | "captures"
-  | "capturesPerGame"
-  | "jare"
-  | "repeatedJare"
-  | "averageDuration"
-  | "durationNote"
-  | "fastestWin"
-  | "noBoardWin",
-  string
-> & {
-  wins: Record<
-    | "starter"
-    | "second"
-    | "comeback"
-    | "withAdvantage"
-    | "withoutAdvantage"
-    | "advantageUndecided",
-    string
-  >;
-  draws: { drawTermination: string };
-};
-type ProfileCopy = {
-  overview: Record<
-    "title" | "explainer" | "peak" | "bestStreak" | "notRanked",
-    string
-  >;
-  matches: { title: string; empty: string };
-  stats: StatsText;
-};
-const copy = so.pages.profile as typeof so.pages.profile & Partial<ProfileCopy>;
-function PublicStats({
-  stats,
-  username,
-}: {
-  stats: Profile["stats"];
-  username: string;
-}) {
+function PublicStats({ stats }: { stats: Profile["stats"] }) {
+  const text = copy.stats;
   if (stats.kind === "none") return null;
   if (stats.kind === "incomplete")
     return (
       <Card>
-        <Heading>{copy.stats?.title ?? matchCopy.details.heading}</Heading>
+        <Heading>{text.title}</Heading>
         <Words>
-          {copy.stats?.incomplete.replace("{n}", String(stats.missingGames)) ??
-            so.adminStats.unrecorded +
-              " · " +
-              h.summary.games +
-              " " +
-              stats.missingGames}
+          {text.incomplete.replace("{n}", String(stats.missingGames))}
         </Words>
       </Card>
     );
-  const text = copy.stats;
-  const win = h.row.outcome.win;
-  const starts = matchCopy.details.startingSeat;
-  const advantage = matchCopy.details.firstAdvantage;
-  const self = "@" + username;
-  const opponent = h.row.opponent;
   const numbers = [
-    [text?.captures ?? matchCopy.details.captures, stats.captures],
+    [text.captures, stats.captures],
+    [text.capturesPerGame, stats.capturesPerGame],
+    [text.jare, stats.jare],
+    [text.repeatedJare, stats.repeatedJare],
+    [text.averageDuration, formatDuration(stats.averageDurationMs)],
     [
-      text?.capturesPerGame ??
-        matchCopy.details.captures + " / " + h.summary.games,
-      stats.capturesPerGame,
-    ],
-    [
-      text?.jare ??
-        so.pages.learn.sections.find((s) => s.id === "jare")!.navLabel,
-      stats.jare,
-    ],
-    [
-      text?.repeatedJare ?? messages.so.boardGallery.fixtureLabels.repeatedJare,
-      stats.repeatedJare,
-    ],
-    [
-      text?.averageDuration ?? h.row.duration + " / " + h.summary.games,
-      formatDuration(stats.averageDurationMs),
-    ],
-    [
-      text?.fastestWin ?? win + " · ↓ " + h.row.duration,
+      text.fastestWin,
       stats.fastestWinMs === null
-        ? (text?.noBoardWin ?? "—")
+        ? text.noBoardWin
         : formatDuration(stats.fastestWinMs),
     ],
-    [
-      text?.wins.starter ?? [win, starts, self].join(" · "),
-      stats.winsByStartingSeat.started,
-    ],
-    [
-      text?.wins.second ?? [win, starts, opponent].join(" · "),
-      stats.winsByStartingSeat.otherStarted,
-    ],
-    [
-      text?.wins.withAdvantage ?? [win, advantage, self].join(" · "),
-      stats.winsByFirstAdvantage.own,
-    ],
-    [
-      text?.wins.withoutAdvantage ?? [win, advantage, opponent].join(" · "),
-      stats.winsByFirstAdvantage.opponent,
-    ],
-    [
-      text?.wins.advantageUndecided ??
-        [win, advantage, matchCopy.details.undecided].join(" · "),
-      stats.winsByFirstAdvantage.undecided,
-    ],
-    [text?.wins.comeback ?? comebackLabel(self, opponent), stats.comebackWins],
-    [
-      text?.draws.drawTermination ?? h.endReasons.drawTermination,
-      stats.drawsByType.drawTermination,
-    ],
+    [text.wins.starter, stats.winsByStartingSeat.started],
+    [text.wins.second, stats.winsByStartingSeat.otherStarted],
+    [text.wins.withAdvantage, stats.winsByFirstAdvantage.own],
+    [text.wins.withoutAdvantage, stats.winsByFirstAdvantage.opponent],
+    [text.wins.advantageUndecided, stats.winsByFirstAdvantage.undecided],
+    [text.wins.comeback, stats.comebackWins],
+    [text.draws.drawTermination, stats.drawsByType.drawTermination],
     [
       h.endReasons.forcedJareSpaceMaking,
       stats.drawsByType.forcedJareSpaceMaking,
@@ -146,11 +63,11 @@ function PublicStats({
   ] as const;
   return (
     <Card>
-      <Heading>{text?.title ?? matchCopy.details.heading}</Heading>
-      {numbers.map(
-        ([label, value]) =>
-          label && <Metric key={label} label={label} value={value} />,
-      )}
+      <Heading>{text.title}</Heading>
+      {numbers.map(([label, value]) => (
+        <Metric key={label} label={label} value={value} />
+      ))}
+      <Words>{text.durationNote}</Words>
     </Card>
   );
 }
@@ -213,12 +130,13 @@ export function ProfileScreen({
                   />
                 )}
                 {data.ratingsUpdating && <Words>{so.rating.updating}</Words>}
-                <Heading>{copy.overview?.title ?? h.filters.rated}</Heading>
-                {copy.overview?.explainer && (
-                  <Words>{copy.overview.explainer}</Words>
-                )}
+                <Heading>{copy.overview.title}</Heading>
+                <Words>{copy.overview.explainer}</Words>
                 {record.kind === "notRated" ? (
-                  <Words>{so.rating.unrated}</Words>
+                  <>
+                    <Words>{copy.overview.notRated}</Words>
+                    <Words>{copy.overview.notRatedBody}</Words>
+                  </>
                 ) : (
                   <>
                     <Metric
@@ -230,25 +148,22 @@ export function ProfileScreen({
                           : "")
                       }
                     />
+                    <Metric label={copy.overview.peak} value={record.peak} />
                     <Metric
-                      label={copy.overview?.peak ?? "↑ " + so.rating.label}
-                      value={record.peak}
+                      label={copy.overview.rank}
+                      value={record.rank ?? copy.overview.notRanked}
                     />
-                    <Metric
-                      label={so.progression.board.allTimeRank}
-                      value={record.rank ?? copy.overview?.notRanked ?? "—"}
-                    />
-                    <Metric label={h.summary.games} value={record.games} />
+                    {record.rank === null && (
+                      <Words>{copy.overview.rankRule}</Words>
+                    )}
+                    <Metric label={copy.overview.games} value={record.games} />
                     <RecordCounts record={record} />
                     <Metric
                       label={h.summary.winRate}
                       value={record.winRatePercent + "%"}
                     />
                     <Metric
-                      label={
-                        copy.overview?.bestStreak ??
-                        "↑ " + h.streak.win.replace("{n}", "").trim()
-                      }
+                      label={copy.overview.bestStreak}
                       value={record.bestWinStreak}
                     />
                   </>
@@ -261,13 +176,8 @@ export function ProfileScreen({
                 busy={value.kind === "loading"}
               />
               <HeadToHead data={data} />
-              <Heading>
-                {copy.matches?.title ??
-                  h.filters.rated + " · " + h.summary.form}
-              </Heading>
-              {!data.matches.length && (
-                <Words>{copy.matches?.empty ?? h.emptyFiltered}</Words>
-              )}
+              <Heading>{copy.matches.title}</Heading>
+              {!data.matches.length && <Words>{copy.matches.empty}</Words>}
               {data.matches.map((match) => (
                 <Card key={match.matchId}>
                   <Person participant={match.opponent} />
@@ -298,11 +208,10 @@ export function ProfileScreen({
                   />
                 </Card>
               ))}
-              {data.isOwner && <Nav href="/history" label={h.title} />}
-              <PublicStats
-                stats={data.stats}
-                username={data.profile.username}
-              />
+              {data.isOwner && (
+                <Nav href="/history" label={copy.matches.history} />
+              )}
+              <PublicStats stats={data.stats} />
             </>
           );
         }}

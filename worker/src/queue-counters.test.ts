@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { incrementCounters } from "@shaxda/db/counters";
+import type { OnlineCounterName } from "@shaxda/shared/analytics/events";
 import { countQueueTransition } from "./queue-counters";
 describe("queue counters", () => {
   it("uses a single batch with only counter upserts, including two equal buckets", async () => {
@@ -35,4 +37,20 @@ describe("queue counters", () => {
     ).resolves.toBeUndefined();
     expect(db.prepare).toHaveBeenCalledOnce();
   });
+});
+
+it("validates a whole counter batch before writing any increment", async () => {
+  const db = { prepare: vi.fn(() => ({ bind: vi.fn() })), batch: vi.fn() };
+  const binding = db as unknown as D1Database;
+  await incrementCounters(binding, [], "1970-01-01", 0);
+  expect(db.prepare).not.toHaveBeenCalled();
+  await expect(
+    incrementCounters(
+      binding,
+      ["queue_paired", "unexpected" as OnlineCounterName],
+      "1970-01-01",
+      0,
+    ),
+  ).rejects.toThrow();
+  expect(db.batch).not.toHaveBeenCalled();
 });

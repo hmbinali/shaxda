@@ -61,7 +61,8 @@ Before writing, read these:
     - Apple sign-in;
     - quick match, ratings and leaderboard;
     - levels (Heerka), points (Dhibco) and boards and stones earned by
-      playing, never bought (spec in draft: `docs/specs/g1-progression.md`).
+      playing, never bought (`docs/specs/g1-progression.md`; only G1a,
+      titles, Dhibco and levels, is activated so far).
 
   Never claim a player count, a ranking, "the first", "the only" or "the
   official" unless the founder supplies it.

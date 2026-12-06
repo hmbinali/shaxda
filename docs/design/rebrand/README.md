@@ -71,8 +71,10 @@ The tabs are **Ciyaar** (play), **Darajo** (ranking) and **Adiga** (you).
 The design shows levels (_Heerka_ 1–10), points (_Dhibco_) and boards and
 stones that players earn. On 2026-12-06 the founder put these in scope for the
 app: earned by playing, never bought, light theme only. The spec is
-`docs/specs/g1-progression.md` (status: draft). Build them from that spec once
-it is frozen and activated, not from the artboards alone. Heerka 1 is the
+`docs/specs/g1-progression.md`, frozen on 2026-12-06. Only milestone G1a
+(titles, Dhibco and levels) is activated; G1b–G1d (boards and stones, period
+boards, share images) are not yet. Build each from that spec once its
+milestone is activated, not from the artboards alone. Heerka 1 is the
 _Asal_ board (the board on the web today), and _Alwaax_ is Heerka 2.
 
 ## Where discovery uses this design

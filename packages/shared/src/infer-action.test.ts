@@ -4,9 +4,9 @@ import {
   type GameAction,
   type GameState,
 } from "@shaxda/game-engine";
-import { gameFixtures } from "@shaxda/shared";
+import { gameFixtures } from "./fixtures";
 import { describe, expect, it } from "vitest";
-import { inferOpponentAction } from "./inferAction";
+import { inferOpponentAction } from "./infer-action";
 
 describe("inferOpponentAction", () => {
   it.each([

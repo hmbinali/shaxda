@@ -43,6 +43,10 @@
     "./analytics/hash": {
       "types": "./src/analytics/hash.ts",
       "default": "./src/analytics/hash.ts"
+    },
+    "./infer-action": {
+      "types": "./src/infer-action.ts",
+      "default": "./src/infer-action.ts"
     }
   },
   "scripts": {

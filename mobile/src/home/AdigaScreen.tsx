@@ -1,0 +1,200 @@
+import { messages, siteContent } from "@shaxda/i18n";
+import {
+  Link,
+  router,
+  useIsFocused,
+  useLocalSearchParams,
+  type Href,
+} from "expo-router";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
+import { readAccount, type AccountState } from "@/auth/account";
+import { AccountScreen } from "@/features/account/AccountScreen";
+import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
+import { theme } from "@/theme";
+import { homeCopy } from "./copy";
+
+const { so } = siteContent;
+
+function Entry({ href, label, id }: { href: Href; label: string; id: string }) {
+  return (
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="link" testID={id} style={styles.row}>
+        <Text style={styles.label}>{label}</Text>
+      </Pressable>
+    </Link>
+  );
+}
+
+function AccountEntries() {
+  const [account, setAccount] = useState<AccountState | "unavailable" | null>(
+    null,
+  );
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    void readAccount().then(
+      (value) => {
+        if (current) setAccount(value);
+      },
+      () => {
+        if (current) setAccount("unavailable");
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
+  if (!account) return <ActivityIndicator color={theme.palette.walnut} />;
+  if (account === "unavailable")
+    return (
+      <View>
+        <Text style={styles.body}>
+          {messages.so.onlineGame.identity.unavailable}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.row}
+          onPress={() => setAttempt((n) => n + 1)}
+        >
+          <Text style={styles.label}>
+            {messages.so.onlineGame.identity.retry}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  switch (account.status) {
+    case "signedOut":
+      return <Entry href="/login" label={so.nav.login} id="account-login" />;
+    case "incomplete":
+      return (
+        <Entry
+          href="/register"
+          label={so.nav.completeRegistration}
+          id="account-register"
+        />
+      );
+    case "pendingDeletion":
+      return (
+        <Entry
+          href="/account/delete"
+          label={so.topBar.pendingDeletion}
+          id="account-deletion"
+        />
+      );
+    case "complete":
+      return (
+        <>
+          <Text style={styles.username}>{account.settings.username}</Text>
+          <Entry
+            href={{
+              pathname: "/u/[username]",
+              params: { username: account.settings.username },
+            }}
+            label={so.pages.account.profileLink}
+            id="account-profile"
+          />
+          <Entry href="/history" label={so.nav.history} id="account-history" />
+          <Entry
+            href={{ pathname: "/account", params: { view: "settings" } }}
+            label={so.pages.account.title}
+            id="account-settings"
+          />
+        </>
+      );
+  }
+}
+
+function Preferences() {
+  const { sound, haptics } = useFeelPreferences();
+  return (
+    <>
+      <View style={styles.row}>
+        <Text style={styles.label}>{so.progression.menu.sound}</Text>
+        <Switch
+          accessibilityLabel={so.progression.menu.sound}
+          value={sound}
+          onValueChange={setSoundEnabled}
+        />
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>{so.progression.menu.vibration}</Text>
+        <Switch
+          accessibilityLabel={so.progression.menu.vibration}
+          value={haptics}
+          onValueChange={setHapticsEnabled}
+        />
+      </View>
+      <Entry
+        href="/learn/hage"
+        label={homeCopy.replayTutorial}
+        id="account-tutorial"
+      />
+    </>
+  );
+}
+
+export default function AdigaScreen() {
+  const focused = useIsFocused();
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  if (view === "settings")
+    return (
+      <View style={styles.page}>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.row}
+          onPress={() => router.setParams({ view: undefined })}
+        >
+          <Text style={styles.label}>{so.progression.tabs.me}</Text>
+        </Pressable>
+        <AccountScreen route="account" />
+      </View>
+    );
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {so.progression.tabs.me}
+      </Text>
+      {focused && <AccountEntries />}
+      <Preferences />
+    </ScrollView>
+  );
+}
+
+const { colors, typography, radii, sizes, spacing } = theme;
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.background },
+  content: {
+    width: "100%",
+    maxWidth: 620,
+    alignSelf: "center",
+    padding: spacing[18],
+    gap: spacing[10],
+  },
+  heading: {
+    ...typography.heading,
+    color: colors.text,
+    marginVertical: spacing[6],
+  },
+  username: { ...typography.body, color: colors.textMuted },
+  row: {
+    minHeight: sizes.secondaryButtonMinHeight,
+    borderRadius: radii.card,
+    paddingHorizontal: spacing[18],
+    paddingVertical: spacing[8],
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing[12],
+    backgroundColor: colors.surface,
+  },
+  label: { ...typography.body, flex: 1, color: colors.text, fontWeight: "600" },
+  body: { ...typography.body, color: colors.textMuted },
+});

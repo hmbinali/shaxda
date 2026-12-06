@@ -4,5 +4,8 @@ import type { ServerLoadEvent } from "@sveltejs/kit";
 export function loadArticle({ route }: Pick<ServerLoadEvent, "route">) {
   const article = articles.find(({ path }) => path === route.id);
   if (!article) throw new Error(`Missing article for route ${route.id}`);
-  return { article };
+  const related = articles
+    .filter(({ lang, path }) => lang === article.lang && path !== article.path)
+    .map(({ path, title }) => ({ path, title }));
+  return { article: { ...article, related } };
 }

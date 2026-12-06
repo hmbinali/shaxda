@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { openAccountPanel } from "./fixtures/panel";
 
@@ -34,6 +35,40 @@ test("the English guide links to its Somali edition", async ({ page }) => {
   await expect(page).toHaveURL(/\/shax$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "so");
 });
+
+// Each route can ship independently.
+const standaloneArticlePaths = [
+  "/taariikhda-shaxda",
+  "/habeen-shax",
+  "/talooyin-shax",
+  "/shaxda-carruurta",
+  "/shaxda-iyo-ciyaaraha-la-midka-ah",
+].filter((path) =>
+  existsSync(
+    new URL(`../../web/src/routes${path}/+page.svelte`, import.meta.url),
+  ),
+);
+
+for (const path of standaloneArticlePaths) {
+  test(`${path} renders as a standalone Somali article`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "so");
+    await expect(page.locator("article h1")).toHaveText(/\S/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`${path}$`),
+    );
+    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+    const relatedPaths = await page
+      .locator("article nav a")
+      .evaluateAll((links: HTMLAnchorElement[]) =>
+        links.map((link) => link.pathname),
+      );
+    expect(relatedPaths).toContain("/shax");
+    expect(relatedPaths).not.toContain(path);
+  });
+}
 
 test.describe("C1 public content", () => {
   for (const route of routes) {

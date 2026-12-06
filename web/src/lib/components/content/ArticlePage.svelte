@@ -1,10 +1,14 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import { siteContent } from "@shaxda/i18n";
   import type { Article, ArticleLink, InlinePart } from "@shaxda/i18n/articles";
   import PageMeta from "$components/PageMeta.svelte";
   import { articleMetadata } from "$lib/site/articleMetadata";
 
-  let { article }: { article: Article } = $props();
+  let {
+    article,
+  }: { article: Article & { related: Pick<Article, "path" | "title">[] } } =
+    $props();
   const linkClass =
     "text-red-800 underline decoration-red-800/50 underline-offset-2 hover:decoration-current focus-visible:outline-2";
   const intro = $derived(
@@ -103,6 +107,27 @@
           </p>
         {/if}
       {/each}
+      {#if article.related.length}
+        <nav aria-labelledby="related-articles">
+          <h2
+            id="related-articles"
+            class="mt-10 text-3xl font-semibold text-board-900"
+          >
+            {article.lang === "so"
+              ? siteContent.so.nav.relatedArticles
+              : "More about Shax"}
+          </h2>
+          <ul class="mt-5 grid list-disc gap-2 pl-6">
+            {#each article.related as item (item.path)}
+              <li>
+                <a class={linkClass} href={resolve(item.path as "/")}
+                  >{item.title}</a
+                >
+              </li>
+            {/each}
+          </ul>
+        </nav>
+      {/if}
     </div>
   </div>
 </article>

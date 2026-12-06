@@ -1,3 +1,4 @@
+import type { RouteId } from "$app/types";
 import { siteContent } from "@shaxda/i18n";
 import {
   articles,
@@ -6,7 +7,9 @@ import {
   type InlinePart,
 } from "@shaxda/i18n/articles";
 import { describe, expect, it } from "vitest";
+import { loadArticle } from "../server/loadArticle";
 import { articleMetadata } from "./articleMetadata";
+import { renderSitemap } from "./crawl";
 import { absoluteUrl, jsonLdScript } from "./metadata";
 import { pageLanguage } from "./pageLanguage";
 
@@ -38,7 +41,7 @@ function articleAnchors(article: Article): string[] {
   return ids;
 }
 
-describe("wave 1 article drafts", () => {
+describe("published articles", () => {
   it("keeps angle brackets inside JSON-LD script data", () => {
     const payload = { headline: "</script><span>" };
     const html = jsonLdScript(payload);
@@ -49,23 +52,30 @@ describe("wave 1 article drafts", () => {
   });
 
   it("loads both editions of both articles", () => {
-    expect(articles.map((a) => a.path).sort()).toEqual([
-      "/faq",
-      "/shax",
-      "/shax-board-game",
-      "/suaalo",
-    ]);
+    expect(
+      articles
+        .filter((a) => a.pair)
+        .map((a) => a.path)
+        .sort(),
+    ).toEqual(["/faq", "/shax", "/shax-board-game", "/suaalo"]);
   });
 
   for (const article of articles) {
     it(`validates metadata, citations, and link destinations in ${article.path}`, () => {
       expect(routes).toContain(article.path);
       expect(pageLanguage(article.path)).toBe(article.lang);
-      expect(articles.find((a) => a.path === article.pair)).toMatchObject({
-        slug: article.slug,
-        pair: article.path,
-        lang: article.lang === "en" ? "so" : "en",
-      });
+      expect(renderSitemap()).toContain(
+        `<loc>${absoluteUrl(article.path)}</loc>`,
+      );
+      if (article.pair) {
+        expect(articles.find((a) => a.path === article.pair)).toMatchObject({
+          slug: article.slug,
+          pair: article.path,
+          lang: article.lang === "en" ? "so" : "en",
+        });
+      } else {
+        expect(article.lang).toBe("so");
+      }
       expect([...article.title].length).toBeLessThanOrEqual(60);
       expect([...article.description].length).toBeLessThanOrEqual(155);
       const updated = article.blocks.find((block) => block.kind === "updated");
@@ -77,7 +87,9 @@ describe("wave 1 article drafts", () => {
       expect(updated?.dateText).toBe(
         `${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`,
       );
-      const anchors = new Map(articles.map((a) => [a.path, articleAnchors(a)]));
+      const anchors = new Map<string, string[]>(
+        articles.map((a) => [a.path, articleAnchors(a)]),
+      );
       anchors.set(
         "/learn",
         siteContent.so.pages.learn.sections.map((section) => section.id),
@@ -102,10 +114,29 @@ describe("wave 1 article drafts", () => {
       }
     });
 
-    it(`generates paired metadata from ${article.path}`, () => {
+    it(`links to the other same-language articles from ${article.path}`, () => {
+      const { related } = loadArticle({
+        route: { id: article.path as RouteId },
+      }).article;
+      expect(related).toEqual(
+        articles
+          .filter((a) => a.lang === article.lang && a.path !== article.path)
+          .map(({ path, title }) => ({ path, title })),
+      );
+    });
+
+    it(`generates metadata from ${article.path}`, () => {
       const meta = articleMetadata(article);
-      expect(meta.alternates[article.lang]).toBe(article.path);
-      expect(meta.alternates["x-default"]).toBe(meta.alternates.so);
+      if (article.pair) {
+        const so = article.lang === "so" ? article.path : article.pair;
+        expect(meta.alternates).toEqual({
+          so,
+          en: article.lang === "en" ? article.path : article.pair,
+          "x-default": so,
+        });
+      } else {
+        expect(meta.alternates).toBeUndefined();
+      }
       expect(meta.structuredData.inLanguage).toBe(article.lang);
       if (
         "mainEntity" in meta.structuredData &&

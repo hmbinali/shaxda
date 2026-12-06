@@ -36,7 +36,7 @@ export function articleMetadata(article: Article) {
   return {
     ogType: "article" as const,
     locale: article.lang === "so" ? "so_SO" : "en_US",
-    alternates: { so, en, "x-default": so },
+    alternates: article.pair ? { so, en, "x-default": so } : undefined,
     structuredData: {
       "@context": "https://schema.org",
       inLanguage: article.lang,

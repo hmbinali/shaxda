@@ -1,3 +1,4 @@
+import { articles } from "@shaxda/i18n/articles";
 import { absoluteUrl } from "./metadata";
 
 /**
@@ -8,10 +9,7 @@ import { absoluteUrl } from "./metadata";
 export const sitemapPaths = [
   "/",
   "/learn",
-  "/shax",
-  "/shax-board-game",
-  "/suaalo",
-  "/faq",
+  ...articles.map(({ path }) => path),
   "/local",
   "/online",
   "/legal",

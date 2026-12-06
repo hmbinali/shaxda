@@ -369,6 +369,8 @@ export const siteContent = {
     neutralMember: "Xubin la tirtiray",
     nav: {
       history: "Ciyaarahayga",
+      // TODO(translation-review)
+      relatedArticles: "Maqaallo kale oo ku saabsan shaxda",
       home: "Hoy",
       learn: "Baro",
       learnRules: "Baro xeerarka",

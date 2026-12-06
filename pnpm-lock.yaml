@@ -76,6 +76,12 @@ importers:
 
   mobile:
     dependencies:
+      "@expo-google-fonts/instrument-sans":
+        specifier: ^0.4.2
+        version: 0.4.2
+      "@expo-google-fonts/young-serif":
+        specifier: ^0.4.0
+        version: 0.4.0
       "@expo/log-box":
         specifier: ^58.0.15
         version: 58.0.15(@expo/dom-webview@58.0.2)(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -100,6 +106,9 @@ importers:
       expo-dev-client:
         specifier: ~58.0.22
         version: 58.0.22(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))
+      expo-font:
+        specifier: ~58.0.12
+        version: 58.0.12(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       expo-haptics:
         specifier: ~58.0.8
         version: 58.0.8(expo@58.1.1)
@@ -127,6 +136,9 @@ importers:
       react-native:
         specifier: 0.88.1
         version: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0)
+      react-native-audio-api:
+        specifier: ^1.0.2
+        version: 1.0.2(@expo/config-plugins@58.0.14(typescript@6.0.3))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       react-native-gesture-handler:
         specifier: ~3.3.0
         version: 3.3.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -2815,6 +2827,18 @@ packages:
     peerDependenciesMeta:
       "@noble/hashes":
         optional: true
+
+  "@expo-google-fonts/instrument-sans@0.4.2":
+    resolution:
+      {
+        integrity: sha512-YR0jemCJ/eUlknOfxxxiLnJWpFDaT0KgLiB1q333jIDPlRAERfuMpOislkWA1A7HGX85N9LCsjWLlB3QOZo1wg==,
+      }
+
+  "@expo-google-fonts/young-serif@0.4.0":
+    resolution:
+      {
+        integrity: sha512-u/139l82R0MbkHp0iboRUyR5NzGboR7LVHEy3ezAFTcvhLWhytVtkWcL20oYIQfguohqmO9i69JHMp0tGMiW2Q==,
+      }
 
   "@expo/cli@58.1.23":
     resolution:
@@ -11978,6 +12002,21 @@ packages:
       react-native-gesture-handler: ">= 2.0.0"
       react-native-reanimated: ">= 2.0.0"
 
+  react-native-audio-api@1.0.2:
+    resolution:
+      {
+        integrity: sha512-OgPnxEHuAtQ/UgARKqESFSftLjmgq4FDUly/GVnkNa+31xpdr6H2kxO2n273mCb3nu/KNhaYOtQ1A8De3yHuNQ==,
+      }
+    engines: { node: ">=22.0.0" }
+    hasBin: true
+    peerDependencies:
+      "@expo/config-plugins": "*"
+      react: "*"
+      react-native: "*"
+    peerDependenciesMeta:
+      "@expo/config-plugins":
+        optional: true
+
   react-native-gesture-handler@3.3.0:
     resolution:
       {
@@ -16085,6 +16124,10 @@ snapshots:
   "@exodus/bytes@1.15.1(@noble/hashes@2.2.0)":
     optionalDependencies:
       "@noble/hashes": 2.2.0
+
+  "@expo-google-fonts/instrument-sans@0.4.2": {}
+
+  "@expo-google-fonts/young-serif@0.4.0": {}
 
   "@expo/cli@58.1.23(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.18)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo-router@58.0.34)(expo@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)":
     dependencies:
@@ -22527,6 +22570,14 @@ snapshots:
       react-native-gesture-handler: 3.3.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       react-native-reanimated: 4.7.1(react-native-worklets@0.13.0(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       use-latest-callback: 0.2.6(react@19.3.0)
+
+  react-native-audio-api@1.0.2(@expo/config-plugins@58.0.14(typescript@6.0.3))(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0)
+      semver: 7.8.5
+    optionalDependencies:
+      "@expo/config-plugins": 58.0.14(typescript@6.0.3)
 
   react-native-gesture-handler@3.3.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
     dependencies:

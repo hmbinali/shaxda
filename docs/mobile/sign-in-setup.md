@@ -96,3 +96,29 @@ Send me the Team ID, the Services ID and the Key ID. Do not send the `.p8`.
   a minimum number of testers who stay opted in for 14 days (12 testers when
   this was written). Check the current rule in the Play Console. Plan
   this into the beta: it is the longest fixed wait on the way to launch.
+
+## Values received
+
+None of these are secret.
+
+| Value                               | Value                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| Apple Team ID                       | `42SV97WV96`                                                               |
+| Apple Sign in with Apple key        | Key ID `6W95UYN6FC` (the `.p8` stays with the founder)                     |
+| Apple Services ID                   | `app.shaxda.play.signin`                                                   |
+| Android debug SHA-1 (dev key)       | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`              |
+| Google web client ID                | `438013044678-4kn2us4pc4t15qdcbrr0fjm915ascm1m.apps.googleusercontent.com` |
+| Google iOS client ID                | `438013044678-gmultrfla111mvge1n6jvio1sk3lght3.apps.googleusercontent.com` |
+| Google Android client ID (dev key)  | `438013044678-va0c01ec9j0ofj2g0brj2ntfv8j68fd1.apps.googleusercontent.com` |
+| Google Android client ID (Play key) | Not yet created: add it after the first Play upload                        |
+
+The website still signs in with its older web client. Lane L4 switches it to
+the web client above, because Google gives the app ID tokens for that client.
+The founder updates `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
+`.dev.vars` and in the Wrangler secrets. Existing accounts keep working,
+because Google sends the same `sub` for a user whichever client they sign in
+through.
+
+The Android debug SHA-1 is the standard React Native debug key that every
+`expo prebuild` project uses. It is public, so its client is for development
+only. Store builds get their own client from the Play signing key.

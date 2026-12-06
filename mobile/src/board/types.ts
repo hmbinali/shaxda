@@ -1,0 +1,33 @@
+import type {
+  GameAction,
+  GameState,
+  PlayerId,
+  PointId,
+} from "@shaxda/game-engine";
+import type { BoardId, StoneId } from "@shaxda/shared/progression-view";
+
+// The frozen board component API. See docs/mobile/board-api.md.
+export interface BoardProps {
+  state: GameState;
+  selected: PointId | null;
+  interactive: boolean;
+  perspective?: PlayerId;
+  onPointPress?: (point: PointId) => void;
+  onCancelSelection?: () => void;
+  lastAction?: {
+    action: GameAction;
+    formedJare: boolean;
+    nonce: number;
+  } | null;
+  invalidNonce?: number;
+  skin?: { board: BoardId; stones: StoneId };
+  size?: number;
+  accessibilityLabel?: string;
+}
+
+export interface BoardSelection {
+  selected: PointId | null;
+  invalidNonce: number;
+  onPointPress: (point: PointId) => void;
+  onCancelSelection: () => void;
+}

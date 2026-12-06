@@ -1,4 +1,5 @@
 import { signInWithApple, signInWithGoogle } from "@/auth/providers";
+import { maestroAccount } from "@/auth/session";
 import { Button, Notice, copy, useAction } from "./controls";
 
 export function ProviderButtons({
@@ -13,6 +14,7 @@ export function ProviderButtons({
   return (
     <>
       <Button
+        testID={maestroAccount ? "login-google-fixture" : "login-google"}
         label={copy.pages.login.google}
         disabled={busy}
         onPress={() => void run(() => signInWithGoogle(reauthenticate))}

@@ -56,10 +56,11 @@ export function AccountScreen({ route }: { route: Route }) {
     return (
       <Page>
         <Heading>{copy.accountDelete.pendingTitle}</Heading>
-        <Label>
+        <Label testID="deletion-receipt-deadline">
           {copy.accountDelete.pendingBody} · {timestamp(receipt)}
         </Label>
         <Button
+          testID="deletion-sign-in-again"
           label={copy.nav.login}
           onPress={() => {
             setReceipt(undefined);

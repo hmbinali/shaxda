@@ -59,11 +59,12 @@ export function Deletion({
     return (
       <>
         <Heading>{words.pendingTitle}</Heading>
-        <Label>
+        <Label testID="deletion-pending-deadline">
           {words.pendingBody} · {timestamp(status.dueAt)}
         </Label>
         {status.now < status.dueAt && errorCode !== "tooLateToCancel" ? (
           <Button
+            testID="deletion-cancel"
             label={words.cancel}
             disabled={busy}
             onPress={() =>
@@ -112,11 +113,13 @@ export function Deletion({
         <Label key={text}>{text}</Label>
       ))}
       <Field
+        testID="deletion-confirm"
         label={username ? words.confirmUsername : words.confirmEmail}
         value={confirm}
         onChange={setConfirm}
       />
       <Button
+        testID="deletion-acknowledge"
         role="checkbox"
         label={words.acknowledge}
         checked={ack}
@@ -124,6 +127,7 @@ export function Deletion({
       />
       <Notice text={error} />
       <Button
+        testID="deletion-submit"
         label={words.submit}
         disabled={busy || !matches || !ack}
         onPress={() =>

@@ -64,8 +64,18 @@ export function Page({ children }: { children: ReactNode }) {
     </ScrollView>
   );
 }
-export function Label({ children }: { children: ReactNode }) {
-  return <Text style={styles.label}>{children}</Text>;
+export function Label({
+  children,
+  testID,
+}: {
+  children: ReactNode;
+  testID?: string;
+}) {
+  return (
+    <Text testID={testID} style={styles.label}>
+      {children}
+    </Text>
+  );
 }
 export function Heading({ children }: { children: ReactNode }) {
   return (
@@ -86,12 +96,14 @@ export function Busy() {
 }
 export function Button({
   label,
+  testID,
   onPress,
   disabled = false,
   checked,
   role = "button",
 }: {
   label: string;
+  testID?: string;
   onPress: () => void;
   disabled?: boolean;
   checked?: boolean;
@@ -99,6 +111,7 @@ export function Button({
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityLabel={label}
       accessibilityRole={role}
       accessibilityState={{ disabled, checked }}
@@ -119,10 +132,12 @@ export function Button({
 }
 export function Field({
   label,
+  testID,
   value,
   onChange,
 }: {
   label: string;
+  testID?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -130,6 +145,7 @@ export function Field({
     <View>
       <Label>{label}</Label>
       <TextInput
+        testID={testID}
         accessibilityLabel={label}
         autoCapitalize="none"
         autoCorrect={false}

@@ -8,7 +8,14 @@ import * as Apple from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import * as Browser from "expo-web-browser";
 import { Platform } from "react-native";
-import { AccountError, authenticate, pkceSchema, webOrigin } from "./session";
+import { z } from "zod";
+import {
+  AccountError,
+  authenticate,
+  maestroAccount,
+  pkceSchema,
+  webOrigin,
+} from "./session";
 
 const callback = "shaxda://auth";
 const urlSafe = (value: string) =>
@@ -35,28 +42,46 @@ async function randomSecret() {
   return encoded;
 }
 
+async function googleIdToken() {
+  if (maestroAccount) {
+    const response = await fetch(webOrigin + "/__maestro/google", {
+      method: "POST",
+      credentials: "omit",
+      redirect: "error",
+    });
+    if (!response.ok) throw new AccountError("sign-in");
+    const { token } = z
+      .strictObject({ token: z.string().min(1) })
+      .parse(await response.json());
+    return token;
+  }
+  GoogleSignin.configure({
+    webClientId:
+      "438013044678-4kn2us4pc4t15qdcbrr0fjm915ascm1m.apps.googleusercontent.com",
+    iosClientId:
+      "438013044678-gmultrfla111mvge1n6jvio1sk3lght3.apps.googleusercontent.com",
+  });
+  try {
+    if (Platform.OS === "android") await GoogleSignin.hasPlayServices();
+    const result = await GoogleSignin.signIn();
+    if (!isSuccessResponse(result)) return null;
+    if (!result.data.idToken) throw new AccountError("sign-in");
+    return result.data.idToken;
+  } catch (e) {
+    if (isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED)
+      return null;
+    throw new AccountError("sign-in");
+  }
+}
+
 export function signInWithGoogle(reauthenticate = false) {
   return authenticate(async () => {
-    GoogleSignin.configure({
-      webClientId:
-        "438013044678-4kn2us4pc4t15qdcbrr0fjm915ascm1m.apps.googleusercontent.com",
-      iosClientId:
-        "438013044678-gmultrfla111mvge1n6jvio1sk3lght3.apps.googleusercontent.com",
-    });
-    try {
-      if (Platform.OS === "android") await GoogleSignin.hasPlayServices();
-      const result = await GoogleSignin.signIn();
-      if (!isSuccessResponse(result)) return null;
-      if (!result.data.idToken) throw new AccountError("sign-in");
-      return {
-        path: "/api/auth/sign-in/social",
-        body: { provider: "google", idToken: { token: result.data.idToken } },
-      };
-    } catch (e) {
-      if (isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED)
-        return null;
-      throw new AccountError("sign-in");
-    }
+    const token = await googleIdToken();
+    if (!token) return null;
+    return {
+      path: "/api/auth/sign-in/social",
+      body: { provider: "google", idToken: { token } },
+    };
   }, reauthenticate);
 }
 

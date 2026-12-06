@@ -2,9 +2,10 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { Redirect, router } from "expo-router";
 import { responseFixtures } from "@shaxda/shared/api";
 import { accountRequest, readAccount, type AccountState } from "@/auth/account";
-import { AccountError, signOut } from "@/auth/session";
+import { AccountError, signOut, subscribeSession } from "@/auth/session";
 import { signInWithApple } from "@/auth/providers";
 import LoginRoute from "../../../app/login";
+import DeleteRoute from "../../../app/account/delete";
 import { Deletion } from "./Deletion";
 import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
 import { copy, timestamp } from "./controls";
@@ -26,6 +27,7 @@ jest.mock("@/auth/account", () => ({
 jest.mock("@/auth/session", () => ({
   ...jest.requireActual("@/auth/session"),
   signOut: jest.fn(),
+  subscribeSession: jest.fn(),
 }));
 const api = jest.mocked(accountRequest);
 const incomplete = {
@@ -41,7 +43,10 @@ const owner: AccountState = {
 const complete = responseFixtures.me;
 const words = copy.accountDelete;
 const status = { dueAt: null, username: null, now: 1000, recent: true };
-beforeEach(() => jest.resetAllMocks());
+beforeEach(() => {
+  jest.resetAllMocks();
+  jest.mocked(subscribeSession).mockReturnValue(() => {});
+});
 
 test("registration sends the normalized name and selected avatar in one mutation", async () => {
   const refresh = jest.fn();
@@ -62,7 +67,7 @@ test("registration sends the normalized name and selected avatar in one mutation
   });
   expect(refresh).toHaveBeenCalled();
 });
-test("settings preserve the cooldown and link only the public username", async () => {
+test("settings preserve the cooldown and open the owner's history and confirmed public profile", async () => {
   const nextChangeAt = Date.now() + 30 * 86400_000;
   api.mockResolvedValue({
     ...responseFixtures.progress,
@@ -82,6 +87,10 @@ test("settings preserve the cooldown and link only the public username", async (
   ).toBeDisabled();
   expect(screen.getByText(new RegExp(timestamp(nextChangeAt)))).toBeVisible();
   expect(screen.queryByText(copy.progression.points.label)).toBeNull();
+  await fireEvent.changeText(
+    screen.getByLabelText(copy.pages.account.usernameLabel),
+    "unsaved",
+  );
   await fireEvent.press(
     screen.getByRole("button", { name: copy.pages.account.profileLink }),
   );
@@ -89,6 +98,8 @@ test("settings preserve the cooldown and link only the public username", async (
     pathname: "/u/[username]",
     params: { username: complete.settings.username },
   });
+  await fireEvent.press(screen.getByRole("button", { name: copy.nav.history }));
+  expect(router.push).toHaveBeenLastCalledWith("/history");
 });
 test("changing the avatar submits the mode without identity fields", async () => {
   const screen = await render(<AvatarSettings settings={complete.settings} />);
@@ -144,6 +155,35 @@ test("requires a new provider sign-in for a stale session", async () => {
   expect(
     screen.getByRole("button", { name: copy.pages.login.google }),
   ).toBeVisible();
+});
+test("the deletion receipt gives the exact deadline and a return to sign-in", async () => {
+  jest.mocked(readAccount).mockResolvedValue(complete);
+  jest.mocked(subscribeSession).mockImplementationOnce((notify) => {
+    jest.mocked(signOut).mockImplementationOnce(async () => {
+      jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+      notify();
+    });
+    return () => {};
+  });
+  api
+    .mockResolvedValueOnce(status)
+    .mockResolvedValueOnce(responseFixtures.requestDeletion);
+  const screen = await render(<DeleteRoute />);
+  await fireEvent.changeText(
+    screen.getByTestId("deletion-confirm"),
+    complete.settings.username,
+  );
+  await fireEvent.press(screen.getByTestId("deletion-acknowledge"));
+  await fireEvent.press(screen.getByTestId("deletion-submit"));
+  expect(signOut).toHaveBeenCalledTimes(1);
+  expect(readAccount).toHaveBeenCalledTimes(2);
+  expect(screen.getByTestId("deletion-receipt-deadline")).toHaveTextContent(
+    words.pendingBody +
+      " · " +
+      timestamp(responseFixtures.requestDeletion.dueAt),
+  );
+  await fireEvent.press(screen.getByTestId("deletion-sign-in-again"));
+  expect(router.replace).toHaveBeenCalledWith("/login");
 });
 test.each(["reauth", "differentAccount"] as const)(
   "returns to provider reauthentication when submission gets %s",

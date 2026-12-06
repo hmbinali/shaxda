@@ -1,4 +1,4 @@
-appId: app.shaxda
+appId: app.shaxda.play
 ---
 - launchApp
 - assertVisible: "Shaxda waa diyaar"

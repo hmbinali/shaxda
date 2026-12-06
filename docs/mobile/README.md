@@ -93,15 +93,16 @@ every lane has a brief.
 Filled in M0 step 6. Until a contract is listed here as frozen, no lane
 builds against it.
 
-## Open founder questions
+## Founder answers
 
-Asked on 2026-12-06. Placeholders are used until each is answered; nothing
-here blocks M0 steps 1–5.
+Asked and answered on 2026-12-06.
 
-| Question                                                                                    | Placeholder used                    |
-| ------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Apple Developer Program and Google Play Console accounts: do they exist, and in whose name? | None needed until release           |
-| App display name, bundle id / application id, Expo/EAS account owner                        | "Shaxda", `app.shaxda`, no EAS      |
-| Google OAuth iOS and Android client ids, Apple Services ID and key (founder creates them)   | None; L4 builds against local mocks |
-| Store listing language: Somali support in App Store Connect and Google Play                 | Researched in L8                    |
-| In-app or web notice for existing web accounts and PWA users                                | None yet                            |
+| Question                                                 | Answer                                                                                                                                        |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple Developer Program and Google Play Console accounts | Both exist, as individual developer accounts in the founder's name. See the store notes in [`sign-in-setup.md`](sign-in-setup.md).            |
+| App display name                                         | "Shaxda".                                                                                                                                     |
+| Bundle id / application id                               | `app.shaxda.play`, the reverse of the founder's `shaxda.app` domain. Permanent once published.                                                |
+| Expo/EAS account                                         | The founder created the EAS project `30630245-abe2-4427-870f-edeef2fb1dc2`; its id is in `mobile/app.config.ts`. Cloud builds stay off in M0. |
+| Google OAuth client ids, Apple Services ID and key       | The founder creates them by following [`sign-in-setup.md`](sign-in-setup.md). L4 builds against local mocks until they arrive.                |
+| Store listing language                                   | Somali where the store allows it, English as the fallback. L8 researches what each store supports.                                            |
+| Notice for existing web accounts and PWA users           | None: there are no users yet.                                                                                                                 |

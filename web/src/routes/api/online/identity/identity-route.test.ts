@@ -18,7 +18,10 @@ describe("/api/online/identity", () => {
       locals: { user: currentUser },
     } as Parameters<typeof GET>[0]);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual(expected);
+    await expect(response.json()).resolves.toEqual({
+      ...expected,
+      quickMatch: false,
+    });
   });
 
   it("returns only the public account identity", async () => {
@@ -121,10 +124,15 @@ async function post(
   currentUser: App.Locals["user"] = user(),
   origin = "http://localhost:5173",
   secret: string | null = SECRET,
+  vars: Record<string, unknown> = {},
+  pending = false,
 ): Promise<Response> {
   return await POST({
-    locals: { user: currentUser },
-    platform: { env: environment(secret) },
+    locals: {
+      user: currentUser,
+      pendingDeletion: pending ? { dueAt: NOW } : undefined,
+    },
+    platform: { env: environment(secret, vars) },
     request: new Request("http://localhost:5173/api/online/identity", {
       method: "POST",
       headers: { "content-type": "application/json", origin },
@@ -133,8 +141,12 @@ async function post(
   } as Parameters<typeof POST>[0]);
 }
 
-function environment(secret: string | null): App.Platform["env"] {
+function environment(
+  secret: string | null,
+  vars: Record<string, unknown> = {},
+): App.Platform["env"] {
   return {
+    ...vars,
     AUTH_BASE_URL: "http://localhost:5173",
     ...(secret === null ? {} : { ONLINE_IDENTITY_SECRET: secret }),
   } as App.Platform["env"];
@@ -156,3 +168,173 @@ function user(
     ...overrides,
   };
 }
+
+describe("K1 identity", () => {
+  it.each(["true", "false", undefined])(
+    "reports the web switch %s to a complete session",
+    async (flag) => {
+      const result = await GET({
+        locals: { user: user() },
+        platform: {
+          env: environment(SECRET, { QUICK_MATCH_ENABLED: flag }),
+        },
+      } as Parameters<typeof GET>[0]);
+      expect(result.headers.get("cache-control")).toBe("no-store");
+      await expect(result.json()).resolves.toMatchObject({
+        status: "complete",
+        quickMatch: flag === "true",
+      });
+    },
+  );
+
+  it.each([
+    null,
+    {
+      rating: 1675.123,
+      rd: 90,
+      volatility: 0.06,
+      last_rated_at: NOW - 86400000,
+    },
+  ])(
+    "signs the owner's full precision rating and effective RD",
+    async (row) => {
+      const first = vi.fn(async () => row);
+      const bind = vi.fn(() => ({ first }));
+      const prepare = vi.fn(() => ({ bind }));
+      const result = await post(
+        { action: "queue" },
+        user(),
+        undefined,
+        SECRET,
+        { QUICK_MATCH_ENABLED: "true", DB: { prepare } },
+      );
+      expect(result.status).toBe(200);
+      expect(result.headers.get("cache-control")).toBe("no-store");
+      expect(prepare).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(/FROM player_rating WHERE user_id = \?1$/),
+      );
+      expect(bind).toHaveBeenCalledExactlyOnceWith("user-id");
+      const { ticket } = (await result.json()) as { ticket: string };
+      const verified = await verifyIdentityTicket(
+        ticket,
+        [SECRET],
+        { allowedActions: ["queue"] },
+        NOW,
+      );
+      if (!verified.ok || verified.payload.action !== "queue")
+        throw Error("expected a queue ticket");
+      expect(verified.payload.rating).toBe(row?.rating ?? 1500);
+      if (row) expect(verified.payload.rd).toBeGreaterThan(row.rd);
+      else expect(verified.payload.rd).toBe(350);
+    },
+  );
+
+  it("hands a maximum-length queue display snapshot to a legacy room join", async () => {
+    const image = "https://lh3.googleusercontent.com/".padEnd(512, "a");
+    const owner = user({ id: "u".repeat(64), username: "p".repeat(20), image });
+    const queue = await post({ action: "queue" }, owner, undefined, SECRET, {
+      QUICK_MATCH_ENABLED: "true",
+      DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) },
+    });
+    const join = await post({ action: "join", roomCode: "ABCDEFGH" }, owner);
+    for (const [response, action, wantImage] of [
+      [queue, "queue", image],
+      [join, "join", null],
+    ] as const) {
+      expect(response.status).toBe(200);
+      const { ticket } = (await response.json()) as { ticket: string };
+      const scope =
+        action === "join"
+          ? { allowedActions: [action], roomCode: "ABCDEFGH" }
+          : { allowedActions: [action] };
+      await expect(
+        verifyIdentityTicket(ticket, [SECRET], scope, NOW),
+      ).resolves.toMatchObject({
+        ok: true,
+        payload: {
+          userId: owner.id,
+          avatarMode: "google",
+          imageUrl: wantImage,
+        },
+      });
+    }
+  });
+  it("refuses ineligible requests before accessing ratings", async () => {
+    const prepare = vi.fn();
+    const vars = { QUICK_MATCH_ENABLED: "true", DB: { prepare } };
+    for (const [response, status, code] of [
+      [
+        await post({ action: "queue" }, null, undefined, SECRET, vars),
+        401,
+        "signed-out",
+      ],
+      [
+        await post(
+          { action: "queue" },
+          user({ username: null }),
+          undefined,
+          SECRET,
+          vars,
+        ),
+        409,
+        "incomplete-account",
+      ],
+      [
+        await post({ action: "queue" }, user(), undefined, SECRET, vars, true),
+        403,
+        "account-pending-deletion",
+      ],
+      [
+        await post(
+          { action: "queue" },
+          user(),
+          "https://other.test",
+          SECRET,
+          vars,
+        ),
+        403,
+        "cross-origin-request",
+      ],
+      [await post({ action: "queue" }), 403, "quick-match-disabled"],
+      [
+        await post(
+          { action: "queue", rating: 1500, userId: "other" },
+          user(),
+          undefined,
+          SECRET,
+          vars,
+        ),
+        400,
+        "invalid-request",
+      ],
+      [
+        await post(
+          { action: "queue", roomCode: "ABCDEFGH" },
+          user(),
+          undefined,
+          SECRET,
+          vars,
+        ),
+        400,
+        "invalid-request",
+      ],
+    ] as const) {
+      expect(response.status).toBe(status);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({ error: code });
+    }
+    expect(prepare).not.toHaveBeenCalled();
+  });
+  it("fails closed on a rating read failure", async () => {
+    const result = await post({ action: "queue" }, user(), undefined, SECRET, {
+      QUICK_MATCH_ENABLED: "true",
+      DB: {
+        prepare() {
+          throw Error("storage unavailable");
+        },
+      },
+    });
+    expect(result.status).toBe(503);
+    expect(result.headers.get("cache-control")).toBe("no-store");
+  });
+});

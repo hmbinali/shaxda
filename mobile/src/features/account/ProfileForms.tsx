@@ -76,6 +76,7 @@ function AvatarChoice({
     <>
       <Label>{labels.avatarLabel}</Label>
       <Button
+        testID="avatar-initial"
         role="radio"
         checked={mode === "initial"}
         label={labels.initialAvatar}
@@ -106,7 +107,12 @@ export function Register({
     <>
       <Heading>{labels.title}</Heading>
       <Label>{labels.body}</Label>
-      <Field label={labels.usernameLabel} value={name} onChange={setName} />
+      <Field
+        testID="register-username"
+        label={labels.usernameLabel}
+        value={name}
+        onChange={setName}
+      />
       {!!me.suggestions.length && <Label>{labels.suggestionsLabel}</Label>}
       {me.suggestions.map((choice) => (
         <Button key={choice} label={choice} onPress={() => setName(choice)} />
@@ -120,6 +126,7 @@ export function Register({
       <AvatarChoice mode={mode} choose={setMode} />
       <Notice text={error} />
       <Button
+        testID="register-submit"
         label={labels.confirm}
         disabled={busy}
         onPress={() =>
@@ -245,6 +252,10 @@ export function SettingsForm({
           })
         }
       />
+      <Button
+        label={copy.nav.history}
+        onPress={() => router.push("/history")}
+      />
       <Field label={labels.usernameLabel} value={name} onChange={setName} />
       {cooling && (
         <Label>
@@ -268,10 +279,12 @@ export function SettingsForm({
         onPress={() => router.push("/account/avatar")}
       />
       <Button
+        testID="settings-delete"
         label={labels.deleteLink}
         onPress={() => router.push("/account/delete")}
       />
       <Button
+        testID="settings-logout"
         label={labels.logout}
         disabled={busy}
         onPress={() => void run(signOut)}

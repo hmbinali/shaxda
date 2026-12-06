@@ -78,9 +78,9 @@ package in the same commit, so web and app never carry two copies.
 | ---- | -------------------------------------------------------------------------------------------------- | ----------- |
 | 1    | Survey and this file                                                                               | Done        |
 | 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done        |
-| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | In progress |
-| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Not started |
-| 5    | Design tokens and the haptic and sound stubs                                                       | Not started |
+| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done        |
+| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | In progress |
+| 5    | Design tokens and the haptic and sound stubs                                                       | Done        |
 | 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Not started |
 | 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Not started |
 

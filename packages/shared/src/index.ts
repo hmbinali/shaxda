@@ -5,6 +5,7 @@ export * from "./learning-fixtures";
 export * from "./schemas";
 export * from "./account";
 export * from "./history/schemas";
+export * as api from "./api";
 
 export const appMetadata = {
   id: "shaxda",

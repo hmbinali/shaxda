@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./api": {
+      "types": "./src/api/index.ts",
+      "default": "./src/api/index.ts"
+    },
     "./match-fixtures": {
       "types": "./src/match-fixtures.ts",
       "default": "./src/match-fixtures.ts"

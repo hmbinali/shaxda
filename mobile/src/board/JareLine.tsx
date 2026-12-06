@@ -1,6 +1,5 @@
 import { Canvas, Circle, Line, vec } from "@shopify/react-native-skia";
-import type { BoardJareLineView } from "@shaxda/board";
-import type { PlayerId } from "@shaxda/game-engine";
+import type { JareLine as EngineJareLine, PlayerId } from "@shaxda/game-engine";
 import { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet } from "react-native";
 import { palette } from "../theme/colors";
@@ -13,14 +12,12 @@ export function JareLine({
   perspective,
   context,
 }: {
-  line: BoardJareLineView;
+  line: EngineJareLine;
   size: number;
   perspective: PlayerId;
   context: BoardProps["jareContext"];
 }) {
-  const [a, middle, b] = line.points.map((id) =>
-    pointCenter(id, size, perspective),
-  );
+  const [a, middle, b] = line.map((id) => pointCenter(id, size, perspective));
   const scale = size / 100;
   const ends = {
     p1: vec(a.x, a.y),
@@ -61,7 +58,7 @@ export function JareGlow({
 }: {
   nonce?: number;
   reduced: boolean;
-  lines: BoardJareLineView[];
+  lines: readonly EngineJareLine[];
   perspective: PlayerId;
   size: number;
 }) {
@@ -92,11 +89,11 @@ export function JareGlow({
     >
       <Canvas style={StyleSheet.absoluteFill}>
         {lines.flatMap((line) =>
-          line.points.map((id) => {
+          line.map((id) => {
             const center = pointCenter(id, size, perspective);
             return (
               <Circle
-                key={line.id + id}
+                key={line.join("-") + id}
                 cx={center.x}
                 cy={center.y}
                 r={5.4 * scale}

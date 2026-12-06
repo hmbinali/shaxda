@@ -6,7 +6,8 @@ import {
   friendlyMatchFixture,
 } from "@shaxda/shared/api";
 import { type ReactNode } from "react";
-import { createRecordsClient, type RecordsTransport } from "./client";
+import type { RecordsTransport } from "./client";
+import { liveFixtureClient } from "./testing/fixtureFetch";
 import { fixtureTransport } from "./fixtures";
 import { RecordsProvider } from "./resource";
 import HistoryScreen from "./HistoryScreen";
@@ -17,7 +18,7 @@ jest.mock("expo-router", () => ({
   Link: ({ children }: { children: ReactNode }) => children,
 }));
 const withTransport = (element: ReactNode, transport: RecordsTransport) => (
-  <RecordsProvider client={createRecordsClient(transport)}>
+  <RecordsProvider client={liveFixtureClient(transport)}>
     {element}
   </RecordsProvider>
 );
@@ -31,13 +32,22 @@ test("an empty history filter retains the unfiltered summary", async () => {
   expect(screen.getByText(h.summary.caption)).toBeVisible();
 });
 test("the older history page shows the neutral opponent and a return to page one", async () => {
-  const screen = await render(
-    withTransport(<HistoryScreen />, fixtureTransport()),
-  );
+  const transport = jest.fn(fixtureTransport());
+  const screen = await render(withTransport(<HistoryScreen />, transport));
+  await fireEvent.press(screen.getByText(h.filters.wins));
   await fireEvent.press(screen.getByText(h.older));
+  expect(transport.mock.lastCall![0].query).toEqual({
+    cursor: f.history.nextCursor,
+    filter: "wins",
+    limit: 20,
+  });
   expect(screen.getByText(so.neutralMember)).toBeVisible();
   expect(screen.queryByText(h.summary.caption)).toBeNull();
   await fireEvent.press(screen.getByText(h.first));
+  expect(transport.mock.lastCall![0].query).toEqual({
+    filter: "wins",
+    limit: 20,
+  });
   expect(screen.getByText(h.summary.caption)).toBeVisible();
 });
 test("private detail has both seats and a neutral player, shows captures once, and offers no share action", async () => {

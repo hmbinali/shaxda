@@ -42,9 +42,11 @@ retention fix.
 AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
 (founder, 2026-12-06). It sits outside the V2 waves and touches only
 `packages/ai`.
-G1 Progression (titles, Dhibco, levels, boards and stones) is a `draft`
-added on 2026-12-06 for the mobile app. It is neither frozen nor activated,
-so nothing in it may be built yet.
+G1 Progression (titles, Dhibco, levels, boards and stones) is frozen
+(founder, 2026-12-06) for the mobile app. No G1 milestone is activated, so
+nothing in it may be built yet. G1a needs R4, and the app slices need the
+mobile M0 contracts. Codex builds G1 where it can; G1's §8 names the slices
+Claude Opus takes.
 Sponsorship (S1–S3) and publishing work are scheduled later.
 
 The [build guide](../build_guide.md) maps the specs to session assignments,
@@ -169,7 +171,7 @@ Register IDs are defined in the tables below. "Wave" is the build wave in
 | S3  | [Sponsor page](s3-sponsor-page.md) (S3a pilot page, S3b rate card)             | `frozen@5c6d76a` | Pilot | S1, S2-min; S3b after a delivered report                              | F3 P14 Q3 Q5                       |
 | K2  | [Queue quality](k2-queue-quality.md)                                           | `frozen@5c6d76a` | L     | K1                                                                    | P13 P15 P16                        |
 | AI1 | [AI opponent](ai-opponent.md)                                                  | `frozen@cca47f2` | —     | None (`packages/game-engine` only)                                    | F8                                 |
-| G1  | [Progression](g1-progression.md) (G1a–G1d)                                     | `draft`          | —     | R1, R2, R6-core, R3, R4; A3 if shipped; mobile M0                     | F8 P8                              |
+| G1  | [Progression](g1-progression.md) (G1a–G1d)                                     | `revised`        | —     | R1, R2, R6-core, R3, R4; A3 if shipped; mobile M0                     | F8 F9 P8 P22–P28                   |
 
 Wave `L` is "later in V2": it ships only with evidence that it is needed.
 AI1 sits outside the V2 waves: the founder added it on 2026-12-06 as
@@ -189,25 +191,25 @@ commit.
 
 ### Founder-confirmed — do not reopen
 
-| ID  | Decision                                                                                                                                                                     | Source                   |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| F1  | Invite games are friendly by default. Rated play needs both players' acceptance. Quick match is always rated.                                                                | Founder, previous review |
-| F2  | Rated results and replays are public. Friendly matches are private to their two players. Visibility is explained before play.                                                | Founder, previous review |
-| F3  | Retention first; sponsorship runs as a measured pilot.                                                                                                                       | Founder, previous review |
-| F4  | Once both players accepted and play began, resignation or a valid disconnect/idle claim is a loss in every phase, including placement. A pre-play no-show is unrated.        | Founder, previous review |
-| F5  | A3 deletion: seven-day cancelable grace; all of the account's usernames claimable 30 days after finalization.                                                                | Founder, 2026-09-25      |
-| F6  | Quick match may pair new/provisional accounts broadly after a short wait.                                                                                                    | Founder, K1-D1           |
-| F7  | H4 match panel shows captures, jare, repeated jare, movement turns, and a comeback badge; comeback = winner trailed by at least two captures after movement began.           | Founder, H4-D1/D2        |
-| F8  | Only account-vs-account games are persisted; guest and AI games write nothing. No seasons, tiers, achievements, chat, spectating, tournaments, async play, or English in V2. | V2 brief D4, D12, §5     |
+| ID  | Decision                                                                                                                                                                                                                                                                                                                 | Source                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| F1  | Invite games are friendly by default. Rated play needs both players' acceptance. Quick match is always rated.                                                                                                                                                                                                            | Founder, previous review          |
+| F2  | Rated results and replays are public. Friendly matches are private to their two players. Visibility is explained before play.                                                                                                                                                                                            | Founder, previous review          |
+| F3  | Retention first; sponsorship runs as a measured pilot.                                                                                                                                                                                                                                                                   | Founder, previous review          |
+| F4  | Once both players accepted and play began, resignation or a valid disconnect/idle claim is a loss in every phase, including placement. A pre-play no-show is unrated.                                                                                                                                                    | Founder, previous review          |
+| F5  | A3 deletion: seven-day cancelable grace; all of the account's usernames claimable 30 days after finalization.                                                                                                                                                                                                            | Founder, 2026-09-25               |
+| F6  | Quick match may pair new/provisional accounts broadly after a short wait.                                                                                                                                                                                                                                                | Founder, K1-D1                    |
+| F7  | H4 match panel shows captures, jare, repeated jare, movement turns, and a comeback badge; comeback = winner trailed by at least two captures after movement began.                                                                                                                                                       | Founder, H4-D1/D2                 |
+| F8  | Only account-vs-account games are persisted; guest and AI games write nothing. No seasons, tiers, achievements, chat, spectating, tournaments, async play, or English in V2.                                                                                                                                             | V2 brief D4, D12, §5              |
+| F9  | Players earn titles, levels, boards, and stones through rated play. Nothing is bought. The app is light only. Tabs: Ciyaar, Darajo, Adiga, with game history inside Adiga. Titles: Bilow, Tartame, Xeeldheere. Heerka 1 is the board on the web today. Overrides F8's "no tiers, no achievements" clause for these only. | Founder, design review 2026-12-06 |
 
 The founder overrode F8 in part on 2026-12-06: an on-device AI opponent is
 allowed ([AI1](ai-opponent.md)). Its games are never rated and never written
 to the ledger, so the persistence rule stands.
 
 The founder overrode F8 in part again on 2026-12-06: player titles, levels,
-and earned boards and stones are allowed ([G1](g1-progression.md), a draft).
-Nothing is bought. Seasons and an achievements list stay out. G1's
-proposed rows (F9, P22–P28) join this register when it is frozen.
+and earned boards and stones are allowed ([G1](g1-progression.md)). This is
+F9. Nothing is bought. Seasons and an achievements list stay out.
 
 ### Defaults — apply until the founder overrides them
 
@@ -237,6 +239,13 @@ freeze or ship without the row.
 | P19 | Leaderboard eligibility stays: effective RD ≤ 110, ≥ 10 processed rated games, one within 90 days, not excluded, current username. Proof E5 reports how many simulated players qualify; a truthful empty state ships either way.                                                                                                                                                                                                                                                   | V2 brief values; the risk is an empty board, handled by copy, not by lowering the bar blindly.                                                | R3                    |
 | P20 | Leaderboard tie-break uses a non-identifying surrogate integer on `player_rating`, so keyset cursors need no encryption.                                                                                                                                                                                                                                                                                                                                                           | Removes R3's encrypted-cursor requirement.                                                                                                    | R3                    |
 | P21 | Match statistics never block a save: a derivation error stores the match with `stats_json = NULL` and `stats_status = 'error'`; the backfill retries.                                                                                                                                                                                                                                                                                                                              | Fixes H4 §5, which currently drops the ledger write on a stats error.                                                                         | Freeze (H1, H4)       |
+| P22 | Dhibco per processed rated event: win 3, draw 2, loss 1. Lifetime Dhibco = `3 × rated_wins + 2 × rated_draws + rated_losses`.                                                                                                                                                                                                                                                                                                                                                      | A pure read of `player_rating`; a loss still earns one; rebuilds and corrections need no extra code.                                          | G1a                   |
+| P23 | Level thresholds in lifetime Dhibco, Heerka 1 to 10: 0, 10, 25, 45, 70, 100, 140, 190, 250, 320.                                                                                                                                                                                                                                                                                                                                                                                   | A first unlock after about four rated wins; Heerka 10 after roughly 110 wins.                                                                 | G1a                   |
+| P24 | Titles: **Bilow** with no `player_rating` row or a provisional rating (P18); **Tartame** when not provisional and rating < 1600; **Xeeldheere** when not provisional and rating ≥ 1600, at full precision.                                                                                                                                                                                                                                                                         | Uses R1's own provisional rule, so the title and the provisional label always agree.                                                          | G1a                   |
+| P25 | Period boards use East Africa Time, a fixed UTC+3 offset: a day starts at 00:00, a week on Monday 00:00, a month on the 1st 00:00. A match belongs to the period that contains its `ended_at`.                                                                                                                                                                                                                                                                                     | "Maanta" should mean today for most players.                                                                                                  | G1c                   |
+| P26 | A period board lists active accounts with a current username and `excluded = 0` that have a processed rated event in the period. Order: Dhibco in the period descending, fewer games first, then `board_key`. Top 100.                                                                                                                                                                                                                                                             | An activity board needs no RD rule; `board_key` (P20) breaks ties without a user id.                                                          | G1c                   |
+| P27 | Boards and stones are per viewer. A player sees their own set on their own device; an opponent never sees it during play. The public profile and share images show it.                                                                                                                                                                                                                                                                                                             | No protocol change and no readability risk for the opponent.                                                                                  | G1b                   |
+| P28 | Share images are drawn on the device. Link previews keep R4's rule: username only, one static brand image.                                                                                                                                                                                                                                                                                                                                                                         | No image service to run or pay for.                                                                                                           | G1d                   |
 
 ### Open founder questions — only these
 
@@ -254,31 +263,38 @@ Drafts collected from the specs for one native review. Every string that uses
 them stays behind the repository's `TODO(translation-review)` marker until
 that review. Keep `shaxda`, `jare`, and `irmaan` unchanged.
 
-| Term                 | Draft Somali                                             | Where it appears                              |
-| -------------------- | -------------------------------------------------------- | --------------------------------------------- |
-| rated (game)         | Tartan                                                   | Lobby, result, history, match page            |
-| friendly (game)      | Saaxiibtinimo                                            | Lobby, result, history, match page            |
-| quick match          | Kulan degdeg ah                                          | `/online`, queue, history mode label          |
-| leaderboard          | Miiska darajada                                          | `/leaderboard`, navigation                    |
-| rating               | Darajo                                                   | Result, profile, leaderboard                  |
-| rank                 | Kaalin                                                   | Leaderboard, profile                          |
-| history              | Ciyaarahayga                                             | Navigation, `/history`                        |
-| replay               | Dib u daawo                                              | Match page viewer                             |
-| pending              | Waa la xisaabinayaa                                      | Result, history, match page                   |
-| rating not counted   | Darajo laguma xisaabin                                   | Match page, history, result                   |
-| rating removed       | Darajada waa laga saaray                                 | Match page, history, result (R6 invalidation) |
-| being checked (held) | Waa la hubinayaa                                         | Result, history, match page, profile          |
-| rating corrected     | Darajada waa la saxay                                    | Rated match surfaces (R6)                     |
-| ratings updating     | Darajooyinka waa la cusboonaysiinayaa                    | Leaderboard, profile, result (maintenance)    |
-| provisional rating   | Darajo ku meel gaar ah                                   | Profile, leaderboard, player cards            |
-| no rating yet        | Weli darajo ma laha                                      | Profile, player cards                         |
-| win / loss / draw    | Guul / Guuldarro / Barbaro; verbs Guuleystay / Khasaaray | History, leaderboard, head-to-head            |
-| match statistics     | Tirakoobka ciyaarta                                      | Match page (H4)                               |
-| comeback             | Soo kabasho                                              | Match statistics (H4)                         |
-| qualified views      | Muuqaallo la tiriyay                                     | Sponsor report (S2)                           |
-| deleted member       | Xubin la tirtiray                                        | Every place a deleted player appears          |
-| sponsored (label)    | Waxaa kafaala qaaday                                     | Every sponsor placement                       |
-| sponsor (noun)       | Kafaala-qaade                                            | Admin copy, `/sponsor`                        |
+| Term                            | Draft Somali                                             | Where it appears                                |
+| ------------------------------- | -------------------------------------------------------- | ----------------------------------------------- |
+| rated (game)                    | Tartan                                                   | Lobby, result, history, match page              |
+| friendly (game)                 | Saaxiibtinimo                                            | Lobby, result, history, match page              |
+| quick match                     | Kulan degdeg ah                                          | `/online`, queue, history mode label            |
+| leaderboard                     | Miiska darajada                                          | `/leaderboard`, navigation                      |
+| rating                          | Darajo                                                   | Result, profile, leaderboard                    |
+| rank                            | Kaalin                                                   | Leaderboard, profile                            |
+| history                         | Ciyaarahayga                                             | Navigation, `/history`                          |
+| replay                          | Dib u daawo                                              | Match page viewer                               |
+| pending                         | Waa la xisaabinayaa                                      | Result, history, match page                     |
+| rating not counted              | Darajo laguma xisaabin                                   | Match page, history, result                     |
+| rating removed                  | Darajada waa laga saaray                                 | Match page, history, result (R6 invalidation)   |
+| being checked (held)            | Waa la hubinayaa                                         | Result, history, match page, profile            |
+| rating corrected                | Darajada waa la saxay                                    | Rated match surfaces (R6)                       |
+| ratings updating                | Darajooyinka waa la cusboonaysiinayaa                    | Leaderboard, profile, result (maintenance)      |
+| provisional rating              | Darajo ku meel gaar ah                                   | Profile, leaderboard, player cards              |
+| no rating yet                   | Weli darajo ma laha                                      | Profile, player cards                           |
+| win / loss / draw               | Guul / Guuldarro / Barbaro; verbs Guuleystay / Khasaaray | History, leaderboard, head-to-head              |
+| match statistics                | Tirakoobka ciyaarta                                      | Match page (H4)                                 |
+| comeback                        | Soo kabasho                                              | Match statistics (H4)                           |
+| qualified views                 | Muuqaallo la tiriyay                                     | Sponsor report (S2)                             |
+| deleted member                  | Xubin la tirtiray                                        | Every place a deleted player appears            |
+| sponsored (label)               | Waxaa kafaala qaaday                                     | Every sponsor placement                         |
+| sponsor (noun)                  | Kafaala-qaade                                            | Admin copy, `/sponsor`                          |
+| beginner (title)                | Bilow                                                    | Player cards, profile, leaderboard (G1)         |
+| competitor (title)              | Tartame                                                  | Player cards, profile, leaderboard (G1)         |
+| expert (title)                  | Xeeldheere                                               | Player cards, profile, leaderboard (G1)         |
+| points                          | Dhibco                                                   | Home, result, profile, period boards (G1)       |
+| level                           | Heerka                                                   | Home, profile, picker (G1)                      |
+| today / week / month / all time | Maanta / Todobaad / Bil / Guud                           | Darajo filters (G1)                             |
+| board / stones                  | Loox / Dhagax                                            | Picker (G1); the ten names of each are in G1 §7 |
 
 ## Retired terms
 
@@ -366,3 +382,4 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-12-06 | `cca47f2`           | AI1 AI Opponent spec added outside the V2 waves. F8 overridden in part: an on-device AI opponent is allowed, and AI games are never rated or saved. V2 brief §5 and §16 updated.                                                                                                                                                                                                                                                                            |
 | 2026-12-06 | —                   | AI1 frozen at `cca47f2` and activated for local implementation.                                                                                                                                                                                                                                                                                                                                                                                             |
 | 2026-12-06 | —                   | G1 Progression spec drafted outside the V2 waves: titles, Dhibco points, levels, ten boards and ten stone sets, day, week, and month boards, and share images. F8 overridden in part by the founder. V2 brief §5 and §16 and the mobile prompt updated. Not frozen and not activated.                                                                                                                                                                       |
+| 2026-12-06 | —                   | Contract change for the G1 freeze, in one commit: F9 and P22–P28 added; `player_cosmetic`, its access rows, its deletion rule, and `PROGRESSION_ENABLED` added to the contracts (§2.6, §5, §8, §10.3, §11); R3, R4, and A3 point at G1. All wire changes are additive. Codex builds G1 where it can (G1 §8).                                                                                                                                                |

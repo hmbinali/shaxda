@@ -2,10 +2,10 @@
 
 | Field      | Value                                                                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status     | `draft` (see [README](README.md#spec-index))                                                                                                                                                                                                                                                           |
+| Status     | `revised` (see [README](README.md#spec-index))                                                                                                                                                                                                                                                         |
 | Wave       | Outside the V2 waves. Mobile-app scope (founder, 2026-12-06).                                                                                                                                                                                                                                          |
 | Depends on | R1 (the public record in `player_rating`), R2 (which matches are processed), R6-core (exclusions and corrections), R3 (leaderboard reads), R4 (profile), A3 if shipped, and the mobile M0 contracts                                                                                                    |
-| Register   | F8 (overridden in part on 2026-12-06), P8. Proposes F9 and P22–P28 (§2), added to the register at the freeze.                                                                                                                                                                                          |
+| Register   | F9, P22–P28 (added at the freeze), F8 (overridden in part by F9), P8                                                                                                                                                                                                                                   |
 | Contracts  | Consumes [§2.1](v2-contracts.md#21-h1-tables), [§2.5](v2-contracts.md#25-r1-extension), [§5](v2-contracts.md#5-access-matrix), [§7.3](v2-contracts.md#73-arithmetic-and-reads), [§7.4](v2-contracts.md#74-corrections), [§8](v2-contracts.md#8-deletion). Adds one table and additive API fields (§3). |
 | Design     | [`docs/design/rebrand/`](../design/rebrand/README.md) and the canvas it was imported from                                                                                                                                                                                                              |
 | Touches    | `packages/shared` (progression rules, catalog, Zod), `packages/db` (reads, one migration), `packages/i18n`, `web` (API v1), `mobile` (board skins, Darajo, Adiga, picker, share)                                                                                                                       |
@@ -82,11 +82,11 @@ play (P27).
 
 ## 2. Decisions and dependencies
 
-### Founder decisions and proposed defaults
+### Founder decisions and defaults
 
-These rows are proposals until the freeze adds them to the
-[register](README.md#decision-register). The founder made the F9 decisions
-during the design review on 2026-12-06.
+These rows are in the [register](README.md#decision-register). The founder
+made the F9 decisions during the design review on 2026-12-06 and accepted
+the P22–P28 values the same day.
 
 | ID  | Decision or default                                                                                                                                                                                                                                                                    | Why                                                                                                                              |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,13 +110,13 @@ during the design review on 2026-12-06.
 | P5, §8 | No username is stored. Pending and final accounts get the neutral label and appear on no board.                                                               |
 | F2     | A result share image never names the opponent (§4.6).                                                                                                         |
 
-### Open founder questions
+### Founder questions
 
-| ID  | Question                                                                   | Recommendation                         | Blocks                  |
-| --- | -------------------------------------------------------------------------- | -------------------------------------- | ----------------------- |
-| Q6  | Are the point values, level thresholds, and the 1600 line right (P22–P24)? | Ship the defaults and tune after data. | The G1 freeze           |
-| Q7  | East Africa Time for period boards (P25)?                                  | Yes.                                   | G1c                     |
-| Q4  | Somali review of every draft in §7, including board and stone names.       | One native review.                     | Release, not the freeze |
+| ID  | Question                                                                   | Recommendation                                                                    | Blocks                  |
+| --- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------- |
+| Q6  | Are the point values, level thresholds, and the 1600 line right (P22–P24)? | Accepted by the founder on 2026-12-06. Tune after data through a contract change. | Nothing                 |
+| Q7  | East Africa Time for period boards (P25)?                                  | Accepted by the founder on 2026-12-06.                                            | Nothing                 |
+| Q4  | Somali review of every draft in §7, including board and stone names.       | One native review.                                                                | Release, not the freeze |
 
 ## 3. Contracts
 
@@ -413,6 +413,27 @@ EAT for the next, and an excluded account appears on no board.
 Done when both images match the artboards at 1080 × 1350 on iOS and Android,
 and the result image never contains the opponent's name.
 
+### Who builds each slice
+
+The founder set this on 2026-12-06: Codex builds G1 wherever it can. Claude
+Opus takes only the slices Codex cannot do properly.
+
+| Slices                     | Builder     | Why                                                                                                           |
+| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| G1a.1–5, G1b.1–4, G1c.1–3  | Codex       | Rules, schemas, one migration, routes, and copy. Each has exact tests in §9.                                  |
+| G1a.6, G1b.8, G1c.4, G1d.3 | Codex       | Screens built from fixtures and a finished artboard.                                                          |
+| G1b.5                      | Opus        | The skin interface and the first two boards set the pattern for the rest. Asal must match the live web board. |
+| G1b.6–7, G1d.1–2           | Codex first | Drawing work judged by eye against the artboards. Opus takes a slice over under the rule below.               |
+
+Opus takes a slice over when Codex's result fails that slice's done-when
+check twice, or when a screenshot review against the artboard still shows a
+clear difference after one round of fixes. The hand-over names the failing
+check. Opus also reviews every Codex slice that draws a board, a stone set,
+or a share image before it is merged.
+
+Give Codex one slice at a time, with this spec, the artboards named in the
+table above, and the slice's tests. Do not hand it a whole milestone.
+
 ## 9. Acceptance tests
 
 - **Unit.** Dhibco for 0/0/0 and mixed records; every level threshold, one
@@ -451,10 +472,9 @@ Read in this order: this spec, `docs/design/rebrand/README.md`, contracts
 [§7.3](v2-contracts.md#73-arithmetic-and-reads) for the provisional rule, R3
 for the leaderboard reads, then the mobile lane brief you are working in.
 
-- **Nothing starts until G1 is `frozen` and its milestone is activated.**
-  The freeze is one commit that adds F9 and P22–P28 to the register, edits
-  R3's "Not in R3" and R4's share lines to point here, and adds the G1
-  paragraph to `AGENTS.md`.
+- **Nothing starts until the milestone you are building is activated.** G1
+  is frozen, and a frozen spec does not activate anything. The activation
+  commit adds the G1 paragraph to `AGENTS.md`.
 - **Keep the first run familiar.** Heerka 1 is the board people already play
   on. Rebuild it from `Board-Web` so it matches the live board: the same
   proportions, colours, and piece sizes, drawn as clean vectors. Do not
@@ -474,7 +494,7 @@ for the leaderboard reads, then the mobile lane brief you are working in.
 - **Sample numbers in the designs are made up.** Where a design number
   disagrees with P22–P23, the rules win.
 
-## 12. Changes this spec needs at the freeze
+## 12. Changes made at the freeze
 
 | File                                  | Change                                                                                              |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -483,4 +503,4 @@ for the leaderboard reads, then the mobile lane brief you are working in.
 | `docs/specs/r4-profile-statistics.md` | The profile gains title, Dhibco, level, and the equipped set (additive). Share images are G1d's.    |
 | `docs/specs/a3-account-deletion.md`   | Finalization deletes the `player_cosmetic` row.                                                     |
 | `docs/specs/v2-contracts.md`          | Add `player_cosmetic` to §2, the new fields to §5, and `PROGRESSION_ENABLED` to §10.3.              |
-| `AGENTS.md`                           | Add the G1 activation paragraph, in the first commit of the milestone activated.                    |
+| `AGENTS.md`                           | Not changed at the freeze. The first commit of the milestone activated adds the G1 paragraph.       |

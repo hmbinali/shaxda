@@ -150,8 +150,8 @@ Deliberately excluded. Adding any of these requires editing this file first.
   2026-12-06) sits outside the V2 waves.
 - Seasons, seasonal resets, seasonal leaderboards; an achievements or badges
   list. Player titles, levels, and earned boards and stones
-  ([G1](specs/g1-progression.md), founder decision 2026-12-06, still a
-  draft) sit outside the V2 waves.
+  ([G1](specs/g1-progression.md), founder decision 2026-12-06, F9)
+  sit outside the V2 waves.
 - Chat, friends, followers, direct messages, clans; spectating; tournaments;
   async/correspondence play.
 - Real 3D board; app-store wrapper.
@@ -596,7 +596,7 @@ log maps as follows:
 | D9         | Random first starting seat, alternating on rematch                    | §6.5, every room                                                       |
 | D10        | Exact D1 daily rollups with salted hashes                             | Pseudonymous, approximate activity plus exact ledger metrics (X1, P12) |
 | D11        | First-party sponsor creatives, no scripts, no targeting               | §6.3                                                                   |
-| D12        | No seasons, tiers, achievements, chat, spectating, tournaments, async | F8, §5. Titles and levels drafted outside V2 (G1)                      |
+| D12        | No seasons, tiers, achievements, chat, spectating, tournaments, async | F8, §5. Titles and levels sit outside V2 (G1, F9)                      |
 
 ---
 

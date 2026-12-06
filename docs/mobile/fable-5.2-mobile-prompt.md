@@ -122,10 +122,11 @@ writes them into the docs** (see M0 step 2).
    monetization and an English UI remain **out**. English discovery surfaces
    (store listings, one guide page, FAQ, press kit) are allowed (D1 in
    `docs/growth/discovery-plan.md`). Titles, Dhibco points, levels,
-   and earned boards and stones are a separate draft spec,
+   and earned boards and stones are a separate frozen spec,
    [G1](../specs/g1-progression.md) (founder, 2026-12-06). Reserve room for
-   it in the lane briefs, and build it only after it is frozen and
-   activated.
+   it in the lane briefs, and build a G1 milestone only after it is
+   activated. Codex builds G1 where it can; G1 §8 names the slices Claude
+   Opus takes.
 6. **Look: the Alwaax design.** The founder's design review on 2026-12-06
    replaced "evolve the current wood identity" with a finished design. Use
    the screens, palette, type and logo in

@@ -42,7 +42,7 @@ Terms retired by the revision are listed in the
 ## 2. Ledger schema
 
 H1 owns the ledger. R1 adds rating tables beside it and never alters it
-(§2.5).
+(§2.5). G1 adds one table that is not part of the ledger (§2.6).
 
 ### 2.1 H1 tables
 
@@ -279,6 +279,18 @@ no second projection table. A player with no processed event has no row:
 
 ---
 
+### 2.6 G1 extension
+
+G1 adds `player_cosmetic`: one row per account that has chosen a board and
+a stone set (`user_id` primary key, `board_id`, `stone_id`, `updated_at`).
+The web Worker is its only reader and writer, and the owner key always comes
+from the session. It is not ledger data: a rebuild never reads it, and A3
+finalization deletes it (§8). Titles, Dhibco, and levels are never stored;
+they are computed from `player_rating`
+([G1 §3](g1-progression.md#3-contracts)).
+
+---
+
 ## 3. Room lifecycle
 
 H1 owns the room lifecycle; R2 and K1 consume it.
@@ -423,16 +435,19 @@ Every loader and data path, not just pages. Unauthorized access to a private
 match is indistinguishable from an unknown id; tests request each data path
 with a guessed id, signed out and as an unrelated account.
 
-| Surface                                                         | Signed out / unrelated     | Participant                              | Notes                                                                                                            |
-| --------------------------------------------------------------- | -------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `/match/<id>`, its replay data, stats, rating status — rated    | full                       | full                                     | Public OG with current names and result. Indexable.                                                              |
-| `/match/<id>`, its replay data, stats, rating status — friendly | same 404 as an unknown id  | full                                     | `no-store`, `noindex`, generic non-identifying OG, never in a sitemap or the PWA cache.                          |
-| `/history`                                                      | redirect to login          | own saved games, all labelled            | `no-store`, `noindex`. Owner key from the session only.                                                          |
-| `/u/<username>` numbers (rating, rank, W/L/D, form, stats)      | public record (P8)         | same                                     | The owner additionally sees a `/history` link.                                                                   |
-| `/u/<username>` match list                                      | rated matches only         | same; friendly games stay in `/history`  | Pending, held, cap-skipped, and invalidated rated matches are listed with their label and excluded from numbers. |
-| Head-to-head card                                               | hidden                     | viewer vs target, all shared saved games | Private, `no-store`.                                                                                             |
-| `/leaderboard`                                                  | public list, edge-cached   | + private rank context (`no-store`)      | Page HTML must be session-independent before shared caching.                                                     |
-| Pending/deleted account                                         | neutral label; profile 404 | neutral label                            | Excluded from leaderboard and public profile reads.                                                              |
+| Surface                                                         | Signed out / unrelated                               | Participant                              | Notes                                                                                                            |
+| --------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/match/<id>`, its replay data, stats, rating status — rated    | full                                                 | full                                     | Public OG with current names and result. Indexable.                                                              |
+| `/match/<id>`, its replay data, stats, rating status — friendly | same 404 as an unknown id                            | full                                     | `no-store`, `noindex`, generic non-identifying OG, never in a sitemap or the PWA cache.                          |
+| `/history`                                                      | redirect to login                                    | own saved games, all labelled            | `no-store`, `noindex`. Owner key from the session only.                                                          |
+| `/u/<username>` numbers (rating, rank, W/L/D, form, stats)      | public record (P8)                                   | same                                     | The owner additionally sees a `/history` link.                                                                   |
+| `/u/<username>` match list                                      | rated matches only                                   | same; friendly games stay in `/history`  | Pending, held, cap-skipped, and invalidated rated matches are listed with their label and excluded from numbers. |
+| Head-to-head card                                               | hidden                                               | viewer vs target, all shared saved games | Private, `no-store`.                                                                                             |
+| `/leaderboard`                                                  | public list, edge-cached                             | + private rank context (`no-store`)      | Page HTML must be session-independent before shared caching.                                                     |
+| Title, Dhibco, level, equipped board and stones (G1)            | public for an active account with a current username | same                                     | Computed from the public record (P8). Additive fields on the profile, rating, and leaderboard reads.             |
+| Day, week, and month boards (G1c)                               | public list, cached                                  | + own place (`no-store`)                 | Processed rated events only; excluded accounts appear on none.                                                   |
+| Owner progress and equip routes (G1)                            | 401                                                  | own data only                            | `no-store`. Owner key from the session only. The server refuses a locked board or stone id.                      |
+| Pending/deleted account                                         | neutral label; profile 404                           | neutral label                            | Excluded from leaderboard and public profile reads.                                                              |
 
 Participants are the two `match_player.user_id` values, compared on the
 server with the session's user id. No loader returns a user id, email, room
@@ -632,7 +647,8 @@ A3 owns deletion; every reader obeys it.
 - Final: sessions, provider accounts, and attributable verification rows are
   removed; username claims are held 30 days (F5), then released. Ledger rows
   and rating events are untouched (M10). Because of P5 there is nothing in
-  the ledger to scrub.
+  the ledger to scrub. The account's `player_cosmetic` row (§2.6) is deleted
+  in the same batch once G1b ships.
 - A restored backup reapplies deletion records in the same operator command
   that restores it (A3's `account:ops`), before the environment is treated as
   restored. A reclaimed username never inherits old match links: links
@@ -732,6 +748,7 @@ milestones add jobs and entrypoints to it.
 | K1        | Game Worker `MATCH_QUEUE` DO (SQLite class migration), production route `/queue/*`                                                                                                                                                 | queue alarms only                                            | game + web var `QUICK_MATCH_ENABLED`                                    | game (its Durable Object class migration ships in that deploy) → web                                    |
 | K2        | Web `QUEUE_PRESENCE` service binding → the game Worker's `QueuePresenceEntrypoint`                                                                                                                                                 | queue alarms only, including K2 incident and cooldown expiry | game var `QUEUE_COOLDOWN_ENABLED`                                       | game → web                                                                                              |
 | S1 + S2   | Web: R2 bucket `SPONSOR_ASSETS` per environment, `SPONSOR_RATE_LIMIT`                                                                                                                                                              | S2 rollup 00:15                                              | web var `SPONSORS_ENABLED`                                              | migration → web                                                                                         |
+| G1        | none (the web Worker's existing `DB`)                                                                                                                                                                                              | —                                                            | web var `PROGRESSION_ENABLED`                                           | migration → web → app                                                                                   |
 
 Kill switches are independent Worker variables changed by a configuration
 deploy. Local and guest play survive all of them. `RATED_PLAY_ENABLED` off
@@ -758,6 +775,7 @@ Both Workers use explicit env files for `pnpm check:e2e-isolation`.
 ## 11. Migration ownership
 
 Numbers are assigned at merge, never reserved in a spec. Owners: H1 ledger and `match_ops_audit`;
+G1 `player_cosmetic`;
 X1 analytics (`active_*` tables, `event_daily`, `job_state`, `job_fence`);
 R1 rating tables; R6 corrections, exclusions, flags, and audit;
 A3 user deletion columns; S1 sponsor; S2 sponsor stats. Each milestone adds

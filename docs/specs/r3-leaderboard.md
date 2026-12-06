@@ -43,7 +43,9 @@ processed rated events (P8), and R4 shows the same rank.
 **Should.** A "most active" list (§4.6), labelled as activity rather than a
 ranking, shipped after the Must path is measured.
 
-**Not in R3.** Seasons, tiers, friends filters, weekly rating boards; rating
+**Not in R3.** Seasons, friends filters, weekly rating boards; titles and
+the day, week, and month Dhibco boards, which are
+[G1](g1-progression.md)'s (G1 adds `title` to R3's rows, additively); rating
 arithmetic, rated-play policy, pair caps, exclusion tools, and corrections
 (R1, R2, R6); the form strip (R5 adds `form` to R3's rows) and the profile
 rank display (R4); guest rankings; any stored rank, eligibility flag,

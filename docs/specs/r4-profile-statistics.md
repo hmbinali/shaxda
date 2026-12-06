@@ -53,10 +53,12 @@ every number traced to processed rated events; the owner also gets a
 ### Not in R4
 
 Style labels, private profiles, followers, head-to-head and rating charts
-(R5), tiers, seasons, achievements (F8), guest or local records, a public
+(R5), seasons, an achievements list (F8), guest or local records, a public
 all-games record (P8), a second projection table
 ([§2.5](v2-contracts.md#25-r1-extension)), rating or eligibility changes,
-statistics in share text, D1 writes, game Worker code.
+statistics in share text, D1 writes, game Worker code. Titles, Dhibco,
+levels, the equipped board and stones, and share images are
+[G1](g1-progression.md)'s; G1 adds them to the profile additively (F9).
 
 ## 2. Decisions and dependencies
 

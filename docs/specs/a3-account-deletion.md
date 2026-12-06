@@ -141,6 +141,11 @@ probe.
 | Finalize | 1. `job_fence` guard in the [§7.2](v2-contracts.md#72-the-fence) form: lease held **and** `deleted_at IS NULL AND deletion_due_at <= now`; a false or NULL guard fails the whole batch. 2. Delete the user's `session` and `account` rows. 3. Delete attributable `verification` rows (§3.6). 4. Set `released_at = COALESCE(released_at, now)` on the user's claims (all stay held). 5. Tombstone: `username = NULL`, `name = 'deleted'`, `email = <32 random hex>@deleted.invalid`, `email_verified = 0`, `image = NULL`, `avatar_mode = 'initial'`, `username_changed_at = NULL`, `updated_at = deleted_at = now`; `id`, `created_at`, and the request and due times stay. 6. Delete the fence row. |
 | Release  | Guard: lease held and `deleted_at <= now − 30 days`. Then delete the user's `username_claim` rows. The probe selects final accounts past the hold that still own a claim.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
+Once [G1b](g1-progression.md#g1b--boards-and-stones) ships, the finalize
+batch also deletes the account's `player_cosmetic` row
+([§2.6](v2-contracts.md#26-g1-extension)). G1b owns that change and its
+test.
+
 ### 3.6 Verification audit (Better Auth 1.6.25)
 
 Read on 2026-09-29 from the pinned package's `dist/`. OAuth state is stored

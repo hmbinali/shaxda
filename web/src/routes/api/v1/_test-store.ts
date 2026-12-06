@@ -24,10 +24,12 @@ export function testStore() {
 
   function prepare(query: string, args: SQLInputValue[] = []) {
     const stmt = sql.prepare(query);
+    const readRows = () => ({ success: true, results: stmt.all(...args) });
     return {
+      readRows,
       bind: (...values: SQLInputValue[]) => prepare(query, values),
       first: async () => stmt.get(...args) ?? null,
-      all: async () => ({ success: true, results: stmt.all(...args) }),
+      all: async () => readRows(),
       run: async () => ({ meta: stmt.run(...args) }),
       raw: async () => {
         stmt.setReturnArrays(true);
@@ -40,8 +42,8 @@ export function testStore() {
     async batch(stmts: ReturnType<typeof prepare>[]) {
       sql.exec("BEGIN");
       try {
-        const rows = [];
-        for (const stmt of stmts) rows.push(await stmt.all());
+        // SQLite transactions must finish before another section starts its D1 batch.
+        const rows = stmts.map((stmt) => stmt.readRows());
         sql.exec("COMMIT");
         return rows;
       } catch (err) {

@@ -8,16 +8,10 @@ const modules = import.meta.glob<Partial<Record<string, RequestHandler>>>(
   "./**/+server.ts",
   { eager: true },
 );
-const awaitingRankContract = new Set([
-  "profile",
-  "leaderboard",
-  "leaderboardMe",
-]);
 const cases = endpoints.flatMap((endpoint) => {
   const path = endpoint.path.replace("/api/v1", "").replace(/:(\w+)/g, "[$1]");
   const handler = modules["." + path + "/+server.ts"]?.[endpoint.method];
   if (handler) return [{ endpoint, handler }];
-  if (awaitingRankContract.has(endpoint.id)) return [];
   throw new Error("Missing v1 handler for " + endpoint.id);
 });
 const mutationBodies: Record<string, unknown> = {

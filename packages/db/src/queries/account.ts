@@ -29,7 +29,7 @@ export type ChangeUsernameOutcome =
   | { kind: "taken" };
 
 export type ResolveProfileOutcome =
-  | { kind: "current"; profile: PublicProfile }
+  | { kind: "current"; userId: string; profile: PublicProfile }
   | { kind: "alias"; currentUsername: string }
   | { kind: "missing" };
 
@@ -261,6 +261,7 @@ export async function resolveProfile(
 
   return {
     kind: "current",
+    userId: row.id,
     profile: toPublicProfile(row.id, row.username, row.avatar_mode, row.image),
   };
 }

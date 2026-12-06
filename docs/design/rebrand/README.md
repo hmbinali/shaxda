@@ -2,7 +2,7 @@
 
 The founder's design canvas, "Shaxda Rebrand", imported on 2026-12-06 from
 https://claude.ai/artifact/ENnDD3nXrUr2qHyxYSRKb9 (version
-`1796565026-1502`). **The canvas is the visual source of truth**; open it to
+`1796572296-fb23`). **The canvas is the visual source of truth**; open it to
 see the screens. The files in `source/` are the canvas's own `.dc.html`
 artboards and `canvas.json`, copied byte for byte so designers and agents can
 read exact colours, sizes, SVG paths and copy. They need the canvas runtime

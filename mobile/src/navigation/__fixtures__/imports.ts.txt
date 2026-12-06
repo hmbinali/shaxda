@@ -1,0 +1,14 @@
+import "../../../web/src/lib/history/format";
+export * from "@shaxda/web/src/lib/history/format";
+export { formatMatchDate } from "$lib/history/format";
+void import("@/../../web/src/lib/history/format");
+require("$components/example");
+import "@shaxda/db";
+import "@shaxda/web";
+import type { Hidden } from "$utils/hidden";
+export type HiddenModule = typeof import("$lib/hidden");
+import "@/web/src/lib/history/format";
+import "@shaxda/shared/api";
+import "@/theme";
+import "react-native";
+import "@shaxda/board/layout";

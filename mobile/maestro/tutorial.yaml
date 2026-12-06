@@ -1,0 +1,111 @@
+appId: app.shaxda.play
+---
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: tab-account
+- tapOn:
+    id: account-tutorial
+- tapOn:
+    id: board-point-O1
+- tapOn:
+    id: board-point-O2
+- scrollUntilVisible:
+    element:
+      text: "Ka saarista bilowga"
+    direction: DOWN
+- tapOn: "Ka saarista bilowga"
+- tapOn:
+    id: board-point-O1
+- tapOn:
+    id: board-point-O2
+- scrollUntilVisible:
+    element:
+      text: "Dhaqdhaqaaq"
+    direction: DOWN
+- tapOn: "Dhaqdhaqaaq"
+- tapOn:
+    id: board-point-O1
+- tapOn:
+    id: board-point-O2
+- scrollUntilVisible:
+    element:
+      text: "Jare"
+    direction: DOWN
+- tapOn: "Jare"
+- tapOn:
+    id: board-point-O4
+- tapOn:
+    id: board-point-O3
+- scrollUntilVisible:
+    element:
+      text: "Qabasho"
+    direction: DOWN
+- tapOn: "Qabasho"
+- tapOn:
+    id: board-point-M1
+- scrollUntilVisible:
+    element:
+      text: "Jare soo noqnoqda"
+    direction: DOWN
+- tapOn: "Jare soo noqnoqda"
+- tapOn:
+    id: board-point-O4
+- tapOn:
+    id: board-point-O3
+- tapOn:
+    id: board-point-M1
+- tapOn:
+    id: board-point-I7
+- tapOn:
+    id: board-point-I8
+- tapOn:
+    id: board-point-O2
+- tapOn:
+    id: board-point-M2
+- tapOn:
+    id: board-point-I8
+- tapOn:
+    id: board-point-I7
+- tapOn:
+    id: board-point-M2
+- tapOn:
+    id: board-point-O2
+- scrollUntilVisible:
+    element:
+      text: "Irmaan"
+    direction: DOWN
+- tapOn: "Irmaan"
+- tapOn:
+    id: board-point-I8
+- tapOn:
+    id: board-point-I7
+- tapOn:
+    id: board-point-M2
+- tapOn:
+    id: board-point-O2
+- tapOn:
+    id: board-point-M5
+- scrollUntilVisible:
+    element:
+      text: "Xannibaad"
+    direction: DOWN
+- tapOn: "Xannibaad"
+- tapOn:
+    id: board-point-O2
+- tapOn:
+    id: board-point-O3
+- tapOn:
+    id: board-point-O1
+- tapOn:
+    id: board-point-O2
+- scrollUntilVisible:
+    element:
+      text: "Qaybaha hagaha"
+    direction: DOWN
+- tapOn: "Qaybaha hagaha"
+- scrollUntilVisible:
+    element:
+      text: "Xannibaad · La dhammeeyey"
+    direction: DOWN
+- assertVisible: "Xannibaad · La dhammeeyey"

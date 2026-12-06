@@ -1,0 +1,21 @@
+appId: app.shaxda.play
+---
+- launchApp
+- openLink: "shaxda:///"
+- scrollUntilVisible:
+    element:
+      id: home-ai
+    direction: DOWN
+- tapOn:
+    id: home-ai
+- tapOn: "fudud"
+- tapOn:
+    id: board-point-O1
+- assertVisible:
+    id: board-point-O1
+    text: "O1, Dhagaxa ciyaaryahan A"
+- extendedWaitUntil:
+    visible:
+      id: "board-point-.*"
+      text: ".*, Dhagaxa ciyaaryahan B"
+    timeout: 10000

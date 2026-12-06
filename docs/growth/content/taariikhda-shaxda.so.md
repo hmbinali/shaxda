@@ -13,7 +13,7 @@ status: checked
 
 # Taariikhda shaxda Soomaalida
 
-Markii ay ciyaartu dhammaato ayuu qofkii badiyay dhagax yar oo dhagxaantiisa la midab ah dhigi jiray looxa badhtankiisa, sida uu qoray G. Marin. [2] Guul kasta oo ku xigta, dhagax kale ayuu kii hore ag dhigi jiray. [2] Markii laga badiyo ayaa dhagxaantaas laga qaadi jiray dhexda oo qofka kale bilaabi jiray tirinta guulihiisa. [2]
+Markii ay ciyaartu dhammaato ayuu qofkii badiyay dhagax yar oo dhagxaantiisa la midab ah dhigi jiray looxa badhtankiisa, sida uu qoray G. Marin. [2] Guul kasta oo ku xigta, dhagax kale ayuu kii hore ag dhigi jiray. [2] Marka qofkii guulaha tirinayay laga badiyo, dhagxaantaas dhexda ayaa laga qaadi jiray, qofka kalena wuxuu bilaabi jiray tirinta guulihiisa. [2]
 
 ## Intee ayay shaxdu jirtay, yaase goor hore wax ka qoray?
 
@@ -23,15 +23,15 @@ Marin wuxuu 1931 qoray in rag iyo carruurba ay shaxda jeclaayeen, wuxuuna sawira
 
 ## Shax iyo jar ma isku ciyaar baa?
 
-Davies wuxuu waqooyiga Soomaaliya ka diiwaangeliyay magaca **shax**, gobollada dhexe iyo koonfurtana **jar**. [4] Ways To Play wuxuu isla gobollada dhexe iyo koonfurta ciyaarta uga qorayaa **jare**. [1] Davies wuxuu kaloo sheegay in **jare** la yidhaahdo marka ciyaaryahan saddex dhagax saf toosan isugu xiro. [4]
+Davies wuxuu waqooyiga Soomaaliya ka diiwaangeliyay magaca **shax**, gobollada dhexe iyo koonfurtana **jar**. [4] Ways To Play wuxuu qorayaa in ciyaarta isla gobollada dhexe iyo koonfurta looga yaqaan **jare**. [1] Davies wuxuu kaloo sheegay in **jare** la yidhaahdo marka ciyaaryahan saddex dhagax saf toosan isugu xiro. [4]
 
 Sida uu Davies qoray, carruur Muqdisho joogtay waxay **jar** ugu yeedhi jireen ciyaar fudud oo qofkiiba saddex dhagax lagu ciyaaro. [4] Shaxda ay dadka waaweyni min laba iyo toban dhagax ku ciyaari jireen ayay carruurtaasi u yiqiin **jar duqeed**. [4] Magacu xataa qoraalka wuu ku kala duwan yahay, waayo Burton wuxuu qoray **Shahh**, halka Ahmed Mohamed uu cinwaanka maqaalkiisa ku qoray **Shah**. [1] [3]
 
 ## Sidee loo ciyaari jiray iyada oo aan loox la iibsan?
 
-Jaamac wuxuu qoray in inta uu midkood looxa ciidda ku jeexayo uu kan kale soo ururin jiray dhagxaanta. [5] Mararka qaar kan da'da ama waayo-aragnimada yar ayaa labada hawloodba qaban jiray, inta uu kan kale maanso hore marinayay. [5] Sawirka Ahmed Mohamed wuxuu muujinayaa saddex afar-gees oo is dhex yaal iyo khadadka isku xira badhtamaha dhinacyadooda. [3] Qof kastaa wuxuu soo urursan jiray laba iyo toban isku eg oo uu midab ama qaab kaga garan karo kuwa qofka kale. [3]
+Jaamac wuxuu qoray in inta uu midkood looxa ciidda ku jeexayo uu kan kale soo ururin jiray dhagxaanta. [5] Mararka qaar kan da'da ama waayo-aragnimada yar ayaa labada hawloodba qaban jiray, inta uu kan kale maanso hore marinayay. [5] Sawirka Ahmed Mohamed wuxuu muujinayaa saddex afar-gees oo is dhex yaal iyo khadadka isku xira badhtamaha dhinacyadooda. [3] Qof kastaa wuxuu soo urursan jiray laba iyo toban dhagax oo isku eg oo kuwa qofka kale kaga duwan midab ama qaab. [3]
 
-Burton wuxuu xusay qoryo qallalan iyo saalo geel oo lagu ciyaarayay. [1] Davies wuxuu sheegay in dhulka godad yaryar looga calaamadayn jiray meelaha wax la dhigayo, dhagxaanta ka sokowna la isticmaali jiray qolof badeed, dhuxul iyo lafaha timirta. [4] Magaalooyinka wuxuu ku arkay in xataa daboolada dhalooyinka lagu ciyaaro, Muqdisho gudaheedana wuxuu xusay dad dhulka ku ciyaaraya agagaarka Suuqa Bakaaraha iyo geedaha u dhow irridda dekedda. [4]
+Burton wuxuu xusay qoryo qallalan iyo saalo geel oo lagu ciyaarayay. [1] Davies wuxuu sheegay in dhulka godad yaryar looga calaamadayn jiray meelaha wax la dhigayo, dhagxaanta ka sokowna la isticmaali jiray qolof badeed, dhuxul iyo lafaha timirta. [4] Magaalooyinka wuxuu ku arkay in xataa daboollada dhalooyinka lagu ciyaaro, Muqdisho gudaheedana wuxuu xusay dad dhulka ku ciyaaraya agagaarka Suuqa Bakaaraha iyo geedaha u dhow irridda dekedda. [4]
 
 ## Maxaa caado u ahaa ciyaartoyda iyo dadka daawanayay?
 
@@ -39,9 +39,9 @@ Ahmed Mohamed wuxuu sheegay in daawadayaashu kula talin jireen ciyaaryahanka hal
 
 Sida uu Marin sheegay, qofkii looxa jeexay ayaa dhagaxa ugu horreeya dhigi jiray, ciyaarta xigtana waxaa bilaabi jiray kii guulaystay. [2] Jaamac wuxuu sheegay in ciyaaryahankii da'da ama waayo-aragnimada yaraa ee looxa diyaariyay loo dayn jiray inuu bilaabo ciyaarta. [5] Marka la raaco [xeerarka Shaxda](/learn), labada qof ee loox wada hor fadhiya way ku heshiiyaan cidda dhigista bilaabaysa. [6]
 
-Davies wuxuu weriyay in qofkii dhagaxyadiisu xannibmaan ku odhan jiray kan kale **jid i sii aan jar ahayn**. [4] Haddii qofkii jidka banneeyay uu sidaas jare ku sameeyo, dhagax kuma uu qabsan jirin. [2] [4] [5] Sida ku cad [xeerka xannibaadda ee Shaxda](/learn#xannibaad), jidka waa in la banneeyaa iyada oo aan jare cusub la samayn, haddii ay taasi suurtageli weydana ciyaartu waa barbaro. [6]
+Davies wuxuu weriyay in qofkii dhagaxyadiisu xannibmaan ku odhan jiray kan kale **jid i sii aan jar ahayn**. [4] Haddii qofkii jidka banneeyay uu sidaas jare ku sameeyo, dhagax kuma uu qabsan jirin. [2] [4] [5] Sida ku cad [xeerka xannibaadda ee Shaxda](/learn#xannibaad), qofka kale waa inuu jid u banneeyaa ciyaaryahanka xanniban isaga oo aan jare cusub samayn. Haddii dhaqaaq kasta oo jidka bannayn kara uu jare cusub samayn lahaa, ciyaartu waa barbaro. [6]
 
-Marin wuxuu **irmaan** ku macneeyay neef caano laga liso, wuxuuna tusaale u soo qaatay dhagax marba dhinac loo dhaqaajiyo oo mar walba jare sameeya. [2] Davies wuxuu kala magacaabay **irmaan dhereran** iyo **irmaan gudban**, erayga irmaanna wuxuu ku sharraxay hal, ri’ ama lax dhashay oo la lisi karo. [4]
+Marin wuxuu **irmaan** ku macneeyay neef caano laga liso, wuxuuna tusaale u soo qaatay dhagax marba dhinac loo dhaqaajiyo oo mar walba jare sameeya. [2] Davies wuxuu xusay laba nooc oo irmaan ah, **irmaan dhereran** iyo **irmaan gudban**, erayga irmaanna wuxuu ku sharraxay hal, ri’ ama lax dhashay oo la lisi karo. [4]
 
 ## Yaa lagu xusaa sheekooyinka shaxda?
 

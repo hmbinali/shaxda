@@ -4,7 +4,7 @@ lang: so
 path: /habeen-shax
 pair: ""
 title: "Sidee loo qabanqaabiyaa habeen shax?"
-description: "Qoyska iyo saaxiibbada isugu keen habeen shax. Diyaari looxa, dadka cusub toban daqiiqo wax ku bar, qofkii kaa fogna ciyaarta ku casuum."
+description: "Qoyska iyo saaxiibbada isugu keen habeen shax. Diyaari looxa, dadka cusub shaxda ku bar toban daqiiqo gudahood, qofkii kaa fogna ciyaarta ku casuum."
 updated: 2026-12-06
 status: checked
 ---
@@ -21,17 +21,17 @@ Casuum waayeelka shaxda yaqaan iyo carruurta aan weli dhagax dhigin. Qof waayeel
 
 ## Maxaa loo baahan yahay?
 
-Laba qofba u diyaari hal loox. Warqad ama kartoon ku sawir saddex afar-gees oo is dhex yaal. Isku xir bartamaha dhinacyada iska soo aaddan sida ka muuqata [sawirka looxa](/learn#bilowga). Hubi inaad tirin karto 24 barood. Haddii aad bannaanka joogtaan, ul yar ku jeex khadadka ciidda. Marin wuxuu 1931 ku tilmaamay loox ay ciyaartoydu dhulka ku sawirtaan. [1]
+Laba qofba u diyaari hal loox. Warqad ama kartoon ku sawir saddex afar-gees oo is dhex yaal. Isku xir bartamaha saddexda dhinac ee sare, sidaas oo kale kuwa hoose, kuwa midig iyo kuwa bidix, sida ka muuqata [sawirka looxa](/learn#bilowga). Hubi inaad tirin karto 24 barood. Haddii aad bannaanka joogtaan, ul yar ku jeex khadadka ciidda. Marin wuxuu 1931 ku tilmaamay loox ay ciyaartoydu dhulka ku sawirtaan. [1]
 
-Loox kasta agtiisa dhig 12 dhagax oo isku midab ah iyo 12 midab kale leh. Waxaad kaloo isticmaali kartaa daboolada dhalooyinka oo laba midab leh. Haddii looxyadu idinku yaraadaan, laba qof ayaa hal taleefan ku wada ciyaari kara. Inta internetku kuu shaqaynayo fur [Ciyaar qalabkan](/local). Marka aad boggaas hal mar furto, internet la'aan ayaad ku ciyaari kartaan idinkoo taleefanka isu dhiibaya.
+Loox kasta agtiisa dhig 12 dhagax oo isku midab ah iyo 12 dhagax oo midab kale leh. Waxaad kaloo isticmaali kartaa daboollada dhalooyinka oo laba midab leh. Haddii looxyadu idinku yaraadaan, laba qof ayaa hal taleefan ku wada ciyaari kara. Inta internetku kuu shaqaynayo fur [Ciyaar qalabkan](/local). Marka aad boggaas hal mar furto, internet la'aan ayaad ku ciyaari kartaan idinkoo taleefanka isu dhiibaya.
 
 ## Sidee qof cusub shaxda loogu baraa toban daqiiqo?
 
-Hal loox dhig meel qof kastaa ka arki karo. Laba qof u dhiib dhagxaanta. Kuwa daawanaya ka codso inay isha ku hayaan cidda jare ku horraysa. Dhigista u qoondee afar daqiiqo, ka saarista laba daqiiqo, afarta kuu hadhayna dhaqdhaqaaqa iyo jare.
+Hal loox dhig meel qof kastaa ka arki karo. Laba qof u dhiib dhagxaanta. Kuwa daawanaya ka codso inay isha ku hayaan cidda ugu horraysa ee jare samaysa. Dhigista u qoondee afar daqiiqo, ka saarista bilowga laba daqiiqo, afarta kuu hadhayna dhaqdhaqaaqa iyo jare.
 
-1. **Dhigista.** Labada qof midba mar ayuu hal dhagax dhigaa ilaa looxu buuxsamo. Marka saddex dhagax oo qof leeyahay ay saf toosan ku wada jiraan oo khadku isku xiro, farta ku fiiq. Waa jare. Qofkii jare ku horreeya ayaa horraynta hela. Haddii aan cidina jare samayn, waxaa hela qofkii aan dhigista bilaabin. Inta la dhigayo, dhagax looxa lagama qaado.
-2. **Ka saarista bilowga.** Marka ay 24-ka dhagax wada yaallaan, qofkii horraynta helay ha qaado hal dhagax oo uu ka doorto kuwa qofka kale. Kan kalena sidaas oo kale ha yeelo. Weydii dadka daawanaya inay ku tusaan labada barood ee bannaanaaday.
-3. **Dhaqdhaqaaqa.** Qofkii horraynta lahaa ayaa dhaqaaqa bilaaba. Midba markiisa ayuu hal dhagax khadka ku raaciyaa ilaa barta bannaan ee ku xigta. Dhagax kale lagama boodi karo.
+1. **Dhigista.** Labada qof midba mar ayuu hal dhagax dhigaa ilaa looxu buuxsamo. Marka saddex dhagax oo qof leeyahay ay saf toosan ku wada jiraan oo khadku isku xiro, farta ku fiiq. Waa jare. Qofkii ugu horreeya ee jare sameeya ayaa horraynta hela. Haddii aan cidina jare samayn, waxaa hela qofkii aan dhigista bilaabin. Inta la dhigayo, dhagax looxa lagama qaado.
+2. **Ka saarista bilowga.** Marka ay 24-ka dhagax wada yaallaan, qofkii horraynta helay ha ka saaro looxa hal dhagax oo uu ka doorto kuwa qofka kale. Dabadeed qofka kale isna ha ka saaro looxa hal dhagax oo uu ka doorto dhagxaanta qofkii horraynta helay. Weydii dadka daawanaya inay ku tusaan labada barood ee bannaanaaday.
+3. **Dhaqdhaqaaqa.** Qofkii horraynta lahaa ayaa dhaqaaqa bilaaba. Midba markiisa ayuu hal dhagax oo uu leeyahay u dhaqaajiyaa barta ku xigta ee khadku si toos ah ugu xiro barta uu dhagaxu yaal. Bartaas waa inay bannaan tahay. Dhagax kale lagama boodi karo.
 4. **Jare.** Tus sida hal dhaqaaq saf loogu dhammaystiro. Qofkii jare cusub sidaas ku sameeya wuxuu qabsan karaa hal dhagax oo uu ka doorto kuwa qofka kale. Hadda qof daawanayay u dhiib dhagxaanta si uu isagu u tijaabiyo.
 
 Qofkii raba inuu tusaalaha dib u eego, tus [xeerarka shaxda](/learn) iyo [hagaha shaxda](/shax).
@@ -46,11 +46,11 @@ Marka ciyaaruhu bilowdaan, qofkii badiya looxa ha ku haro oo qof safka ku jira h
 
 Inta aan dhagax la dhigin, isla garta in caawa la raacayo [xeerarka Shaxda](/learn). Marin wuxuu qoray in qofkii looxa jeexay uu dhagaxa ugu horreeya dhigi jiray. [1] Caawa labada qof ee looxa wada fadhiya ha ku heshiiyaan cidda bilaabaysa. Haddii muran yimaaddo, dhagxaanta halkooda ku daaya oo wada akhriya qodobka aad isku qabateen.
 
-Tusaale ahaan, Marin wuxuu sheegay in qof jid u bannaynaya qof xanniban uu jare samayn karay isaga oo aan dhagax qabsan. [1] Xeerarka Shaxda, haddii jidka la furi kari waayo iyadoo aan jare cusub samaysmin, ciyaartu waa barbaro.
+Tusaale ahaan, Marin wuxuu sheegay in qof jid u bannaynaya qof xanniban uu jare samayn karay isaga oo aan dhagax qabsan. [1] Sida ku cad xeerarka Shaxda, haddii dhaqaaq kasta oo jid u bannayn kara ciyaaryahanka xanniban uu jare cusub samayn lahaa, ciyaartu waa barbaro.
 
 ## Sidee qof meel fog jooga uga qayb geli karaa?
 
-Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Fur [Ciyaar marti ah](/online), qor magacaaga martida oo taabo **Samee qol**. Saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Isaguna ha furo xiriiriyaha ama ha geliyo koodhka, magaciisana ha qoro oo ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
+Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Qofka goobta ka ciyaaraya ha furo [Ciyaar marti ah](/online), magaciisana ha ku qoro sanduuqa **Magaca martida**. Dabadeed ha taabto **Samee qol** oo xiriiriyaha ama koodhka qolka ha u diro saaxiibka maqan. Isaguna ha furo xiriiriyaha ama ha geliyo koodhka, magaciisana ha qoro oo ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
 
 ## Maxaa kale oo la samayn karaa fiidkaas?
 

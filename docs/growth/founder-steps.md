@@ -182,6 +182,9 @@ Do this once your Apple Developer membership is active.
    - Send the **opt-in link** to every tester. Each one must tap **Become a
      tester**, install the app from Play and keep it installed. Ask them to
      open it every few days.
+   - The messages to send are ready in `docs/growth/launch-messages.md`: the
+     ask for Gmail addresses, the opt-in steps, and reminders for day 7 and
+     day 13.
 5. **After 14 days:** go to **Dashboard → Apply for production** and answer
    the questions about your testing.
 6. **Fill in the store listing** (**Grow users → Store presence → Main store
@@ -248,6 +251,8 @@ the talk page first.
 `docs/growth/outreach-targets.md` lists list articles, Somali media,
 community events and calendar dates, each with where to write. The drafts
 to send are in `docs/growth/outreach.md`. Fill their placeholders first.
+For each store release and launch day, the WhatsApp and social messages are
+in `docs/growth/launch-messages.md`.
 
 ## Later (not needed now)
 

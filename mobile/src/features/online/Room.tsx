@@ -9,6 +9,7 @@ import {
 } from "@shaxda/game-engine";
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 import { Board, useBoardSelection } from "@/board";
+import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
 import { RoomSocket, type RoomCommand } from "@/net/roomSocket";
 import { Action, errorText, styles } from "./controls";
@@ -37,11 +38,24 @@ export function Room({
         dispatch({ type: "connection", value });
       },
       message: (frame) => {
+        if (frame.type === "joined")
+          quickMatchClient.roomJoined(frame.roomCode);
+        if (
+          frame.type === "matchStatus" &&
+          frame.mode === "quick" &&
+          frame.connections.A &&
+          frame.connections.B
+        )
+          quickMatchClient.roomReady(frame.roomCode);
         if (frame.type === "state" || frame.type === "error")
           actionInFlight.current = false;
         dispatch(frame);
       },
-      error: (code) => dispatch({ type: "failure", code }),
+      error: (code) => {
+        if (code === "quickCancelled")
+          quickMatchClient.roomCancelled(invite.roomCode);
+        dispatch({ type: "failure", code });
+      },
     });
     socket.current = client;
     if (AppState.currentState !== "background") client.open();

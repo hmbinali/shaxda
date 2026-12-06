@@ -44,6 +44,7 @@ const standaloneArticlePaths = [
   "/shaxda-carruurta",
   "/shaxda-iyo-ciyaaraha-la-midka-ah",
   "/erayada-shaxda",
+  "/sida-loo-sameeyo-looxa-shaxda",
 ].filter((path) =>
   existsSync(
     new URL(`../../web/src/routes${path}/+page.svelte`, import.meta.url),

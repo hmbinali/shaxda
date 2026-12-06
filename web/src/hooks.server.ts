@@ -2,9 +2,19 @@ import { building } from "$app/environment";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import type { Handle } from "@sveltejs/kit";
 import { getAuth } from "$lib/server/auth";
+import { renderGameHead } from "$lib/site/metadata";
 
 export const handle: Handle = async ({ event, resolve }) => {
-  if (building) return resolve(event);
+  const resolvePage = (request: typeof event) =>
+    resolve(request, {
+      transformPageChunk: ({ html }) => {
+        const gameHead = renderGameHead(request.url.pathname);
+        return gameHead
+          ? html.replace("</head>", () => `${gameHead}\n  </head>`)
+          : html;
+      },
+    });
+  if (building) return resolvePage(event);
 
   const env = event.platform?.env;
   if (env === undefined) {
@@ -18,5 +28,5 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.session = resolved?.session ?? null;
   event.locals.user = resolved?.user ?? null;
 
-  return svelteKitHandler({ event, resolve, auth, building });
+  return svelteKitHandler({ event, resolve: resolvePage, auth, building });
 };

@@ -22,6 +22,77 @@ const excludedVisibleTerms = [
   "language toggle",
 ];
 
+for (const { path, url, title } of [
+  { path: "/local", url: "/local", title: "Ciyaar qalabkan | Shaxda" },
+  {
+    path: "/online",
+    url: "/online?room=ABCDEFGH",
+    title: "Ciyaar marti ah | Shaxda",
+  },
+]) {
+  test(`${url} serves gameplay metadata before JavaScript and keeps one copy after startup`, async ({
+    page,
+  }) => {
+    const response = await page.goto(url);
+    expect(response?.ok()).toBe(true);
+    const selectors = {
+      title: "title",
+      canonical: 'link[rel="canonical"]',
+      description: 'meta[name="description"]',
+      ogTitle: 'meta[property="og:title"]',
+      ogDescription: 'meta[property="og:description"]',
+      ogUrl: 'meta[property="og:url"]',
+      ogImage: 'meta[property="og:image"]',
+      ogType: 'meta[property="og:type"]',
+      ogLocale: 'meta[property="og:locale"]',
+      ogSiteName: 'meta[property="og:site_name"]',
+      twitterCard: 'meta[name="twitter:card"]',
+      twitterTitle: 'meta[name="twitter:title"]',
+      twitterDescription: 'meta[name="twitter:description"]',
+      twitterImage: 'meta[name="twitter:image"]',
+    };
+    const staticTags = await page.evaluate(
+      ({ html, selectors }) => {
+        const { head } = new DOMParser().parseFromString(html, "text/html");
+        return Object.fromEntries(
+          Object.entries(selectors).map(([key, selector]) => {
+            const tag = head.querySelector(selector);
+            return [
+              key,
+              tag?.getAttribute("content") ??
+                tag?.getAttribute("href") ??
+                tag?.textContent,
+            ];
+          }),
+        );
+      },
+      { html: (await response?.text()) ?? "", selectors },
+    );
+    expect(staticTags).toEqual({
+      title,
+      canonical: expect.stringMatching(new RegExp(`^https?://.+${path}$`)),
+      description: expect.stringMatching(/\S/),
+      ogTitle: title,
+      ogDescription: staticTags.description,
+      ogUrl: staticTags.canonical,
+      ogImage: expect.stringMatching(/^https?:\/\/.+\/og-image\.png$/),
+      ogType: "website",
+      ogLocale: "so_SO",
+      ogSiteName: "Shaxda",
+      twitterCard: "summary_large_image",
+      twitterTitle: title,
+      twitterDescription: staticTags.description,
+      twitterImage: staticTags.ogImage,
+    });
+
+    await expect(page.locator("[data-prerendered-game-meta]")).toHaveCount(0);
+    for (const selector of Object.values(selectors)) {
+      await expect(page.locator(`head ${selector}`)).toHaveCount(1);
+    }
+    await expect(page).toHaveTitle(title);
+  });
+}
+
 test.describe("C1 public content", () => {
   for (const route of routes) {
     test(`${route.path} loads with Somali metadata`, async ({ page }) => {

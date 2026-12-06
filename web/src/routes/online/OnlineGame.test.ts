@@ -10,11 +10,6 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AppShellHarness from "$lib/shell/AppShellHarness.svelte";
 
-vi.mock("$lib/site/metadata", () => ({
-  absoluteUrl: (path: string) => `https://shaxda.example${path}`,
-  ogImagePath: "/og-image.png",
-}));
-
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
   replaceState: vi.fn(),

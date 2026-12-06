@@ -13,11 +13,6 @@ import { SOUND_PREFERENCE_STORAGE_KEY } from "$lib/audio/sound";
 import { LOCAL_GAME_STORAGE_KEY } from "$lib/game/localGameStorage";
 import AppShellHarness from "$lib/shell/AppShellHarness.svelte";
 
-vi.mock("$lib/site/metadata", () => ({
-  absoluteUrl: (path: string) => `https://shaxda.example${path}`,
-  ogImagePath: "/og-image.png",
-}));
-
 import LocalGamePage from "./+page.svelte";
 
 const copy = messages.so.localGame;

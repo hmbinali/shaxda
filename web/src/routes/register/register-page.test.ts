@@ -2,11 +2,6 @@ import { siteContent } from "@shaxda/i18n";
 import { fireEvent, render, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("$lib/site/metadata", () => ({
-  absoluteUrl: (path: string) => `https://shaxda.example${path}`,
-  ogImagePath: "/og-image.png",
-}));
-
 vi.mock("$lib/client/auth", () => ({
   authClient: { signIn: { social: vi.fn() } },
 }));

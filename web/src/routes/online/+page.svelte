@@ -38,6 +38,7 @@
   import { createTransientToast } from "$lib/notices/toast.svelte";
   import { registerTopBar } from "$lib/shell/appShell.svelte";
   import { pagesGroup } from "$lib/shell/topBarConfig";
+  import { gamePageMetadata } from "$lib/site/metadata";
 
   type TurnstileApi = {
     render: (
@@ -515,7 +516,7 @@
   }
 </script>
 
-<PageMeta title={copy.title} description={copy.description} path="/online" />
+<PageMeta {...gamePageMetadata.online} />
 
 <GameAnnouncer
   lastAction={controller.lastAction}

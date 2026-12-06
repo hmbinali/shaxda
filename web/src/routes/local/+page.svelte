@@ -37,6 +37,7 @@
   } from "$lib/game/seating";
   import { registerTopBar } from "$lib/shell/appShell.svelte";
   import { pagesGroup } from "$lib/shell/topBarConfig";
+  import { gamePageMetadata } from "$lib/site/metadata";
 
   const copy = messages.so.localGame;
   const orientation = { orientation: "shared" } as const;
@@ -184,7 +185,7 @@
   }
 </script>
 
-<PageMeta title={copy.title} description={copy.description} path="/local" />
+<PageMeta {...gamePageMetadata.local} />
 
 <GameAnnouncer lastAction={controller.lastAction} {status} {playerName} />
 

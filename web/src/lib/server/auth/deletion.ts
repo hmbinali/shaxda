@@ -7,6 +7,13 @@ export const accountDeletePath = "/account/delete";
 const pendingAuthPaths = new Set([
   "/api/auth/sign-in/social",
   "/api/auth/callback/google",
+  "/api/auth/callback/apple",
+  "/auth/native/apple",
+  "/auth/native/return",
+  "/auth/native/exchange",
+  "/api/v1/me",
+  "/api/v1/me/deletion",
+  "/api/v1/me/deletion/cancel",
   "/api/auth/get-session",
   "/api/auth/sign-out",
 ]);

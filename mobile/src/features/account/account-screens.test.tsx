@@ -1,0 +1,187 @@
+import { fireEvent, render } from "@testing-library/react-native";
+import { Redirect, router } from "expo-router";
+import { responseFixtures } from "@shaxda/shared/api";
+import { accountRequest, readAccount, type AccountState } from "@/auth/account";
+import { signOut } from "@/auth/session";
+import LoginRoute from "../../../app/login";
+import { Deletion } from "./Deletion";
+import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
+import { copy, timestamp } from "./controls";
+
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), replace: jest.fn() },
+  Redirect: jest.fn(() => null),
+  useFocusEffect: (callback: () => () => void) =>
+    jest.requireActual("react").useEffect(callback, [callback]),
+}));
+jest.mock("@/auth/providers", () => ({
+  signInWithGoogle: jest.fn(),
+  signInWithApple: jest.fn(),
+}));
+jest.mock("@/auth/account", () => ({
+  accountRequest: jest.fn(),
+  readAccount: jest.fn(),
+}));
+jest.mock("@/auth/session", () => ({
+  ...jest.requireActual("@/auth/session"),
+  signOut: jest.fn(),
+}));
+const api = jest.mocked(accountRequest);
+const incomplete = {
+  status: "incomplete",
+  email: "player@example.invalid",
+  suggestions: ["fixture"],
+  registration: { imageUrl: null, avatarColor: "#987654" },
+} as const;
+const owner: AccountState = {
+  ...incomplete,
+  suggestions: [...incomplete.suggestions],
+};
+const complete = responseFixtures.me;
+const words = copy.accountDelete;
+const status = { dueAt: null, username: null, now: 1000, recent: true };
+beforeEach(() => jest.resetAllMocks());
+
+test("registration sends the normalized name and selected avatar in one mutation", async () => {
+  const refresh = jest.fn();
+  const screen = await render(<Register me={owner} refresh={refresh} />);
+  await fireEvent.changeText(
+    screen.getByLabelText(copy.pages.register.usernameLabel),
+    " Board_7 ",
+  );
+  await fireEvent.press(
+    screen.getByRole("radio", { name: copy.pages.register.googleAvatar }),
+  );
+  await fireEvent.press(
+    screen.getByRole("button", { name: copy.pages.register.confirm }),
+  );
+  expect(api).toHaveBeenCalledWith("register", {
+    username: "board_7",
+    avatarMode: "google",
+  });
+  expect(refresh).toHaveBeenCalled();
+});
+test("settings preserve the cooldown and link only the public username", async () => {
+  const nextChangeAt = Date.now() + 30 * 86400_000;
+  api.mockResolvedValue({
+    ...responseFixtures.progress,
+    dhibco: undefined,
+    title: undefined,
+    nextAt: undefined,
+    level: 1,
+  } as Awaited<ReturnType<typeof accountRequest<"progress">>>);
+  const screen = await render(
+    <SettingsForm
+      settings={{ ...complete.settings, nextChangeAt }}
+      refresh={jest.fn()}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: copy.pages.account.saveUsername }),
+  ).toBeDisabled();
+  expect(screen.getByText(new RegExp(timestamp(nextChangeAt)))).toBeVisible();
+  expect(screen.queryByText(copy.progression.points.label)).toBeNull();
+  await fireEvent.press(
+    screen.getByRole("button", { name: copy.pages.account.profileLink }),
+  );
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/u/[username]",
+    params: { username: complete.settings.username },
+  });
+});
+test("changing the avatar submits the mode without identity fields", async () => {
+  const screen = await render(<AvatarSettings settings={complete.settings} />);
+  await fireEvent.press(
+    screen.getByRole("radio", { name: copy.pages.register.initialAvatar }),
+  );
+  await fireEvent.press(
+    screen.getByRole("button", { name: copy.pages.account.saveAvatar }),
+  );
+  expect(api).toHaveBeenCalledWith("changeAvatar", { avatarMode: "initial" });
+});
+
+test.each([owner, complete])(
+  "requires matching typed confirmation and a separate acknowledgement",
+  async (me) => {
+    const onRequested = jest.fn();
+    api
+      .mockResolvedValueOnce(status)
+      .mockResolvedValueOnce(responseFixtures.requestDeletion);
+    const screen = await render(
+      <Deletion owner={me} refresh={jest.fn()} onRequested={onRequested} />,
+    );
+    const submit = screen.getByRole("button", { name: words.submit });
+    const label =
+      me.status === "incomplete" ? words.confirmEmail : words.confirmUsername;
+    const value = me.status === "incomplete" ? me.email : me.settings.username;
+    expect(submit).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText(label), "wrong");
+    await fireEvent.press(screen.getByRole("checkbox"));
+    expect(submit).toBeDisabled();
+    await fireEvent.changeText(
+      screen.getByLabelText(label),
+      " " + value.toUpperCase() + " ",
+    );
+    expect(submit).toBeEnabled();
+    await fireEvent.press(submit);
+    expect(api).toHaveBeenLastCalledWith("requestDeletion", {
+      confirm: " " + value.toUpperCase() + " ",
+      acknowledge: "on",
+    });
+    expect(onRequested).toHaveBeenCalledWith(
+      responseFixtures.requestDeletion.dueAt,
+    );
+    expect(signOut).toHaveBeenCalled();
+  },
+);
+test("requires a new provider sign-in for a stale session", async () => {
+  api.mockResolvedValueOnce({ ...status, recent: false });
+  const screen = await render(
+    <Deletion owner={owner} refresh={jest.fn()} onRequested={jest.fn()} />,
+  );
+  expect(screen.queryByRole("button", { name: words.submit })).toBeNull();
+  expect(
+    screen.getByRole("button", { name: copy.pages.login.google }),
+  ).toBeVisible();
+});
+test.each([999, 1000])(
+  "checks pending cancellation against server time %i",
+  async (now) => {
+    const refresh = jest.fn();
+    api.mockResolvedValueOnce({
+      dueAt: 1000,
+      now,
+      recent: true,
+      username: null,
+    });
+    const screen = await render(
+      <Deletion
+        owner={{ status: "pendingDeletion", dueAt: 1000 }}
+        refresh={refresh}
+        onRequested={jest.fn()}
+      />,
+    );
+    expect(screen.getByText(new RegExp(timestamp(1000)))).toBeVisible();
+    if (now === 1000) {
+      expect(screen.queryByRole("button", { name: words.cancel })).toBeNull();
+      expect(screen.getByText(words.finalizing)).toBeVisible();
+    } else {
+      await fireEvent.press(screen.getByRole("button", { name: words.cancel }));
+      expect(api).toHaveBeenLastCalledWith("cancelDeletion");
+      expect(refresh).toHaveBeenCalled();
+    }
+  },
+);
+
+test.each([
+  [owner, "/register"],
+  [complete, "/account"],
+  [{ status: "pendingDeletion", dueAt: 1000 } as const, "/account/delete"],
+] as const)(
+  "opens the correct destination after restoring an owner",
+  async (me, href) => {
+    jest.mocked(readAccount).mockResolvedValue(me);
+    await render(<LoginRoute />);
+    expect(jest.mocked(Redirect).mock.calls[0]?.[0]).toMatchObject({ href });
+  },
+);

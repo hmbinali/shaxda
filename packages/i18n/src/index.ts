@@ -352,6 +352,11 @@ export const messages = {
         dismiss: "Hadda ma aha",
       },
     },
+    // TODO(translation-review): Confirm the on-device opponent level names.
+    aiLevels: {
+      fudud: "fudud",
+      adag: "adag",
+    },
   },
 } as const;
 
@@ -498,6 +503,8 @@ export const siteContent = {
         eyebrow: "Akoon joogto ah",
         body: "Shaxda waxay Google uga qaadataa iimaylka la xaqiijiyay si gelitaanka loo sugo. Magacaaga Google si guud looma kaydiyo.",
         google: "Ku sii wad Google",
+        // TODO(translation-review): Confirm the Apple sign-in button label.
+        apple: "Ku sii wad Apple",
         registerLink: "Akoon cusub samayso",
         loading: "Google ayaa la furayaa…",
         failure: "Gelitaanku ma hirgelin. Fadlan mar kale isku day.",
@@ -684,10 +691,12 @@ export const siteContent = {
       effects: [
         "Isla markiiba bogga dadweynaha waa la xirayaa, ciyaar akoon oo cusub ma bilaabi kartid, qalab kasta oo aad ku jirtana waa lagaa saarayaa.",
         "Ciyaar hadda socota way dhammaan kartaa, laakiin haddii xiriirku go'o dib ugu soo laaban kari maysid.",
-        "Toddoba maalmood kadib tirtiriddu waa kama dambays. Ilaa markaas Google ku gal oo ka noqo.",
+        // TODO(translation-review): Provider-neutral wording for Google and Apple.
+        "Toddoba maalmood kadib tirtiriddu waa kama dambays. Ilaa markaas ku gal akoonkaaga oo ka noqo.",
         'Ciyaarihii la kaydiyay iyo natiijooyinkooda waa la hayaa. Magacaaga waxaa beddelaya "Xubin la tirtiray".',
         "Magacyadaada dadweyne way xirnaanayaan 30 maalmood tirtiridda kadib, kadibna qof kasta ayaa qaadan kara.",
-        "Haddii aad mar kale Google ku gasho tirtiridda kadib, akoon cusub ayaa la furayaa.",
+        // TODO(translation-review): Provider-neutral wording for Google and Apple.
+        "Haddii aad mar kale gasho tirtiridda kadib, akoon cusub ayaa la furayaa.",
       ],
       acknowledge:
         "Waan fahmay in tirtiriddu noqonayso kama dambays 7 maalmood kadib.",
@@ -711,7 +720,8 @@ export const siteContent = {
           "Waxaad gashay akoon kale. Ku gal akoonka aad rabto inaad tirtirto.",
         tooLateToCancel: "Muddadii laga noqon karay way dhammaatay.",
         requestFailed: "Codsiga lama kaydin. Fadlan mar kale isku day.",
-        reauth: "Ammaan darteed, mar kale Google ku gal kahor intaadan codsan.",
+        // TODO(translation-review): Provider-neutral wording for Google and Apple.
+        reauth: "Ammaan darteed, mar kale gal kahor intaadan codsan.",
       },
     },
     accountErrors: {

@@ -30,9 +30,18 @@ const errorCopy = new Map<string, string>([
   ["pending", online.identity.pendingDeletion],
 ]);
 
-function Action({ label, onPress }: { label: string; onPress: () => void }) {
+function Action({
+  label,
+  onPress,
+  testID,
+}: {
+  label: string;
+  onPress: () => void;
+  testID?: string;
+}) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       onPress={onPress}
       style={styles.button}
@@ -109,10 +118,7 @@ export default function SearchScreen() {
 
   let panel;
   if (!ready) {
-    const notice =
-      search.state === "waiting" && search.notice
-        ? copy.notices[search.notice]
-        : undefined;
+    const notice = search.state === "waiting" ? search.notice : undefined;
     const status =
       search.state === "matched"
         ? copy.matched
@@ -124,18 +130,30 @@ export default function SearchScreen() {
     panel = (
       <>
         <ActivityIndicator color={theme.colors.textMuted} />
-        <Text accessibilityLiveRegion="polite" style={styles.heading}>
+        <Text
+          testID={`quickmatch-${search.state}`}
+          accessibilityLiveRegion="polite"
+          style={styles.heading}
+        >
           {status}
         </Text>
         {notice && (
-          <Text accessibilityRole="alert" style={styles.body}>
-            {notice}
+          <Text
+            testID={`quickmatch-${notice}`}
+            accessibilityRole="alert"
+            style={styles.body}
+          >
+            {copy.notices[notice]}
           </Text>
         )}
         {search.state === "waiting" && (
           <Text style={styles.body}>{copy.widening}</Text>
         )}
-        <Action label={copy.cancel} onPress={() => client.cancel()} />
+        <Action
+          testID="quickmatch-cancel"
+          label={copy.cancel}
+          onPress={() => client.cancel()}
+        />
       </>
     );
   } else if (!entry) {
@@ -149,13 +167,14 @@ export default function SearchScreen() {
     panel = (
       <>
         <Text style={styles.heading}>{copy.alwaysRated}</Text>
-        <Text style={styles.body}>
+        <Text testID="quickmatch-disclosure" style={styles.body}>
           {messages.so.ratedPlay.disclosure.rated}
         </Text>
         {!(
           search.state === "error" && search.code === "disclosureOutdated"
         ) && (
           <Action
+            testID="quickmatch-start"
             label={copy.start}
             onPress={() => client.start(entry.ticket)}
           />
@@ -197,7 +216,11 @@ export default function SearchScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.panel}>
         {search.state === "error" && entry?.kind === "eligible" && (
-          <Text accessibilityRole="alert" style={styles.body}>
+          <Text
+            testID={`quickmatch-error-${search.code}`}
+            accessibilityRole="alert"
+            style={styles.body}
+          >
             {errorCopy.get(search.code) ?? online.connection.error}
           </Text>
         )}

@@ -176,6 +176,7 @@ export class MatchRoom implements DurableObject {
   constructor(
     private readonly ctx: DurableObjectState,
     private readonly env: MatchRoomEnv,
+    private readonly verifyJoinTicket = verifyIdentityTicket,
   ) {}
 
   async fetch(request: Request): Promise<Response> {
@@ -532,7 +533,7 @@ export class MatchRoom implements DurableObject {
 
       let verification: Awaited<ReturnType<typeof verifyIdentityTicket>>;
       try {
-        verification = await verifyIdentityTicket(
+        verification = await this.verifyJoinTicket(
           message.identityTicket,
           secrets,
           { allowedActions: ["join", "reconnect"], roomCode: room.roomCode },

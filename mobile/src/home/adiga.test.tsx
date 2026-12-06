@@ -1,12 +1,16 @@
 import { responseFixtures } from "@shaxda/shared/api";
 import { siteContent } from "@shaxda/i18n";
-import { fireEvent, renderRouter } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
 import { readAccount } from "@/auth/account";
+import { subscribeSession } from "@/auth/session";
 import { setHapticsEnabled, setSoundEnabled } from "@/feel";
 import AdigaScreen from "./AdigaScreen";
 
 jest.mock("@/auth/account", () => ({ readAccount: jest.fn() }));
+jest.mock("@/auth/session", () => ({
+  subscribeSession: jest.fn(() => () => {}),
+}));
 jest.mock("@/features/account/AccountScreen", () => ({
   AccountScreen: () => {
     const { Text } = jest.requireActual("react-native");
@@ -60,4 +64,21 @@ test.each([
   expect(app.getPathname()).toBe(url);
   if (id === "settings")
     expect(await app.findByText("settings form")).toBeVisible();
+});
+test("a session change rereads the account entries", async () => {
+  let changed!: () => void;
+  const unsubscribe = jest.fn();
+  jest.mocked(subscribeSession).mockImplementation((listener) => {
+    changed = listener;
+    return unsubscribe;
+  });
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  expect(await app.findByTestId("account-history")).toBeVisible();
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  await act(async () => changed());
+  expect(await app.findByTestId("account-login")).toBeVisible();
+  expect(app.queryByTestId("account-history")).toBeNull();
+  await app.unmount();
+  expect(unsubscribe).toHaveBeenCalled();
 });

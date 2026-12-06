@@ -225,8 +225,7 @@ yet.
 
 The five wave 2 Somali articles follow the same path, one or two at a time.
 They are built on the branch `release/articles-wave2`, and any one can be
-held back. The Somali glossary (`erayada-shaxda.so.md`, wave 3) is drafted
-and joins the same review; Claude builds its page once you approve it.
+held back. The Somali glossary (`erayada-shaxda.so.md`, wave 3) joins the same review, and its page is built on that branch too.
 
 ## 10. Wikidata and Wikipedia (15 minutes, then an hour or two of your own writing)
 

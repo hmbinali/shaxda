@@ -138,11 +138,15 @@ its body with `<!-- Q4 native review: pending -->`; the founder changes it to
    | `release/game-head`      | `shaxda-game-head`        | sitemap release + game-page head tags + site JSON-LD |
    | `release/articles`       | `shaxda-articles-release` | sitemap release + wave 1 pages                       |
    | `release/head-tags`      | `shaxda-head-tags`        | `release/articles` + the same head tags and JSON-LD  |
-   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + the five wave 2 pages           |
+   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + wave 2 and the glossary         |
 
    `release/game-head` needs no review and can ship first. After it ships,
    merge `release/head-tags` for wave 1; its versions of the shared files
    already contain both changes.
+
+   `main` gets the same pages from `growth/articles-main` (worktree
+   `shaxda-articles-main`), which the integrator merges, so production keeps
+   them when it moves from the release line to `main`.
 
 6. **Release.** Production runs the V1.1 release line, not `main`. In
    `/Users/mac/Developer/shaxda-sitemap-release`, Claude first fast-forwards

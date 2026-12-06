@@ -15,9 +15,10 @@ import {
   active,
 } from "./client";
 import { fixtureTransport } from "./fixtures";
+import { liveFixtureClient } from "./testing/fixtureFetch";
 
-const owner = createRecordsClient(fixtureTransport());
-const guest = createRecordsClient(fixtureTransport("signedOut"));
+const owner = liveFixtureClient();
+const guest = liveFixtureClient(fixtureTransport("signedOut"));
 test("history filters, unfiltered summary and opaque continuation", async () => {
   const first = await owner(history);
   expect(first.rows[0].id).toBe(f.matchDetail.match.id);
@@ -39,7 +40,7 @@ test("history filters, unfiltered summary and opaque continuation", async () => 
   }
   await expect(guest(history)).rejects.toMatchObject({ code: "signed-out" });
   expect(
-    (await createRecordsClient(fixtureTransport("unrelated"))(history)).summary
+    (await liveFixtureClient(fixtureTransport("unrelated"))(history)).summary
       ?.games,
   ).toBe(0);
 });
@@ -47,7 +48,7 @@ test("even the rating subread applies friendly access before returning any data"
   for (const descriptor of [matchDetail, matchRating] as const) {
     for (const viewer of ["signedOut", "unrelated", "opponent"] as const) {
       await expect(
-        createRecordsClient(fixtureTransport(viewer))(
+        liveFixtureClient(fixtureTransport(viewer))(
           descriptor as RecordRequest["endpoint"],
           { params: { id: friendly.match.id } },
         ),
@@ -88,7 +89,7 @@ test("both leaderboard pages, standing and profile use the frozen readers", asyn
     isOwner: false,
     headToHead: null,
   });
-  const other = createRecordsClient(fixtureTransport("opponent"));
+  const other = liveFixtureClient(fixtureTransport("opponent"));
   expect(await other(profile, { params, query: { days: 90 } })).toMatchObject({
     headToHead: { lastMeeting: { result: "loss" } },
     ratingHistory: { days: 90 },
@@ -136,7 +137,7 @@ test("only an invalid ready replay is isolated; a private match with no viewer i
   const invalidReplay = { ...f.matchDetail.replay, rulesV: 2 };
   const params = { id: f.matchDetail.match.id };
   const readBody = (body: unknown) =>
-    createRecordsClient(async () => ({ status: 200, body }))(matchDetail, {
+    liveFixtureClient(async () => ({ status: 200, body }))(matchDetail, {
       params,
     });
   expect(

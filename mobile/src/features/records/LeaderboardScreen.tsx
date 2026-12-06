@@ -141,7 +141,7 @@ export default function LeaderboardScreen() {
   const week = useResource(useCallback(() => read(active), [read]));
   return (
     <Page>
-      <Heading>{copy.title}</Heading>
+      <Heading>{so.progression.tabs.rank}</Heading>
       <Words>{copy.intro}</Words>
       <ReadView resource={list.value} retry={list.retry}>
         {(page) => (

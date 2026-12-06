@@ -11,3 +11,6 @@ export const feel = {
   playSound,
   setSoundEnabled,
 } as const;
+export { classifyActionFeedback } from "./classifyActionFeedback";
+export { useFeelPreferences } from "./preferences";
+export { PlayerTurnRing } from "./PlayerTurnRing";

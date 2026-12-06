@@ -1,6 +1,6 @@
 import { mapPointClick } from "@shaxda/board";
 import type { GameAction, GameState, PointId } from "@shaxda/game-engine";
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { BoardSelection } from "./types";
 
 export function useBoardSelection(
@@ -15,17 +15,28 @@ export function useBoardSelection(
     point: PointId;
   } | null>(null);
   const selected = selection?.state === state ? selection.point : null;
+  const pending = useRef(selection);
+  useLayoutEffect(() => {
+    pending.current = selection;
+  }, [selection, state]);
   const setSelected = useCallback(
-    (point: PointId | null) =>
-      setSelection(point === null ? null : { state, point }),
+    (point: PointId | null) => {
+      const next = point === null ? null : { state, point };
+      pending.current = next;
+      setSelection(next);
+    },
     [state],
   );
+  if (selection && selection.state !== state) setSelection(null);
   const [invalidNonce, setInvalidNonce] = useState(0);
 
   const onPointPress = useCallback(
     (point: PointId) => {
       if (!enabled) return;
-      const result = mapPointClick(state, selected, point);
+      // Native lift and release can arrive in a single React batch.
+      const source =
+        pending.current?.state === state ? pending.current.point : null;
+      const result = mapPointClick(state, source, point);
       switch (result.type) {
         case "apply":
           setSelected(null);
@@ -42,10 +53,10 @@ export function useBoardSelection(
           return;
       }
     },
-    [enabled, onAction, selected, setSelected, state],
+    [enabled, onAction, setSelected, state],
   );
 
-  const onCancelSelection = useCallback(() => setSelection(null), []);
+  const onCancelSelection = useCallback(() => setSelected(null), [setSelected]);
 
   return { selected, invalidNonce, onPointPress, onCancelSelection };
 }

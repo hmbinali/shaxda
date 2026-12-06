@@ -1,6 +1,5 @@
-import { routeTitles } from "../../src/navigation/titles";
-import StubScreen from "../../src/ui/StubScreen";
+import { AccountScreen } from "@/features/account/AccountScreen";
 
-export default function DeleteAccountScreen() {
-  return <StubScreen title={routeTitles["account/delete"]} lane="L4" />;
+export default function DeleteRoute() {
+  return <AccountScreen route="delete" />;
 }

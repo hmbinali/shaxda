@@ -1,0 +1,282 @@
+import { useEffect, useState } from "react";
+import { Image, Text, View } from "react-native";
+import { router } from "expo-router";
+import { validateUsername } from "@shaxda/shared";
+import { type AccountState, accountRequest } from "@/auth/account";
+import { AccountError, signOut } from "@/auth/session";
+import {
+  Button,
+  Field,
+  Heading,
+  Label,
+  Notice,
+  copy,
+  timestamp,
+  useAction,
+} from "./controls";
+import { theme } from "@/theme";
+
+type Mode = "google" | "initial";
+type Incomplete = Extract<AccountState, { status: "incomplete" }>;
+type Settings = Extract<AccountState, { status: "complete" }>["settings"];
+function selectedName(input: string) {
+  const result = validateUsername(input);
+  if (!result.ok)
+    throw new AccountError(
+      result.reason === "reserved" ? "reserved" : "invalid",
+    );
+  return result.username;
+}
+function Avatar({
+  mode,
+  name,
+  imageUrl,
+  color,
+}: {
+  mode: Mode;
+  name: string;
+  imageUrl: string | null;
+  color: string;
+}) {
+  const size = theme.sizes.profileAvatar;
+  if (mode === "google" && imageUrl)
+    return (
+      <Image
+        accessibilityLabel={copy.pages.register.googleAvatar}
+        source={{ uri: imageUrl }}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+      />
+    );
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: color,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ ...theme.typography.heading, color: theme.palette.white }}>
+        {name.slice(0, 1).toUpperCase()}
+      </Text>
+    </View>
+  );
+}
+function AvatarChoice({
+  mode,
+  choose,
+}: {
+  mode: Mode;
+  choose: (mode: Mode) => void;
+}) {
+  const labels = copy.pages.register;
+  return (
+    <>
+      <Label>{labels.avatarLabel}</Label>
+      <Button
+        role="radio"
+        checked={mode === "initial"}
+        label={labels.initialAvatar}
+        onPress={() => choose("initial")}
+      />
+      <Button
+        role="radio"
+        checked={mode === "google"}
+        label={labels.googleAvatar}
+        onPress={() => choose("google")}
+      />
+      <Label>{labels.googleDisclosure}</Label>
+    </>
+  );
+}
+export function Register({
+  me,
+  refresh,
+}: {
+  me: Incomplete;
+  refresh: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [mode, setMode] = useState<Mode>("initial");
+  const { busy, error, run } = useAction();
+  const labels = copy.pages.register;
+  return (
+    <>
+      <Heading>{labels.title}</Heading>
+      <Label>{labels.body}</Label>
+      <Field label={labels.usernameLabel} value={name} onChange={setName} />
+      {!!me.suggestions.length && <Label>{labels.suggestionsLabel}</Label>}
+      {me.suggestions.map((choice) => (
+        <Button key={choice} label={choice} onPress={() => setName(choice)} />
+      ))}
+      <Avatar
+        name={name}
+        mode={mode}
+        color={me.registration.avatarColor}
+        imageUrl={me.registration.imageUrl}
+      />
+      <AvatarChoice mode={mode} choose={setMode} />
+      <Notice text={error} />
+      <Button
+        label={labels.confirm}
+        disabled={busy}
+        onPress={() =>
+          void run(async () => {
+            await accountRequest("register", {
+              username: selectedName(name),
+              avatarMode: mode,
+            });
+            refresh();
+          })
+        }
+      />
+      <Button
+        label={copy.pages.account.deleteLink}
+        onPress={() => router.push("/account/delete")}
+      />
+      <Button
+        label={copy.pages.account.logout}
+        onPress={() => void run(signOut)}
+        disabled={busy}
+      />
+    </>
+  );
+}
+export function AvatarSettings({ settings }: { settings: Settings }) {
+  const [mode, setMode] = useState(settings.avatarMode);
+  const { busy, error, run } = useAction();
+  return (
+    <>
+      <Heading>{copy.pages.register.avatarLabel}</Heading>
+      <Avatar
+        mode={mode}
+        color={settings.avatarColor}
+        imageUrl={settings.imageUrl}
+        name={settings.username}
+      />
+      <AvatarChoice mode={mode} choose={setMode} />
+      <Notice text={error} />
+      <Button
+        label={copy.pages.account.saveAvatar}
+        disabled={busy}
+        onPress={() =>
+          void run(async () => {
+            await accountRequest("changeAvatar", { avatarMode: mode });
+            router.replace("/account");
+          })
+        }
+      />
+    </>
+  );
+}
+
+function OwnerProgress({ username }: { username: string }) {
+  const [progress, setProgress] =
+    useState<Awaited<ReturnType<typeof accountRequest<"progress">>>>();
+  useEffect(() => {
+    let active = true;
+    void accountRequest("progress").then(
+      (value) => {
+        if (active) setProgress(value);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  const heading = <Heading>{progress?.firstName ?? username}</Heading>;
+  if (!progress || progress.dhibco === undefined) return heading;
+  const words = copy.progression;
+  return (
+    <>
+      {heading}
+      <Label>{words.title[progress.title]}</Label>
+      <Label>{words.level.label.replace("{n}", String(progress.level))}</Label>
+      <Label>
+        {words.points.count.replace("{n}", String(progress.dhibco))}
+      </Label>
+      {progress.nextAt !== null && (
+        <Label>
+          {words.level.progress
+            .replace("{n}", String(progress.dhibco))
+            .replace("{m}", String(progress.nextAt))}
+        </Label>
+      )}
+    </>
+  );
+}
+export function SettingsForm({
+  settings,
+  refresh,
+}: {
+  settings: Settings;
+  refresh: () => void;
+}) {
+  const [name, setName] = useState(settings.username);
+  const { busy, error, run } = useAction();
+  const labels = copy.pages.account;
+  const [openedAt] = useState(Date.now);
+  const cooling =
+    settings.nextChangeAt !== null && settings.nextChangeAt > openedAt;
+  return (
+    <>
+      <Avatar
+        mode={settings.avatarMode}
+        color={settings.avatarColor}
+        name={settings.username}
+        imageUrl={settings.imageUrl}
+      />
+      <OwnerProgress username={settings.username} />
+      <Label>
+        {labels.emailLabel} · {settings.email}
+      </Label>
+      <Label>
+        {labels.joinedLabel} · {timestamp(settings.joinedAt)}
+      </Label>
+      <Button
+        label={labels.profileLink}
+        onPress={() =>
+          router.push({
+            pathname: "/u/[username]",
+            params: { username: settings.username },
+          })
+        }
+      />
+      <Field label={labels.usernameLabel} value={name} onChange={setName} />
+      {cooling && (
+        <Label>
+          {labels.nextChangeLabel} · {timestamp(settings.nextChangeAt!)}
+        </Label>
+      )}
+      <Button
+        label={labels.saveUsername}
+        disabled={busy || cooling}
+        onPress={() =>
+          void run(async () => {
+            await accountRequest("changeUsername", {
+              username: selectedName(name),
+            });
+            refresh();
+          })
+        }
+      />
+      <Button
+        label={copy.pages.register.avatarLabel}
+        onPress={() => router.push("/account/avatar")}
+      />
+      <Button
+        label={labels.deleteLink}
+        onPress={() => router.push("/account/delete")}
+      />
+      <Button
+        label={labels.logout}
+        disabled={busy}
+        onPress={() => void run(signOut)}
+      />
+      <Notice text={error} />
+    </>
+  );
+}

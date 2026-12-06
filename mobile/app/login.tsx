@@ -1,6 +1,5 @@
-import { routeTitles } from "../src/navigation/titles";
-import StubScreen from "../src/ui/StubScreen";
+import { AccountScreen } from "@/features/account/AccountScreen";
 
-export default function LoginScreen() {
-  return <StubScreen title={routeTitles.login} lane="L4" />;
+export default function LoginRoute() {
+  return <AccountScreen route="login" />;
 }

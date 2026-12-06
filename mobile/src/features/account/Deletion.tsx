@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import { accountRequest, type AccountState } from "@/auth/account";
+import { signOut } from "@/auth/session";
+import { normalizeUsername } from "@shaxda/shared";
+import { ProviderButtons } from "./ProviderButtons";
+import {
+  Busy,
+  Button,
+  Field,
+  Heading,
+  Label,
+  Notice,
+  copy,
+  identityCopy,
+  timestamp,
+  useAction,
+} from "./controls";
+
+type Owner = Exclude<AccountState, { status: "signedOut" }>;
+type Status = Awaited<ReturnType<typeof accountRequest<"deletionStatus">>>;
+export function Deletion({
+  owner,
+  refresh,
+  onRequested,
+}: {
+  owner: Owner;
+  refresh: () => void;
+  onRequested: (due: number) => void;
+}) {
+  const [status, setStatus] = useState<Status>();
+  const [failed, setFailed] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [ack, setAck] = useState(false);
+  const { busy, error, run } = useAction();
+  const words = copy.accountDelete;
+  useEffect(() => {
+    let active = true;
+    void accountRequest("deletionStatus").then(
+      (value) => {
+        if (active) setStatus(value);
+      },
+      () => {
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (failed)
+    return (
+      <>
+        <Notice text={identityCopy.unavailable} />
+        <Button label={identityCopy.retry} onPress={refresh} />
+      </>
+    );
+  if (!status) return <Busy />;
+  if (status.dueAt !== null) {
+    return (
+      <>
+        <Heading>{words.pendingTitle}</Heading>
+        <Label>
+          {words.pendingBody} · {timestamp(status.dueAt)}
+        </Label>
+        {status.now < status.dueAt && error !== words.errors.tooLateToCancel ? (
+          <Button
+            label={words.cancel}
+            disabled={busy}
+            onPress={() =>
+              void run(async () => {
+                await accountRequest("cancelDeletion");
+                refresh();
+              })
+            }
+          />
+        ) : (
+          <Label>{words.finalizing}</Label>
+        )}
+        <Notice text={error} />
+        <Button
+          label={copy.nav.logout}
+          disabled={busy}
+          onPress={() => void run(signOut)}
+        />
+      </>
+    );
+  }
+  if (owner.status === "pendingDeletion")
+    return <Button label={identityCopy.retry} onPress={refresh} />;
+  if (!status.recent)
+    return (
+      <>
+        <Heading>{words.title}</Heading>
+        <Label>{copy.pages.login.title}</Label>
+        <ProviderButtons reauthenticate />
+      </>
+    );
+  const username = owner.status === "complete" ? owner.settings.username : null;
+  const matches = username
+    ? normalizeUsername(confirm) === username
+    : owner.status === "incomplete" &&
+      confirm.trim().toLowerCase() === owner.email.trim().toLowerCase();
+  return (
+    <>
+      <Heading>{words.title}</Heading>
+      {words.effects.map((text) => (
+        <Label key={text}>{text}</Label>
+      ))}
+      <Field
+        label={username ? words.confirmUsername : words.confirmEmail}
+        value={confirm}
+        onChange={setConfirm}
+      />
+      <Button
+        role="checkbox"
+        label={words.acknowledge}
+        checked={ack}
+        onPress={() => setAck(!ack)}
+      />
+      <Notice text={error} />
+      <Button
+        label={words.submit}
+        disabled={busy || !matches || !ack}
+        onPress={() =>
+          void run(async () => {
+            const result = await accountRequest("requestDeletion", {
+              confirm,
+              acknowledge: "on",
+            });
+            onRequested(result.dueAt);
+            await signOut();
+          })
+        }
+      />
+      {error === words.errors.reauth && <ProviderButtons reauthenticate />}
+    </>
+  );
+}

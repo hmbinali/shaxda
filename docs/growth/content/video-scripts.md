@@ -248,6 +248,27 @@ Keep the whole board in the opening shot of each puzzle. During the thinking tim
 **On screen** “79 → 80 · barbaro” → “Qabasho → 0”.  
 **Caption** “Shax iyo xeerka 80-ka wareeg. Qabashadu maxay beddeshaa? https://shaxda.app”
 
+### 13 · Sidee loo sawiraa looxa Shaxda? · Somali · 39 seconds
+
+<!-- Q4 native review: pending -->
+
+- **0:00–0:12** Film the paper from above. Centre the three squares and keep their sides parallel. Dot one square slowly, then cut to all three dotted. “Sawir saddex afar-gees oo is dhex yaal. Gees kasta bar dhig, dhinac kastana bartamihiisa bar dhig. Waa siddeed barood afar-geeskiiba.”
+- **0:12–0:25** Draw from the outer top midpoint through the middle one to the inner one. Lift the pen. Repeat at the bottom, right and left. “Hal khad ku xir saddexda barood ee ku yaal bartamaha dhinacyada sare. Sidaas oo kale u xir kuwa hoose, kuwa midig iyo kuwa bidix. Khad kasta ku jooji barta afar-geeska gudaha.”
+- **0:25–0:39** Hold on the finished board. Point to the how-to address below the paper, then show the matching board on the phone. “Ha sawirin khad janjeera. Dhexda bannaan ka daa. Looxu wuxuu leeyahay afar iyo labaatan barood. Tallaabooyinka halkan ka eeg. Isla looxan ayaad ku arkaysaa shaxda.app/learn.”
+
+**On screen** “Saddex afar-gees, 24 barood” → “shaxda.app/sida-loo-sameeyo-looxa-shaxda” → “shaxda.app/learn”.  
+**Caption** “Warqad iyo qalin ku sawir looxa Shaxda. https://shaxda.app/sida-loo-sameeyo-looxa-shaxda”  
+**Post** Shorts 13 and 14 only after `/sida-loo-sameeyo-looxa-shaxda` is live (wave 3).
+
+### 14 · How to draw a Shax board · English · 39 seconds
+
+- **0:00–0:12** Use the same overhead drawing. Follow the pen around the outer square, then show the two smaller squares and the dots. “Draw a big square, a smaller one inside it, then one inside that. On each square, mark all four corners and the middle of each side.”
+- **0:12–0:25** Follow the top connector in close-up. Pull back for the other three strokes, keeping the whole inner square in view. “Join the three top midpoints with one straight line. Start at the outer square, pass through the middle one and stop at the inner one. Repeat at the bottom, right and left.”
+- **0:25–0:39** Trace the eight dots on one square with a finger. Point to the how-to address, then hold the phone beside the drawing. “Eight dots on each square. That's twenty-four points. Leave out the diagonals and keep the centre empty. Here's the drawing guide. You'll find the same board at shaxda.app/learn.”
+
+**On screen** “8 + 8 + 8 = 24” → “shaxda.app/sida-loo-sameeyo-looxa-shaxda” → “shaxda.app/learn”.  
+**Caption** “Draw a Shax board on paper with this step-by-step guide in Somali. https://shaxda.app/sida-loo-sameeyo-looxa-shaxda”
+
 ## Founder's recording list
 
 | Bring or record                                                                                                                    | Where it goes                                                                                                                                                                                                                          |
@@ -258,3 +279,4 @@ Keep the whole board in the opening shot of each puzzle. During the thinking tim
 | Founder's hand passing a phone, plus live web footage of the home buttons and an opening placement on `/local`                     | Long beat 11 in both languages. Hold the address long enough to read.                                                                                                                                                                  |
 | Founder's voice                                                                                                                    | Record beats 1–11 of each long video and all three beats of each Short in its marked language. Keep the puzzle pauses silent. Record the two substitute voice-overs and their screen footage at app launch.                            |
 | Founder's face                                                                                                                     | Optional during the handoff in long beat 11. Every cut can be filmed with hands and voice alone.                                                                                                                                       |
+| Vertical take of the board drawing, printed how-to address and phone showing the board on `/learn`                                 | Shorts 13–14 share this footage. Record Short 13 in Somali and Short 14 in English.                                                                                                                                                    |

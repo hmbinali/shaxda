@@ -206,6 +206,9 @@ Monetization is post-V1 only after the game is finished and has users.
 - Do not use `setInterval` in match Durable Objects.
 - Avoid `setTimeout` for match lifecycle.
 - Use Durable Object alarms for cleanup.
+- The K1 matchmaking queue Durable Object follows the same rules: it uses
+  `ctx.acceptWebSocket(...)`, no `setInterval`, no lifecycle `setTimeout`, and
+  keeps an alarm only while someone waits or a handoff is unfinished.
 - Add tests or review checks proving idle rooms can hibernate where possible.
 - Getting hibernation wrong can bill wall-clock per match and create a large cost swing.
 

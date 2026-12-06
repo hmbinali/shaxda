@@ -1,6 +1,6 @@
 # Board component API
 
-Status: draft for integrator review (not frozen). Lane L1 owns the board's
+Status: frozen in M0 (2026-12-06). Lane L1 owns the board's
 internals. Every other lane uses the board only through this API, so screens
 can be built while L1 perfects drawing, motion, sound and haptics.
 
@@ -49,6 +49,8 @@ export interface BoardProps {
   } | null;
   /** A new nonce plays the "invalid" feedback (shake, haptic). */
   invalidNonce?: number;
+  /** True silences the board's haptics and sounds. Default false. */
+  muted?: boolean;
   /** Board and stone sets (G1b). Default "asal" and "qori". */
   skin?: { board: BoardId; stones: StoneId };
   /** Side length in logical pixels. Default: the width of the parent. */
@@ -71,11 +73,17 @@ export interface BoardProps {
    smaller.
 4. **Feel.** The board calls `haptic()` and `playSound()` from
    `mobile/src/feel` for `lastAction` and `invalidNonce`. Screens never call
-   them for board events.
+   them for board events. A `muted` board plays neither, and unmuting never
+   replays an event it skipped. Replays mount muted and stay muted until the
+   player turns sound on ([H3 §4.5](../specs/h3-replay-viewer.md#45-sound-motion-and-accessibility)).
 5. **Accessibility.** Each point is an accessible element whose label
    gives the point name and what is on it, in Somali from `@shaxda/i18n`.
    The board respects Reduce Motion.
 6. **Light theme only.** Colours come from `mobile/src/theme`.
+7. **No imperative handle.** The board has no ref methods. Motion and feel
+   run only from a new `lastAction` nonce. A screen that jumps, scrubs or
+   steps backwards passes `lastAction: null`, and the board snaps to `state`
+   without motion or feel.
 
 ## `useBoardSelection`
 

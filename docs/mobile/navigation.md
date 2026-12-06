@@ -1,6 +1,6 @@
-Status: draft for integrator review (not frozen).
-
 # Mobile navigation map
+
+Status: frozen in M0 (2026-12-06). A change after the freeze is a contract-change commit that the integrator approves, and every lane rebases onto it.
 
 Expo Router resolves the following files under `mobile/app/`. Web paths are relative to `https://shaxda.app`. “Reserved” marks the matching URL for an app screen that has no standalone web page today.
 

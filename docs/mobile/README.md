@@ -74,15 +74,15 @@ package in the same commit, so web and app never carry two copies.
 
 ## M0 status
 
-| Step | What                                                                                               | Status  |
-| ---- | -------------------------------------------------------------------------------------------------- | ------- |
-| 1    | Survey and this file                                                                               | Done    |
-| 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done    |
-| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done    |
-| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Done    |
-| 5    | Design tokens and the haptic and sound stubs                                                       | Done    |
-| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Drafted |
-| 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Drafted |
+| Step | What                                                                                               | Status |
+| ---- | -------------------------------------------------------------------------------------------------- | ------ |
+| 1    | Survey and this file                                                                               | Done   |
+| 2    | Docs commit: `AGENTS.md`, PRD §7 and §27                                                           | Done   |
+| 3    | Scaffold `mobile/` (Expo Router, Metro for pnpm, jest-expo, Maestro)                               | Done   |
+| 4    | Dev client on the iOS Simulator and the Android emulator, against local Workers                    | Done   |
+| 5    | Design tokens and the haptic and sound stubs                                                       | Done   |
+| 6    | Frozen contracts: board API, Mobile API v1, auth flow, Turnstile, routes, migrations, dependencies | Done   |
+| 7    | Lane briefs in `docs/mobile/lanes/`                                                                | Done   |
 
 **Exit gate.** `pnpm check` is green; the dev client runs on iOS and
 Android with a playable tap-only local game; the contracts below are frozen;
@@ -90,18 +90,21 @@ every lane has a brief.
 
 ## Frozen contracts
 
-Filled in M0 step 6. Until a contract is listed here as frozen, no lane
-builds against it.
+Frozen on 2026-12-06 at the end of M0. A lane builds only against a
+contract listed here as frozen. A change after the freeze is a
+contract-change commit (`feat(contracts): ...`) that the integrator
+approves, and every active lane rebases onto it. The board API also takes
+additive optional props from L1, as `board-api.md` says.
 
 | Contract          | Document                            | Status |
 | ----------------- | ----------------------------------- | ------ |
-| Board component   | [`board-api.md`](board-api.md)      | Draft  |
-| Mobile API v1     | [`api-v1.md`](api-v1.md)            | Draft  |
-| Auth flow         | [`auth-flow.md`](auth-flow.md) §1–4 | Draft  |
-| Turnstile         | [`auth-flow.md`](auth-flow.md) §5   | Draft  |
-| Navigation map    | [`navigation.md`](navigation.md)    | Draft  |
-| Migration numbers | Below                               | Draft  |
-| Dependencies      | Below                               | Draft  |
+| Board component   | [`board-api.md`](board-api.md)      | Frozen |
+| Mobile API v1     | [`api-v1.md`](api-v1.md)            | Frozen |
+| Auth flow         | [`auth-flow.md`](auth-flow.md) §1–4 | Frozen |
+| Turnstile         | [`auth-flow.md`](auth-flow.md) §5   | Frozen |
+| Navigation map    | [`navigation.md`](navigation.md)    | Frozen |
+| Migration numbers | Below                               | Frozen |
+| Dependencies      | Below                               | Frozen |
 
 ### Migration numbers
 
@@ -119,20 +122,6 @@ and a lane that needs more asks the integrator.
 Durable Object migration tag `v3` belongs to L7 (`MatchmakingQueue`, K1 §6).
 K1 needs no D1 migration.
 
-## Founder answers
-
-Asked and answered on 2026-12-06.
-
-| Question                                                 | Answer                                                                                                                                        |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple Developer Program and Google Play Console accounts | Both exist, as individual developer accounts in the founder's name. See the store notes in [`sign-in-setup.md`](sign-in-setup.md).            |
-| App display name                                         | "Shaxda".                                                                                                                                     |
-| Bundle id / application id                               | `app.shaxda.play`, the reverse of the founder's `shaxda.app` domain. Permanent once published.                                                |
-| Expo/EAS account                                         | The founder created the EAS project `30630245-abe2-4427-870f-edeef2fb1dc2`; its id is in `mobile/app.config.ts`. Cloud builds stay off in M0. |
-| Google OAuth client ids, Apple Services ID and key       | The founder creates them by following [`sign-in-setup.md`](sign-in-setup.md). L4 builds against local mocks until they arrive.                |
-| Store listing language                                   | Somali where the store allows it, English as the fallback. L8 researches what each store supports.                                            |
-| Notice for existing web accounts and PWA users           | None: there are no users yet.                                                                                                                 |
-
 ### Dependencies
 
 Installed in M0, so lanes rarely touch the lockfile. A lane that needs
@@ -147,3 +136,17 @@ another package asks the integrator. Versions follow `npx expo install`.
 | L6   | `expo-image` (avatars)                                                                                                                      |
 | L7   | None beyond L3                                                                                                                              |
 | L8   | None in M0                                                                                                                                  |
+
+## Founder answers
+
+Asked and answered on 2026-12-06.
+
+| Question                                                 | Answer                                                                                                                                                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Apple Developer Program and Google Play Console accounts | Both exist, as individual developer accounts in the founder's name. See the store notes in [`sign-in-setup.md`](sign-in-setup.md).                                                                     |
+| App display name                                         | "Shaxda".                                                                                                                                                                                              |
+| Bundle id / application id                               | `app.shaxda.play`, the reverse of the founder's `shaxda.app` domain. Permanent once published.                                                                                                         |
+| Expo/EAS account                                         | The founder created the EAS project `30630245-abe2-4427-870f-edeef2fb1dc2`; its id is in `mobile/app.config.ts`. Cloud builds stay off in M0.                                                          |
+| Google OAuth client ids, Apple Services ID and key       | Received; see "Values received" in [`sign-in-setup.md`](sign-in-setup.md). The Play-key Android client follows the first Play upload. The founder sets the Apple secret; L4 tests against local mocks. |
+| Store listing language                                   | Somali where the store allows it, English as the fallback. L8 researches what each store supports.                                                                                                     |
+| Notice for existing web accounts and PWA users           | None: there are no users yet.                                                                                                                                                                          |

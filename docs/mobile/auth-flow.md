@@ -1,7 +1,9 @@
 # Auth flow and Turnstile on mobile
 
-Status: draft for integrator review (not frozen). Lane L4 builds sign-in and
-the server changes. Lane L3 consumes the session and the Turnstile token.
+Status: frozen in M0 (2026-12-06). Lane L4 builds sign-in and the server
+changes. Lane L3 consumes the session and the Turnstile token. A change after
+the freeze is a contract-change commit that the integrator approves, and every
+lane rebases onto it.
 
 ## 1. Flow
 
@@ -17,23 +19,70 @@ native Google / Apple sheet
                      └─► first join/create/reconnect frame (game Worker)
 ```
 
-The game Worker is unchanged. It still only verifies the HMAC ticket and
-never sees the session token.
+Apple on Android has no native sheet and reaches the same session token
+through the browser (§2.1). The game Worker is unchanged. It still only
+verifies the HMAC ticket and never sees the session token.
 
 ## 2. Endpoints
 
-| Step                   | Request                                                                                                                                                                                                                                                                                                                             | Response                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Google sign-in         | `POST /api/auth/sign-in/social` `{ "provider": "google", "idToken": { "token": "<id token>" } }`                                                                                                                                                                                                                                    | Session JSON. The `set-auth-token` response header carries the session token. |
-| Apple sign-in, iOS     | `POST /api/auth/sign-in/social` `{ "provider": "apple", "idToken": { "token": "<identity token>", "nonce": "<raw nonce>" } }`                                                                                                                                                                                                       | Same as Google.                                                               |
-| Apple sign-in, Android | Better Auth's normal redirect flow in a system browser (`expo-web-browser` auth session), started by `POST /api/auth/sign-in/social` `{ "provider": "apple", "callbackURL": "/api/v1/auth/native-return" }`. The return route hands the session token to the app through the `shaxda://auth` link. L4 adds that route and its test. | Session token in the app link fragment, never in a query string or log.       |
-| Read the session       | `GET /api/auth/get-session` with the bearer header                                                                                                                                                                                                                                                                                  | Session or `null`.                                                            |
-| Sign out               | `POST /api/auth/sign-out` with the bearer header                                                                                                                                                                                                                                                                                    | The app deletes the token from SecureStore whatever the response.             |
-| Account state          | `GET /api/v1/me`                                                                                                                                                                                                                                                                                                                    | `meSchema` (incomplete, complete, or pending).                                |
-| Online ticket          | `POST /api/online/identity` with the bearer header and the existing request body                                                                                                                                                                                                                                                    | The existing ticket response.                                                 |
+| Step                   | Request                                                                                                                       | Response                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Google sign-in         | `POST /api/auth/sign-in/social` `{ "provider": "google", "idToken": { "token": "<id token>" } }`                              | Session JSON. The `set-auth-token` response header carries the session token. |
+| Apple sign-in, iOS     | `POST /api/auth/sign-in/social` `{ "provider": "apple", "idToken": { "token": "<identity token>", "nonce": "<raw nonce>" } }` | Same as Google.                                                               |
+| Apple sign-in, Android | Better Auth's redirect flow in the system browser, bound to the app by a one-time code. See §2.1.                             | The session token from `POST /auth/native/exchange`. It is never in a link.   |
+| Read the session       | `GET /api/auth/get-session` with the bearer header                                                                            | Session or `null`.                                                            |
+| Sign out               | `POST /api/auth/sign-out` with the bearer header                                                                              | The app deletes the token from SecureStore whatever the response.             |
+| Account state          | `GET /api/v1/me`                                                                                                              | `meSchema` (incomplete, complete, or pending).                                |
+| Online ticket          | `POST /api/online/identity` with the bearer header and the existing request body                                              | The existing ticket response.                                                 |
 
 Reauthentication for A3 deletion reuses the same sign-in call. The server
 binds the returning session to the same account, as `api-v1.md` says.
+
+### 2.1 Apple on Android
+
+Android has no native Apple sheet, so sign-in runs in the system browser
+(`expo-web-browser` auth session). Better Auth checks its OAuth state cookie
+in the browser that receives Apple's callback, so the flow must start in that
+browser, not with a `fetch` from the app. The app link carries only a
+one-time code. The code is worthless without the verifier that never leaves
+the app.
+
+```txt
+app: verifier = 32 random bytes (base64url); challenge = base64url(SHA-256(verifier))
+1. browser ► GET /auth/native/apple?challenge=<challenge>
+             starts Better Auth's Apple sign-in in this browser
+2. Apple ──► /api/auth/callback/apple   (Better Auth; session cookie set in the browser)
+             └─ redirect to /auth/native/return
+3. browser ► GET /auth/native/return
+             stores { session token, challenge } under a one-time code
+             clears the browser's session cookie (the session stays valid)
+             └─ 302 shaxda://auth?code=<code>
+4. app ────► POST /auth/native/exchange { "code": "...", "verifier": "..." }
+             └─ 200 { "token": "<session token>" }   Cache-Control: no-store
+```
+
+- **Routes.** L4 owns `web/src/routes/auth/native/**`. These paths sit
+  outside Better Auth's `/api/auth/*` handler and outside L5's `/api/v1/**`.
+  The Services ID return URL stays `https://shaxda.app/api/auth/callback/apple`
+  ([`sign-in-setup.md`](sign-in-setup.md)).
+- **Challenge.** Exactly 43 base64url characters. The start route refuses
+  anything else with 400 and carries the challenge through Better Auth's
+  `callbackURL` to the return route.
+- **Code.** At least 128 random bits, valid for 60 seconds, single use. It
+  lives in Better Auth's existing `verification` table under the identifier
+  prefix `native-auth:`, so no migration is needed. An unknown, expired or
+  reused code, or a wrong verifier, gets the same
+  `400 { "error": "invalid_code" }`. Every exchange attempt deletes the code.
+- **Token.** The exchange returns the same session token that the
+  `set-auth-token` header carries for the other sign-ins. The app stores it
+  in SecureStore and reads the session with `GET /api/auth/get-session`. The
+  token never appears in a URL, a link, a page or a log.
+- **Errors.** A failed or refused Apple sign-in returns
+  `shaxda://auth?error=failed`, and the app shows the Somali sign-in error. A
+  cancelled browser session returns nothing, and the app stays signed out.
+- **Accounts.** New accounts take the same pending-name path as every other
+  sign-in. A3-pending accounts complete this flow like any other sign-in, so
+  they can reach status and cancel.
 
 ## 3. Server changes (L4)
 
@@ -67,6 +116,9 @@ binds the returning session to the same account, as `api-v1.md` says.
   iOS client id. Android picks its client from the package name and SHA-1.
 - Apple on iOS uses `expo-apple-authentication` with a random nonce. Send the
   raw nonce to the server and its SHA-256 to Apple.
+- Apple on Android follows §2.1. Make the verifier with `expo-crypto`, keep
+  it in memory only, and accept a `shaxda://auth` result only from the auth
+  session the app opened.
 - Store the session token only in `expo-secure-store`. It never goes in a
   URL query, a log, analytics, a room frame, or a crash report.
 - On 401 the app clears the token and shows the signed-out state. Guest play
@@ -91,8 +143,16 @@ inside a `react-native-webview`:
 Rejected alternatives: Cloudflare has no native Turnstile SDK, and replacing
 Turnstile with Play Integrity or App Attest would change the server.
 
-## 6. Open items for L4
+## 6. Tests L4 owes
 
-- Confirm in a test that Better Auth 1.6 accepts the Google audience list for
-  ID-token sign-in, and the Apple `appBundleIdentifier` audience.
-- Pick the Android Apple return route name; the one above is a placeholder.
+These prove the contract. They do not change it.
+
+- Better Auth 1.6 accepts ID tokens for each entry in the Google audience
+  list and refuses any other audience. Apple accepts the
+  `appBundleIdentifier` audience on iOS and the Services ID on Android.
+- The Android Apple flow (§2.1) refuses a malformed challenge, a wrong
+  verifier, a reused code and a code older than 60 seconds. It clears the
+  browser's session cookie and never puts the token in a URL.
+- Apple does not accept `localhost` return URLs. Run these tests locally
+  against a mocked Apple provider. The founder checks the real flow on the
+  preview domain.

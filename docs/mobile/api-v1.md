@@ -1,8 +1,8 @@
 # Mobile JSON API v1
 
-Status: draft for founder/integrator review (not frozen)
+Status: frozen in M0 (2026-12-06). A change after the freeze is a contract-change commit that the integrator approves, and every lane rebases onto it. Additive response fields follow the versioning rules below.
 
-The web Worker serves JSON under `/api/v1/`. L5 implements the HTTP routes after the integrator freezes this contract. The app can use the fixtures for review. See the [mobile lane table](fable-5.2-mobile-prompt.md#parallel-lanes-after-m0-one-worktree-and-one-session-each) and the [V2 access matrix](../specs/v2-contracts.md#5-access-matrix).
+The web Worker serves JSON under `/api/v1/`. L5 implements the HTTP routes. Until they land, the app builds against the fixtures. See the [mobile lane table](fable-5.2-mobile-prompt.md#parallel-lanes-after-m0-one-worktree-and-one-session-each) and the [V2 access matrix](../specs/v2-contracts.md#5-access-matrix).
 
 ## Authentication and access
 
@@ -69,29 +69,32 @@ The request column names the exported descriptor containing the three Zod schema
 - **Profile.** Public numbers, form, chart, and Shaxda aggregates count processed rated events only. The ten most recent rated matches also show pending, held, pair-capped, and invalidated results with their labels. Missing stats on any included game yield `incomplete` with a count. The chart accepts `days=7|30|90` and defaults to 30 for missing or invalid values. Use one `asOf` for the record and chart. Send at most 99 event points plus the start. A failed chart or card read yields `unavailable` for that section.
 - **Head-to-head.** Return the card only for an active complete viewer on another active player's profile. Count all shared saved games, split by their rated flag. Return the latest shared result from the viewer's side. Friendly games occur only in that pair's card and the participants' private records. Signed-out, incomplete, pending, and self views have `headToHead: null`.
 - **Leaderboard.** List active complete accounts with at least ten processed rated games, effective RD at most 110, a processed game within 90 days, and no exclusion. The private standing gives up to three neighbors on each side or ordered reasons for being unranked. Signed-out and pending sessions get `status: "signedOut"`. Only the pending owner's private account state includes its due time. The optional seven-day most-active list counts processed games and returns up to 20 accounts.
-- **Progression.** When enabled, profile and rating carry `title`, `dhibco`, and `level` together. Ranked leaderboard rows gain `title`. Owner progress uses the shared G1a view, including the private first name and next threshold. Until G1b, the server returns the base equipped ids `asal` and `qori`. With progression off, public responses omit the added fields. The proposed owner off-state keeps `progressionV`, `firstName`, `asOf`, level 1, and the base set. Absence of `dhibco` distinguishes it from a new player with zero points.
+- **Progression.** When enabled, profile and rating carry `title`, `dhibco`, and `level` together. Ranked leaderboard rows gain `title`. Owner progress uses the shared G1a view, including the private first name and next threshold. Until G1b, the server returns the base equipped ids `asal` and `qori`. With progression off ([G1 §4.5](../specs/g1-progression.md#45-kill-switch)), public responses omit the added fields. The owner off-state keeps `progressionV`, `firstName`, `asOf`, level 1, and the base set. Absence of `dhibco` distinguishes it from a new player with zero points.
 
 ## Existing auth and game transports
 
 These use their own contracts outside the v1 endpoint registry.
 
-| Method            | Path                       | Caller and purpose                                                                                                                             |
-| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST              | `/api/auth/sign-in/social` | L4 sends the native Google or Apple ID token to Better Auth. The provider token is used only for sign-in or reauthentication.                  |
-| GET               | `/api/auth/get-session`    | L4 asks Better Auth for the current session.                                                                                                   |
-| POST              | `/api/auth/sign-out`       | L4 ends the current session and clears its stored token.                                                                                       |
-| GET               | `/api/online/identity`     | L3 reads online identity status. K1 §3.1 adds the optional quick-match flag. A3 blocks pending accounts.                                       |
-| POST              | `/api/online/identity`     | L3 obtains a 90-second ticket scoped to create, join, or reconnect. Join and reconnect bind a room code. L7 requests the K1 queue scope here.  |
-| WebSocket upgrade | `/queue/ws` (game Worker)  | L7 implements and consumes K1 §3.2. The first frame is `joinQueue` with the queue ticket and disclosure version. Entry consents to rated play. |
+| Method            | Path                       | Caller and purpose                                                                                                                                        |
+| ----------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST              | `/api/auth/sign-in/social` | L4 sends the native Google or Apple ID token to Better Auth. The provider token is used only for sign-in or reauthentication.                             |
+| GET               | `/api/auth/get-session`    | L4 asks Better Auth for the current session.                                                                                                              |
+| POST              | `/api/auth/sign-out`       | L4 ends the current session and clears its stored token.                                                                                                  |
+| GET               | `/auth/native/apple`       | L4, Apple on Android only. The system browser starts Apple sign-in with the app's PKCE challenge. See [auth flow §2.1](auth-flow.md#21-apple-on-android). |
+| GET               | `/auth/native/return`      | L4. Better Auth's callback lands here and redirects to `shaxda://auth` with a one-time code.                                                              |
+| POST              | `/auth/native/exchange`    | L4. The app trades the code and its verifier for the session token.                                                                                       |
+| GET               | `/api/online/identity`     | L3 reads online identity status. K1 §3.1 adds the optional quick-match flag. A3 blocks pending accounts.                                                  |
+| POST              | `/api/online/identity`     | L3 obtains a 90-second ticket scoped to create, join, or reconnect. Join and reconnect bind a room code. L7 requests the K1 queue scope here.             |
+| WebSocket upgrade | `/queue/ws` (game Worker)  | L7 implements and consumes K1 §3.2. The first frame is `joinQueue` with the queue ticket and disclosure version. Entry consents to rated play.            |
 
 The queue accepts `cancelQueue` and `ping`. It sends `queueStatus`, `matched`, `queueError`, and `pong`. A matched player obtains a room join ticket and joins the assigned room. Tickets travel in the first join frame. The queue URL has no ticket. L7 owns queue behavior and its dedicated frame family. The K1 queue action and queue-frame schemas are specified but absent from the current shared package. The exported `quickMatchSocket` points to the existing ticket response and room handoff schemas. Room frames still use `clientMessageSchema` and `serverMessageSchema`. See [K1 §3](../specs/k1-quick-match-queue.md#3-contracts) and [the room protocol](../specs/v2-contracts.md#6-protocol-additions).
 
 ## Reserved, not frozen
 
-| Milestone | Reserved surface                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------ |
-| G1b       | Owner `PUT /api/v1/me/cosmetics`. Public equipped ids on player reads also wait for G1b.                     |
-| G1c       | Public `GET /api/v1/leaderboard/points` and owner `GET /api/v1/leaderboard/points/me`. Both take `period=day | week | month`. |
-| G1d       | The app renders profile and result share images locally. G1d defines no HTTP route.                          |
+| Milestone | Reserved surface                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| G1b       | Owner `PUT /api/v1/me/cosmetics`. Public equipped ids on player reads also wait for G1b.                                               |
+| G1c       | Public `GET /api/v1/leaderboard/points` and owner `GET /api/v1/leaderboard/points/me`. Both take `period` of `day`, `week` or `month`. |
+| G1d       | The app renders profile and result share images locally. G1d defines no HTTP route.                                                    |
 
 These reservations have no request or response schemas in the registry. See [G1 §8](../specs/g1-progression.md#8-milestones).

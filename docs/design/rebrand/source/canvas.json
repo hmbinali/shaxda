@@ -1,0 +1,303 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Board-A.dc.html": {
+      "h": 900,
+      "page": "brand",
+      "title": "A · Alwaax — Board",
+      "w": 900,
+      "x": 150,
+      "y": 1100
+    },
+    "Board-Ideas.dc.html": {
+      "h": 1010,
+      "page": "app",
+      "title": "Boards: Heerka 1 to 10, plain to prized",
+      "w": 1760,
+      "x": 0,
+      "y": 3214
+    },
+    "Board-Web.dc.html": {
+      "h": 900,
+      "page": "brand",
+      "title": "Current web board",
+      "w": 900,
+      "x": 1132,
+      "y": 1100
+    },
+    "Collection.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Boards and stones: ten levels (inside Adiga)",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    },
+    "Game-Menu.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Game: more menu (sound, resign)",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Game-Wait.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Game: opponent lost connection",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Game.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Game: avatar ring shows the turn",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Kit-A.dc.html": {
+      "h": 620,
+      "page": "brand",
+      "title": "A · Alwaax — Pieces, icon, palette",
+      "w": 1200,
+      "x": 0,
+      "y": 2380
+    },
+    "Link-Me.dc.html": {
+      "h": 630,
+      "page": "app",
+      "title": "Link preview, 1200 × 630",
+      "w": 1200,
+      "x": 3730,
+      "y": 1264
+    },
+    "Lobby.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Friend room",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Logo-A2.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "A · Alwaax — Logo, corner mark (chosen)",
+      "w": 1200,
+      "x": 0,
+      "y": -70
+    },
+    "Me.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Adiga tab: first name, level, my games",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "Play.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Ciyaar tab (home)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Ranking.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Darajo tab: day, week, month, all time",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "Result.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Result: final board, Darajo and Dhibco",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Searching.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Quick match: searching",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Share-Me.dc.html": {
+      "h": 1350,
+      "page": "app",
+      "title": "Share profile, 1080 × 1350",
+      "w": 1080,
+      "x": 1410,
+      "y": 1264
+    },
+    "Share-Result.dc.html": {
+      "h": 1350,
+      "page": "app",
+      "title": "Share a result, 1080 × 1350",
+      "w": 1080,
+      "x": 2570,
+      "y": 1264
+    },
+    "SignIn.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "app",
+      "radius": 40,
+      "title": "Sign in",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Stone-Ideas.dc.html": {
+      "h": 750,
+      "page": "app",
+      "title": "Stones: Heerka 1 to 10, dot and ring on every set",
+      "w": 1760,
+      "x": 1840,
+      "y": 3214
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "row-logo",
+    "row-board",
+    "row-kit",
+    "row-share",
+    "app-play",
+    "app-keep",
+    "app-ideas"
+  ],
+  "notes": {
+    "app-ideas": {
+      "kind": "title1",
+      "maxW": 3600,
+      "page": "app",
+      "text": "Boards and stones by level",
+      "w": 240,
+      "x": 0,
+      "y": 2914
+    },
+    "app-keep": {
+      "kind": "title1",
+      "maxW": 4930,
+      "page": "app",
+      "text": "Keep and share: Darajo, Adiga, collection, share",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "app-play": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "app",
+      "text": "Play: sign in, home, search, room, game, menu, result",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "row-board": {
+      "kind": "title1",
+      "maxW": 3760,
+      "page": "brand",
+      "text": "Board",
+      "w": 240,
+      "x": 0,
+      "y": 800
+    },
+    "row-kit": {
+      "kind": "title1",
+      "maxW": 3760,
+      "page": "brand",
+      "text": "Pieces, app icon, palette",
+      "w": 240,
+      "x": 0,
+      "y": 2080
+    },
+    "row-logo": {
+      "kind": "title1",
+      "maxW": 3760,
+      "page": "brand",
+      "text": "Logo",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "row-share": {
+      "kind": "title1",
+      "maxW": 3760,
+      "page": "brand",
+      "text": "Share card",
+      "w": 240,
+      "x": 0,
+      "y": 3140
+    }
+  },
+  "order": [
+    "SignIn.dc.html",
+    "Play.dc.html",
+    "Searching.dc.html",
+    "Lobby.dc.html",
+    "Game.dc.html",
+    "Game-Menu.dc.html",
+    "Game-Wait.dc.html",
+    "Result.dc.html",
+    "Ranking.dc.html",
+    "Me.dc.html",
+    "Collection.dc.html",
+    "Share-Me.dc.html",
+    "Share-Result.dc.html",
+    "Link-Me.dc.html",
+    "Board-Ideas.dc.html",
+    "Stone-Ideas.dc.html",
+    "Logo-A2.dc.html",
+    "Board-A.dc.html",
+    "Board-Web.dc.html",
+    "Kit-A.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "brand",
+      "name": "Brand"
+    },
+    {
+      "id": "app",
+      "name": "App designs"
+    }
+  ],
+  "title": "Shaxda Rebrand"
+}

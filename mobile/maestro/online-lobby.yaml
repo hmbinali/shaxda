@@ -5,10 +5,8 @@ appId: app.shaxda.play
 - openLink: "shaxda:///"
 - tapOn:
     id: home-invite
-# Both the label and its input are accessible. The input follows the label.
 - tapOn:
-    text: "Magaca martida|Magacaaga"
-    index: 1
+    id: online-guest-name
 - inputText: "Marti"
 - hideKeyboard
 - scrollUntilVisible:

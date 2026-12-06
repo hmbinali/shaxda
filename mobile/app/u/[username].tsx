@@ -2,7 +2,8 @@ import { validateUsername } from "@shaxda/shared";
 import { profileQuerySchema } from "@shaxda/shared/api";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ProfileScreen } from "@/features/records/ProfileScreen";
-export default function ProfileRoute() {
+import { withRecordsSession } from "@/navigation/RecordsSession";
+function ProfileRoute() {
   const { username, days } = useLocalSearchParams<{
     username: string | string[];
     days?: string | string[];
@@ -20,3 +21,5 @@ export default function ProfileRoute() {
     />
   );
 }
+
+export default withRecordsSession(ProfileRoute);

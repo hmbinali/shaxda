@@ -5,10 +5,13 @@ import * as Clipboard from "expo-clipboard";
 import { InviteActions } from "./InviteActions";
 import { setAuthTokenSource } from "@/net/session";
 import { messages, siteContent } from "@shaxda/i18n";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { Lobby } from "./Lobby";
 import { turnstileSiteKey } from "@/net/origins";
 
+const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush }),
   useFocusEffect: (onFocus: () => void) =>
     jest.requireActual("react").useEffect(onFocus, [onFocus]),
 }));
@@ -28,6 +31,13 @@ jest.mock("expo-clipboard", () => ({
 }));
 const copy = messages.so.onlineGame;
 const roomCode = "ABCDEFGH";
+const complete = {
+  status: "complete",
+  account: {
+    username: "ciyaar_a",
+    avatar: { mode: "initial", imageUrl: null, color: "#654321", initial: "C" },
+  },
+};
 const originalFetch = globalThis.fetch;
 const wire = jest.fn<Promise<unknown>, [string, RequestInit]>(async () => ({
   ok: true,
@@ -114,7 +124,7 @@ test("the local bypass proceeds straight to the existing create request", async 
   jest.mocked(turnstileSiteKey).mockReturnValue("");
   const view = await render(<Lobby onJoin={jest.fn()} />);
   await fireEvent.changeText(
-    await view.findByLabelText(copy.nameLabel),
+    await view.findByTestId("online-guest-name"),
     "Marti",
   );
   await fireEvent.press(view.getByText(copy.createRoom));
@@ -144,28 +154,20 @@ test("copy uses the code alone; sharing uses the room URL", async () => {
   }
 });
 
-test("a linked complete account enters the assigned room without creating another room", async () => {
+function stubIdentityResponse(identity: object) {
   setAuthTokenSource({
     getToken: async () => "session",
     clear: async () => {},
   });
-  const read = jest.fn(async () => ({
+  wire.mockResolvedValueOnce({
     ok: true,
     status: 200,
-    json: async () => ({
-      status: "complete",
-      account: {
-        username: "ciyaar_a",
-        avatar: {
-          mode: "initial",
-          imageUrl: null,
-          color: "#654321",
-          initial: "C",
-        },
-      },
-    }),
-  }));
-  globalThis.fetch = read as unknown as typeof fetch;
+    json: async () => identity,
+  });
+}
+
+test("a linked complete account enters the assigned room without creating another room", async () => {
+  stubIdentityResponse(complete);
   const onJoin = jest.fn();
   await render(<Lobby code={roomCode} onJoin={onJoin} />);
   await waitFor(() =>
@@ -175,5 +177,28 @@ test("a linked complete account enters the assigned room without creating anothe
       seat: { kind: "account" },
     }),
   );
-  expect(read).toHaveBeenCalledTimes(1);
+  expect(wire).toHaveBeenCalledTimes(1);
+});
+
+test("a complete account with quick match enabled can open the search screen", async () => {
+  stubIdentityResponse({ ...complete, quickMatch: true });
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  await fireEvent.press(
+    await view.findByRole("button", { name: quickMatch.start }),
+  );
+  expect(mockPush).toHaveBeenCalledWith("/quickmatch");
+  expect(onJoin).not.toHaveBeenCalled();
+});
+
+test.each([
+  complete,
+  { ...complete, quickMatch: false },
+  { status: "incomplete", quickMatch: true },
+  { status: "signedOut", quickMatch: true },
+])("hides quick match for $status with flag $quickMatch", async (identity) => {
+  stubIdentityResponse(identity);
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await waitFor(() => expect(view.queryByText(copy.form.busy)).toBeNull());
+  expect(view.queryByText(quickMatch.start)).toBeNull();
 });

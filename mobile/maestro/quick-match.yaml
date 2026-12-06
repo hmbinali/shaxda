@@ -1,0 +1,140 @@
+appId: app.shaxda.play
+---
+# Isolated local Workers, both flags on and two complete accounts within 100 points.
+# maestro --device DEVICE test -e ROLE=... mobile/maestro/quick-match.yaml
+# cancel runs solo (the default). Run play-one and play-two concurrently.
+# Pass -e PROFILE=<public username of play-one> to play-one. Maestro reads the
+# local web Worker on the host to verify that this run created a public result.
+# For a no-show, run park on Android first. Once it exits at the waiting screen,
+# remove ONLY the 8787 adb reverse listener. Its established queue socket stays
+# open but new room sockets cannot connect. Run recover on iOS, then expired on
+# the still-running Android app. Restore the 8787 reverse after the check.
+- evalScript: "${output.role = typeof ROLE === 'undefined' ? 'cancel' : ROLE}"
+- assertTrue: ${['cancel','play-one','play-two','park','recover','expired'].indexOf(output.role) >= 0}
+- runFlow:
+    when:
+      true: ${output.role === 'play-one'}
+    commands:
+      - assertTrue: ${typeof PROFILE !== 'undefined'}
+      - evalScript: ${output.profileUrl = 'http://127.0.0.1:5173/api/v1/players/' + encodeURIComponent(PROFILE)}
+      - evalScript: ${output.priorId = (JSON.parse(http.get(output.profileUrl).body).matches[0] || {}).matchId || ''}
+- runFlow:
+    when:
+      true: ${output.role !== 'expired'}
+    commands:
+      - launchApp
+      - openLink: "shaxda:///"
+      - tapOn:
+          id: home-quickmatch
+      - assertVisible:
+          id: quickmatch-disclosure
+      - tapOn:
+          id: quickmatch-start
+- runFlow:
+    when:
+      true: ${output.role === 'cancel' || output.role === 'park'}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: quickmatch-waiting
+          timeout: 15000
+- runFlow:
+    when:
+      true: ${output.role === 'recover'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Sug ciyaaryahanka kale."
+          timeout: 20000
+      - extendedWaitUntil:
+          visible:
+            id: quickmatch-opponentNoShow
+          timeout: 60000
+      - assertVisible:
+          id: quickmatch-waiting
+- runFlow:
+    when:
+      true: ${output.role === 'cancel' || output.role === 'recover'}
+    commands:
+      - tapOn:
+          id: quickmatch-cancel
+      - assertVisible:
+          id: quickmatch-start
+      - assertNotVisible:
+          id: quickmatch-waiting
+- runFlow:
+    when:
+      true: ${output.role === 'expired'}
+    commands:
+      - assertVisible:
+          id: quickmatch-error-matchExpired
+      - assertVisible:
+          id: quickmatch-start
+- runFlow:
+    when:
+      true: ${output.role === 'play-one' || output.role === 'play-two'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Kulan degdeg ah · Tartan"
+          timeout: 90000
+      # O1 and O2 belong to the two drivers. Either seat can start.
+      - evalScript: "${output.point = output.role === 'play-one' ? 'O1' : 'O2'}"
+      - scrollUntilVisible:
+          element:
+            id: board-point-${output.point}
+          direction: DOWN
+      - extendedWaitUntil:
+          visible:
+            id: board-point-${output.point}
+            enabled: true
+          timeout: 30000
+      - tapOn:
+          id: board-point-${output.point}
+- runFlow:
+    when:
+      true: ${output.role === 'play-one'}
+    commands:
+      # The resigning driver must see both accepted placements before ending play.
+      - extendedWaitUntil:
+          visible:
+            id: board-point-O1
+            text: "O1, Dhagaxa ciyaaryahan [AB]"
+          timeout: 30000
+      - extendedWaitUntil:
+          visible:
+            id: board-point-O2
+            text: "O2, Dhagaxa ciyaaryahan [AB]"
+          timeout: 30000
+      - scrollUntilVisible:
+          element:
+            text: "Is dhiib"
+          direction: DOWN
+      - tapOn: "Is dhiib"
+      - tapOn: "Xaqiiji"
+- runFlow:
+    when:
+      true: ${output.role === 'play-one' || output.role === 'play-two'}
+    commands:
+      - evalScript: "${output.outcome = output.role === 'play-one' ? 'Khasaaray' : 'Guuleystay'}"
+      - scrollUntilVisible:
+          element:
+            text: ${output.outcome}
+          direction: UP
+          timeout: 30000
+- runFlow:
+    when:
+      true: ${output.role === 'play-one'}
+    commands:
+      # The result can arrive before the ledger write. Read anonymously
+      # and check a new row, regardless of when the rating processor runs.
+      - retry:
+          maxRetries: 3
+          commands:
+            - evalScript: ${output.latest = JSON.parse(http.get(output.profileUrl).body).matches[0]}
+            - assertTrue: >-
+                ${!!output.latest && output.latest.matchId !== output.priorId
+                && output.latest.outcome === 'loss'}
+            - evalScript: ${output.detail = JSON.parse(http.get('http://127.0.0.1:5173/api/v1/matches/' + output.latest.matchId).body)}
+            - assertTrue: >-
+                ${output.detail.visibility === 'public' && output.detail.viewerSeat === null
+                && output.detail.match.mode === 'quick' && output.detail.match.rated
+                && output.detail.match.actionCount === 3 && output.detail.match.endReason === 'resignation'}

@@ -103,6 +103,44 @@ it.each(["ios", "android"] as const)(
     expect(stored).toBe("signed");
   },
 );
+it("takes the local fixture through the normal social exchange and bearer storage", async () => {
+  const origin = "http://localhost:5174";
+  const env = jest.replaceProperty(process, "env", {
+    ...process.env,
+    EXPO_PUBLIC_WEB_ORIGIN: origin,
+    EXPO_PUBLIC_MAESTRO_ACCOUNT: "1",
+  });
+  try {
+    await jest.isolateModulesAsync(async () => {
+      const store = jest.requireMock<typeof Store>("expo-secure-store");
+      const providers =
+        jest.requireActual<typeof import("./providers")>("./providers");
+      request
+        .mockResolvedValueOnce(response({ token: "fixture-id-token" }))
+        .mockResolvedValueOnce(social());
+      expect(await providers.signInWithGoogle()).toBe(true);
+      expect(request.mock.calls[0]).toEqual([
+        origin + "/__maestro/google",
+        {
+          method: "POST",
+          credentials: "omit",
+          redirect: "error",
+        },
+      ]);
+      expect(attempt()).toMatchObject({
+        url: origin + "/api/auth/sign-in/social",
+        body: { provider: "google", idToken: { token: "fixture-id-token" } },
+      });
+      expect(store.setItemAsync).toHaveBeenCalledWith(
+        "shaxda.session.v1.localhost-5174",
+        "signed",
+        expect.anything(),
+      );
+    });
+  } finally {
+    env.restore();
+  }
+});
 it("sends the nonce digest to Apple and the raw nonce to Better Auth", async () => {
   Platform.OS = "ios";
   const raw = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";

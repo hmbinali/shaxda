@@ -14,7 +14,8 @@ export const matchReplay = {
   unavailable: "Dib u daawashada ciyaartan lama heli karo.",
   controls: {
     play: progression.tabs.play,
-    pause: history.endReasons.idle,
+    // TODO(translation-review)
+    pause: "Hakad",
     // TODO(translation-review)
     previous: "Tallaabadii hore",
     // TODO(translation-review)

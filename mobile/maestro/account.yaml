@@ -1,0 +1,92 @@
+appId: app.shaxda.play
+---
+# Start a fresh disposable Google issuer and local D1 for each run:
+# (cd web && node --import tsx src/lib/server/auth/maestro/serve.ts)
+# Dev-client bundle: EXPO_PUBLIC_WEB_ORIGIN=http://localhost:5174 EXPO_PUBLIC_MAESTRO_ACCOUNT=1
+# Android also needs tcp:5174 reversed. The fixture-only selector keeps this off live accounts.
+- launchApp
+- openLink: "shaxda:///"
+- tapOn:
+    id: tab-account
+- tapOn:
+    id: account-login
+- tapOn:
+    id: login-google-fixture
+- tapOn:
+    id: register-username
+- inputText: "loox_7"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: avatar-initial
+    direction: DOWN
+- tapOn:
+    id: avatar-initial
+- scrollUntilVisible:
+    element:
+      id: register-submit
+    direction: DOWN
+- tapOn:
+    id: register-submit
+- tapOn:
+    id: account-settings
+- scrollUntilVisible:
+    element:
+      id: settings-delete
+    direction: DOWN
+- tapOn:
+    id: settings-delete
+- scrollUntilVisible:
+    element:
+      id: deletion-confirm
+    direction: DOWN
+- tapOn:
+    id: deletion-confirm
+- inputText: "loox_7"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: deletion-submit
+    direction: DOWN
+- assertVisible:
+    id: deletion-submit
+    enabled: false
+- tapOn:
+    id: deletion-acknowledge
+- tapOn:
+    id: deletion-submit
+- assertVisible:
+    id: deletion-receipt-deadline
+    text: ".*[0-9]{4}-[0-9]{2}-[0-9]{2} .* UTC"
+- copyTextFrom:
+    id: deletion-receipt-deadline
+- evalScript: ${output.receipt = maestro.copiedText}
+- tapOn:
+    id: deletion-sign-in-again
+- tapOn:
+    id: login-google-fixture
+- copyTextFrom:
+    id: deletion-pending-deadline
+- assertTrue: ${maestro.copiedText === output.receipt}
+- tapOn:
+    id: deletion-cancel
+# An active owner gets the confirmation form back in place of pending status.
+- scrollUntilVisible:
+    element:
+      id: deletion-confirm
+    direction: DOWN
+- openLink: "shaxda:///account"
+- assertVisible:
+    id: account-profile
+- assertVisible:
+    id: account-history
+- tapOn:
+    id: account-settings
+- scrollUntilVisible:
+    element:
+      id: settings-logout
+    direction: DOWN
+- tapOn:
+    id: settings-logout
+- assertVisible:
+    id: login-google-fixture

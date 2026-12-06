@@ -7,8 +7,10 @@ import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
-import { Board, useBoardSelection } from "@/board";
+import { useBoardSelection } from "@/board";
 import { advance, type Position } from "@/features/local/position";
+import { PlayerRail } from "@/features/local/PlayerRail";
+import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { colors } from "@/theme/colors";
 import { actionInstructions, lessons, type GuidedLesson } from "./lessons";
 import { completeLesson } from "./progress";
@@ -64,6 +66,7 @@ function Exercise({
   });
   const [misses, setMisses] = useState(0);
   const step = position.lastAction?.nonce ?? 0;
+  const annotation = lesson.jareAnnotation;
   const expected = lesson.actions[step];
   const { width, height } = useWindowDimensions();
   const size = Math.min(588, width - 32, height * 0.6);
@@ -117,8 +120,9 @@ function Exercise({
           </Text>
         </View>
       )}
-      <View style={{ alignItems: "center" }}>
-        <Board
+      <View style={{ width: size, alignSelf: "center" }}>
+        <PlayerRail state={position.state} player="B" />
+        <BoardWithTrays
           state={position.state}
           selected={selection.selected}
           interactive={!!expected}
@@ -126,8 +130,12 @@ function Exercise({
           onCancelSelection={selection.onCancelSelection}
           invalidNonce={selection.invalidNonce + misses}
           lastAction={position.lastAction}
+          jareContext={
+            annotation?.step === step ? annotation.context : undefined
+          }
           size={size}
         />
+        <PlayerRail state={position.state} player="A" />
       </View>
       {!expected && (
         <>

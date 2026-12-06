@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { readAccount, type AccountState } from "@/auth/account";
+import { subscribeSession } from "@/auth/session";
 import { AccountScreen } from "@/features/account/AccountScreen";
 import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
 import { theme } from "@/theme";
@@ -39,6 +40,16 @@ function AccountEntries() {
     null,
   );
   const [attempt, setAttempt] = useState(0);
+  // A sign-in or sign-out elsewhere drops the old state and reads again.
+  // The read effect's cleanup ignores any read the new attempt supersedes.
+  useEffect(
+    () =>
+      subscribeSession(() => {
+        setAccount(null);
+        setAttempt((n) => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     let current = true;
     void readAccount().then(

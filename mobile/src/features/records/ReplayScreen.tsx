@@ -237,6 +237,7 @@ export function ReplayPlayer({
           perspective="B"
           muted={muted}
           lastAction={lastAction}
+          replayCue={frame.cue}
           accessibilityLabel={replayCopy.regionLabel}
         />
         {s.position === total && (
@@ -274,16 +275,19 @@ export function ReplayPlayer({
           onPress={() => send("start")}
         />
         <Button
+          testID="replay-previous"
           label="◀"
           accessibilityLabel={c.previous}
           disabled={!s.position}
           onPress={() => send("previous")}
         />
         <Button
+          testID="replay-play"
           label={s.playing ? c.pause : c.play}
           onPress={() => send("toggle")}
         />
         <Button
+          testID="replay-next"
           label="▶"
           accessibilityLabel={c.next}
           disabled={s.position === total}

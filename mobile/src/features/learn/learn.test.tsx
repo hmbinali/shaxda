@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { applyAction, legalActions, type GameState } from "@shaxda/game-engine";
 import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
 import LessonRoute from "../../../app/learn/[lesson]";
 import LearnScreen from "../../../app/learn";
 import TutorialOffer from "./TutorialOffer";
@@ -25,6 +26,12 @@ jest.mock("@react-native-async-storage/async-storage", () =>
     "@react-native-async-storage/async-storage/jest/async-storage-mock",
   ),
 );
+beforeAll(() => {
+  jest
+    .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
+    .mockResolvedValue(true);
+});
+afterAll(() => jest.restoreAllMocks());
 beforeEach(async () => {
   await AsyncStorage.clear();
   jest.clearAllMocks();
@@ -84,9 +91,39 @@ test("one individual lesson never marks the guided run complete", async () => {
   const screen = await render(<LessonRoute />);
   await fireEvent.press(screen.getByTestId("board-point-O4"));
   await fireEvent.press(screen.getByTestId("board-point-O3"));
+  expect(
+    screen.queryAllByLabelText(/, (Jare soo noqnoqda|Irmaan)$/),
+  ).toHaveLength(0);
   expect(await completedLessons()).toEqual(new Set(["jare"]));
   expect(await shouldOfferTutorial()).toBe(true);
 });
+
+test.each([
+  ["jare-soo-noqda", /, Jare soo noqnoqda$/, 6],
+  ["irmaan", /, Irmaan$/, 2],
+] as const)(
+  "%s marks just the three reformed points while the capture is pending",
+  async (id, label, closesAt) => {
+    mockLesson = id;
+    const lesson = lessons.find((item) => item.id === id)!;
+    const screen = await render(<LessonRoute />);
+    expect(screen.queryAllByLabelText(label)).toHaveLength(0);
+    for (const [index, action] of lesson.actions.entries()) {
+      const points =
+        action.type === "move" ? [action.from, action.to] : [action.point];
+      for (const point of points)
+        await fireEvent.press(screen.getByTestId(`board-point-${point}`));
+      const marked = screen
+        .queryAllByLabelText(label)
+        .map((point) => point.props.testID);
+      expect(marked).toEqual(
+        index + 1 === closesAt
+          ? ["board-point-O1", "board-point-O2", "board-point-O3"]
+          : [],
+      );
+    }
+  },
+);
 
 test.each([["unknown"], [["jare"]], [""]])(
   "an invalid lesson opens not-found",

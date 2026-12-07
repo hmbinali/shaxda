@@ -46,7 +46,13 @@ describe("server auth hook", () => {
     await expect(handle({ event, resolve })).resolves.toBe(response);
 
     expect(event.locals).toMatchObject({ session: null, user: null });
-    expect(resolve).toHaveBeenCalledWith(event);
+    if (routeId === "/local" || routeId === "/online") {
+      expect(resolve).toHaveBeenCalledWith(event, {
+        transformPageChunk: expect.any(Function),
+      });
+    } else {
+      expect(resolve).toHaveBeenCalledWith(event);
+    }
     expect(authMocks.getAuth).not.toHaveBeenCalled();
     expect(authMocks.svelteKitHandler).not.toHaveBeenCalled();
   });

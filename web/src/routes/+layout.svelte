@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import { onMount } from "svelte";
   import ActiveBeacon from "$lib/analytics/ActiveBeacon.svelte";
+  import StoreLinks from "$lib/landing/StoreLinks.svelte";
   import type { ActiveIdentity } from "@shaxda/shared/analytics/events";
   import AnalyticsBeacon from "$lib/analytics/AnalyticsBeacon.svelte";
   import AppTopBar from "$lib/components/AppTopBar.svelte";
@@ -12,6 +13,14 @@
   import "../app.css";
 
   let { children, data } = $props();
+
+  const showStoreLinks = $derived(
+    page.route.id === "/learn" ||
+      page.route.id === "/local" ||
+      page.route.id === "/match/[id]" ||
+      page.route.id === "/u/[username]" ||
+      (page.route.id === "/online" && page.url.searchParams.has("room")),
+  );
 
   const activeIdentity = $derived<ActiveIdentity | undefined>(
     page.route.id === "/local" || page.route.id === "/online"
@@ -148,6 +157,9 @@
       class="relative min-w-0 flex-1 overflow-y-auto"
     >
       {@render children()}
+      {#if showStoreLinks}
+        <StoreLinks class="justify-center px-4 py-5" />
+      {/if}
     </main>
   </div>
 </div>

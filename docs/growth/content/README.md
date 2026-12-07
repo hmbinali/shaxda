@@ -133,8 +133,9 @@ openly:
   capture. On Shaxda, if every freeing move would make a jare, the game is a
   draw.
 - Marin (1931) says whoever drew the board placed first, and Jama (2000) says
-  the younger player who prepared the board did. On Shaxda the players agree
-  who starts.
+  the younger player who prepared the board did. On one device the players agree
+  who starts. Online rooms pick the first player at random, and rematches
+  alternate.
 - Ways To Play leaves out the second opening removal. On Shaxda both players
   remove one piece.
 - Ahmed Mohamed (1955) says the winner still has more than three pieces. On

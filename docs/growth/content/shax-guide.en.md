@@ -35,7 +35,7 @@ Davies says players usually marked the board on the ground. They used stones, sh
 
 A **jare** is three of your pieces on one straight, connected line. Davies records **jar**, meaning **cut**, as a name for the game in central and southern Somalia. He explains **jare** as **that which cuts**. [1] During movement, completing a new jare lets you take any one opposing piece, including a piece in a jare. Completing two rows with one move still earns one capture. [2]
 
-To capture again with the same row, open it and close it again. Suppose you just captured with the top row of the outer square. On your next turn, slide its middle piece one step inward onto an empty point. Your opponent moves. If the way back is open, slide the piece home to complete the jare and take another piece. [2]
+To capture again with the same row, open it and close it again. Suppose you just captured with the top row of the outer square. On your next turn, slide its middle piece one step inward onto an empty point. Your opponent moves. If the way back is open and your other two pieces are still in the row, slide the piece home to complete the jare and take another piece. [2]
 
 ## What is irmaan?
 
@@ -75,7 +75,7 @@ Davies found Shax in stories about Garaad Xirsi Garaad Faarax (Wiilwaal), Sayid 
 
 To play a friend on another device, open the [online play page (Ciyaar marti ah)](/online), create a room and share the invite link or room code. You can play as a guest or sign in with Google and choose a public username and avatar. Shaxda is free, has no ads or purchases, and the game is in Somali.
 
-If you are sitting together, open the [local play page (Ciyaar qalabkan)](/local) and pass the device between turns. After that visit, local play works offline. You can add Shaxda to your home screen. For board diagrams, open the [rules page (Baro xeerarka)](/learn). You can also read the [Somali guide (Shaxda Soomaalida iyo sida loo ciyaaro)](/shax).
+If you are sitting together, open the [local play page (Ciyaar qalabkan)](/local) and pass the device between turns. Once you have opened that page while connected, local play works offline. You can add Shaxda to your home screen. For board diagrams, open the [rules page (Baro xeerarka)](/learn). You can also read the [Somali guide (Shaxda Soomaalida iyo sida loo ciyaaro)](/shax).
 
 Playing against the computer and an interactive tutorial are coming with the app for iPhone and Android. Apple sign-in, match history, quick match, ratings, a leaderboard, and levels and points earned in rated games are also coming with the app.
 

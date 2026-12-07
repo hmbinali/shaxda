@@ -343,7 +343,7 @@ Salaan bahda [ORGANISATION NAME],
 
 Waxaan sameeyay Shaxda, bog bilaash ah oo lagu barto laguna ciyaaro shaxda. Ma jeclaan lahaydeen inaad ardaydiinna ama dadka xaruntiinna yimaadda u qabataan habeen shax ah?
 
-Waxaan soo jeedinayaa in qof shax yaqaan uu la ciyaaro qof baranaya. Warqad ku sawira looxa, una diyaariya laba nooc oo dhagax ah oo la kala garan karo. Nooc kasta ha noqdo laba iyo toban dhagax. Waxa kale oo ay [hal taleefan ku wada ciyaari karaan](https://shaxda.app/local). [Xeerarka iyo sawirrada](https://shaxda.app/learn) ayaad ku tusi kartaan sida jare loo sameeyo. Dadka meel kale jooga waxaad u diri kartaan [xiriiriyaha ama koodhka qolka](https://shaxda.app/online).
+Waxaan soo jeedinayaa in qof shax yaqaan uu la ciyaaro qof baranaya. Warqad ku sawira looxa, una diyaariya laba nooc oo dhagax ah oo la kala garan karo. Nooc kasta ha noqdo laba iyo toban dhagax. Waxa kale oo ay [hal taleefan ku wada ciyaari karaan](https://shaxda.app/local). [Xeerarka iyo sawirrada](https://shaxda.app/learn) ayaad ku tusi kartaan sida jare loo sameeyo. Dadka meel kale jooga, qol ka sameeya [Ciyaar marti ah](https://shaxda.app/online), dabadeedna u dira xiriiriyaha ama koodhka qolka.
 
 Haddii aad danaynaysaan, ii soo sheega waqtiyada idiin habboon. Waan idin kala hadli karaa sida loo diyaariyo.
 

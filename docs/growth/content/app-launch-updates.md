@@ -41,7 +41,7 @@ Yes. Shaxda is a free app for Shax, the Somali board game. Download it for [iPho
 ```md
 ## What can you do in the Shaxda app?
 
-In Shaxda, you can play Shax in Somali with someone beside you. Take turns on the same board and pass the phone between moves. This mode works offline and needs no account. [IF GUEST INVITES SHIP: You can invite a friend online.] [IF THE AI OPPONENT SHIPS: You can play against the computer.] [IF THE TUTORIAL SHIPS: A tutorial lets you practise moves.] [IF MATCH HISTORY SHIPS: You can see saved games.] [IF QUICK MATCH SHIPS: Quick match finds an opponent.] [IF THE LEADERBOARD SHIPS: The leaderboard shows the standings.] [IF PROGRESSION SHIPS: Earn points and levels in rated games.]
+In Shaxda, you can play Shax in Somali with someone beside you. Take turns on the same board and pass the phone between moves. This mode works offline and needs no account. [IF GUEST INVITES SHIP: You can invite a friend online.] [IF THE AI OPPONENT SHIPS: You can play against the computer.] [IF THE TUTORIAL SHIPS: A tutorial lets you practise moves.] [IF MATCH HISTORY SHIPS: You can see saved games.] [IF QUICK MATCH SHIPS: Quick match finds an opponent for a rated game. It needs an account.] [IF THE LEADERBOARD SHIPS: The leaderboard shows the standings.] [IF PROGRESSION SHIPS: Earn points and levels in rated games.]
 ```
 
 **Browser play.** At either public store launch, after “Can I play against the computer?” Replace “Which phones does Shaxda work on?” in place.
@@ -60,7 +60,7 @@ Yes. On shaxda.app, open [play on this device](/local) and pass the phone betwee
 Yes. Once the Shaxda app is installed, you can play Shax with someone next to you without internet. Start a game on the same phone and take turns passing it back and forth. [IF THE AI OPPONENT SHIPS: You can also play against the computer offline.] [IF GUEST INVITES SHIP: Online invite games need an internet connection on both devices.]
 ```
 
-**Accounts.** At either public store launch, after “How do I invite a friend to play Shax?” Replace the existing account question in place.
+**Accounts.** At either public store launch, after “Do I need an account to play?” Keep that question, which answers for the website, and update it at the launch gate.
 
 ```md
 ## Do I need an account to play in the Shaxda app?
@@ -68,12 +68,12 @@ Yes. Once the Shaxda app is installed, you can play Shax with someone next to yo
 No. You can play Shax as a guest on a shared phone. Take your turn, then pass the phone to your friend. Local play works even when your phone is offline. [IF GUEST INVITES SHIP: Guests can also play with a friend online by invitation.] [IF GOOGLE SIGN-IN SHIPS: You can sign in to Shaxda with Google.] [WHEN APPLE SIGN-IN SHIPS: You can also sign in with Apple.]
 ```
 
-**Deletion.** After “What can other people see about me?” Publish at the iPhone or Android launch once the linked instructions and the signed-in request work in production. If they ship with the web cutover, use this entry at the launch gate.
+**Deletion.** After “What can other people see about me?” Publish at the iPhone or Android launch once the linked instructions and the signed-in request work in production. Check the three in-app labels against the released build. Keep the browser sentences only once browser sign-in offers every provider the app offers, Apple included. If they ship with the web cutover, use this entry at the launch gate.
 
 ```md
 ## How do I delete my Shaxda account?
 
-To delete your Shaxda account, open the [account deletion instructions](https://shaxda.app/legal#tirtirid) in your browser. Follow the link there, sign in to the Shaxda account you want to delete, then confirm and send the request. You can sign back in within seven days to cancel it.
+To delete your Shaxda account in the app, open **Adiga**, then **Akoonkaaga**, and tap **Tirtir akoonkayga** (delete my account). Without the app, open the [account deletion instructions](https://shaxda.app/legal#tirtirid) in your browser. Follow the link there, sign in to the Shaxda account you want to delete, then confirm and send the request. You can sign back in within seven days to cancel it.
 ```
 
 ### Somali FAQ
@@ -111,7 +111,7 @@ Haa. Shax waa ciyaar Soomaaliyeed oo loox lagu ciyaaro. Appka Shaxda si bilaash 
 ```md
 ## Maxaan ku samayn karaa appka Shaxda?
 
-Appka Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Ciyaartu waa Af-Soomaali, akoon iyo internetna uma baahna markaad taleefanka wadaagaysaan. [IF GUEST INVITES SHIP: Saaxiib kaa fog ayaad internetka ku casuumi kartaa.] [IF THE AI OPPONENT SHIPS: Kombiyuutarka ayaad la ciyaari kartaa.] [IF THE TUTORIAL SHIPS: Casharka waxaad ku tijaabin kartaa dhaqaaqyada shaxda.] [IF MATCH HISTORY SHIPS: Waxaad eegi kartaa ciyaaraha kuu kaydsan.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad la ciyaarto.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka ayaad dhibco ka kasban kartaa, heerkaaguna wuu kici karaa.]
+Appka Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Ciyaartu waa Af-Soomaali, akoon iyo internetna uma baahna markaad taleefanka wadaagaysaan. [IF GUEST INVITES SHIP: Saaxiib kaa fog ayaad internetka ku casuumi kartaa.] [IF THE AI OPPONENT SHIPS: Kombiyuutarka ayaad la ciyaari kartaa.] [IF THE TUTORIAL SHIPS: Casharka waxaad ku tijaabin kartaa dhaqaaqyada shaxda.] [IF MATCH HISTORY SHIPS: Waxaad eegi kartaa ciyaaraha kuu kaydsan.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad la ciyaarto ciyaar Darajo lagu xisaabiyo. Akoon ayuu u baahan yahay.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka ayaad dhibco ka kasban kartaa, heerkaaguna wuu kici karaa.]
 ```
 
 **Browser play.** At either public store launch, after “Kombiyuutarka ma la ciyaari karaa?” Replace “Taleefannadee ayuu bogga Shaxda ka shaqeeyaa?” in place.
@@ -130,7 +130,7 @@ Haa. Bogga shaxda.app ka fura [Ciyaar qalabkan](/local), dabadeedna taleefanka i
 Haa. Marka appka Shaxda kuu rakiban yahay, qof kula jooga ayaad shax la ciyaari kartaa internet la'aan. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. [IF THE AI OPPONENT SHIPS: Kombiyuutarkana internet la'aan ayaad la ciyaari kartaa.] [IF GUEST INVITES SHIP: Haddii aad casuumaad ku wada ciyaaraysaan, labada qalabba waa inay internetka ku xiran yihiin.]
 ```
 
-**Accounts.** At either public store launch, after “Sideen saaxiibkay ugu casuumaa ciyaar shax ah?” Replace the existing account question in place.
+**Accounts.** At either public store launch, after “Akoon ma u baahanahay si aan u ciyaaro?” Keep that question, which answers for the website, and update it at the launch gate.
 
 ```md
 ## Akoon ma u baahanahay si aan appka Shaxda ugu ciyaaro?
@@ -138,12 +138,12 @@ Haa. Marka appka Shaxda kuu rakiban yahay, qof kula jooga ayaad shax la ciyaari 
 Maya. Appka Shaxda, marti ahaan ayaad shax ugula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Xataa marka internetku idinka go'an yahay, waad wada ciyaari kartaan. [IF GUEST INVITES SHIP: Marti ahaan ayaad saaxiib internetka ugula ciyaari kartaa adigoo casuumaad u diraya.] [IF GOOGLE SIGN-IN SHIPS: Shaxda waxaad ku geli kartaa Google.] [WHEN APPLE SIGN-IN SHIPS: Waxaad kaloo ku geli kartaa Apple.]
 ```
 
-**Deletion.** After “Maxay dadka kale ka arki karaan xogtayda?” Publish at the iPhone or Android launch once the linked instructions and the signed-in request work in production. If they ship with the web cutover, use this entry at the launch gate.
+**Deletion.** After “Maxay dadka kale ka arki karaan xogtayda?” Publish at the iPhone or Android launch once the linked instructions and the signed-in request work in production. Check the three in-app labels against the released build. Keep the browser sentences only once browser sign-in offers every provider the app offers, Apple included. If they ship with the web cutover, use this entry at the launch gate.
 
 ```md
 ## Sideen u tirtiraa akoonkayga Shaxda?
 
-Biraawsarka ka fur [tilmaamaha tirtiridda akoonka](https://shaxda.app/legal#tirtirid). Raac xiriiriyaha ku qoran tilmaamaha oo gal akoonka Shaxda ee aad rabto inaad tirtirto. Xaqiiji codsiga oo dir. Toddoba maalmood gudahood ayaad isla akoonka dib ugu geli kartaa si aad codsiga uga noqoto.
+Appka dhexdiisa ka fur **Adiga**, dabadeed **Akoonkaaga**, kadibna taabo **Tirtir akoonkayga**. Haddii aadan appka haysan, biraawsarka ka fur [tilmaamaha tirtiridda akoonka](https://shaxda.app/legal#tirtirid). Raac xiriiriyaha ku qoran tilmaamaha oo gal akoonka Shaxda ee aad rabto inaad tirtirto. Xaqiiji codsiga oo dir. Toddoba maalmood gudahood ayaad isla akoonka dib ugu geli kartaa si aad codsiga uga noqoto.
 ```
 
 ## 2. Exact edits to the current drafts
@@ -247,7 +247,7 @@ Create a room on [the online play page](/online) and send its link or code. Ente
 Replacement
 
 ```md
-To invite a friend to play Shax, open the Shaxda app for [iPhone]([APP STORE LINK]) and [Android]([PLAY STORE LINK]). Enter **Magaca martida** (guest name) if prompted, then tap **Samee qol** (create room). Share the invite link or send the room code. Your friend can open the link or enter the code under **Koodhka qolka** (room code) and tap **Ku biir** (join).
+To invite a friend to play Shax, open the Shaxda app for [iPhone]([APP STORE LINK]) and [Android]([PLAY STORE LINK]). Enter **Magaca martida** (guest name) if prompted, then tap **Samee qol** (create room). Share the invite link or send the room code. Your friend opens the link or enters the code under **Koodhka qolka** (room code). A guest enters a name under **Magaca martida**, then taps **Ku biir** (join).
 ```
 
 **faq.en.md · 68–70 · Store launch**
@@ -457,7 +457,7 @@ Qol ka samee [Ciyaar marti ah](/online) oo saaxiibkaa u dir xiriiriyaha ama kood
 Replacement
 
 ```md
-Si aad saaxiibkaa shax ugu casuunto, fur appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii magac lagu weydiiyo, ku qor sanduuqa **Magaca martida**. Taabo **Samee qol** oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Saaxiibkaa ha furo xiriiriyaha ama ha geliyo koodhka sanduuqa **Koodhka qolka** oo ha taabto **Ku biir**.
+Si aad saaxiibkaa shax ugu casuunto, fur appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii magac lagu weydiiyo, ku qor sanduuqa **Magaca martida**. Taabo **Samee qol** oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Saaxiibkaa ha furo xiriiriyaha ama ha geliyo koodhka sanduuqa **Koodhka qolka**. Haddii uu marti yahay, magac ha ku qoro **Magaca martida**, dabadeed ha taabto **Ku biir**.
 ```
 
 **faq.so.md · 70–72 · Store launch**
@@ -769,7 +769,7 @@ Shaxda is a free web app for Shax, the traditional Somali board game. Play in So
 Replacement
 
 ```md
-Shaxda is a free app for Shax, the traditional Somali board game. Download it for [iPhone]([APP STORE LINK]) and [Android]([PLAY STORE LINK]) and share a phone between turns. You can also [play in your browser](/local) and [read the full rules](/learn) at shaxda.app. Play in Somali, with no ads or purchases. The app works offline.
+Shaxda is a free app for Shax, the traditional Somali board game. Download it for [iPhone]([APP STORE LINK]) and [Android]([PLAY STORE LINK]) and share a phone between turns. You can also [play in your browser](/local) and [read the full rules](/learn) at shaxda.app. Play in Somali, with no ads or purchases. Shared-device play works offline.
 ```
 
 **press-kit.en.md · 24–28 · Store launch**
@@ -1147,7 +1147,7 @@ Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baah
 Replacement
 
 ```md
-Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Qofka goobta jooga ha furo appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii la weydiiyo, magac ha ku qoro **Magaca martida**. Ha taabto **Samee qol**, dabadeed saaxiibka maqan ha u diro xiriiriyaha ama koodhka qolka. Saaxiibku ha furo xiriiriyaha ama koodhka ha ku qoro sanduuqa **Koodhka qolka**, dabadeedna ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
+Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Qofka goobta jooga ha furo appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii la weydiiyo, magac ha ku qoro **Magaca martida**. Ha taabto **Samee qol**, dabadeed saaxiibka maqan ha u diro xiriiriyaha ama koodhka qolka. Saaxiibku ha furo xiriiriyaha ama koodhka ha ku qoro sanduuqa **Koodhka qolka**. Haddii uu marti yahay, magac ha ku qoro **Magaca martida**, dabadeedna ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
 ```
 
 ### talooyin-shax.so.md
@@ -1177,13 +1177,13 @@ Haddii aad kala fog tihiin, fur appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [
 Current
 
 ```md
-Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, ka fura [Ciyaar marti ah](/online). Taaba **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Sanduuqa **Magaca martida** ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
+Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, ka fura [Ciyaar marti ah](/online). Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Marka hore magac ku qora sanduuqa **Magaca martida**. Halkaas ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Dabadeed taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
 ```
 
 Replacement
 
 ```md
-Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, fura appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Sanduuqa **Magaca martida** ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
+Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, fura appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Marka hore magac ku qora sanduuqa **Magaca martida**. Halkaas ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Dabadeed taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
 ```
 
 ### shaxda-iyo-ciyaaraha-la-midka-ah.so.md

@@ -153,7 +153,7 @@ Tell me honestly how it felt and what I could improve. If you have a moment, I�
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda hadda Google Play ayaad ka soo dejisan kartaan. Hal taleefan ku wada ciyaara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Shaxda: Somali Shax Board Game hadda Google Play ayaad ka soo dejisan kartaan. Hal taleefan ku wada ciyaara. Waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 
 Markaad ciyaartaan, ii sheega wixii aad ka hesheen iyo wixii idinku adkaaday. Haddii aad waqti haysaan, Shaxda Google Play ku qiimeeya sida aad u aragtaan. [PLAY STORE LINK]
 ```
@@ -161,7 +161,7 @@ Markaad ciyaartaan, ii sheega wixii aad ka hesheen iyo wixii idinku adkaaday. Ha
 **English**
 
 ```text
-Shaxda is now on Google Play. Try a game together on one phone. It’s free, with no ads or purchases.
+Shaxda: Somali Shax Board Game is now on Google Play. Try a game together on one phone. It’s free, with no ads or purchases.
 
 What worked for you? What got in the way? I’d love an honest reply and, if you have a moment, an honest rating on Google Play. [PLAY STORE LINK]
 ```
@@ -357,13 +357,13 @@ Play Shax, the Somali board game, with a friend on one phone.
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda waxaad shax kula ciyaari kartaa qof kula jooga, xataa internet la’aan. Waxaad ku wada ciyaaraysaan hal taleefan. Looxu wuxuu la mid yahay kan Nine Men’s Morris. Qofkiiba wuxuu leeyahay laba iyo toban dhagax, midkiinba markiisa ayuu hal dhagax dhigaa. Bogga ciyaarta waxaa ku yaal xeerarka oo Af-Soomaali ku qoran iyo sawirrada looxa. Ciyaartu waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Abka waxaad ku ciyaari kartaa xataa internet la’aan. Waxaad ku wada ciyaaraysaan hal taleefan. Looxu wuxuu la mid yahay kan Nine Men’s Morris. Qofkiiba wuxuu leeyahay laba iyo toban dhagax, midkiinba markiisa ayuu hal dhagax dhigaa. Bogga ciyaarta waxaa ku yaal xeerarka oo Af-Soomaali ku qoran iyo sawirrada looxa. Ciyaartu waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 ```
 
 **English**
 
 ```text
-Shaxda lets two people play Shax together on one phone, even offline. If you’ve played Nine Men’s Morris, you’ll recognise the board. In Shax you have twelve stones each and take turns placing them. The website has rules and board diagrams in Somali. The game is free, with no ads or in-app purchases.
+Shaxda lets two people play Shax together on one phone, even offline in the app. If you’ve played Nine Men’s Morris, you’ll recognise the board. In Shax you have twelve stones each and take turns placing them. The website has rules and board diagrams in Somali. The game is free, with no ads or in-app purchases.
 ```
 
 ### Suggested tags
@@ -395,7 +395,7 @@ Counts cover the copy inside each block, including spaces, punctuation and line 
 | Day 13                   | WhatsApp direct             |               153 |                131 |           — |
 | Thank you                | WhatsApp direct             |               166 |                144 |           — |
 | iPhone release           | WhatsApp family and friends |               283 |                271 |           — |
-| Android release          | WhatsApp family and friends |               311 |                246 |           — |
+| Android release          | WhatsApp family and friends |               335 |                270 |           — |
 | Forwardable broadcast    | WhatsApp broadcast          |               269 |                292 |           — |
 | Status                   | WhatsApp Status             |               121 |                104 |       < 140 |
 | Instagram caption        | Instagram                   |               203 |                187 |           — |
@@ -405,5 +405,5 @@ Counts cover the copy inside each block, including spaces, punctuation and line 
 | Community partners       | WhatsApp or email           |               316 |                240 |           — |
 | Product name             | AlternativeTo               |                 6 |                  6 |           — |
 | Short description        | AlternativeTo               |                68 |                 61 |           — |
-| Full description         | AlternativeTo               |               401 |                301 |           — |
+| Full description         | AlternativeTo               |               431 |                312 |           — |
 | Suggested tags           | AlternativeTo               |                51 |                 56 |           — |

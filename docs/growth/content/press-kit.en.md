@@ -35,7 +35,7 @@ Apps for iPhone and Android are coming soon. Playing against the computer and a 
 - **Ads** None.
 - **Purchases** None.
 - **Platforms** Web at [shaxda.app](https://shaxda.app). iPhone and Android apps coming soon.
-- **Languages** The game is in Somali. Store listings, this kit and [one guide](/shax-board-game) are also in English.
+- **Languages** The game is in Somali. Store listings, this kit, [one guide](/shax-board-game) and the [FAQ](/faq) are also in English.
 - **Live today** [Full Somali rules](/learn), [local play](/local) on one device, offline after opening the page while connected, and [online play with a friend](/online) by invite link or room code, as a guest or signed in. Google sign-in with a public username and avatar. Home screen installation.
 - **Coming with the app** A computer opponent, interactive tutorial, Apple sign-in, match history, quick match, ratings, a leaderboard, and levels and points earned in rated games. Boards and pieces earned in rated games are also planned.
 - **Contact** [hi@shaxda.app](mailto:hi@shaxda.app).

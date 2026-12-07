@@ -7,30 +7,10 @@ import { ProfileShareCard, renderProfileSharePng } from "./ProfileShareCard";
 import { readProfileShareData } from "./profileShare";
 import { loadShareFonts } from "./shareFonts";
 
-jest.mock("@shopify/react-native-skia", () => ({
-  ...jest.requireActual("@/board/testing/skiaHosts").skiaHosts,
-  Box: "skBox",
-  BoxShadow: "skBoxShadow",
-  Text: "skText",
-  Glyphs: "skGlyphs",
-  LinearGradient: "skLinearGradient",
-  loadData: jest.fn(async (asset, factory) => factory(asset)),
-  Skia: {
-    ...jest.requireActual("@/board/testing/skiaHosts").skiaHosts.Skia,
-    Typeface: { MakeFreeTypeFaceFromData: jest.fn(() => ({})) },
-    Font: (_face: unknown, size: number) => ({
-      measureText: (text: string) => ({ width: (size * text.length) / 2 }),
-      getGlyphIDs: (text: string) =>
-        Array.from(text, (char) => char.charCodeAt(0)),
-      getGlyphWidths: (ids: number[]) => ids.map(() => size / 2),
-      setSize: (next: number) => {
-        size = next;
-      },
-    }),
-  },
-  drawAsImage: jest.fn(),
-  ImageFormat: { PNG: 4 },
-}));
+jest.mock(
+  "@shopify/react-native-skia",
+  () => jest.requireActual("./testing/shareSkia").shareSkia,
+);
 
 const fixture = {
   ...responseFixtures.profile,

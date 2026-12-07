@@ -127,6 +127,17 @@ test("a legal off-script destination leaves the selected stone ready for its scr
 });
 
 test("the guided game completes every lesson and survives relaunch", async () => {
+  // Pin the curriculum independently of the same data that drives the screen.
+  expect(lessons.map(({ id }) => id)).toEqual([
+    "dhigis",
+    "ka-saaris",
+    "dhaqdhaqaaqa",
+    "jare",
+    "qabasho",
+    "jare-soo-noqda",
+    "irmaan",
+    "xannibaad",
+  ]);
   const screen = await render(<LessonRoute />);
   for (const [index, lesson] of lessons.entries()) {
     for (const action of lesson.actions) {
@@ -158,6 +169,33 @@ test("the guided game completes every lesson and survives relaunch", async () =>
     params: { lesson: lessons[0].id },
   });
 }, 30_000);
+
+test("the irmaan cannot be blocked and the space-making lesson frees the blocked player", () => {
+  const irmaan = lessons.find((lesson) => lesson.id === "irmaan")!;
+  const closure = irmaan.actions[1];
+  // Try every legal defence in the open position, including a defence the
+  // guided script did not choose. The protected jare can always close again.
+  const replies = legalActions(irmaan.initial).filter(
+    (action) => action.type !== "resign",
+  );
+  expect(replies.length).toBeGreaterThan(0);
+  for (const reply of replies) {
+    const after = applyAction(irmaan.initial, reply);
+    if (!after.ok) throw new Error(after.error);
+    const closed = applyAction(after.state, closure);
+    if (!closed.ok) throw new Error(closed.error);
+    expect(closed.state.phase).toBe("capture");
+  }
+
+  const blocked = lessons.find((lesson) => lesson.id === "xannibaad")!;
+  const [makeSpace, escape] = blocked.actions;
+  expect(blocked.initial.currentPlayer).toBe(escape.player);
+  expect(legalActions(blocked.initial)).not.toContainEqual(escape);
+  const freed = applyAction(blocked.initial, makeSpace);
+  if (!freed.ok) throw new Error(freed.error);
+  expect(freed.state.phase).toBe("movement");
+  expect(legalActions(freed.state)).toContainEqual(escape);
+});
 
 test("one individual lesson never marks the guided run complete", async () => {
   mockLesson = "jare";

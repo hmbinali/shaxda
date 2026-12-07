@@ -207,6 +207,12 @@ Do this once your Apple Developer membership is active.
 3. Record whether Shaxda appears.
 4. Repeat once a month. This is how you'll know the plan is working.
 
+A proxy run through one model is in
+[`ai-panel-proxy-2026-12-07.md`](ai-panel-proxy-2026-12-07.md): Shaxda was
+in none of the eight answers. It doesn't replace this step. That run also
+left two private pages in your ChatGPT account ("Shaxda" and "Shaxda
+Offline Game"); delete them there.
+
 ## 8. Ship invite-link previews first (10 minutes, no review needed)
 
 Today `https://shaxda.app/online` and `/local` serve no title, description

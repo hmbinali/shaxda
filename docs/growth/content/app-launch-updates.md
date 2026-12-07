@@ -87,7 +87,7 @@ To delete your Shaxda account, open the [account deletion instructions](https://
 ```md
 ## Appka Shaxda ma loo heli karaa iPhone iyo Android?
 
-Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]). Shaxdu waa Af-Soomaali. Appka xayeysiis iyo wax la iibsado midna ma leh. Haddii aad Android haysato, [biraawsarka ayaad shax kaga ciyaari kartaa](/local).
+Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]). Shax waa ciyaar Soomaaliyeed oo loox lagu ciyaaro. Appka xayeysiis iyo wax la iibsado midna ma leh. Haddii aad Android haysato, [biraawsarka ayaad shax kaga ciyaari kartaa](/local).
 ```
 
 **Android launch, if the App Store is still pending**
@@ -95,7 +95,7 @@ Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK
 ```md
 ## Appka Shaxda ma loo heli karaa iPhone iyo Android?
 
-Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [Android]([PLAY STORE LINK]). Shaxdu waa Af-Soomaali. Appka xayeysiis iyo wax la iibsado midna ma leh. Haddii aad iPhone haysato, [biraawsarka ayaad shax kaga ciyaari kartaa](/local).
+Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [Android]([PLAY STORE LINK]). Shax waa ciyaar Soomaaliyeed oo loox lagu ciyaaro. Appka xayeysiis iyo wax la iibsado midna ma leh. Haddii aad iPhone haysato, [biraawsarka ayaad shax kaga ciyaari kartaa](/local).
 ```
 
 **As soon as both public listings are live**
@@ -103,7 +103,7 @@ Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [Android]([PLAY STORE LI
 ```md
 ## Appka Shaxda ma loo heli karaa iPhone iyo Android?
 
-Haa. Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Ciyaartu waa Af-Soomaali. Appka xayeysiis iyo wax la iibsado midna ma leh. Qof kula jooga ayaad hal taleefan kula ciyaari kartaa.
+Haa. Shax waa ciyaar Soomaaliyeed oo loox lagu ciyaaro. Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Ciyaartu waa Af-Soomaali. Appka xayeysiis iyo wax la iibsado midna ma leh. Qof kula jooga ayaad hal taleefan kula ciyaari kartaa.
 ```
 
 **What the app does.** At either public store launch, insert after the availability question.
@@ -111,7 +111,7 @@ Haa. Appka Shaxda si bilaash ah ayaad ugu soo dejisan kartaa [iPhone]([APP STORE
 ```md
 ## Maxaan ku samayn karaa appka Shaxda?
 
-Appka Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara, midkiinba markiisa ayaana taleefanka qabanaya. Ciyaartu waa Af-Soomaali, akoon iyo internetna uma baahna markaad taleefanka wadaagaysaan. [IF GUEST INVITES SHIP: Saaxiib kaa fog ayaad internetka ku casuumi kartaa.] [IF THE AI OPPONENT SHIPS: Kombiyuutarka ayaad la ciyaari kartaa.] [IF THE TUTORIAL SHIPS: Cashar ayaad ku tababaran kartaa.] [IF MATCH HISTORY SHIPS: Waxaad eegi kartaa ciyaaraha kuu kaydsan.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad la ciyaarto.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka dhibco iyo heerar ayaad ku kasban kartaa.]
+Appka Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Ciyaartu waa Af-Soomaali, akoon iyo internetna uma baahna markaad taleefanka wadaagaysaan. [IF GUEST INVITES SHIP: Saaxiib kaa fog ayaad internetka ku casuumi kartaa.] [IF THE AI OPPONENT SHIPS: Kombiyuutarka ayaad la ciyaari kartaa.] [IF THE TUTORIAL SHIPS: Casharka waxaad ku tijaabin kartaa dhaqaaqyada shaxda.] [IF MATCH HISTORY SHIPS: Waxaad eegi kartaa ciyaaraha kuu kaydsan.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad la ciyaarto.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka ayaad dhibco ka kasban kartaa, heerkaaguna wuu kici karaa.]
 ```
 
 **Browser play.** At either public store launch, after “Kombiyuutarka ma la ciyaari karaa?” Replace “Taleefannadee ayuu bogga Shaxda ka shaqeeyaa?” in place.
@@ -119,7 +119,7 @@ Appka Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Hal taleefan ku wad
 ```md
 ## Weli biraawsarka ma ku ciyaari karaa shax?
 
-Haa. Bogga shaxda.app ka fura [Ciyaar qalabkan](/local), dabadeedna taleefanka isu dhiiba marka uu midkiin ciyaaro. [Xeerarka shaxda iyo sawirrada looxa](/learn) bogga ayaad ka akhrisan kartaan. Haddii aad rabtaan inaad si fudud u furataan, bogga ku dara shaashadda hore ee taleefanka.
+Haa. Bogga shaxda.app ka fura [Ciyaar qalabkan](/local), dabadeedna taleefanka isu dhiiba marka uu midkiin ciyaaro. Bogga waxaad Af-Soomaali kaga akhrisan kartaan [xeerarka shaxda oo dhan](/learn), sawirrada looxana halkaas ayaad ka eegi kartaan. Haddii aad rabtaan inaad bogga ka furataan astaantiisa, ku dara shaashadda hore ee taleefanka.
 ```
 
 **App offline play.** At either public store launch, insert after “Shax ma ciyaari karaa internet la'aan?” (retitled “Bogga Shaxda ma ka ciyaari karaa internet la'aan?” below).
@@ -127,7 +127,7 @@ Haa. Bogga shaxda.app ka fura [Ciyaar qalabkan](/local), dabadeedna taleefanka i
 ```md
 ## Appka Shaxda ma shaqeeyaa internet la'aan?
 
-Haa. Marka appka Shaxda kuu rakiban yahay, qof kula jooga ayaad shax la ciyaari kartaa internet la'aan. Hal taleefan ku wada ciyaara oo isu dhiiba kolba qofkii markiisa la soo gaaro. [IF THE AI OPPONENT SHIPS: Kombiyuutarkana internet la'aan ayaad la ciyaari kartaa.] [IF GUEST INVITES SHIP: Haddii aad kala fog tihiin oo aad casuumaad ku wada ciyaaraysaan, labadiinuba internet ayaad u baahan tihiin.]
+Haa. Marka appka Shaxda kuu rakiban yahay, qof kula jooga ayaad shax la ciyaari kartaa internet la'aan. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. [IF THE AI OPPONENT SHIPS: Kombiyuutarkana internet la'aan ayaad la ciyaari kartaa.] [IF GUEST INVITES SHIP: Haddii aad casuumaad ku wada ciyaaraysaan, labada qalabba waa inay internetka ku xiran yihiin.]
 ```
 
 **Accounts.** At either public store launch, after “Sideen saaxiibkay ugu casuumaa ciyaar shax ah?” Replace the existing account question in place.
@@ -135,7 +135,7 @@ Haa. Marka appka Shaxda kuu rakiban yahay, qof kula jooga ayaad shax la ciyaari 
 ```md
 ## Akoon ma u baahanahay si aan appka Shaxda ugu ciyaaro?
 
-Maya. Appka Shaxda, marti ahaan ayaad shax ugula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara oo isu dhiiba kolba qofka markiisa ah. Xataa marka internetku idinka go'an yahay, waad wada ciyaari kartaan. [IF GUEST INVITES SHIP: Marti ahaan ayaad saaxiib internetka ugula ciyaari kartaa adigoo casuumaad u diraya.] [IF GOOGLE SIGN-IN SHIPS: Shaxda waxaad ku geli kartaa Google.] [WHEN APPLE SIGN-IN SHIPS: Waxaad kaloo ku geli kartaa Apple.]
+Maya. Appka Shaxda, marti ahaan ayaad shax ugula ciyaari kartaa qof kula jooga. Hal taleefan ku wada ciyaara. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Xataa marka internetku idinka go'an yahay, waad wada ciyaari kartaan. [IF GUEST INVITES SHIP: Marti ahaan ayaad saaxiib internetka ugula ciyaari kartaa adigoo casuumaad u diraya.] [IF GOOGLE SIGN-IN SHIPS: Shaxda waxaad ku geli kartaa Google.] [WHEN APPLE SIGN-IN SHIPS: Waxaad kaloo ku geli kartaa Apple.]
 ```
 
 **Deletion.** After “Maxay dadka kale ka arki karaan xogtayda?” Publish at the iPhone or Android launch once the linked instructions and the signed-in request work in production. If they ship with the web cutover, use this entry at the launch gate.
@@ -359,7 +359,7 @@ description: "Baro sida shaxda loogu ciyaaro bogga Shaxda, sida saaxiib loo casu
 Replacement
 
 ```md
-description: "Shax ku ciyaar appka Shaxda ama biraawsarka. Baro sida saaxiib loo casuumo, sida internet la’aan loo ciyaaro iyo waxa jare iyo irmaan ay yihiin."
+description: "Shax bilaash ku ciyaar appka Shaxda ama biraawsarka. Baro sida saaxiib loo casuumo, sida internet la’aan loo ciyaaro iyo waxa jare iyo irmaan ay yihiin."
 ```
 
 **faq.so.md · 16 · Store launch**
@@ -387,7 +387,7 @@ Shaxda waa bog aad shax ku ciyaari karto.
 Replacement
 
 ```md
-Shaxda waxaad shax kaga ciyaari kartaa appka ama [biraawsarka](/local).
+Shax bilaash ah ayaad ku ciyaari kartaa appka Shaxda ama [biraawsarka](/local).
 ```
 
 **faq.so.md · 24 · Launch gate**
@@ -443,7 +443,7 @@ Ciyaarta martida labadiinuba internet ayaad u baahan tihiin.
 Replacement
 
 ```md
-Markaad casuumaad ku wada ciyaaraysaan appka Shaxda, labadiinuba internet ayaad u baahan tihiin.
+Markaad appka Shaxda casuumaad ku wada ciyaaraysaan, labada qalabba waa inay internetka ku xiran yihiin.
 ```
 
 **faq.so.md · 68 · Launch gate**
@@ -457,7 +457,7 @@ Qol ka samee [Ciyaar marti ah](/online) oo saaxiibkaa u dir xiriiriyaha ama kood
 Replacement
 
 ```md
-Appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) ka fur ciyaarta martida. Haddii lagu weydiiyo, geli **Magaca martida**. Taabo **Samee qol** oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Saaxiibkaa ha furo xiriiriyaha ama ha geliyo koodhka sanduuqa **Koodhka qolka** oo ha taabto **Ku biir**.
+Si aad saaxiibkaa shax ugu casuunto, fur appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii magac lagu weydiiyo, ku qor sanduuqa **Magaca martida**. Taabo **Samee qol** oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Saaxiibkaa ha furo xiriiriyaha ama ha geliyo koodhka sanduuqa **Koodhka qolka** oo ha taabto **Ku biir**.
 ```
 
 **faq.so.md · 70–72 · Store launch**
@@ -483,7 +483,7 @@ Marka appku soo baxo, waxaad la ciyaari kartaa kombiyuutarka. Hadda waxaad qof k
 Replacement
 
 ```md
-In kombiyuutarka lala ciyaaro waa qorshaha Shaxda. Hadda waxaad tallaabooyinka ka baran kartaa sawirrada ku jira [xeerarka shaxda](/learn). Dabadeed saaxiibkaa kula tijaabi [Ciyaar qalabkan](/local) oo taleefanka isu dhiiba kolba qofkii markiisa la soo gaaro.
+Waxaa qorshaha Shaxda ku jira inaad la ciyaari karto kombiyuutarka. Hadda waxaad tallaabooyinka ka baran kartaa sawirrada ku jira [xeerarka shaxda](/learn). Dabadeed saaxiibkaa kula tijaabi [Ciyaar qalabkan](/local). Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale.
 
 [IF THE AI OPPONENT SHIPS, USE THIS ANSWER: Haa. Appka Shaxda waxaad shax kula ciyaari kartaa kombiyuutarka. Ciyaar la bilow kombiyuutarka markaad rabto inaad keligaa ku tababarato. Sida dhagaxa loo dhaqaajiyo ka eeg sawirrada ku jira [xeerarka shaxda](/learn). Qof kula jooga waxaad kaloo shax kula ciyaari kartaa [biraawsarka](/local).]
 ```
@@ -523,7 +523,7 @@ Current
 Replacement
 
 ```md
-## Ma arki karaa ciyaarahaygii hore ama ma heli karaa qof aan la ciyaaro?
+## Ma arki karaa ciyaarahaygii hore? Shaxda si toos ah ma ii heli kartaa qof aan la ciyaaro?
 ```
 
 **faq.so.md · 88 · Store launch**
@@ -537,7 +537,7 @@ Kulanka degdegga ah ee appka la socda ayaa kuu heli doona qof aad la ciyaarto. A
 Replacement
 
 ```md
-[IF MATCH HISTORY SHIPS: Gal akoonkaaga Shaxda si aad u eegto ciyaaraha kuu kaydsan.] [IF MATCH HISTORY IS PENDING: Taariikhda ciyaaruhu waxay ku jirtaa qorshaha Shaxda.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad ciyaar Tartan ah la ciyaarto.] [IF QUICK MATCH IS PENDING: Kulanka degdegga ahi wuxuu ku jiraa qorshaha Shaxda.] Haddii aad rabto inaad saaxiibkaa la ciyaarto, u dir xiriiriyaha ama koodhka qolka. [IF RATINGS SHIP: Ciyaaraha Tartanka ayaad darajo ku kasban kartaa.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka ayaad ku kasban kartaa dhibco iyo heerar.]
+[IF MATCH HISTORY SHIPS: Gal akoonkaaga Shaxda si aad u eegto ciyaaraha kuu kaydsan.] [IF MATCH HISTORY IS PENDING: Taariikhda ciyaaruhu waxay ku jirtaa qorshaha Shaxda.] [IF QUICK MATCH SHIPS: Kulan degdeg ah ayaa kuu helaya qof aad ciyaar Tartan ah la ciyaarto.] [IF QUICK MATCH IS PENDING: Kulanka degdegga ahi wuxuu ku jiraa qorshaha Shaxda.] Haddii aad rabto inaad saaxiibkaa la ciyaarto, u dir xiriiriyaha ama koodhka qolka. [IF RATINGS SHIP: Ciyaaraha Tartanka ayaad darajo ku kasban kartaa.] [IF THE LEADERBOARD SHIPS: Kala horraynta ka eeg Miiska darajada.] [IF PROGRESSION SHIPS: Ciyaaraha Tartanka ayaad dhibco ka kasban kartaa, heerkaaguna wuu kici karaa.]
 ```
 
 **faq.so.md · 92 · Store launch**
@@ -565,7 +565,7 @@ Haddii aad cilad noo sheegayso, noo sheeg bogga aad joogtay, badhanka aad taabat
 Replacement
 
 ```md
-Haddii aad cilad noo sheegayso, noo sheeg halka aad ka joogtay appka ama bogga, badhanka aad taabatay iyo wixii dhacay. Noo soo sheeg nooca taleefankaaga iyo nooca appka ama biraawsarka aad isticmaalaysay.
+Haddii aad cilad noo sheegayso, noo sheeg halka aad ka joogtay appka ama bogga, waxa aad taabatay iyo wixii dhacay. Sheeg nooca taleefankaaga. Haddii aad appka isticmaalaysay, ku dar lambarka noociisa. Haddii aad bogga isticmaalaysay, sheeg biraawsarka aad ku furtay.
 ```
 
 ### shax-guide.en.md
@@ -669,7 +669,7 @@ description: "Baro magacyada shaxda, taariikhdeeda iyo xeerarkeeda. Eeg sida jar
 Replacement
 
 ```md
-description: "Baro taariikhda shaxda, xeerarkeeda, jare iyo irmaan. Shax bilaash ah ku ciyaar appka Shaxda ama biraawsarka."
+description: "Baro shaxda, ciyaarta looxa ee Soomaalida. Eeg sida jare loo sameeyo iyo waxa irmaan lagu garto. Shax bilaash ah ku ciyaar appka Shaxda ama biraawsarka."
 ```
 
 **shax-guide.so.md · 16 · Store launch**
@@ -683,7 +683,7 @@ Current
 Replacement
 
 ```md
-Shax bilaash ku ciyaar appka Shaxda ama [biraawsarka](/local).
+Appka Shaxda si bilaash ah ugu ciyaar shax, ama qof kale [hal loox kula ciyaar biraawsarka](/local).
 ```
 
 **shax-guide.so.md · 20 · Store launch**
@@ -981,11 +981,11 @@ Haddii aad shax ku cusub tahay, qaybta **Baro xeerarka** ka eeg xeerarka iyo saw
 Replacement
 
 ```md
-Appka Shaxda waxaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii aad qof kale ag fadhido, appka ka bilaaba ciyaar oo taleefanka isu dhiiba kolba qofkii markiisa la soo gaaro. Haddii appku taleefanka idiinku rakiban yahay, ciyaarta hal qalab lagu wada ciyaaro uma baahna internet ama akoon.
+Appka Shaxda waxaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii aad qof kale ag fadhido, appka ka bilaaba ciyaar. Markuu midkiin ciyaaro, taleefanka ha u dhiibo kan kale. Haddii appku taleefanka idiinku rakiban yahay, ciyaarta hal qalab lagu wada ciyaaro uma baahna internet ama akoon.
 
 Waxaad sidoo kale bogga shaxda.app ka furan kartaan [Ciyaar qalabkan](/local). Inta aad internet haysataan fura bogga si biraawsarku u kaydiyo. Markaas haddii uu internetku idinka go'o, isla taleefanka ayaad shax ku wada ciyaari kartaan. Bogga ku dara shaashadda hore ee taleefanka si aad hadhow ciyaarta si fudud ugu furtaan.
 
-Haddii aad shax ku cusub tihiin, ka eega [Baro xeerarka](/learn) sida looxa loo diyaariyo iyo sida jare loo sameeyo. Sawirrada looxa ka eega barta uu dhagaxu u dhaqaaqi karo. Haddii aad xeer ku kala shakidaan, qaybtaas ku noqda oo wada akhriya. Ciyaartu waa bilaash, waana Af-Soomaali. Xayeysiis iyo wax la iibsado midna ma leh.
+Xeerarka shaxda oo dhan waxaad Af-Soomaali kaga akhrisan kartaan [Baro xeerarka](/learn). Hagaha waxaa ku jira sawirrada looxa iyo kuwo muujinaya sida jare loo sameeyo. Boggaas ha idiin furnaado si aad u eegtaan haddii aad su’aal ka qabtaan dhaqaaq. Ciyaartu waa bilaash, waana Af-Soomaali. Xayeysiis iyo wax la iibsado midna ma leh.
 ```
 
 **press-kit.so.md · 35 · Store launch**
@@ -1027,7 +1027,7 @@ Current
 Replacement
 
 ```md
-- **Waxa bogga laga helo** Ka akhri [xeerarka oo dhan](/learn) Af-Soomaali. Fur [Ciyaar qalabkan](/local) oo hal taleefan ku wada ciyaara. Internet la'aan way shaqaysaa markaad bogga furteen idinkoo internet haysta. Bogga waxaad ku dari kartaan shaashadda hore ee taleefanka.
+- **Waxa bogga laga helo** Ka akhri [xeerarka oo dhan](/learn) Af-Soomaali. Fura [Ciyaar qalabkan](/local) oo hal taleefan ku wada ciyaara. Haddii aad bogga furtaan idinkoo internet haysta, mar dambe internet la’aan ayaad ku ciyaari kartaan. Bogga waxaad ku dari kartaan shaashadda hore ee taleefanka.
 ```
 
 **press-kit.so.md · 42 · Store launch**
@@ -1111,7 +1111,7 @@ Shaxda waa bog bilaash lagu ciyaaro Shax, ciyaar dhaqameed Soomaaliyeed. Xeerark
 Replacement
 
 ```md
-Shaxda waa app bilaash ah oo lagu ciyaaro Shax, ciyaar dhaqameed Soomaaliyeed. Ka soo dejiso [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). [Xeerarka Af-Soomaaliga ah](/learn) ka akhri shaxda.app ama biraawsarka ka fur [Ciyaar qalabkan](/local).
+Shaxda waa app bilaash ah oo lagu ciyaaro Shax, ciyaar dhaqameed Soomaaliyeed. Appka waxaad ugu soo dejisan kartaa [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). [Xeerarka Af-Soomaaliga ah](/learn) ka akhri shaxda.app ama biraawsarka ka fur [Ciyaar qalabkan](/local). Xayeysiis ma laha, waxna lagama iibsado.
 ```
 
 ### taariikhda-shaxda.so.md
@@ -1147,7 +1147,7 @@ Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baah
 Replacement
 
 ```md
-Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Qofka goobta jooga ha furo appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii la weydiiyo, magac ha ku qoro **Magaca martida**. Ha taabto **Samee qol**, dabadeed saaxiibka maqan ha u diro xiriiriyaha ama koodhka qolka. Saaxiibku ha furo xiriiriyaha ama ha geliyo koodhka appka oo ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
+Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baahan yihiin. Qofka goobta jooga ha furo appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Haddii la weydiiyo, magac ha ku qoro **Magaca martida**. Ha taabto **Samee qol**, dabadeed saaxiibka maqan ha u diro xiriiriyaha ama koodhka qolka. Saaxiibku ha furo xiriiriyaha ama koodhka ha ku qoro sanduuqa **Koodhka qolka**, dabadeedna ha taabto **Ku biir**. Marti ahaan ayaad u wada ciyaari kartaan.
 ```
 
 ### talooyin-shax.so.md
@@ -1165,7 +1165,7 @@ Haddii aad kala fog tihiin, saaxiibkaa ku casuun [Ciyaar marti ah](/online).
 Replacement
 
 ```md
-Haddii aad kala fog tihiin, saaxiibkaa ku casuun appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). U dir xiriiriyaha ama koodhka qolka.
+Haddii aad kala fog tihiin, fur appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo saaxiibkaa shax ku casuun. U dir xiriiriyaha ama koodhka qolka.
 ```
 
 ### shaxda-carruurta.so.md
@@ -1183,7 +1183,7 @@ Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, ka fura [Ci
 Replacement
 
 ```md
-Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, fura appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo taabta **Samee qol**. Xiriiriyaha ama koodhka qolka si gaar ah ugu dira qofka aad la ciyaaraysaan. Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Sanduuqa **Magaca martida** ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
+Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, fura appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Sanduuqa **Magaca martida** ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
 ```
 
 ### shaxda-iyo-ciyaaraha-la-midka-ah.so.md

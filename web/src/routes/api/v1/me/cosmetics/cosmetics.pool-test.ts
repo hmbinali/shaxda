@@ -218,7 +218,7 @@ it("preserves the owner's choice across retries, locked changes, level correctio
   }
   await checkError(
     await put(BASE_EQUIPPED, { enabled: false }),
-    503,
+    403,
     "progressionDisabled",
   );
   const [ownerOff, ...publicOff] = await reads(false);

@@ -81,7 +81,7 @@ export const progressionEndpoints = [
     errors: [
       ...ownerErrors,
       { status: 403, code: "cosmeticLocked" },
-      { status: 503, code: "progressionDisabled" },
+      { status: 403, code: "progressionDisabled" },
     ],
     spec: "G1 §3.4, §4.2, §4.5",
   },

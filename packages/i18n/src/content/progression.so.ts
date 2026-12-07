@@ -63,7 +63,12 @@ export const progressionSo = {
     xiddig: "Xiddig",
     dahab: "Dahab",
   },
-  share: { invite: "Ila ciyaar", win: "Guul!", player: "Ciyaaryahan Shaxda" },
+  share: {
+    invite: "Ila ciyaar",
+    win: "Guul!",
+    player: "Ciyaaryahan Shaxda",
+    failed: "Sawirka lama wadaagi karo.", // TODO(translation-review)
+  },
   result: { opponentLeft: "{name} waxaa u haray {n} dhagax" },
   menu: { title: "Ciyaarta", sound: "Cod", vibration: "Gariir" },
 } as const satisfies ProgressionContent;

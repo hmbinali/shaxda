@@ -4,6 +4,9 @@ import { Link } from "expo-router";
 import { messages, siteContent } from "@shaxda/i18n";
 import type { MatchRatingView } from "@shaxda/shared";
 import type { PlayerId } from "@shaxda/game-engine";
+import { useEquippedSkin } from "@/features/collection/equippedSkin";
+import { renderResultSharePng } from "@/features/share/ResultShareCard";
+import { useSharePng } from "@/features/share/useSharePng";
 import { requestApi } from "@/net/web";
 import { ratedLabel } from "@shaxda/i18n/rated-label";
 import { Action, styles } from "./controls";
@@ -119,7 +122,10 @@ function RatedResult({ id, seat }: { id: string | null; seat: PlayerId }) {
 
 export function Result({ room }: { room: RoomState }) {
   const { state, seat, status } = room;
-  if (!state || !seat) return null;
+  const equipped = useEquippedSkin();
+  const { sharePng, failed } = useSharePng();
+  if (state?.phase !== "gameOver" || !seat) return null;
+  const sharer = room.presence?.players[seat];
   const save =
     status?.save?.matchNumber === room.rematch?.matchNumber
       ? status?.save
@@ -179,6 +185,27 @@ export function Result({ room }: { room: RoomState }) {
             )}
           </>
         )
+      )}
+      <Action
+        label={siteContent.so.pages.match.share.action}
+        onPress={() =>
+          sharePng(() =>
+            renderResultSharePng({
+              state,
+              seat,
+              outcome,
+              username:
+                sharer?.kind === "account" ? (sharer.username ?? null) : null,
+              equipped,
+              rated: status?.rated,
+            }),
+          )
+        }
+      />
+      {failed && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {progression.share.failed}
+        </Text>
       )}
     </View>
   );

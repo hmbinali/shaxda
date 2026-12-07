@@ -6,7 +6,13 @@ import {
 import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import {
+  AccessibilityInfo,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { useBoardSelection } from "@/board";
 import { advance, type Position } from "@/features/local/position";
 import { PlayerRail } from "@/features/local/PlayerRail";
@@ -65,20 +71,36 @@ function Exercise({
     lastAction: null,
   });
   const [misses, setMisses] = useState(0);
+  const [retryHint, setRetryHint] = useState<string | null>(null);
   const step = position.lastAction?.nonce ?? 0;
   const annotation = lesson.jareAnnotation;
   const expected = lesson.actions[step];
   const { width, height } = useWindowDimensions();
   const size = Math.min(588, width - 32, height * 0.6);
+  function rejectAttempt() {
+    if (!expected) return;
+    const points =
+      expected.type === "move"
+        ? `${expected.from} → ${expected.to}`
+        : expected.point;
+    // TODO(translation-review): Review the spoken retry instruction and board coordinates.
+    const hint = `${messages.so.onlineGame.identity.retry}. ${actionInstructions[expected.type]} (${points}).`;
+    setMisses((n) => n + 1);
+    setRetryHint(hint);
+    AccessibilityInfo.announceForAccessibility(hint);
+  }
   function onAction(action: GameAction) {
+    if (!expected) return;
     if (
-      !expected ||
       expected.player !== action.player ||
       encodeAction(expected) !== encodeAction(action)
-    )
+    ) {
+      rejectAttempt();
       return;
+    }
     const nextPosition = advance(position, action);
     if (nextPosition === position) return;
+    setRetryHint(null);
     setPosition(nextPosition);
     if (step + 1 === lesson.actions.length) onComplete();
   }
@@ -95,7 +117,7 @@ function Exercise({
   function tap(point: PointId) {
     if (point === target || point === selection.selected)
       selection.onPointPress(point);
-    else setMisses((n) => n + 1);
+    else rejectAttempt();
   }
   const instruction =
     expected?.type === "move" &&
@@ -124,6 +146,7 @@ function Exercise({
           </Text>
         </View>
       )}
+      {retryHint && <Text style={styles.label}>{retryHint}</Text>}
       <View style={{ width: size, alignSelf: "center" }}>
         <PlayerRail state={position.state} player="B" />
         <BoardWithTrays

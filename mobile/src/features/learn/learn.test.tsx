@@ -60,10 +60,13 @@ test.each(lessons)(
   },
 );
 
-test("off-script placements repeat the denial cue and spoken hint until the scripted placement", async () => {
+test("off-script placements reveal the reserved hint and announce each retry", async () => {
   const screen = await render(<LessonRoute />);
   const hint = "Dib u tijaabi. Dhagax dhig (O1).";
   expect(screen.queryByText(hint)).toBeNull();
+  const reservedHint = screen.getByText(hint, { includeHiddenElements: true });
+  expect(reservedHint).toHaveStyle({ opacity: 0 });
+  expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
   for (let attempt = 1; attempt <= 2; attempt++) {
     await fireEvent.press(screen.getByTestId("board-point-I4"));
     expect(screen.getByLabelText("I4, Bar bannaan")).toBeVisible();
@@ -78,6 +81,11 @@ test("off-script placements repeat the denial cue and spoken hint until the scri
   }
   await fireEvent.press(screen.getByTestId("board-point-O1"));
   expect(screen.queryByText(hint)).toBeNull();
+  expect(
+    screen.getByText("Dib u tijaabi. Dhagax dhig (O2).", {
+      includeHiddenElements: true,
+    }),
+  ).toHaveStyle({ opacity: 0 });
   expect(screen.getByLabelText("O1, Dhagaxa ciyaaryahan A")).toBeVisible();
   expect(screen.getByText(/Ciyaaryahan B · Dhagax dhig · O2/)).toBeVisible();
   expect(jest.mocked(playSound).mock.calls).toEqual([

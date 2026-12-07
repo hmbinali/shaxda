@@ -48,7 +48,7 @@ export default function MatchBoard({
   const { state, lastAction } = position;
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const status = buildGameStatus(state);
   const enabled =
     state.phase !== "gameOver" && (!computer || status.actingPlayer === "A");
@@ -72,7 +72,7 @@ export default function MatchBoard({
       ? copy.playerNames[player]
       : player === "A"
         ? messages.so.onlineGame.youLabel
-        : `${messages.so.onlineGame.opponentLabel} · ${messages.so.aiLevels[computerLevel]}`;
+        : messages.so.onlineGame.opponentLabel;
     const railState = railStateFor(status, player);
     const label = railStateLabelKeyFor(
       railState,
@@ -81,13 +81,12 @@ export default function MatchBoard({
     );
     const instruction = instructionKeyFor(status, player, seating);
     return (
-      <PlayerRail
-        state={state}
-        player={player}
-        flipped={flipped}
-        name={name}
-        singleLineName={computer && player === "B" && fontScale <= 1.2}
-      >
+      <PlayerRail state={state} player={player} flipped={flipped} name={name}>
+        {computer && player === "B" && (
+          <Text style={styles.status}>
+            {messages.so.aiLevels[computerLevel]}
+          </Text>
+        )}
         <Text style={styles.caption}>
           {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
           {state.players[player].inHand} · {copy.capturedLabel}{" "}

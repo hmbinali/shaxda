@@ -54,4 +54,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
   },
+  hintText: { flex: 1, gap: 2 },
+  hiddenHint: { opacity: 0 },
 });

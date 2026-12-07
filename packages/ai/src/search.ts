@@ -102,7 +102,6 @@ function* search(
   ply: number,
   context: Context,
 ): SearchSteps<number> {
-  if (context.cooperative) yield;
   context.nodes += 1;
 
   if (context.nodes > context.maxNodes) {
@@ -117,6 +116,10 @@ function* search(
     context.stopped = true;
     return 0;
   }
+
+  // One checkpoint per admitted position. The budget probe that stops
+  // iterative deepening must not appear as an extra position to sliced hosts.
+  if (context.cooperative) yield;
 
   if (state.phase === "gameOver") {
     if (state.winner === null) return 0;

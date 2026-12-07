@@ -33,3 +33,21 @@ it("resumes after a long pause with the last completed depth inside the wall cap
   clock = 101;
   expect(steps.next().done).toBe(true);
 });
+
+it("yields once per admitted position, including zero at an expired deadline", () => {
+  const state = createInitialState("B");
+  for (const budget of [0, 1, 128]) {
+    const steps = chooseAction(
+      state,
+      { level: "adag", seed: 3, maxNodes: budget },
+      "sliced",
+    );
+    expect(Array.from(steps)).toHaveLength(budget);
+  }
+  const expired = chooseAction(
+    state,
+    { level: "adag", seed: 3, timeBudgetMs: 0 },
+    "sliced",
+  );
+  expect(expired.next().done).toBe(true);
+});

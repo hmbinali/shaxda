@@ -3,6 +3,7 @@ import { applyAction, legalActions, type GameState } from "@shaxda/game-engine";
 import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
+import { haptic, playSound } from "@/feel";
 import LessonRoute from "../../../app/learn/[lesson]";
 import LearnScreen from "../../../app/learn";
 import TutorialOffer from "./TutorialOffer";
@@ -26,10 +27,18 @@ jest.mock("@react-native-async-storage/async-storage", () =>
     "@react-native-async-storage/async-storage/jest/async-storage-mock",
   ),
 );
+jest.mock("@/feel", () => ({
+  ...jest.requireActual("@/feel"),
+  haptic: jest.fn(),
+  playSound: jest.fn(),
+}));
 beforeAll(() => {
   jest
     .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
     .mockResolvedValue(true);
+  jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => {});
 });
 afterAll(() => jest.restoreAllMocks());
 beforeEach(async () => {
@@ -51,10 +60,66 @@ test.each(lessons)(
   },
 );
 
-test("the guided game rejects an off-hint tap, completes every lesson and survives relaunch", async () => {
+test("off-script placements repeat the denial cue and spoken hint until the scripted placement", async () => {
   const screen = await render(<LessonRoute />);
-  await fireEvent.press(screen.getByTestId("board-point-I4"));
-  expect(screen.getByText(/Ciyaaryahan A · Dhagax dhig · O1/)).toBeVisible();
+  const hint = "Dib u tijaabi. Dhagax dhig (O1).";
+  expect(screen.queryByText(hint)).toBeNull();
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    await fireEvent.press(screen.getByTestId("board-point-I4"));
+    expect(screen.getByLabelText("I4, Bar bannaan")).toBeVisible();
+    expect(screen.getByText(/Ciyaaryahan A · Dhagax dhig · O1/)).toBeVisible();
+    expect(screen.getByText(hint)).toBeVisible();
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenNthCalledWith(
+      attempt,
+      hint,
+    );
+    expect(haptic).toHaveBeenNthCalledWith(attempt, "invalid");
+    expect(playSound).toHaveBeenNthCalledWith(attempt, "invalid");
+  }
+  await fireEvent.press(screen.getByTestId("board-point-O1"));
+  expect(screen.queryByText(hint)).toBeNull();
+  expect(screen.getByLabelText("O1, Dhagaxa ciyaaryahan A")).toBeVisible();
+  expect(screen.getByText(/Ciyaaryahan B · Dhagax dhig · O2/)).toBeVisible();
+  expect(jest.mocked(playSound).mock.calls).toEqual([
+    ["invalid"],
+    ["invalid"],
+    ["place"],
+  ]);
+}, 15_000);
+
+test("a legal off-script destination leaves the selected stone ready for its scripted move", async () => {
+  mockLesson = "dhaqdhaqaaqa";
+  const movement = lessons.find((lesson) => lesson.id === "dhaqdhaqaaqa")!;
+  expect(legalActions(movement.initial)).toContainEqual({
+    type: "move",
+    player: "A",
+    from: "O1",
+    to: "O8",
+  });
+  const screen = await render(<LessonRoute />);
+  await fireEvent.press(screen.getByTestId("board-point-O1"));
+  await fireEvent.press(screen.getByTestId("board-point-O8"));
+  const hint = "Dib u tijaabi. Dhagax dhaqaaji (O1 → O2).";
+  expect(screen.getByText(hint)).toBeVisible();
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith(
+    hint,
+  );
+  expect(
+    screen.getByRole("button", {
+      name: "O1, Dhagaxa ciyaaryahan A",
+      selected: true,
+    }),
+  ).toBeVisible();
+  expect(screen.getByLabelText("O8, Bar bannaan")).toBeVisible();
+  expect(await completedLessons()).toEqual(new Set());
+  await fireEvent.press(screen.getByTestId("board-point-O2"));
+  expect(screen.queryByText(hint)).toBeNull();
+  expect(screen.getByLabelText("O2, Dhagaxa ciyaaryahan A")).toBeVisible();
+  expect(screen.getByText(siteContent.so.adminStats.completed)).toBeVisible();
+});
+
+test("the guided game completes every lesson and survives relaunch", async () => {
+  const screen = await render(<LessonRoute />);
   for (const [index, lesson] of lessons.entries()) {
     for (const action of lesson.actions) {
       const points =

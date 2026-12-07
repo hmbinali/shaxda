@@ -4,6 +4,7 @@ import { ownerProgressFixtures } from "../progression-fixtures";
 import { playerRatingReadSchema } from "../rating";
 import {
   accountPrivacyFixtures,
+  cosmeticsRequest,
   endpoints,
   errorEnvelopeReadSchema,
   errorEnvelopeSchema,
@@ -14,8 +15,10 @@ import {
   meSchema,
   participantProfileFixture,
   playerRatingWithProgressSchema,
+  playerRatingWithProgressReadSchema,
   profileQuerySchema,
   profileSchema,
+  profileReadSchema,
   progressReadSchema,
   progressSchema,
   responseFixtures,
@@ -189,6 +192,50 @@ describe("privacy projections", () => {
 });
 
 describe("pagination and compatibility", () => {
+  it("requires both catalog ids and rejects any extra equip input", () => {
+    const pair = responseFixtures.equipCosmetics.equipped;
+    expect(cosmeticsRequest.body.parse(pair)).toEqual(pair);
+    for (const invalid of [
+      { board: pair.board },
+      { stones: pair.stones },
+      { ...pair, board: "qori" },
+      { ...pair, stones: "asal" },
+      { ...pair, userId: "other" },
+      { ...pair, level: 10 },
+    ])
+      expect(cosmeticsRequest.body.safeParse(invalid).success).toBe(false);
+  });
+
+  it("requires equipment from current public writers and reads cached G1a responses", () => {
+    for (const [fixture, writer, reader] of [
+      [responseFixtures.profile, profileSchema, profileReadSchema],
+      [
+        responseFixtures.playerRating,
+        playerRatingWithProgressSchema,
+        playerRatingWithProgressReadSchema,
+      ],
+    ] as const) {
+      const { equipped, ...cached } = fixture;
+      expect(writer.safeParse(cached).success).toBe(false);
+      expect(reader.parse(cached)).toEqual(cached);
+      for (const schema of [writer, reader]) {
+        expect(
+          schema.safeParse({
+            ...cached,
+            equipped: { ...equipped, stones: "asal" },
+          }).success,
+        ).toBe(false);
+      }
+      const { title, level, dhibco, ...disabled } = cached;
+      expect(writer.parse(disabled)).toEqual(disabled);
+      for (const partial of [{ title }, { level }, { dhibco }, { equipped }]) {
+        expect(reader.safeParse({ ...disabled, ...partial }).success).toBe(
+          false,
+        );
+      }
+    }
+  });
+
   it("uses the H2 keyset token, filter fallback and page size", () => {
     const { id: matchId, endedAt } = responseFixtures.matchDetail.match;
     const cursor = encodeHistoryCursor({ matchId, endedAt });

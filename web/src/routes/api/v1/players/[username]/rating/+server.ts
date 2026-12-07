@@ -1,10 +1,10 @@
 import { ratingEndpoints } from "@shaxda/shared/api";
-import { readPlayerRating } from "$lib/server/playerRating";
+import { readPublicPlayerRating } from "@shaxda/db";
 import { database, reject, route } from "../../../_http";
 
 export const GET = route(ratingEndpoints[1], async (event, { params }) => {
   return (
-    (await readPlayerRating(
+    (await readPublicPlayerRating(
       database(event),
       params.username,
       Date.now(),

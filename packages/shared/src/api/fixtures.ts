@@ -5,7 +5,8 @@ const ownerProgress = {
   ...ownerProgressFixtures.designSample,
   equipped: ownerProgressFixtures.newcomer.equipped,
 };
-const { asOf, title, dhibco, level } = ownerProgress;
+const { asOf, title, dhibco, level, equipped } =
+  ownerProgressFixtures.designSample;
 const startedAt = asOf - 126_000;
 const endedAt = asOf - 60_000;
 const id = "ABCDEFGHJKLMNPQRST23";
@@ -121,6 +122,7 @@ const profile = {
     },
   ],
   stats: { kind: "incomplete", missingGames: 2 },
+  equipped,
   title,
   dhibco,
   level,
@@ -223,6 +225,7 @@ export const responseFixtures = {
     rated: true,
     rating: 1540,
     provisional: false,
+    equipped,
     title,
     dhibco,
     level,
@@ -256,6 +259,7 @@ export const responseFixtures = {
     ],
   },
   progress: ownerProgress,
+  equipCosmetics: { equipped },
 } as const satisfies Record<(typeof endpoints)[number]["id"], unknown>;
 
 // Same account, viewed by its owner and by a signed-out player.

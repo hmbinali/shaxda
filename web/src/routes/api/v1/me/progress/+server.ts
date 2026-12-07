@@ -1,4 +1,5 @@
-import { readOwnerProgress } from "@shaxda/db";
+import { readEquippedCosmetics, readOwnerProgress } from "@shaxda/db";
+import { BASE_EQUIPPED } from "@shaxda/shared";
 import { progressionEndpoints } from "@shaxda/shared/api";
 import { PROGRESSION_V } from "@shaxda/shared/progression";
 import { activeOwner, database, route } from "../../_http";
@@ -10,12 +11,14 @@ export const GET = route(progressionEndpoints[0], async (event) => {
     progressionV: PROGRESSION_V,
     asOf,
     firstName: user.username,
-    equipped: { board: "asal", stones: "qori" },
   };
   if (event.platform?.env.PROGRESSION_ENABLED !== "true")
-    return { ...base, level: 1 };
+    return { ...base, level: 1, equipped: BASE_EQUIPPED };
+  const db = database(event);
+  const progress = await readOwnerProgress(db, user.id, asOf);
   return {
     ...base,
-    ...(await readOwnerProgress(database(event), user.id, asOf)),
+    ...progress,
+    equipped: await readEquippedCosmetics(db, user.id, progress.level),
   };
 });

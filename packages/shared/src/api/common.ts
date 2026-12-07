@@ -51,7 +51,7 @@ export const ownerErrors = [
 
 export type ApiEndpoint = {
   id: string;
-  method: "GET" | "POST" | "PATCH";
+  method: "GET" | "POST" | "PATCH" | "PUT";
   path: `/api/v1/${string}`;
   auth: "public" | "session" | "owner";
   request: Record<"params" | "query" | "body", z.ZodObject>;

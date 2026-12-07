@@ -20,6 +20,7 @@ const mutationBodies: Record<string, unknown> = {
   changeAvatar: { avatarMode: "initial" },
   requestDeletion: { confirm: "board_test", acknowledge: "on" },
   cancelDeletion: {},
+  equipCosmetics: responseFixtures.equipCosmetics.equipped,
 };
 let store: ReturnType<typeof testStore>;
 let pending: string;

@@ -2,6 +2,7 @@ import {
   readProfileRecord,
   resolveProfile,
   readHeadToHead,
+  readEquippedCosmetics,
   readRatingHistory,
 } from "@shaxda/db";
 import { allowedGoogleAvatarUrl } from "@shaxda/shared";
@@ -45,6 +46,15 @@ export const GET = route(
     ]);
     return {
       ...record,
+      ...(record.level === undefined
+        ? {}
+        : {
+            equipped: await readEquippedCosmetics(
+              db,
+              target.userId,
+              record.level,
+            ),
+          }),
       profile: {
         ...target.profile,
         imageUrl: allowedGoogleAvatarUrl(target.profile.imageUrl),

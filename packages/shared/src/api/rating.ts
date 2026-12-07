@@ -1,7 +1,14 @@
 import { z } from "zod";
-import { playerRatingWithProgressSchema } from "../progression-view";
-import { matchRatingViewSchema, playerRatingReadSchema } from "../rating";
-import { absentProgressFields } from "./progression";
+import {
+  matchRatingViewSchema,
+  playerRatingReadSchema,
+  playerRatingViewSchema,
+} from "../rating";
+import {
+  absentProgressFields,
+  publicProgressSchema,
+  publicProgressReadSchema,
+} from "./progression";
 import {
   type ApiEndpoint,
   invalidRequest,
@@ -12,7 +19,7 @@ import {
   unavailable,
 } from "./common";
 
-export { matchRatingViewSchema, playerRatingWithProgressSchema };
+export { matchRatingViewSchema };
 const [pending, held, skipped, processed] = matchRatingViewSchema.options;
 const seats = processed.shape.seats;
 export const matchRatingReadSchema = z.discriminatedUnion("status", [
@@ -25,11 +32,15 @@ export const matchRatingReadSchema = z.discriminatedUnion("status", [
       .extend({ A: seats.shape.A.strip(), B: seats.shape.B.strip() }),
   }),
 ]);
-const [, unratedProgress, ratedProgress] =
-  playerRatingWithProgressSchema.options;
+const [unrated, rated] = playerRatingViewSchema.options;
+export const playerRatingWithProgressSchema = z.union([
+  playerRatingViewSchema,
+  publicProgressSchema.safeExtend(unrated.shape),
+  publicProgressSchema.safeExtend(rated.shape),
+]);
 export const playerRatingWithProgressReadSchema = z.union([
-  unratedProgress.strip(),
-  ratedProgress.strip(),
+  publicProgressReadSchema.safeExtend(unrated.shape),
+  publicProgressReadSchema.safeExtend(rated.shape),
   playerRatingReadSchema.and(z.object(absentProgressFields)),
 ]);
 

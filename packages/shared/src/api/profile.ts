@@ -1,8 +1,11 @@
 import { z } from "zod";
 import { matchPayloadSchema } from "../match";
 import { matchIdSchema, gameEndReasonSchema } from "../schemas";
-import { playerProgressViewSchema } from "../progression-view";
-import { absentProgressFields } from "./progression";
+import {
+  absentProgressFields,
+  publicProgressSchema,
+  publicProgressReadSchema,
+} from "./progression";
 import {
   type ApiEndpoint,
   type ViewObject,
@@ -169,9 +172,7 @@ function profileMatch(object: ViewObject) {
 }
 function profile(
   object: ViewObject,
-  progress:
-    | typeof playerProgressViewSchema
-    | ReturnType<typeof playerProgressViewSchema.strip>,
+  progress: typeof publicProgressSchema | typeof publicProgressReadSchema,
 ) {
   const fields = {
     profile: publicProfile(object),
@@ -192,11 +193,8 @@ function profile(
       path: ["headToHead"],
     });
 }
-export const profileSchema = profile(z.strictObject, playerProgressViewSchema);
-export const profileReadSchema = profile(
-  z.object,
-  playerProgressViewSchema.strip(),
-);
+export const profileSchema = profile(z.strictObject, publicProgressSchema);
+export const profileReadSchema = profile(z.object, publicProgressReadSchema);
 export const profileEndpoints = [
   {
     id: "profile",

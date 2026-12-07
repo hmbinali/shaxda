@@ -20,14 +20,10 @@ import { JareGlow } from "./JareLine";
 import { pointCenter } from "./geometry";
 
 // Keep the actual Skia drawing tree available to the test renderer.
-jest.mock("@shopify/react-native-skia", () => ({
-  Canvas: "skCanvas",
-  RoundedRect: "skRoundedRect",
-  RadialGradient: "skRadialGradient",
-  Circle: "skCircle",
-  Line: "skLine",
-  vec: (x: number, y: number) => ({ x, y }),
-}));
+jest.mock(
+  "@shopify/react-native-skia",
+  () => jest.requireActual("./testing/skiaHosts").skiaHosts,
+);
 jest.mock("../feel", () => ({ playSound: jest.fn(), haptic: jest.fn() }));
 jest.mock("../feel/sound", () => ({ preloadSounds: jest.fn() }));
 jest.mock("../feel/preferences", () => ({ loadFeelPreferences: jest.fn() }));

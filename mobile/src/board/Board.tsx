@@ -6,15 +6,8 @@ import {
   buildBoardView,
 } from "@shaxda/board";
 import type { GameAction, PlayerId, PointId } from "@shaxda/game-engine";
-import {
-  Canvas,
-  Circle,
-  Line,
-  RoundedRect,
-  RadialGradient,
-  vec,
-} from "@shopify/react-native-skia";
-import { useMemo, useState } from "react";
+import { Canvas, Circle, Group } from "@shopify/react-native-skia";
+import { useEffect, useMemo, useState } from "react";
 import {
   Animated,
   type LayoutChangeEvent,
@@ -24,7 +17,7 @@ import {
 } from "react-native";
 import { haptic } from "../feel";
 import { palette } from "../theme/colors";
-import { Socket, Stone } from "./Stone";
+import { resolveSkins, type BoardSkin, type StoneSkin } from "./skins";
 import type { BoardProps } from "./types";
 
 import { StoneSprite } from "./StoneSprite";
@@ -128,6 +121,7 @@ function BoardFace({
   reducedMotion,
   inputKey,
   onInvalidDrop,
+  skin,
 }: BoardProps & {
   size: number;
   reducedMotion: boolean;
@@ -147,6 +141,15 @@ function BoardFace({
     released,
   );
   const scale = size / BOARD_VIEWBOX_SIZE;
+  const skins = resolveSkins(skin);
+  // A new pair cross-fades from the old one (G1 §2 item 7), unless the player
+  // asked for reduced motion; then it swaps at once.
+  const [shown, setShown] = useState(skins);
+  const [fading, setFading] = useState<typeof skins | null>(null);
+  if (shown.board !== skins.board || shown.stones !== skins.stones) {
+    setShown(skins);
+    setFading(reducedMotion ? null : shown);
+  }
   const view = useMemo(
     () =>
       buildBoardView(state, {
@@ -179,42 +182,9 @@ function BoardFace({
   return (
     <>
       <Canvas style={{ width: size, height: size }} pointerEvents="none">
-        <RoundedRect
-          x={0}
-          y={0}
-          width={size}
-          height={size}
-          r={5.4 * scale}
-          color={palette.walnut}
-        />
-        <RoundedRect
-          x={3 * scale}
-          y={3 * scale}
-          width={size - 6 * scale}
-          height={size - 6 * scale}
-          r={3.6 * scale}
-          color={palette.maple}
-        >
-          <RadialGradient
-            c={vec(size / 2, size * 0.45)}
-            r={size * 0.76}
-            colors={[palette.creamWarm, palette.maple, palette.umber]}
-            positions={[0, 0.58, 1]}
-          />
-        </RoundedRect>
-        {view.lines.map((line) => {
-          const p1 = at(line.a);
-          const p2 = at(line.b);
-          return (
-            <Line
-              key={`${line.a}-${line.b}`}
-              p1={vec(p1.x, p1.y)}
-              p2={vec(p2.x, p2.y)}
-              color={palette.walnut}
-              strokeWidth={Math.max(1, 0.7 * scale)}
-            />
-          );
-        })}
+        <Group transform={[{ scale }]}>
+          <skins.board.Surface />
+        </Group>
         {jareLines.map((line) => (
           <JareLine
             key={line.join("-")}
@@ -233,6 +203,7 @@ function BoardFace({
               cx={c.x}
               cy={c.y}
               scale={scale}
+              Stone={skins.stones.Stone}
               occupant={
                 (contact?.kind === "lift" && contact.point === point.id) ||
                 flight?.hidden === point.id
@@ -257,6 +228,18 @@ function BoardFace({
           <ActionMarks action={markedAction} at={at} scale={scale} />
         )}
       </Canvas>
+      {fading && (
+        <SkinFade
+          key={`${fading.board.id}:${fading.stones.id}`}
+          board={fading.board}
+          stones={fading.stones}
+          size={size}
+          occupied={view.points.flatMap((point) =>
+            point.occupant ? [{ ...at(point.id), player: point.occupant }] : [],
+          )}
+          onDone={setFading}
+        />
+      )}
       <JareGlow
         nonce={lastAction?.formedJare ? lastAction.nonce : undefined}
         reduced={reducedMotion}
@@ -302,6 +285,7 @@ function BoardFace({
           {...flight.from}
           scale={scale}
           player={flight.player}
+          Stone={skins.stones.Stone}
           style={{ transform: flight.transform }}
         />
       )}
@@ -318,6 +302,7 @@ function BoardFace({
           onPress={press}
           onCancel={onCancelSelection}
           onInvalidDrop={onInvalidDrop}
+          Stone={skins.stones.Stone}
           onDrop={(from, to) => setReleased({ state, from, to })}
           onPreview={(point) =>
             setContact((current) =>
@@ -381,10 +366,62 @@ function ActionMarks({
   }
 }
 
+/** The previous skin drawn over the new one while it fades out. */
+function SkinFade({
+  board,
+  stones,
+  size,
+  occupied,
+  onDone,
+}: {
+  board: BoardSkin;
+  stones: StoneSkin;
+  size: number;
+  occupied: { x: number; y: number; player: PlayerId }[];
+  /** Receives null when the fade ends; a state setter keeps it stable. */
+  onDone: (next: null) => void;
+}) {
+  const [opacity] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const fade = Animated.timing(opacity, {
+      toValue: 0,
+      duration: 180,
+      useNativeDriver: true,
+    });
+    fade.start(({ finished }) => finished && onDone(null));
+    return () => fade.stop();
+  }, [opacity, onDone]);
+  const scale = size / BOARD_VIEWBOX_SIZE;
+  return (
+    <Animated.View
+      testID="board-skin-fade"
+      pointerEvents="none"
+      aria-hidden
+      style={[StyleSheet.absoluteFill, { opacity }]}
+    >
+      <Canvas style={{ width: size, height: size }}>
+        <Group transform={[{ scale }]}>
+          <board.Surface />
+        </Group>
+        {occupied.map(({ x, y, player }) => (
+          <stones.Stone
+            key={`${x}:${y}`}
+            cx={x}
+            cy={y}
+            scale={scale}
+            player={player}
+          />
+        ))}
+      </Canvas>
+    </Animated.View>
+  );
+}
+
 function PointMarks(props: {
   cx: number;
   cy: number;
   scale: number;
+  Stone: StoneSkin["Stone"];
   occupant: PlayerId | null;
   isSelected: boolean;
   isLegalHint: boolean;
@@ -393,11 +430,10 @@ function PointMarks(props: {
   pressed: boolean;
   inJare: boolean;
 }) {
-  const { cx, cy, scale, occupant } = props;
+  const { cx, cy, scale, occupant, Stone } = props;
   const pieceR = PIECE_RADIUS * scale;
   return (
     <>
-      <Socket cx={cx} cy={cy} scale={scale} />
       {occupant !== null && (
         <Stone cx={cx} cy={cy} scale={scale} player={occupant} />
       )}

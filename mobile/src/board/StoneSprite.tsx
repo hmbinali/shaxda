@@ -2,7 +2,8 @@ import { Canvas } from "@shopify/react-native-skia";
 import type { PlayerId } from "@shaxda/game-engine";
 import type { ComponentProps } from "react";
 import { Animated, StyleSheet } from "react-native";
-import { Stone } from "./Stone";
+import { qori } from "./skins/qori";
+import type { StoneSkin } from "./skins";
 
 export function StoneSprite({
   x,
@@ -10,6 +11,7 @@ export function StoneSprite({
   scale,
   player,
   lifted = false,
+  Stone = qori.Stone,
   style,
 }: {
   x: number;
@@ -17,6 +19,7 @@ export function StoneSprite({
   scale: number;
   player: PlayerId;
   lifted?: boolean;
+  Stone?: StoneSkin["Stone"];
   style?: ComponentProps<typeof Animated.View>["style"];
 }) {
   const pad = 8 * scale;

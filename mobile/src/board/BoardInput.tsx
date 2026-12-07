@@ -8,6 +8,8 @@ import {
 } from "react-native";
 import { nearestPoint, systemEdge } from "./geometry";
 
+import type { StoneSkin } from "./skins";
+
 export interface BoardInputProps {
   state: GameState;
   size: number;
@@ -22,6 +24,8 @@ export interface BoardInputProps {
   onInvalidDrop: () => void;
   onDrop: (from: PointId, to: PointId) => void;
   onLift: (point: PointId | null) => void;
+  /** The equipped stone set, for the stone under the finger. */
+  Stone?: StoneSkin["Stone"];
 }
 
 export function BoardInput(props: BoardInputProps) {

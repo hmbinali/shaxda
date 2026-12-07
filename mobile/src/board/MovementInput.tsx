@@ -44,6 +44,7 @@ export function MovementInput({
   onInvalidDrop,
   cancelTap,
   children,
+  Stone,
 }: BoardInputProps & { cancelTap: () => void; children: ReactElement }) {
   const { width } = useWindowDimensions();
   const targets = useMemo(() => {
@@ -213,6 +214,7 @@ export function MovementInput({
           scale={scale}
           player={getActingPlayer(state)}
           lifted={!reducedMotion}
+          Stone={Stone}
         />
       </Animated.View>
     </GestureHandlerRootView>

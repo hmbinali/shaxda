@@ -1,41 +1,12 @@
-import { PIECE_RADIUS, SOCKET_RADIUS } from "@shaxda/board";
-import type { PlayerId } from "@shaxda/game-engine";
+import { PIECE_RADIUS } from "@shaxda/board";
 import { Circle, RadialGradient, vec } from "@shopify/react-native-skia";
-import { palette } from "../theme/colors";
+import { palette } from "../../theme/colors";
+import type { StoneProps, StoneSkin } from "./types";
 
-type Position = { cx: number; cy: number; scale: number };
+// Qori (Kit-A), the stones the app has always drawn: seat A dark with a cream
+// ring, seat B maple with a walnut dot.
 
-export function Socket({ cx, cy, scale }: Position) {
-  return (
-    <>
-      <Circle cx={cx} cy={cy} r={SOCKET_RADIUS * scale} color={palette.maple} />
-      <Circle
-        cx={cx}
-        cy={cy}
-        r={SOCKET_RADIUS * scale}
-        color={palette.walnut}
-        opacity={0.3}
-      />
-      <Circle
-        cx={cx}
-        cy={cy}
-        r={SOCKET_RADIUS * scale}
-        color={palette.creamWarm}
-        style="stroke"
-        strokeWidth={0.45 * scale}
-        opacity={0.75}
-      />
-    </>
-  );
-}
-
-export function Stone({
-  cx,
-  cy,
-  scale,
-  player,
-  lifted = false,
-}: Position & { player: PlayerId; lifted?: boolean }) {
+function QoriStone({ cx, cy, scale, player, lifted = false }: StoneProps) {
   const dark = player === "A";
   const radius = PIECE_RADIUS * scale;
   const rim = dark ? palette.cream : palette.walnut;
@@ -100,3 +71,5 @@ export function Stone({
     </>
   );
 }
+
+export const qori: StoneSkin = { id: "qori", Stone: QoriStone };

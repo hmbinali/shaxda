@@ -15,8 +15,8 @@ import { announcement } from "./accessibility";
 // The native accessibility tree belongs to the point controls. Skia drawing
 // and the touch recognizer have their own integration suites.
 jest.mock("@shopify/react-native-skia", () => ({
+  ...jest.requireActual("./testing/skiaHosts").skiaHosts,
   Canvas: () => null,
-  vec: (x: number, y: number) => ({ x, y }),
 }));
 jest.mock("./BoardInput", () => ({ BoardInput: () => null }));
 

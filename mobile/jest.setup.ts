@@ -3,9 +3,22 @@ jest.mock("@shopify/react-native-skia", () => {
   const Stub = () => null;
   return {
     Canvas: ({ children }: { children?: unknown }) => children ?? null,
+    Group: ({ children }: { children?: unknown }) => children ?? null,
     Circle: Stub,
+    ColorMatrix: Stub,
+    FractalNoise: Stub,
     Line: Stub,
+    Path: Stub,
+    RadialGradient: Stub,
+    Rect: Stub,
     RoundedRect: Stub,
+    rect: (x: number, y: number, width: number, height: number) => ({
+      x,
+      y,
+      width,
+      height,
+    }),
+    rrect: (rect: object, rx: number, ry: number) => ({ rect, rx, ry }),
     vec: (x: number, y: number) => ({ x, y }),
   };
 });

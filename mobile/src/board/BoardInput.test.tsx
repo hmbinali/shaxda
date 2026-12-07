@@ -19,14 +19,10 @@ import { palette } from "../theme/colors";
 import { haptic, playSound } from "../feel";
 
 // Preserve Skia paint order to check that the press ring covers the capture mark.
-jest.mock("@shopify/react-native-skia", () => ({
-  Canvas: "skCanvas",
-  Circle: "skCircle",
-  RoundedRect: "skRoundedRect",
-  RadialGradient: "skRadialGradient",
-  Line: "skLine",
-  vec: (x: number, y: number) => ({ x, y }),
-}));
+jest.mock(
+  "@shopify/react-native-skia",
+  () => jest.requireActual("./testing/skiaHosts").skiaHosts,
+);
 jest.mock("../feel/useReducedMotion", () => ({
   useReducedMotion: () => false,
 }));

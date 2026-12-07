@@ -58,7 +58,7 @@ export interface ProgressionContent {
   >;
   boards: Record<BoardId, string>;
   stones: Record<StoneId, string>;
-  share: Record<"invite" | "win" | "player", string>;
+  share: Record<"invite" | "win" | "player" | "failed", string>; // TODO(translation-review)
   result: { opponentLeft: string };
   menu: Record<"title" | "sound" | "vibration", string>;
 }

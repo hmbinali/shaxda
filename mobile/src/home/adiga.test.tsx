@@ -2,12 +2,27 @@ import { responseFixtures } from "@shaxda/shared/api";
 import { siteContent } from "@shaxda/i18n";
 import { act, fireEvent, renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
+import * as Sharing from "expo-sharing";
 import { readAccount } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
 import { setHapticsEnabled, setSoundEnabled } from "@/feel";
+import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
+import { write } from "@/features/share/testing/shareFile";
+import { requestApi } from "@/net/web";
 import AdigaScreen from "./AdigaScreen";
 
 jest.mock("@/auth/account", () => ({ readAccount: jest.fn() }));
+jest.mock("@/net/web", () => ({ requestApi: jest.fn() }));
+jest.mock("@/features/share/ProfileShareCard", () => ({
+  renderProfileSharePng: jest.fn(),
+}));
+jest.mock("expo-file-system", () =>
+  jest.requireActual("@/features/share/testing/shareFile"),
+);
+jest.mock("expo-sharing", () => ({
+  isAvailableAsync: jest.fn(),
+  shareAsync: jest.fn(),
+}));
 jest.mock("@/auth/session", () => ({
   subscribeSession: jest.fn(() => () => {}),
 }));
@@ -23,6 +38,7 @@ jest.mock("@/feel", () => ({
   setSoundEnabled: jest.fn(),
 }));
 const target = () => <Text>destination</Text>;
+const shareName = siteContent.so.pages.account.shareProfile;
 const routes = {
   account: AdigaScreen,
   login: target,
@@ -36,7 +52,9 @@ test("guests can set each preference independently and enter sign-in", async () 
   jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
   const app = await renderRouter(routes, { initialUrl: "/account" });
   const { sound, vibration } = siteContent.so.progression.menu;
+  expect(await app.findByTestId("account-login")).toBeVisible();
   expect(app.queryByTestId("account-history")).toBeNull();
+  expect(app.queryByRole("button", { name: shareName })).toBeNull();
   await fireEvent(
     app.getByRole("switch", { name: sound }),
     "valueChange",
@@ -51,6 +69,55 @@ test("guests can set each preference independently and enter sign-in", async () 
   expect(setHapticsEnabled).toHaveBeenCalledWith(true);
   await fireEvent.press(await app.findByTestId("account-login"));
   expect(app.getPathname()).toBe("/login");
+});
+test("an incomplete account can register but cannot share a profile", async () => {
+  const { email, imageUrl, avatarColor } = responseFixtures.me.settings;
+  jest.mocked(readAccount).mockResolvedValue({
+    status: "incomplete",
+    registration: { imageUrl, avatarColor },
+    suggestions: [],
+    email,
+  });
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  expect(await app.findByTestId("account-register")).toBeVisible();
+  expect(app.queryByRole("button", { name: shareName })).toBeNull();
+});
+test("a pending deletion account cannot share a profile", async () => {
+  jest
+    .mocked(readAccount)
+    .mockResolvedValue({
+      status: "pendingDeletion",
+      dueAt: responseFixtures.requestDeletion.dueAt,
+    });
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  expect(await app.findByTestId("account-deletion")).toBeVisible();
+  expect(app.queryByRole("button", { name: shareName })).toBeNull();
+});
+test("a complete account shares its public profile PNG on tap and can retry when sharing is unavailable", async () => {
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  jest.mocked(requestApi).mockResolvedValue(responseFixtures.profile);
+  jest
+    .mocked(Sharing.isAvailableAsync)
+    .mockResolvedValueOnce(false)
+    .mockResolvedValue(true);
+  jest.mocked(renderProfileSharePng).mockResolvedValue("cHJvZmlsZQ==");
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const button = await app.findByRole("button", { name: shareName });
+  await fireEvent.press(button);
+  expect(app.getByRole("alert")).toHaveTextContent(
+    siteContent.so.progression.share.failed,
+  );
+  expect(requestApi).not.toHaveBeenCalledWith("profile", expect.anything());
+  expect(write).not.toHaveBeenCalled();
+  expect(Sharing.shareAsync).not.toHaveBeenCalled();
+  await fireEvent.press(button);
+  expect(requestApi).toHaveBeenCalledWith("profile", {
+    params: { username: responseFixtures.me.settings.username },
+  });
+  expect(renderProfileSharePng).toHaveBeenCalledWith(responseFixtures.profile);
+  expect(write).toHaveBeenCalledWith("cHJvZmlsZQ==", { encoding: "base64" });
+  expect(Sharing.shareAsync).toHaveBeenCalledTimes(1);
+  expect(app.queryByRole("alert")).toBeNull();
 });
 test.each([
   ["profile", "/u/" + responseFixtures.me.settings.username],

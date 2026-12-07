@@ -20,7 +20,10 @@ import { readAccount, type AccountState } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
 import { CollectionEntry } from "@/features/collection/CollectionEntry";
 import { AccountScreen } from "@/features/account/AccountScreen";
+import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
+import { useSharePng } from "@/features/share/useSharePng";
 import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
+import { requestApi } from "@/net/web";
 import { theme } from "@/theme";
 import { homeCopy } from "./copy";
 
@@ -33,6 +36,33 @@ function Entry({ href, label, id }: { href: Href; label: string; id: string }) {
         <Text style={styles.label}>{label}</Text>
       </Pressable>
     </Link>
+  );
+}
+
+function ProfileShareEntry({ username }: { username: string }) {
+  const { sharePng, failed } = useSharePng();
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.row}
+        onPress={() =>
+          sharePng(async () => {
+            const profile = await requestApi("profile", {
+              params: { username },
+            });
+            return renderProfileSharePng(profile);
+          })
+        }
+      >
+        <Text style={styles.label}>{so.pages.account.shareProfile}</Text>
+      </Pressable>
+      {failed && (
+        <Text accessibilityRole="alert" style={styles.body}>
+          {so.progression.share.failed}
+        </Text>
+      )}
+    </>
   );
 }
 
@@ -119,6 +149,10 @@ function AccountEntries() {
             }}
             label={so.pages.account.profileLink}
             id="account-profile"
+          />
+          <ProfileShareEntry
+            key={account.settings.username}
+            username={account.settings.username}
           />
           <Entry href="/history" label={so.nav.history} id="account-history" />
           <Entry

@@ -51,7 +51,11 @@ that covers them is activated. Full English/i18n is not part of V2.
 H1 Match Persistence, H2 Match History and Detail, X1a Product Analytics,
 X1b Online Counters, R1 Rating System, R2 Rated Play Rules, R6-core Ranking
 Integrity, and A3 Account Deletion are
-activated for local implementation. No V2 implementation starts before its
+activated for local implementation. Wave 4 (H3 Replay Viewer, H4 Match
+Statistics, R3 Leaderboard, R4 Profile Statistics, and R5 Head-to-Head and
+Rating History) is activated for local implementation (founder, 2026-12-07);
+R3 still adopts the rank snapshot before the leaderboard lists more than about
+1,500 accounts. No V2 implementation starts before its
 spec is `frozen` in `docs/specs/README.md` **and** its milestone is activated.
 Do not pre-apply the V2 §6 rule changes; each lands in the first
 commit of the milestone that needs it. Precedence between the PRD and the V2
@@ -69,8 +73,10 @@ and never stored, and only processed rated events count. Slices G1a.1, .2,
 .3, and .5 may start now; G1a.3 adds the fields to the existing public
 rating route only, and the profile page gains them when R4 is activated.
 G1a.4 waits for the Mobile API v1 contract and G1a.6 for the mobile app,
-both from mobile M0. G1b, G1c, and G1d are not activated. Codex builds G1
-where it can; G1 §8 names the slices Claude Opus takes.
+both from mobile M0. G1b (boards and stones), G1c (period boards), and G1d
+(share images) are activated for local implementation (founder, 2026-12-07).
+Codex builds G1 where it can, one slice at a time; G1 §8 names the slices
+Claude Opus takes.
 
 ## Source-of-Truth Documents
 
@@ -292,7 +298,7 @@ Monetization is post-V1 only after the game is finished and has users.
 - A3 account deletion stops identity tickets at request time. Pending accounts
   may sign in to see or cancel their request, and open game sockets can finish.
   Finalization preserves the match ledger and rating events.
-- Replay viewing, leaderboard, and an English UI remain later work.
+- An English UI remains out of scope.
 
 ## Repository Layout
 

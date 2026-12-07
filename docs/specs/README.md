@@ -45,8 +45,12 @@ AI1 AI Opponent is frozen at `cca47f2` and activated for local implementation
 G1 Progression (titles, Dhibco, levels, boards and stones) is frozen at
 `9a8e46d` (founder, 2026-12-06) for the mobile app. G1a is activated for
 local implementation; `AGENTS.md` says which of its slices may start before
-R4 and mobile M0. G1b, G1c, and G1d are not activated. Codex builds G1 where it can; G1's §8 names the slices
+R4 and mobile M0. G1b, G1c, and G1d are activated for local implementation
+(founder, 2026-12-07). Codex builds G1 where it can; G1's §8 names the slices
 Claude Opus takes.
+Wave 4 (H3, H4, R3, R4, R5) is activated for local implementation (founder,
+2026-12-07). The E6 decision for R3 still holds: adopt the rank snapshot before
+the leaderboard lists more than about 1,500 accounts.
 Sponsorship (S1–S3) and publishing work are scheduled later.
 
 The [build guide](../build_guide.md) maps the specs to session assignments,
@@ -385,3 +389,4 @@ additive for cached PWA clients (`v2-contracts.md` §6).
 | 2026-12-06 | —                   | Contract change for the G1 freeze, in one commit: F9 and P22–P28 added; `player_cosmetic`, its access rows, its deletion rule, and `PROGRESSION_ENABLED` added to the contracts (§2.6, §5, §8, §10.3, §11); R3, R4, and A3 point at G1. All wire changes are additive. Codex builds G1 where it can (G1 §8).                                                                                                                                                |
 | 2026-12-06 | —                   | G1 frozen at `9a8e46d`. No G1 milestone is activated.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 2026-12-06 | —                   | G1a activated for local implementation. Its API v1 route and app slices wait for mobile M0; profile fields wait for R4.                                                                                                                                                                                                                                                                                                                                     |
+| 2026-12-07 | —                   | Founder activated G1b, G1c, G1d and wave 4 (H3, H4, R3, R4, R5) for local implementation.                                                                                                                                                                                                                                                                                                                                                                   |

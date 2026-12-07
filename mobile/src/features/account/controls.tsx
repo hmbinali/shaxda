@@ -34,24 +34,38 @@ export function useAction() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ code?: string; text: string }>();
   const locked = useRef(false);
+  const editedSinceSubmit = useRef(false);
+  function clearError() {
+    editedSinceSubmit.current = true;
+    setFailure(undefined);
+  }
   async function run(task: () => Promise<unknown>) {
     if (locked.current) return;
     locked.current = true;
+    editedSinceSubmit.current = false;
     setBusy(true);
     setFailure(undefined);
     try {
       await task();
     } catch (e) {
-      setFailure({
-        code: e instanceof AccountError ? e.code : undefined,
-        text: errorText(e),
-      });
+      if (!editedSinceSubmit.current) {
+        setFailure({
+          code: e instanceof AccountError ? e.code : undefined,
+          text: errorText(e),
+        });
+      }
     } finally {
       locked.current = false;
       setBusy(false);
     }
   }
-  return { busy, error: failure?.text ?? "", errorCode: failure?.code, run };
+  return {
+    busy,
+    error: failure?.text ?? "",
+    errorCode: failure?.code,
+    clearError,
+    run,
+  };
 }
 export function Page({ children }: { children: ReactNode }) {
   return (

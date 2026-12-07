@@ -80,6 +80,12 @@ links to `/legal#tirtirid`, which lane L8 adds.
 16. _ab_ or _app_? The launch messages and L8's Somali store text write
     _ab_ / _abka_; the press kit and the app-launch FAQ write _app_ /
     _appka_. Pick one and it will be made the same everywhere.
+17. Chess. In a proxy test, an AI model read Somali questions about _shaxda_
+    as possibly about chess (_shataranjiga_). Should `/shax` and `/suaalo` say
+    early, in one line, that this is the Somali board game with 24 points and
+    12 stones each? And the joining steps now say a guest types a name before
+    **Ku biir** (_Haddii uu marti yahay, magac ha ku qoro **Magaca
+    martida**_): does that read well?
 
 **Cross-review.** Sol reviewed the Somali guide and Astra the Somali FAQ.
 Claude applied their fixes that make a rule clearer. One is left for you: in

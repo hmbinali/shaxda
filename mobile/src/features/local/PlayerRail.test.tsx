@@ -1,6 +1,8 @@
 import type { GameState, PlayerId } from "@shaxda/game-engine";
+import { messages } from "@shaxda/i18n";
 import { blockedPlayerFixture } from "@shaxda/shared";
 import { fireEvent, render, within } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 import LessonScreen from "../learn/LessonScreen";
 import { lessons } from "../learn/lessons";
 import MatchBoard from "./MatchBoard";
@@ -42,6 +44,36 @@ function BlockedMatch({ computer }: { computer: boolean }) {
     />
   );
 }
+
+test.each([
+  [1, 1],
+  [1.5, undefined],
+] as const)(
+  "at 402 pt and font scale %s the AI opponent rail uses the appropriate line limit",
+  async (fontScale, lines) => {
+    const window = {
+      ...Dimensions.get("window"),
+      width: 402,
+      height: 874,
+      fontScale,
+    };
+    const dimensions = jest.spyOn(Dimensions, "get").mockReturnValue(window);
+    try {
+      const screen = await render(<BlockedMatch computer />);
+      const title = screen.getByText(
+        `${messages.so.onlineGame.opponentLabel} · ${messages.so.aiLevels.fudud}`,
+      );
+      expect(title.props.numberOfLines).toBe(lines);
+      if (lines === 1) expect(title.props.ellipsizeMode).toBe("middle");
+      expect(title.props.allowFontScaling).not.toBe(false);
+      expect(
+        screen.getByText(messages.so.onlineGame.youLabel).props.numberOfLines,
+      ).toBeUndefined();
+    } finally {
+      dimensions.mockRestore();
+    }
+  },
+);
 
 test.each(["local", "AI", "tutorial"])(
   "%s supplies both avatar rings with the acting seat's latest position",

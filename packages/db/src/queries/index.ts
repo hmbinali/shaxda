@@ -15,6 +15,7 @@ export {
   upsertEquippedCosmetics,
 } from "./player-cosmetic";
 export { readMostActive } from "./most-active";
+export { readOwnerPeriodPoints, readPeriodPointsBoard } from "./period-points";
 export {
   runStatsBackfill,
   runNightlyStatsBackfill,

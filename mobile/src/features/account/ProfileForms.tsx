@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { router } from "expo-router";
-import { validateUsername } from "@shaxda/shared";
+import {
+  normalizeUsername,
+  RESERVED_USERNAMES,
+  usernameSchema,
+} from "@shaxda/shared";
 import { type AccountState, accountRequest } from "@/auth/account";
 import { AccountError, signOut } from "@/auth/session";
 import {
@@ -20,12 +24,10 @@ type Mode = "google" | "initial";
 type Incomplete = Extract<AccountState, { status: "incomplete" }>;
 type Settings = Extract<AccountState, { status: "complete" }>["settings"];
 function selectedName(input: string) {
-  const result = validateUsername(input);
-  if (!result.ok)
-    throw new AccountError(
-      result.reason === "reserved" ? "reserved" : "invalid",
-    );
-  return result.username;
+  const result = usernameSchema.safeParse(normalizeUsername(input));
+  if (!result.success) throw new AccountError("invalid");
+  if (RESERVED_USERNAMES.has(result.data)) throw new AccountError("reserved");
+  return result.data;
 }
 function Avatar({
   mode,
@@ -101,8 +103,12 @@ export function Register({
 }) {
   const [name, setName] = useState("");
   const [mode, setMode] = useState<Mode>("initial");
-  const { busy, error, run } = useAction();
+  const { busy, error, clearError, run } = useAction();
   const labels = copy.pages.register;
+  function changeName(value: string) {
+    if (value !== name) clearError();
+    setName(value);
+  }
   return (
     <>
       <Heading>{labels.title}</Heading>
@@ -111,11 +117,15 @@ export function Register({
         testID="register-username"
         label={labels.usernameLabel}
         value={name}
-        onChange={setName}
+        onChange={changeName}
       />
       {!!me.suggestions.length && <Label>{labels.suggestionsLabel}</Label>}
       {me.suggestions.map((choice) => (
-        <Button key={choice} label={choice} onPress={() => setName(choice)} />
+        <Button
+          key={choice}
+          label={choice}
+          onPress={() => changeName(choice)}
+        />
       ))}
       <Avatar
         name={name}
@@ -123,7 +133,13 @@ export function Register({
         color={me.registration.avatarColor}
         imageUrl={me.registration.imageUrl}
       />
-      <AvatarChoice mode={mode} choose={setMode} />
+      <AvatarChoice
+        mode={mode}
+        choose={(choice) => {
+          if (choice !== mode) clearError();
+          setMode(choice);
+        }}
+      />
       <Notice text={error} />
       <Button
         testID="register-submit"
@@ -223,7 +239,7 @@ export function SettingsForm({
   refresh: () => void;
 }) {
   const [name, setName] = useState(settings.username);
-  const { busy, error, run } = useAction();
+  const { busy, error, clearError, run } = useAction();
   const labels = copy.pages.account;
   const [openedAt] = useState(Date.now);
   const cooling =
@@ -256,7 +272,14 @@ export function SettingsForm({
         label={copy.nav.history}
         onPress={() => router.push("/history")}
       />
-      <Field label={labels.usernameLabel} value={name} onChange={setName} />
+      <Field
+        label={labels.usernameLabel}
+        value={name}
+        onChange={(value) => {
+          if (value !== name) clearError();
+          setName(value);
+        }}
+      />
       {cooling && (
         <Label>
           {labels.nextChangeLabel} · {timestamp(settings.nextChangeAt!)}

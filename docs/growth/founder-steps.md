@@ -7,6 +7,14 @@ dashboard for the bold words.
 
 Contact email for every form: **hi@shaxda.app**.
 
+**Checked on shaxda.app, 2026-12-07:**
+
+- Step 1 is done. GPTBot, ClaudeBot, PerplexityBot, CCBot and Google-Extended
+  all get 200, and `robots.txt` is clean.
+- The sitemap is live, so the sitemap parts of steps 3 and 4 can be done now.
+- Step 8 (invite-link previews) and step 9 (the guide and FAQ pages) aren't
+  live yet.
+
 ---
 
 ## 0. Before the 2-day launch: what the stores allow
@@ -182,6 +190,9 @@ Do this once your Apple Developer membership is active.
    - Send the **opt-in link** to every tester. Each one must tap **Become a
      tester**, install the app from Play and keep it installed. Ask them to
      open it every few days.
+   - The messages to send are ready in `docs/growth/launch-messages.md`: the
+     ask for Gmail addresses, the opt-in steps, and reminders for day 7 and
+     day 13.
 5. **After 14 days:** go to **Dashboard → Apply for production** and answer
    the questions about your testing.
 6. **Fill in the store listing** (**Grow users → Store presence → Main store
@@ -195,6 +206,12 @@ Do this once your Apple Developer membership is active.
    a fresh chat with memory off.
 3. Record whether Shaxda appears.
 4. Repeat once a month. This is how you'll know the plan is working.
+
+A proxy run through one model is in
+[`ai-panel-proxy-2026-12-07.md`](ai-panel-proxy-2026-12-07.md): Shaxda was
+in none of the eight answers. It doesn't replace this step. That run also
+left two private pages in your ChatGPT account ("Shaxda" and "Shaxda
+Offline Game"); delete them there.
 
 ## 8. Ship invite-link previews first (10 minutes, no review needed)
 
@@ -248,6 +265,8 @@ the talk page first.
 `docs/growth/outreach-targets.md` lists list articles, Somali media,
 community events and calendar dates, each with where to write. The drafts
 to send are in `docs/growth/outreach.md`. Fill their placeholders first.
+For each store release and launch day, the WhatsApp and social messages are
+in `docs/growth/launch-messages.md`.
 
 ## Later (not needed now)
 

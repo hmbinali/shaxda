@@ -84,4 +84,14 @@ describe("Somali legal content", () => {
       "Ma bixiyo kayd joogto ah oo natiijooyinka ah",
     );
   });
+
+  it("names the operator and contact and has no placeholders or draft notice", () => {
+    const copy = visibleCopy();
+
+    expect(copy).not.toMatch(/\[[A-Z ]+\]/);
+    expect(copy).not.toMatch(/qabyo/i);
+    expect(legalContentSo).not.toHaveProperty("draftNotice");
+    expect(copy).toContain("Shaxda Game PLC");
+    expect(copy).toContain("hi@shaxda.app");
+  });
 });

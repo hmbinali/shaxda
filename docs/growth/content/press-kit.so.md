@@ -37,7 +37,7 @@ Haddii aad shax ku cusub tahay, qaybta **Baro xeerarka** ka eeg xeerarka iyo saw
 - **Xayeysiis** Ma leh.
 - **Wax la iibsado** Ma jiraan.
 - **Halka laga ciyaaro** [shaxda.app](https://shaxda.app) maanta. Appka iPhone iyo Android dhawaan ayuu imanayaa.
-- **Afka** Ciyaartu waa Af-Soomaali. Bogagga dukaamada appka, xogtan saxaafadda iyo [hal hage](/shax-board-game) waxaa kaloo lagu heli karaa Af-Ingiriisi.
+- **Afka** Ciyaartu waa Af-Soomaali. Bogagga dukaamada appka, xogtan saxaafadda, [hal hage](/shax-board-game) iyo [su'aalaha iyo jawaabaha](/faq) waxaa kaloo lagu heli karaa Af-Ingiriisi.
 - **Waxa hadda jira** Ka akhri [xeerarka oo dhan](/learn) Af-Soomaali. Hal qalab [ku wada ciyaar](/local), xataa internet la’aan markaad bogga horay u furatay. Saaxiib u dir xiriiriyaha ama koodhka [qolka](/online). Marti ahaan u ciyaar ama Google ku gal oo dooro magac dadweyne iyo sawir. Shaxda ku dar shaashadda hore ee taleefanka.
 - **Waxa appka la socda** La ciyaarista kombiyuutarka, cashar aad ku tababaran karto, gelitaanka Apple, taariikhda ciyaaraha, kulan degdeg ah, darajo iyo miiska darajada. Heerar iyo dhibco ayaa lagu kasbadaa ciyaaraha Tartanka. Looxyo iyo dhagxaan ciyaaraha Tartanka lagu kasbado ayaa qorshaha ku jira.
 - **Xiriir** [hi@shaxda.app](mailto:hi@shaxda.app).

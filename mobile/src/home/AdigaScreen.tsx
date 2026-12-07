@@ -124,6 +124,9 @@ function AccountEntries() {
   }
 }
 
+// The selected filter chips use walnut too; the platform default is iOS green.
+const switchTrack = { true: theme.palette.walnut } as const;
+
 function Preferences() {
   const { sound, haptics } = useFeelPreferences();
   return (
@@ -132,6 +135,7 @@ function Preferences() {
         <Text style={styles.label}>{so.progression.menu.sound}</Text>
         <Switch
           accessibilityLabel={so.progression.menu.sound}
+          trackColor={switchTrack}
           value={sound}
           onValueChange={setSoundEnabled}
         />
@@ -140,6 +144,7 @@ function Preferences() {
         <Text style={styles.label}>{so.progression.menu.vibration}</Text>
         <Switch
           accessibilityLabel={so.progression.menu.vibration}
+          trackColor={switchTrack}
           value={haptics}
           onValueChange={setHapticsEnabled}
         />

@@ -24,6 +24,7 @@ Claude checked:
 | [press-kit.en.md](press-kit.en.md)                                               | `/press`                            | English  | checked, needs your details  |
 | [press-kit.so.md](press-kit.so.md)                                               | `/saxaafad`                         | Somali   | checked, needs Q4 review     |
 | [video-scripts.md](video-scripts.md)                                             | not a page                          | both     | checked, for filming         |
+| [app-launch-updates.md](app-launch-updates.md)                                   | edits to the pages above            | both     | checked, apply at launch     |
 | [../outreach.md](../outreach.md)                                                 | not a page                          | both     | checked, for sending         |
 
 Wave 1 is the guide and the FAQ. Wave 2 is the five Somali articles; they go
@@ -33,6 +34,12 @@ jare?". Its page is built on `release/articles-wave2`. Also in wave 3, the
 board how-to (`/sida-loo-sameeyo-looxa-shaxda`) shows how to draw the board on
 paper or in the sand. It links to the glossary, so it goes live with the
 glossary or after it.
+
+`app-launch-updates.md` holds the FAQ answers and exact line edits for when
+the apps go live: one set for the first store launch, one for the launch
+gate, when web online play moves to the app. Feature sentences are marked
+`[IF … SHIPS]`; keep only those the released app has. The deletion answer
+links to `/legal#tirtirid`, which lane L8 adds.
 
 ## What to look at
 
@@ -70,6 +77,9 @@ glossary or after it.
     next to _bar_.
 15. Is the Somali natural throughout? Rewrite anything that sounds
     translated.
+16. _ab_ or _app_? The launch messages and L8's Somali store text write
+    _ab_ / _abka_; the press kit and the app-launch FAQ write _app_ /
+    _appka_. Pick one and it will be made the same everywhere.
 
 **Cross-review.** Sol reviewed the Somali guide and Astra the Somali FAQ.
 Claude applied their fixes that make a rule clearer. One is left for you: in
@@ -123,8 +133,9 @@ openly:
   capture. On Shaxda, if every freeing move would make a jare, the game is a
   draw.
 - Marin (1931) says whoever drew the board placed first, and Jama (2000) says
-  the younger player who prepared the board did. On Shaxda the players agree
-  who starts.
+  the younger player who prepared the board did. On one device the players agree
+  who starts. Online rooms pick the first player at random, and rematches
+  alternate.
 - Ways To Play leaves out the second opening removal. On Shaxda both players
   remove one piece.
 - Ahmed Mohamed (1955) says the winner still has more than three pieces. On

@@ -2,7 +2,7 @@
 
 Copy the block in the recipient’s language after the founder approves it. Replace the bracketed links before sending.
 
-One voice choice is the founder’s. The Somali drafts write _ab_ and _abka_ for “app”. If you write _app_ and _appka_ in your own messages, change it in every block.
+The founder chose _app_ and _appka_ for “app” on 2026-12-07. Every Somali block uses them.
 
 ## Google Play closed test
 
@@ -15,9 +15,9 @@ Recruit 15–20 Android testers. At least 12 must still be opted in when the fou
 <!-- Q4 native review: pending -->
 
 ```text
-Asalaamu calaykum. Waxaan sameeyay Shaxda, ab bilaash ah oo shax lagu ciyaaro. Yaa taleefan Android ah haysta oo Shaxda ii tijaabin kara 14 maalmood intaanan dadka kale u furin?
+Asalaamu calaykum. Waxaan sameeyay Shaxda, app bilaash ah oo shax lagu ciyaaro. Yaa taleefan Android ah haysta oo Shaxda ii tijaabin kara 14 maalmood intaanan dadka kale u furin?
 
-Ii soo dir farriin gaar ah oo uu ku qoran yahay cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta abka iPhone soo baxayo.
+Ii soo dir farriin gaar ah oo uu ku qoran yahay cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta appka iPhone soo baxayo.
 ```
 
 **English**
@@ -35,9 +35,9 @@ Please message me privately with the Gmail address you use for Google Play on yo
 <!-- Q4 native review: pending -->
 
 ```text
-Salaan. Waxaan sameeyay Shaxda, ab aad taleefankaaga shax kaga ciyaari karto. Ma ii tijaabin kartaa 14 maalmood intaanan dadka oo dhan u furin?
+Salaan. Waxaan sameeyay Shaxda, app aad taleefankaaga shax kaga ciyaari karto. Ma ii tijaabin kartaa 14 maalmood intaanan dadka oo dhan u furin?
 
-Tijaabadu waa Android oo keliya. Haddii aad diyaar tahay, ii soo dir cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta abka iPhone soo baxayo.
+Tijaabadu waa Android oo keliya. Haddii aad diyaar tahay, ii soo dir cinwaanka Gmail ee aad Google Play ku isticmaasho. Haddii aad iPhone haysato, ku ciyaar shaxda.app inta appka iPhone soo baxayo.
 ```
 
 **English**
@@ -301,7 +301,7 @@ Send to student associations, community centres or dugsi teachers. If they want 
 <!-- Q4 native review: pending -->
 
 ```text
-Asalaamu calaykum. Waxaan sameeyay Shaxda si ay laba qof hal taleefan ugu wada ciyaaraan shax. Bogga shaxda.app ma la wadaagi kartaan xubnihiinna ama ardaydiinna? Waa ab Af-Soomaali ah oo bilaash ah, xayeysiis iyo wax la iibsadana ma leh. Abka iPhone iyo kan Android waxaad ka heli kartaan shaxda.app. Mahadsanidiin.
+Asalaamu calaykum. Waxaan sameeyay Shaxda si ay laba qof hal taleefan ugu wada ciyaaraan shax. Bogga shaxda.app ma la wadaagi kartaan xubnihiinna ama ardaydiinna? Waa app Af-Soomaali ah oo bilaash ah, xayeysiis iyo wax la iibsadana ma leh. Appka iPhone iyo kan Android waxaad ka heli kartaan shaxda.app. Mahadsanidiin.
 ```
 
 **English**
@@ -316,7 +316,7 @@ Salaam. I built Shaxda so two people can share a phone and play Shax in Somali. 
 
 The submission form asks for the product name, website, short and full descriptions, supported languages, pricing, tags, platforms, author and icon. Keep links in the website and store fields. The public guidance asks for a concise summary. It gives no numeric character limits for the text or tag count, and the live form requires sign-in. [App page fields](https://alternativeto.net/news/2024/5/introducing-the-new-about-app-pages-design-on-alternativeto-/) · [Submission form](https://alternativeto.net/manage-item/) · [Form walkthrough](https://submitator.com/submit-to-alternativeto) · [Submission FAQ](https://alternativeto.net/faq/)
 
-Category **Games → Board Game**. The related audience is people who play Nine Men’s Morris. Shax uses the same board, with its own rules. Platforms at launch are iPhone, Android and Online. Price is Free. Website is shaxda.app. [Board Games on AlternativeTo](https://alternativeto.net/category/games/board-game/) · [Checked Shax guide](content/shax-guide.en.md)
+Category **Games → Board Game**. Platforms at launch are iPhone, Android and Online. Price is Free. Website is shaxda.app. [Board Games on AlternativeTo](https://alternativeto.net/category/games/board-game/) · [Checked Shax guide](content/shax-guide.en.md)
 
 ### Product name
 
@@ -357,13 +357,13 @@ Play Shax, the Somali board game, with a friend on one phone.
 <!-- Q4 native review: pending -->
 
 ```text
-Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Abka waxaad ku ciyaari kartaa xataa internet la’aan. Waxaad ku wada ciyaaraysaan hal taleefan. Looxu wuxuu la mid yahay kan Nine Men’s Morris. Qofkiiba wuxuu leeyahay laba iyo toban dhagax, midkiinba markiisa ayuu hal dhagax dhigaa. Bogga ciyaarta waxaa ku yaal xeerarka oo Af-Soomaali ku qoran iyo sawirrada looxa. Ciyaartu waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
+Shaxda waxaad shax kula ciyaari kartaa qof kula jooga. Appka waxaad ku ciyaari kartaa xataa internet la’aan. Waxaad ku wada ciyaaraysaan hal taleefan. Qofkiiba wuxuu leeyahay laba iyo toban dhagax, midkiinba markiisa ayuu hal dhagax dhigaa. Bogga ciyaarta waxaa ku yaal xeerarka oo Af-Soomaali ku qoran iyo sawirrada looxa. Ciyaartu waa bilaash, xayeysiis iyo wax la iibsadana ma leh.
 ```
 
 **English**
 
 ```text
-Shaxda lets two people play Shax together on one phone, even offline in the app. If you’ve played Nine Men’s Morris, you’ll recognise the board. In Shax you have twelve stones each and take turns placing them. The website has rules and board diagrams in Somali. The game is free, with no ads or in-app purchases.
+Shaxda lets two people play Shax together on one phone, even offline in the app. In Shax you have twelve stones each and take turns placing them. The website has rules and board diagrams in Somali. The game is free, with no ads or in-app purchases.
 ```
 
 ### Suggested tags

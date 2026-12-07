@@ -1132,11 +1132,11 @@ Replacement
 Shax bilaash ah ayaad ku ciyaari kartaa biraawsarka ama appka Shaxda. Haddii aad wada joogtaan, fura [Ciyaar qalabkan](/local) oo taleefanka isu dhiiba marka uu midkiin ciyaaro. Haddii aad kala fog tihiin, qol ka samee appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka.
 ```
 
-### habeen-shax.so.md
+### habeenka-shaxda.so.md
 
 <!-- Q4 native review: pending -->
 
-**habeen-shax.so.md · 53 · Launch gate**
+**habeenka-shaxda.so.md · 53 · Launch gate**
 
 Current
 
@@ -1184,24 +1184,6 @@ Replacement
 
 ```md
 Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, fura appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]). Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Marka hore magac ku qora sanduuqa **Magaca martida**. Halkaas ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Dabadeed taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
-```
-
-### shaxda-iyo-ciyaaraha-la-midka-ah.so.md
-
-<!-- Q4 native review: pending -->
-
-**shaxda-iyo-ciyaaraha-la-midka-ah.so.md · 56 · Launch gate**
-
-Current
-
-```md
-Haddii aad kala fog tihiin, fur [Ciyaar marti ah](/online) oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka.
-```
-
-Replacement
-
-```md
-Haddii aad kala fog tihiin, qol ka samee appka Shaxda ee [iPhone]([APP STORE LINK]) iyo [Android]([PLAY STORE LINK]) oo saaxiibkaa u dir xiriiriyaha ama koodhka qolka.
 ```
 
 The glossary and board-drawing guide point to the permanent rules or local board. The checked drafts retain Shaxda’s rules wherever sources differ. A forced freeing jare is a draw although traditional accounts allow the move without capture. Players at a physical board agree who begins in Shaxda’s rules, while Marin and Jama describe other customs. Both opening removals take place, including the one Ways To Play omits. When a player drops below three pieces, their opponent wins regardless of their own piece count. Ahmed Mohamed describes the winner holding more than three. [Content review sheet](README.md#what-to-look-at)

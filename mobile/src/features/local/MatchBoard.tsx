@@ -48,7 +48,7 @@ export default function MatchBoard({
   const { state, lastAction } = position;
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const status = buildGameStatus(state);
   const enabled =
     state.phase !== "gameOver" && (!computer || status.actingPlayer === "A");
@@ -81,7 +81,13 @@ export default function MatchBoard({
     );
     const instruction = instructionKeyFor(status, player, seating);
     return (
-      <PlayerRail state={state} player={player} flipped={flipped} name={name}>
+      <PlayerRail
+        state={state}
+        player={player}
+        flipped={flipped}
+        name={name}
+        singleLineName={computer && player === "B" && fontScale <= 1.2}
+      >
         <Text style={styles.caption}>
           {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
           {state.players[player].inHand} · {copy.capturedLabel}{" "}

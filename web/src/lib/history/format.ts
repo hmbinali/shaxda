@@ -1,25 +1,15 @@
 import type { HistorySummary } from "@shaxda/db";
-import { siteContent } from "@shaxda/i18n";
+import { formatSomaliDate, siteContent } from "@shaxda/i18n";
 
 type Result = HistorySummary["recent"][number];
 
 const copy = siteContent.so.pages.history;
-const dateFormat = new Intl.DateTimeFormat("so-SO", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-const dateTimeFormat = new Intl.DateTimeFormat("so-SO", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
 export function formatMatchDate(timestamp: number): string {
-  return dateFormat.format(timestamp);
+  return formatSomaliDate(timestamp);
 }
 
 export function formatMatchDateTime(timestamp: number): string {
-  return dateTimeFormat.format(timestamp);
+  return formatSomaliDate(timestamp, { time: true });
 }
 
 export function formatDuration(milliseconds: number): string {

@@ -1,4 +1,9 @@
-import { computeStreak, formatDuration, formatMatchDateTime } from "./format";
+import {
+  computeStreak,
+  formatDuration,
+  formatMatchDate,
+  formatMatchDateTime,
+} from "./format";
 
 describe("history formatting", () => {
   it.each([
@@ -11,13 +16,8 @@ describe("history formatting", () => {
 
   it("formats match times in UTC", () => {
     const instant = Date.UTC(2026, 10, 14, 23, 29);
-    expect(formatMatchDateTime(instant)).toBe(
-      new Intl.DateTimeFormat("so-SO", {
-        timeZone: "UTC",
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(instant),
-    );
+    expect(formatMatchDate(instant)).toBe("14 Noofeembar 2026");
+    expect(formatMatchDateTime(instant)).toBe("14 Noofeembar 2026, 23:29");
   });
 
   it("counts the newest streak and caps a full form window", () => {

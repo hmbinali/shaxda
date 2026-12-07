@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { siteContent } from "@shaxda/i18n";
+  import { formatSomaliDate, siteContent } from "@shaxda/i18n";
   import Button from "$components/ui/Button.svelte";
   import { onMount } from "svelte";
   import type { ActionData, PageData } from "./$types";
@@ -15,11 +15,10 @@
   const dueText = $derived(
     due === null
       ? ""
-      : new Intl.DateTimeFormat("so-SO", {
-          dateStyle: "long",
-          timeStyle: "short",
-          timeZone: localTime ? undefined : "UTC",
-        }).format(due) + (localTime ? "" : " UTC"),
+      : formatSomaliDate(due, {
+          time: true,
+          timeZone: localTime ? "local" : "UTC",
+        }) + (localTime ? "" : " UTC"),
   );
 </script>
 

@@ -6,6 +6,7 @@ import { legalContentSo } from "./content/legal.so";
 export * from "./content/learn.so";
 export * from "./content/legal.so";
 export * from "./content/types";
+export * from "./dates";
 
 export const defaultLocale = "so";
 export const locales = ["so"] as const;

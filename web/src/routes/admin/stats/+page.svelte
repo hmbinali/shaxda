@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { siteContent } from "@shaxda/i18n";
+  import { formatSomaliDate, siteContent } from "@shaxda/i18n";
   import { onlineFunnelNames } from "@shaxda/shared/analytics/events";
   import type { PageData } from "./$types";
 
@@ -60,11 +60,6 @@
   const latestDay = $derived(
     data.daily.findLast(({ event }) => event === "active_browsers_1d")?.day,
   );
-  const dateTime = new Intl.DateTimeFormat("so-SO", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "UTC",
-  });
   const percent = new Intl.NumberFormat("so-SO", {
     style: "percent",
     maximumFractionDigits: 1,
@@ -129,7 +124,7 @@
       <dd>
         {data.lastSuccessAt === null
           ? copy.unrecorded
-          : `${dateTime.format(data.lastSuccessAt)} UTC`}
+          : `${formatSomaliDate(data.lastSuccessAt, { time: true })} UTC`}
       </dd>
       <dt>{copy.lastCompleteDay}</dt>
       <dd>{latestDay ?? copy.unrecorded}</dd>

@@ -1,3 +1,5 @@
+import { SOMALI_MONTHS } from "../dates";
+
 export type ArticleLanguage = "so" | "en";
 export type ArticleLink = { kind: "link"; text: string; href: string };
 export type InlinePart =
@@ -108,20 +110,7 @@ function frontMatter(header: string): FrontMatter {
 // Fixed month names: the Workers runtime's ICU data has no Somali months, so
 // Intl would format a different string there than in Node.
 const MONTHS = {
-  so: [
-    "Jannaayo",
-    "Febraayo",
-    "Maarso",
-    "Abriil",
-    "Maayo",
-    "Juun",
-    "Luulyo",
-    "Ogosto",
-    "Sebteembar",
-    "Oktoobar",
-    "Noofeembar",
-    "Diseembar",
-  ],
+  so: SOMALI_MONTHS,
   en: [
     "January",
     "February",

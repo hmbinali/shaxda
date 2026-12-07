@@ -8,10 +8,9 @@ import {
   nextUsernameChangeAt,
   validateUsername,
 } from "@shaxda/shared";
+import { formatSomaliDate } from "@shaxda/i18n";
 import { requireCompleteAccount } from "$lib/server/account";
 import type { Actions, PageServerLoad } from "./$types";
-
-const dateFormatter = new Intl.DateTimeFormat("so-SO", { dateStyle: "long" });
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
   const user = requireCompleteAccount(locals, "/account");
@@ -34,13 +33,13 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
     settings: {
       username: user.username,
       email: user.email,
-      joinedAt: dateFormatter.format(user.createdAt),
+      joinedAt: formatSomaliDate(user.createdAt),
       // Only surface the cooldown while it is still running; once the account is
       // eligible again the row would otherwise show a date in the past.
       nextChangeAt:
         changedAt === null || canChangeUsername(changedAt)
           ? null
-          : dateFormatter.format(nextUsernameChangeAt(changedAt)),
+          : formatSomaliDate(nextUsernameChangeAt(changedAt)),
       avatarMode,
       imageUrl: user.image ?? null,
       avatarColor: avatarColorForUserId(user.id),
@@ -78,7 +77,7 @@ export const actions: Actions = {
         source: "username",
         value: validation.username,
         error: "cooldown",
-        eligibleDate: dateFormatter.format(outcome.nextEligibleAt),
+        eligibleDate: formatSomaliDate(outcome.nextEligibleAt),
       });
     }
     return fail(outcome.kind === "taken" ? 409 : 400, {

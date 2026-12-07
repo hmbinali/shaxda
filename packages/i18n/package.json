@@ -12,6 +12,10 @@
       "types": "./src/rated-label.ts",
       "default": "./src/rated-label.ts"
     },
+    "./dates": {
+      "types": "./src/dates.ts",
+      "default": "./src/dates.ts"
+    },
     "./records": {
       "types": "./src/records.ts",
       "default": "./src/records.ts"

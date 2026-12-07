@@ -64,6 +64,7 @@ describe("public player rating", () => {
       title: "bilow",
       dhibco: 0,
       level: 1,
+      equipped: { board: "asal", stones: "qori" },
     });
   });
 
@@ -82,6 +83,7 @@ describe("public player rating", () => {
         title,
         dhibco: 27,
         level: 3,
+        equipped: { board: "asal", stones: "qori" },
       });
     },
   );

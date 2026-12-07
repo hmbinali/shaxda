@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
 import { usernameSchema } from "@shaxda/shared";
-import { playerRatingWithProgressSchema } from "@shaxda/shared/progression-view";
+import { playerRatingWithProgressSchema } from "@shaxda/shared/api";
 import { readPlayerRating } from "$lib/server/playerRating";
 import type { RequestHandler } from "./$types";
 

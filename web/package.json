@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
+    "test:worker": "pnpm --dir ../packages/db exec vitest run --config ../../web/src/routes/api/v1/vitest.pool.mts",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {

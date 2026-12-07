@@ -194,6 +194,7 @@ test("public matches keep every rating decision and only a counted match gets a 
     body: {
       ...f.profile,
       title: undefined,
+      equipped: undefined,
       level: undefined,
       dhibco: undefined,
       matches,

@@ -14,22 +14,23 @@ function event(path: string, headers = {}) {
     locals: {},
   } as RequestEvent;
 }
-it.each(["/api/v1/leaderboard", "/api/v1/leaderboard/active"])(
-  "bypasses session resolution for GET %s with credentials",
-  async (path) => {
-    const e = event(path, {
-      Authorization: "Bearer fixture",
-      Cookie: "test=1",
-    });
-    await handle({ event: e, resolve: vi.fn() });
-    expect(e.locals).toMatchObject({
-      user: null,
-      session: null,
-      sessionIndependentLeaderboard: true,
-    });
-    expect(resolveAccountSession).not.toHaveBeenCalled();
-  },
-);
+it.each([
+  "/api/v1/leaderboard",
+  "/api/v1/leaderboard/active",
+  "/api/v1/leaderboard/points",
+])("bypasses session resolution for GET %s with credentials", async (path) => {
+  const e = event(path, {
+    Authorization: "Bearer fixture",
+    Cookie: "test=1",
+  });
+  await handle({ event: e, resolve: vi.fn() });
+  expect(e.locals).toMatchObject({
+    user: null,
+    session: null,
+    sessionIndependentLeaderboard: true,
+  });
+  expect(resolveAccountSession).not.toHaveBeenCalled();
+});
 it("contains session lookup failures on v1 and preserves web error handling", async () => {
   vi.mocked(resolveAccountSession).mockRejectedValue(
     new Error("lookup failed"),

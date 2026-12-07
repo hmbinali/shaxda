@@ -65,7 +65,8 @@ export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
   event.locals.sessionIndependentLeaderboard =
     event.request.method === "GET" &&
     (routeId === "/api/v1/leaderboard" ||
-      routeId === "/api/v1/leaderboard/active");
+      routeId === "/api/v1/leaderboard/active" ||
+      routeId === "/api/v1/leaderboard/points");
   if (event.locals.sessionIndependentLeaderboard) {
     return resolveRequest(event);
   }

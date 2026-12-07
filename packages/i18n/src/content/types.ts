@@ -48,9 +48,11 @@ export interface ProgressionContent {
     | "stones"
     | "current"
     | "open"
+    | "locked"
     | "chosen"
     | "openCount"
     | "offline"
+    | "unavailable"
     | "signIn",
     string
   >;

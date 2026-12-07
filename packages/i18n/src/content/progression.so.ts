@@ -32,9 +32,11 @@ export const progressionSo = {
     stones: "Dhagxaanta",
     current: "Hadda",
     open: "Furan",
+    locked: "Xiran",
     chosen: "La doortay",
     openCount: "{n} / 10 furan",
     offline: "Khadka ayaad ka maqan tahay.",
+    unavailable: "Looxyada iyo dhagxaanta hadda lama xaqiijin karo.",
     signIn: "Gal koontada si aad u furto.",
   },
   boards: {

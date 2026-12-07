@@ -1,4 +1,5 @@
 import { initializeAuth } from "@/auth/session";
+import { startEquippedSkin } from "@/features/collection/equippedSkin";
 import { configureQuickMatchSession } from "@/features/quickmatch/runtime";
 import { getAuthTokenSource, setAuthTokenSource } from "@/net/session";
 import { Stack } from "expo-router";
@@ -8,6 +9,7 @@ import { useShaxdaFonts } from "../src/theme";
 
 // Restore the stored bearer before any network client or screen asks for it.
 initializeAuth(setAuthTokenSource);
+startEquippedSkin();
 configureQuickMatchSession(getAuthTokenSource);
 
 export default function RootLayout() {

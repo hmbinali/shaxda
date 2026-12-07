@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { Redirect, router } from "expo-router";
 import { responseFixtures } from "@shaxda/shared/api";
 import { accountRequest, readAccount, type AccountState } from "@/auth/account";
@@ -66,6 +66,113 @@ test("registration sends the normalized name and selected avatar in one mutation
     avatarMode: "google",
   });
   expect(refresh).toHaveBeenCalled();
+});
+test("registration rejects invalid and reserved names locally and clears the notice on edits", async () => {
+  const screen = await render(<Register me={owner} refresh={jest.fn()} />);
+  const field = screen.getByLabelText(copy.pages.register.usernameLabel);
+  const submit = screen.getByRole("button", {
+    name: copy.pages.register.confirm,
+  });
+  await fireEvent.changeText(field, "a!");
+  await fireEvent.press(submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    copy.accountErrors.invalid,
+  );
+
+  await fireEvent.changeText(field, " ADMIN ");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await fireEvent.press(submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    copy.accountErrors.reserved,
+  );
+  await fireEvent.press(
+    screen.getByRole("button", { name: owner.suggestions[0] }),
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(api).not.toHaveBeenCalled();
+});
+test.each(["username", "avatar"] as const)(
+  "changing the registration %s clears a taken-name notice before retrying",
+  async (edit) => {
+    const refresh = jest.fn();
+    api.mockRejectedValueOnce(new AccountError("taken"));
+    const screen = await render(<Register me={owner} refresh={refresh} />);
+    const field = screen.getByLabelText(copy.pages.register.usernameLabel);
+    await fireEvent.changeText(field, "loox_7");
+    const submit = screen.getByRole("button", {
+      name: copy.pages.register.confirm,
+    });
+    await fireEvent.press(submit);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      copy.accountErrors.taken,
+    );
+    if (edit === "username") {
+      await fireEvent.changeText(field, "loox_8");
+    } else {
+      await fireEvent.press(
+        screen.getByRole("radio", { name: copy.pages.register.googleAvatar }),
+      );
+    }
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+  },
+);
+test("rename clears the rejection on edit and skips the request for malformed names", async () => {
+  const refresh = jest.fn();
+  api
+    .mockResolvedValueOnce(responseFixtures.progress)
+    .mockRejectedValueOnce(new AccountError("taken"))
+    .mockResolvedValueOnce({ username: "loox_8" });
+  const screen = await render(
+    <SettingsForm
+      settings={{ ...complete.settings, nextChangeAt: null }}
+      refresh={refresh}
+    />,
+  );
+  const field = screen.getByLabelText(copy.pages.account.usernameLabel);
+  const submit = screen.getByRole("button", {
+    name: copy.pages.account.saveUsername,
+  });
+  await fireEvent.changeText(field, "loox_7");
+  await fireEvent.press(submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(copy.accountErrors.taken);
+  await fireEvent.changeText(field, "x");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await fireEvent.press(submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    copy.accountErrors.invalid,
+  );
+  expect(api.mock.calls.filter(([id]) => id === "changeUsername")).toHaveLength(
+    1,
+  );
+  await fireEvent.changeText(field, " LOOX_8 ");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await fireEvent.press(submit);
+  expect(api).toHaveBeenLastCalledWith("changeUsername", {
+    username: "loox_8",
+  });
+  expect(refresh).toHaveBeenCalledTimes(1);
+});
+test("a late rejection for the previous registration name stays dismissed", async () => {
+  let reject!: (error: AccountError) => void;
+  api.mockReturnValueOnce(
+    new Promise((_, rejectRequest) => {
+      reject = rejectRequest;
+    }),
+  );
+  const screen = await render(<Register me={owner} refresh={jest.fn()} />);
+  const field = screen.getByLabelText(copy.pages.register.usernameLabel);
+  const submit = screen.getByRole("button", {
+    name: copy.pages.register.confirm,
+  });
+  await fireEvent.changeText(field, "loox_7");
+  await fireEvent.press(submit);
+  expect(submit).toBeDisabled();
+  await fireEvent.changeText(field, "loox_8");
+  await act(async () => reject(new AccountError("taken")));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(submit).toBeEnabled();
 });
 test("settings preserve the cooldown and open the owner's history and confirmed public profile", async () => {
   const nextChangeAt = Date.now() + 30 * 86400_000;

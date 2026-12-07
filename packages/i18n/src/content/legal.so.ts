@@ -44,7 +44,6 @@ export interface LegalPageContent {
   };
   lastUpdatedLabel: string;
   lastUpdated: string;
-  draftNotice: string;
   sections: readonly LegalSection[];
 }
 
@@ -66,15 +65,13 @@ export const legalContentSo = {
       "Boggan wuxuu hal meel ku sharxayaa xogta Shaxda qabato, sababta loo qabto, muddada la hayo, iyo shuruudaha isticmaalka adeegga.",
   },
   lastUpdatedLabel: "Cusboonaysiin ugu dambeeyay",
-  lastUpdated: "[TAARIIKHDA CUSBOONAYSIINTA]",
-  draftNotice:
-    "Qoraalkani weli waa qabyo. Waa in mulkiiluhu buuxiyo meelaha calaamadeysan, qof Soomaali si hufan u yaqaanna hubiyo luqadda, khabiir sharci ahna ansixiyo ka hor daahfurka.",
+  lastUpdated: "7 Diseembar 2026",
   sections: [
     {
       id: "guudmar",
       heading: "Waxa boggani daboolayo",
       paragraphs: [
-        "Shaxda waa adeeg bilaash ah oo lagu barto laguna ciyaaro ciyaarta dhaqameed ee shaxda. [MAGACA MULKIILAHA] ayaa maamula bogga, akoonka Shaxda, iyo adeegga ciyaarta khadka.",
+        "Shaxda waa adeeg bilaash ah oo lagu barto laguna ciyaaro ciyaarta dhaqameed ee shaxda. Shaxda Game PLC ayaa maamula bogga, akoonka Shaxda, iyo adeegga ciyaarta khadka.",
         "Qaybaha asturnaantu waxay sharxayaan xogta ku jirta qalabkaaga, xogta akoonka haddii aad Google ku gasho, xogta loo diro adeegga marka aad khadka ku ciyaarto, iyo adeegyada Cloudflare iyo Google ee boggu adeegsado. Qaybaha shuruuduhu waxay qeexayaan sida adeegga loo isticmaali karo.",
       ],
       bullets: [],
@@ -278,7 +275,7 @@ export const legalContentSo = {
       heading: "Carruurta iyo xogta gaarka ah",
       paragraphs: [
         "Shaxda waa ciyaar dhaqameed ay qoysasku wada ciyaari karaan, laakiin adeeggu si gaar ah uguma talagelin ururinta xogta carruurta. Ha gelin magaca bandhigga ama magaca dadweynaha magaca buuxa, cinwaan, dugsi, ama xog kale oo lagu garan karo ilmo.",
-        "Haddii waalid ama masuul u maleeyo in ilmo soo diray xog gaar ah oo aan loo baahnayn, wuxuu kala xiriiri karaa [EMAIL XIRIIRKA]. Haddii xogtu ku jirto akoon, sheeg magaca dadweynaha ee akoonkaas. Ciyaarta martida akoon ma leh, sidaas darteed aqoonsashada codsigu waxay ku xirnaan kartaa xogta la heli karo iyo qolka weli jira.",
+        "Haddii waalid ama masuul u maleeyo in ilmo soo diray xog gaar ah oo aan loo baahnayn, wuxuu kala xiriiri karaa hi@shaxda.app. Haddii xogtu ku jirto akoon, sheeg magaca dadweynaha ee akoonkaas. Ciyaarta martida akoon ma leh, sidaas darteed aqoonsashada codsigu waxay ku xirnaan kartaa xogta la heli karo iyo qolka weli jira.",
       ],
       bullets: [],
       details: [],
@@ -289,7 +286,7 @@ export const legalContentSo = {
       heading: "Doorashooyinkaaga iyo codsiyada xogta",
       paragraphs: [
         "Waxaad localStorage-ka iyo kaydka service worker-ka ka tirtiri kartaa dejimaha biraawsarka, ama waxaad ka saari kartaa barnaamijka la rakibay. Tani waxay tirtiri kartaa ciyaarta maxalliga ah, aqoonsiga martida, magaca bandhigga, iyo dookhyada ku jira qalabkaas.",
-        "Xogta qolalka si otomaatig ah ayay u baaba'daa marka muddada firfircoonaan la'aantu dhammaato. Magaca dadweynaha iyo sawirka bogga waxaad ka beddeli kartaa bogga akoonkaaga. Halkaas ayaad sidoo kale ka codsan kartaa tirtiridda akoonka. Si aad u weydiisato helitaan, sixid ama xog dheeraad ah oo sharcigaagu kuu oggol yahay, la xiriir [EMAIL XIRIIRKA]. Ciyaarta martida akoon ma leh, sidaas darteed mararka qaar xog gaar ah laguma nisbayn karo adiga.",
+        "Xogta qolalka si otomaatig ah ayay u baaba'daa marka muddada firfircoonaan la'aantu dhammaato. Magaca dadweynaha iyo sawirka bogga waxaad ka beddeli kartaa bogga akoonkaaga. Halkaas ayaad sidoo kale ka codsan kartaa tirtiridda akoonka. Si aad u weydiisato helitaan, sixid ama xog dheeraad ah oo sharcigaagu kuu oggol yahay, la xiriir hi@shaxda.app. Ciyaarta martida akoon ma leh, sidaas darteed mararka qaar xog gaar ah laguma nisbayn karo adiga.",
       ],
       bullets: [],
       details: [],
@@ -328,7 +325,7 @@ export const legalContentSo = {
       heading: "Dhaqanka, koodhka, iyo astaamaha",
       paragraphs: [
         "Shaxda iyo xeerarkeeda dhaqameed waa dhaxal dhaqameed Soomaaliyeed; boggani ma sheeganayo inuu leeyahay ciyaarta dhaqanka lafteeda. Sharaxaadda, koodhka, naqshadda, sawirrada, codadka, iyo astaamaha mashruuca waxaa laga yaabaa inay leeyihiin xuquuq gaar ah.",
-        "Ruqsadda hadda lagu isticmaali karo astaamaha iyo hantida mashruuca waa [RUQSADDA ASTAAMAHA]. Ilaa taas la caddeeyo, ha nuqulan hana qaybin hantida mashruuca adigoon fasax helin, marka laga reebo waxa sharcigu si cad kuu oggol yahay.",
+        "Dhammaan xuquuqda astaamaha iyo hantida mashruuca way dhowran yihiin. Ha nuqulan hana qaybin hantida mashruuca adigoon fasax helin, marka laga reebo waxa sharcigu si cad kuu oggol yahay.",
       ],
       bullets: [],
       details: [],
@@ -339,7 +336,7 @@ export const legalContentSo = {
       heading: "Helitaanka iyo xaddidaadda masuuliyadda",
       paragraphs: [
         "Shaxda waxaa lagu bixiyaa sida ay hadda tahay iyo inta la heli karo. Lama ballanqaadayo in adeeggu mar walba shaqaynayo, khalad la'aan yahay, amnigiisu dhammaystiran yahay, ama xogta qolka dib loo soo celin karo.",
-        "Inta sharcigu oggol yahay, [MAGACA MULKIILAHA] masuul kama aha khasaaro dadban, xog lunta, ciyaar go'da, ama waxyeello ka dhalata isticmaalka ama awood la'aanta isticmaalka adeegga. Qodobkani ma xaddidayo masuuliyad aanu sharcigu oggolayn in la xaddido.",
+        "Inta sharcigu oggol yahay, Shaxda Game PLC masuul kama aha khasaaro dadban, xog lunta, ciyaar go'da, ama waxyeello ka dhalata isticmaalka ama awood la'aanta isticmaalka adeegga. Qodobkani ma xaddidayo masuuliyad aanu sharcigu oggolayn in la xaddido.",
       ],
       bullets: [],
       details: [],
@@ -360,14 +357,12 @@ export const legalContentSo = {
       id: "xiriirka",
       heading: "Cidda lala xiriirayo iyo sharciga khuseeya",
       paragraphs: [
-        "Mulkiilaha ama maamulaha adeegga: [MAGACA MULKIILAHA]. Su'aalaha asturnaanta, codsiyada xogta, ama arrimaha shuruudahan u dir [EMAIL XIRIIRKA].",
-        "Shuruudahan waxaa lagu fasirayaa sharciga [WADDANKA SHARCIGA], iyadoo aan meesha laga saarayn xuquuq kasta oo khasab ah oo sharciga meesha aad joogto ku siinayo.",
+        "Mulkiilaha ama maamulaha adeegga: Shaxda Game PLC. Su'aalaha asturnaanta, codsiyada xogta, ama arrimaha shuruudahan u dir hi@shaxda.app.",
+        "Shuruudahani meesha kama saarayaan xuquuq kasta oo khasab ah oo sharciga meesha aad joogto ku siinayo.",
       ],
       bullets: [],
       details: [],
-      notes: [
-        "Magaca mulkiilaha, email-ka xiriirka, waddanka sharciga, taariikhda cusboonaysiinta, iyo ruqsadda astaamaha waa in la buuxiyaa ka hor daahfurka.",
-      ],
+      notes: [],
     },
   ],
 } as const satisfies LegalPageContent;

@@ -21,9 +21,6 @@
     <p class="mt-4 text-sm text-board-700">
       {page.lastUpdatedLabel}: {page.lastUpdated}
     </p>
-    <p class="mt-4 text-sm leading-7 text-board-700">
-      {page.draftNotice}
-    </p>
   </header>
 
   <article class="pb-12">

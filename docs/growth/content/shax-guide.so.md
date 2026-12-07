@@ -5,11 +5,11 @@ path: /shax
 pair: /shax-board-game
 title: "Shaxda Soomaalida iyo sida loo ciyaaro"
 description: "Baro magacyada shaxda, taariikhdeeda iyo xeerarkeeda. Eeg sida jare loo sameeyo iyo waxa irmaan lagu garto. Shaxda si bilaash ah ula ciyaar saaxiibkaa."
-updated: 2026-12-06
-status: checked
+updated: 2026-12-07
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Shaxda Soomaalida iyo sida loo ciyaaro
 
@@ -41,7 +41,7 @@ Sida Davies sheegay, looxa badanaa dhulka ayaa lagu jeexi jiray. Waxaa lagu ciya
 
 Jare waa saddex dhagax oo aad leedahay oo ku wada yaal baro isku xiga oo khad toosan isku xiro. Davies wuxuu qoray in gobollada dhexe iyo koonfurta Soomaaliya ciyaarta laga yidhaahdo **jar**, oo micnihiisu yahay gooy. Wuxuu **jare** ku macneeyay wax gooya. [1] Haddii aad xilliga dhaqdhaqaaqa jare cusub samayso, waxaad qabsan kartaa hal dhagax oo aad ka doorato kuwa qofka kale, xataa haddii laba jare hal mar kuu wada samaysmaan. [2]
 
-Si aad isla sadarkaas wax ugu qabsato mar kale, jare-ka fur adigoo hal dhagax ka dhaqaajinaya. Qofka kale ha ciyaaro. Haddii bartii weli kuu bannaan tahay, dhagaxa ku celi. Jare cusub ayaad samaysay oo haddana dhagax ayaad qabsan kartaa. [2]
+Si aad isla sadarkaas wax ugu qabsato mar kale, jare-ka fur adigoo hal dhagax ka dhaqaajinaya. Qofka kale ha ciyaaro. Haddii bartii weli bannaan tahay oo labada dhagax ee kale ay weli sadarka ku jiraan, dhagaxa ku celi. Jare cusub ayaad samaysay oo haddana dhagax ayaad qabsan kartaa. [2]
 
 ## Maxaa irmaan lagu gartaa?
 
@@ -61,14 +61,6 @@ Waad guuleysataa haddii qofka kale ay u hadhaan wax ka yar saddex dhagax ama uu 
 
 Waa barbaro haddii labadiinuba aad xanniban tihiin ama jid bannayn kasta ay samaynayso jare cusub. Sidoo kale waa barbaro haddii xilliga dhaqdhaqaaqa dhagaxyadu saddex jeer isku si u yaallaan, iyadoo saddexda jeerba wareeggu u yaallo isla ciyaaryahanka oo aan qabasho la sugayn. Ciyaartu waxay kaloo ku dhammaataa barbaro haddii 80 wareeg oo dhaqdhaqaaq oo isku xiga aan dhagax la qabsan. Qabasho kastaa tirinta eber ayay ku celisaa. [2]
 
-## Maxay ku kala duwan yihiin shaxda iyo Nine Men’s Morris?
-
-Shaxda iyo Nine Men’s Morris loox isku qaab ah ayaa lagu ciyaaraa, waxayse ku kala duwan yihiin tirada dhagxaanta, qabashada xilliga dhigista iyo sida saddexda dhagax ee u dambeeya loo dhaqaajiyo. [1] [6]
-
-- **Dhagxaanta.** Morris qofkiiba sagaal ayuu haystaa, sidaas darteed baro ayaa bannaan marka dhaqdhaqaaqu bilowdo. Shaxda qofkiiba laba iyo toban ayuu dhigaa ilaa looxu buuxsamo. [1] [2] [6]
-- **Dhigista.** Morris, saddex dhagax oo aad saf toosan oo isku xiran u geliso xilliga dhigista isla markiiba waad ku qabsan kartaa dhagax. Shaxda xilligaas waxba kuma qabsatid. Haddii jare la sameeyo xilliga dhigista, qofkii ugu horreeya ee sameeya ayaa ku horreeya ka saarista bilowga iyo dhaqdhaqaaqa. [1] [2]
-- **Dhaqdhaqaaqa.** Morris, marka saddex dhagax kuu hadhaan waxaad dhagax geyn kartaa bar kasta oo bannaan. Shaxda mar walba dhagaxu khadka ayuu raacaa oo barta ku xigta ee bannaan ayuu u gudbaa. [1] [2]
-
 ## Xaggee ayay shaxdu ka timid?
 
 Shaxdu waxay ka mid tahay ciyaaraha hiddaha u ah Soomaalida Geeska Afrika. [1] Qoraallada ugu horreeyay ee shaxda laga qoray waxaa ka mid ah kii Richard F. Burton ee 1856, oo Ways To Play soo xigtay. Burton wuxuu arkay Soomaali shax ciyaaraysa, magaca ciyaartana wuxuu u qoray **Shahh**. Khadadka ciidda ayay ku jeexeen. Waxay ku ciyaarayeen qoryo qallalan ama saalo geel, dadkii daawanayayna talo ayay kor ugu dhawaaqayeen. [5]
@@ -81,11 +73,11 @@ Davies wuxuu shaxda ku xusay sheekooyin laga weriyo Garaad Xirsi Garaad Faarax (
 
 Haddii aad kala fog tihiin, fur [Ciyaar marti ah](/online). Riix **Samee qol**, dabadeed saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Waad wada ciyaari kartaan idinkoo marti ah. Haddii aad Google ku gasho, waxaad dooran kartaa magac iyo sawir dadka kale arki karaan.
 
-Haddii aad is ag fadhidaan, fura [Ciyaar qalabkan](/local) oo telefoonka isu dhiiba. Boggaas markaad hal mar furato, waad ku ciyaari kartaa xataa marka internetku kaa go'an yahay. Shaxda waxaad ku dari kartaa shaashadda hore ee telefoonkaaga. Ciyaartu waa Af-Soomaali, waana bilaash. Xayeysiis iyo wax la iibsado midna ma leh. Tusaale irmaan ah ka eeg [Baro xeerarka](/learn). Waxa kale oo aad akhrisan kartaa [hagahan oo Ingiriisi ah](/shax-board-game).
+Haddii aad is ag fadhidaan, fura [Ciyaar qalabkan](/local) oo telefoonka isu dhiiba. Boggaas markaad hal mar furato adigoo internet haysta, waad ku ciyaari kartaa xataa marka internetku kaa go'an yahay. Shaxda waxaad ku dari kartaa shaashadda hore ee telefoonkaaga. Ciyaartu waa Af-Soomaali, waana bilaash. Xayeysiis iyo wax la iibsado midna ma leh. Tusaale irmaan ah ka eeg [Baro xeerarka](/learn). Waxa kale oo aad akhrisan kartaa [hagahan oo Ingiriisi ah](/shax-board-game).
 
 Marka appka loo soo saaro iPhone iyo Android, waxaad la ciyaari kartaa kombiyuutarka, tallaabooyinkana cashar ayaad ku tijaabin kartaa. Appka waxaa kaloo lagu geli doonaa akoonka Apple. Waxa kale oo ku jiri doona taariikhda ciyaarahaaga, kulan degdeg ah, darajo, miiska darajada, heerar iyo dhibco aad ciyaaraha Tartanka ku kasbato.
 
-La cusboonaysiiyay: 6 Diseembar 2026
+La cusboonaysiiyay: 7 Diseembar 2026
 
 ## Tixraac
 

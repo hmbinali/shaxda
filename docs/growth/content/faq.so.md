@@ -5,11 +5,11 @@ path: /suaalo
 pair: /faq
 title: "Shaxda — su'aalaha ku saabsan ciyaarta Shax"
 description: "Baro sida shaxda loogu ciyaaro bogga Shaxda, sida saaxiib loo casuumo, iyo sida loo ciyaaro internet la'aan. Akhri jawaabaha ku saabsan jare iyo irmaan."
-updated: 2026-12-06
-status: checked
+updated: 2026-12-07
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Su'aalaha ku saabsan shaxda
 
@@ -46,10 +46,6 @@ Waxaad guulaysataa marka qofka kale ay u haraan wax ka yar saddex dhagax ama uu 
 ## Ciyaar shax ahi intee ayay qaadataa?
 
 Ciyaarta shaxdu ma laha waqti go'an. Muddadu waxay ku xiran tahay sida ciyaartu u socoto iyo inta aad ka fiirsataan dhaqaaq kasta. Xeerarka barbaraha ayaa ka hortaga inay ciyaartu weligeed socoto. Ciyaartu waa barbaro marka 80 wareeg oo dhaqdhaqaaq oo isku xiga ay qabasho la'aan ku dhammaadaan. Sidoo kale waa barbaro haddii xilliga dhaqdhaqaaqa ay dhagaxyadu saddex jeer isku si u yaallaan looxa, iyadoo mar kasta isla qofku leeyahay wareegga oo aanay jirin qabasho la sugayo.
-
-## Shaxdu ma la mid baa Nine Men's Morris?
-
-Shaxdu waa ciyaar jare lagu sameeyo oo Nine Men's Morris la wadaagta looxa 24-ka barood, saddex arrimood ayaase kala sooca. Shaxda qofkiiba 12 dhagax ayuu dhigaa oo looxu buuxsamaa, ciyaarta kalena 9. Jare dhigista lagu sameeyo qabasho ma keeno. Qofka ugu horreeya ee jare sameeya xilliga dhigista ayaa ku horreeya ka saarista bilowga iyo dhaqdhaqaaqa. Kadib midba markiisa ayuu looxa ka saaraa hal dhagax oo qofka kale leeyahay. Lama boodi karo bar ama dhagax kale. Xataa haddii saddex dhagax kuu haraan, dhagaxu wuxuu khadka u raaci karaa oo keliya barta ku xigta, haddii ay bannaan tahay. Eeg [hagaha shaxda](/shax).
 
 ## Carruurta shaxda ma bari karaa?
 
@@ -95,4 +91,4 @@ Haddii aad akoon samaysato, dadka kale waxay arki karaan magacaaga dadweynaha iy
 
 Noogu soo qor [hi@shaxda.app](mailto:hi@shaxda.app) haddii aad su'aal ama talo qabto, ama haddii aad cilad la kulantay intaad ciyaaraysay. Haddii aad cilad noo sheegayso, noo sheeg bogga aad joogtay, badhanka aad taabatay iyo wixii dhacay. Nooca qalabkaaga iyo biraawsarka aad isticmaalaysay ayaa naga caawin kara inaan arrinta fahanno.
 
-La cusboonaysiiyay: 6 Diseembar 2026
+La cusboonaysiiyay: 7 Diseembar 2026

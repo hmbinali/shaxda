@@ -8,28 +8,29 @@ Claude checked:
 - every feature against the live site;
 - every board position in the video scripts against the game engine.
 
-| Draft                                                                            | Page                                | Language | Status                       |
-| -------------------------------------------------------------------------------- | ----------------------------------- | -------- | ---------------------------- |
-| [shax-guide.en.md](shax-guide.en.md)                                             | `/shax-board-game`                  | English  | checked, needs your approval |
-| [shax-guide.so.md](shax-guide.so.md)                                             | `/shax`                             | Somali   | checked, needs Q4 review     |
-| [faq.en.md](faq.en.md)                                                           | `/faq`                              | English  | checked, needs your approval |
-| [faq.so.md](faq.so.md)                                                           | `/suaalo`                           | Somali   | checked, needs Q4 review     |
-| [taariikhda-shaxda.so.md](taariikhda-shaxda.so.md)                               | `/taariikhda-shaxda`                | Somali   | checked, needs Q4 review     |
-| [habeen-shax.so.md](habeen-shax.so.md)                                           | `/habeen-shax`                      | Somali   | checked, needs Q4 review     |
-| [talooyin-shax.so.md](talooyin-shax.so.md)                                       | `/talooyin-shax`                    | Somali   | checked, needs Q4 review     |
-| [shaxda-carruurta.so.md](shaxda-carruurta.so.md)                                 | `/shaxda-carruurta`                 | Somali   | checked, needs Q4 review     |
-| [shaxda-iyo-ciyaaraha-la-midka-ah.so.md](shaxda-iyo-ciyaaraha-la-midka-ah.so.md) | `/shaxda-iyo-ciyaaraha-la-midka-ah` | Somali   | checked, needs Q4 review     |
-| [press-kit.en.md](press-kit.en.md)                                               | `/press`                            | English  | checked, needs your details  |
-| [press-kit.so.md](press-kit.so.md)                                               | `/saxaafad`                         | Somali   | checked, needs Q4 review     |
-| [video-scripts.md](video-scripts.md)                                             | not a page                          | both     | checked, for filming         |
-| [../outreach.md](../outreach.md)                                                 | not a page                          | both     | checked, for sending         |
+| Draft                                                                                                          | Page                             | Language | Status                       |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------- | ---------------------------- |
+| [shax-guide.en.md](shax-guide.en.md)                                                                           | `/shax-board-game`               | English  | checked, needs your approval |
+| [shax-guide.so.md](shax-guide.so.md)                                                                           | `/shax`                          | Somali   | approved                     |
+| [faq.en.md](faq.en.md)                                                                                         | `/faq`                           | English  | checked, needs your approval |
+| [faq.so.md](faq.so.md)                                                                                         | `/suaalo`                        | Somali   | approved                     |
+| [taariikhda-shaxda.so.md](taariikhda-shaxda.so.md)                                                             | `/taariikhda-shaxda`             | Somali   | approved                     |
+| [habeenka-shaxda.so.md](habeenka-shaxda.so.md)                                                                 | `/habeenka-shaxda`               | Somali   | approved                     |
+| [talooyin-shax.so.md](talooyin-shax.so.md)                                                                     | `/talooyin-shax`                 | Somali   | approved                     |
+| [shaxda-carruurta.so.md](shaxda-carruurta.so.md)                                                               | `/shaxda-carruurta`              | Somali   | approved                     |
+| [erayada-shaxda.so.md](../../../packages/i18n/src/articles/erayada-shaxda.so.md)                               | `/erayada-shaxda`                | Somali   | approved                     |
+| [sida-loo-sameeyo-looxa-shaxda.so.md](../../../packages/i18n/src/articles/sida-loo-sameeyo-looxa-shaxda.so.md) | `/sida-loo-sameeyo-looxa-shaxda` | Somali   | approved                     |
+| [press-kit.en.md](press-kit.en.md)                                                                             | `/press`                         | English  | checked, needs your details  |
+| [press-kit.so.md](press-kit.so.md)                                                                             | `/saxaafad`                      | Somali   | approved                     |
+| [video-scripts.md](video-scripts.md)                                                                           | not a page                       | both     | checked, for filming         |
+| [../outreach.md](../outreach.md)                                                                               | not a page                       | both     | checked, for sending         |
 
-Wave 1 is the guide and the FAQ. Wave 2 is the five Somali articles; they go
-live one or two at a time after wave 1.
+Wave 1 is the guide and the FAQ. The four wave 2 Somali articles go live one or two
+at a time after wave 1.
 
 ## What to look at
 
-**Somali wording** (the writers and Claude weren't sure):
+**Somali wording reviewed**
 
 1. Guide: _jid i sii aan jar ahayn_. Davies (1988) spells the blocked
    player's call _jid i sii aan jar aheyn_.
@@ -40,32 +41,32 @@ live one or two at a time after wave 1.
 4. Guide: _jar … micnihiisu yahay gooy_ for "jar means cut".
 5. Guide and FAQ: _miiska darajada_ for "leaderboard". The app design calls
    the tab _Darajo_.
-6. FAQ: _ciyaar jare lagu sameeyo_ for "mill game".
-7. Points and levels come only from rated games, so the pages say
+6. Points and levels come only from rated games, so the pages say
    _ciyaaraha Tartanka_, the site's word for rated play.
-8. Tips: _gacan sarreyso_ ("when you're ahead") and _jidkaas kama furi karo
+7. Tips: _gacan sarreyso_ ("when you're ahead") and _jidkaas kama furi karo
    safkiisa_ (Sol's least certain phrases). Astra suggests _gacanta sare
    leedahay_ and _dhagaxiisa uma soo rari karo bartaas si uu safkiisa u
    furo_.
-9. Children: Marin wrote the children's game as _dʒara-badàχ_. Is there a
-   Somali spelling people would recognise?
-10. Outreach: _habeen shax ah_ as an event name, and _Salaan bahda …_ for
-    student groups and community centres.
-11. Morris article: _boodista_ for "flying", when a player with three
-    pieces may move to any empty point. Is there a better word?
-12. Is the Somali natural throughout? Rewrite anything that sounds
-    translated.
+8. Children: Marin wrote the children's game as _dʒara-badàχ_.
+9. Outreach: _Salaan bahda …_ for student groups and community centres.
+
+The founder approved the Somali wording on 2026-12-07.
+
+- Describe Shax on its own. Remove the comparisons from both FAQs and guides and drop the comparison article. Shax has no flying rule.
+- Use _habeenka shaxda_ for the article and _Habeenkii Shaxda_ for the outreach event.
+- Use _app_ and _appka_ for the mobile app, with the ending the sentence requires.
+- Keep the other Somali wording, including the guide, tips, children’s article and history cross-review items.
 
 **Cross-review.** Sol reviewed the Somali guide and Astra the Somali FAQ.
-Claude applied their fixes that make a rule clearer. One is left for you: in
-the guide's last section, Sol suggests _magacaaga dadweynaha iyo sawirka
+Claude applied their fixes that make a rule clearer. In the
+guide's last section, Sol suggested _magacaaga dadweynaha iyo sawirka
 boggaaga_ for the public name and avatar.
 
 The wave 2 articles had the same cross-review: Sol read history and the Shax
 night, Astra read tips and children. Claude applied every fix to a rule,
 a board instruction or a removal (_ka saar_, never _saar_ alone, which can
 mean "put on"). Site-specific rules now open with _Marka lagu ciyaarayo
-shaxda.app_. These wording suggestions are left for you:
+shaxda.app_. The founder retained the article wording on the following items.
 
 - Tips: _hormaro_ in the description and the placement heading. Astra
   suggests _jare samee ka hor qofka kale_.
@@ -75,10 +76,7 @@ shaxda.app_. These wording suggestions are left for you:
 - History: the teaser _Maxay … ugu yeedhi jireen_ (Sol: _Ciyaartee ayay_),
   _magacyo u lahaayeen_, _kula talin jireen … halka_, _la midab ah_,
   _ugu da'da weyn_ and _Magacu xataa qoraalka_.
-- Shax night: _Habeen shax waa fiid la isugu yimaaddo_ (Sol: _Habeen shax ah
-  waa fiid ay dadku isugu yimaaddaan si ay shax u wada ciyaaraan_), _habeen
-  shax_ versus _habeen shax ah_, the one-player-per-group sentence and the
-  free-prize sentence.
+- Shax night: the one-player-per-group sentence and the free-prize sentence.
 
 **Decisions:**
 
@@ -106,7 +104,3 @@ openly:
 - Ahmed Mohamed (1955) says the winner still has more than three pieces. On
   Shaxda you win when the other player has fewer than three, whatever you
   have left.
-
-When you're happy, change `<!-- Q4 native review: pending -->` to `done` in
-each Somali file (or tell Claude your fixes) and say "approved". Then the
-pages get built.

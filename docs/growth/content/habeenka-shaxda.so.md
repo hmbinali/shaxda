@@ -1,21 +1,21 @@
 ---
-slug: habeen-shax
+slug: habeenka-shaxda
 lang: so
-path: /habeen-shax
+path: /habeenka-shaxda
 pair: ""
-title: "Sidee loo qabanqaabiyaa habeen shax?"
-description: "Qoyska iyo saaxiibbada isugu keen habeen shax. Diyaari looxa, dadka cusub shaxda ku bar toban daqiiqo gudahood, qofkii kaa fogna ciyaarta ku casuum."
-updated: 2026-12-06
-status: checked
+title: "Sidee loo qabanqaabiyaa habeenka shaxda?"
+description: "Qoyska iyo saaxiibbada isugu keen habeenka shaxda. Diyaari looxa, dadka cusub shaxda ku bar toban daqiiqo gudahood, qofkii kaa fogna ciyaarta ku casuum."
+updated: 2026-12-07
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
-# Sidee loo qabanqaabiyaa habeen shax?
+# Sidee loo qabanqaabiyaa habeenka shaxda?
 
-## Waa maxay habeen shax, yaase ka qayb geli kara?
+## Waa maxay habeenka shaxda, yaase ka qayb geli kara?
 
-Habeen shax waa fiid la isugu yimaaddo in shax la wada ciyaaro. Waxaad ku qaban kartaa guriga, dugsiga Qur'aanka, iskuulka ama xarunta bulshada. Ururka ardayduna wuu qabanqaabin karaa. Haddii aad masaajidka ku kulmaysaan, la sii heshii dadka meesha maamula oo isla doorta meel iyo waqti ku habboon, tusaale ahaan salaadda ka dib.
+Habeenka shaxda waa fiid ay dadku isugu yimaadaan si shax u wada ciyaaraan. Waxaad ku qaban kartaa guriga, dugsiga Qur'aanka, iskuulka ama xarunta bulshada. Ururka ardayduna wuu qabanqaabin karaa. Haddii aad masaajidka ku kulmaysaan, la sii heshii dadka meesha maamula oo isla doorta meel iyo waqti ku habboon, tusaale ahaan salaadda ka dib.
 
 Casuum waayeelka shaxda yaqaan iyo carruurta aan weli dhagax dhigin. Qof waayeel ah ka codso inuu ciyaarta tuso dadka cusub, dhallinyaradana ka codso inay taleefannadooda keenaan. Marka aad dadka u sheegaysid goobta iyo goorta la kulmayo, u sheeg in qofkii raba inuu shaxda barto loo diyaariyey meel uu ka ciyaaro.
 
@@ -58,7 +58,7 @@ Qof goobta jooga ha la ciyaaro saaxiibka maqan. Labadooduba internet ayay u baah
 - **Waayeel iyo dhallinyaro.** Labada kooxood mid walba qof ha ka soo fariisiyo looxa. Ciyaarta ka dib mid kasta weydii dhaqaaq uu ka helay oo qofka kale sameeyay.
 - **Ciyaarta kama dambaysta ah.** Hal loox dhexda dhig si ay dadku u wada daawadaan. Haddii aad abaalmarin bixisaan, ha ahaato wax yar oo bilaash ah. Tusaale ahaan, qofkii badiya ha doorto cidda ciyaarta xigta wada ciyaaraysa.
 
-La cusboonaysiiyay: 6 Diseembar 2026
+La cusboonaysiiyay: 7 Diseembar 2026
 
 ## Tixraac
 

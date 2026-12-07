@@ -6,10 +6,10 @@ pair: ""
 title: "Sida carruurta shaxda loo baro"
 description: "Carruurta shaxda ku bar loox aad wada sawirtaan iyo ciyaaro gaagaaban. Ka bilow dhigista, dabadeed tus sida jare iyo irmaan loo sameeyo."
 updated: 2026-12-06
-status: checked
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Sida carruurta shaxda loo baro
 
@@ -53,7 +53,7 @@ Marka hore ku wada ciyaara loox aad sawirteen. Markaad rabtaan inaad taleefan ti
 
 ## Sidee ilmuhu qof kale internetka ugula ciyaari karaa?
 
-Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, ka fura [Ciyaar marti ah](/online). Taaba **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Sanduuqa **Magaca martida** ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
+Haddii ilmuhu rabo inuu la ciyaaro qof uu yaqaan oo meel kale jooga, ka fura [Ciyaar marti ah](/online). Ilmuhu marti ahaan ayuu u ciyaari karaa isaga oo aan akoon samaysan. Marka hore magac ku qora sanduuqa **Magaca martida**. Halkaas ha ku qorina magaca ilmaha oo buuxa, magaca dugsigiisa ama wax kale oo lagu garan karo. [4] Dabadeed taabta **Samee qol**. Xiriiriyaha ama koodhka qolka u dira qofka aad la ciyaaraysaan oo keliya. Haddii aad doorataan inaad akoon samaysaan, waalidku ha sameeyo.
 
 La cusboonaysiiyay: 6 Diseembar 2026
 

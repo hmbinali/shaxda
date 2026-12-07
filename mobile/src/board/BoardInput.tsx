@@ -1,7 +1,12 @@
 import type { GameState, PlayerId, PointId } from "@shaxda/game-engine";
 import { useRef } from "react";
-import { View, StyleSheet, type GestureResponderEvent } from "react-native";
-import { nearestPoint } from "./geometry";
+import {
+  View,
+  StyleSheet,
+  useWindowDimensions,
+  type GestureResponderEvent,
+} from "react-native";
+import { nearestPoint, systemEdge } from "./geometry";
 
 export interface BoardInputProps {
   state: GameState;
@@ -14,6 +19,7 @@ export interface BoardInputProps {
   onPress?: (point: PointId) => void;
   onCancel?: () => void;
   onPreview: (point: PointId | null) => void;
+  onInvalidDrop: () => void;
   onDrop: (from: PointId, to: PointId) => void;
   onLift: (point: PointId | null) => void;
 }
@@ -29,6 +35,9 @@ export function BoardInput(props: BoardInputProps) {
     onCancel,
     onPreview,
   } = props;
+  const { width } = useWindowDimensions();
+  const canStart = ({ nativeEvent }: GestureResponderEvent) =>
+    nativeEvent.touches.length === 1 && !systemEdge(nativeEvent.pageX, width);
   const touch = useRef<{ x: number; y: number; point: PointId | null } | null>(
     null,
   );
@@ -57,10 +66,10 @@ export function BoardInput(props: BoardInputProps) {
       accessible={false}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
-      onStartShouldSetResponder={() => true}
+      onStartShouldSetResponder={canStart}
       onResponderGrant={(event) => {
-        const { locationX: x, locationY: y, touches } = event.nativeEvent;
-        if (touches.length !== 1) return;
+        const { locationX: x, locationY: y } = event.nativeEvent;
+        if (!canStart(event)) return;
         const point = near(x, y);
         touch.current = { x, y, point };
         if (state.phase !== "movement") onPreview(point);

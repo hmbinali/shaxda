@@ -1,6 +1,6 @@
 import { Canvas, Circle, Line, vec } from "@shopify/react-native-skia";
 import type { JareLine as EngineJareLine, PlayerId } from "@shaxda/game-engine";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet } from "react-native";
 import { palette } from "../theme/colors";
 import { pointCenter } from "./geometry";
@@ -88,22 +88,31 @@ export function JareGlow({
       style={[StyleSheet.absoluteFill, { opacity }]}
     >
       <Canvas style={StyleSheet.absoluteFill}>
-        {lines.flatMap((line) =>
-          line.map((id) => {
-            const center = pointCenter(id, size, perspective);
-            return (
-              <Circle
-                key={line.join("-") + id}
-                cx={center.x}
-                cy={center.y}
-                r={5.4 * scale}
-                style="stroke"
+        {lines.map((line) => {
+          const centers = line.map((id) => pointCenter(id, size, perspective));
+          return (
+            <Fragment key={line.join("-")}>
+              <Line
+                p1={centers[0]}
+                p2={centers[2]}
+                strokeCap="round"
                 strokeWidth={1.3 * scale}
                 color={palette.cream}
               />
-            );
-          }),
-        )}
+              {centers.map((center, i) => (
+                <Circle
+                  key={line[i]}
+                  cx={center.x}
+                  cy={center.y}
+                  r={5.4 * scale}
+                  style="stroke"
+                  strokeWidth={1.3 * scale}
+                  color={palette.cream}
+                />
+              ))}
+            </Fragment>
+          );
+        })}
       </Canvas>
     </Animated.View>
   );

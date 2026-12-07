@@ -1,48 +1,12 @@
-import {
-  getActingPlayer,
-  type GameAction,
-  type GameState,
-} from "@shaxda/game-engine";
-import { messages } from "@shaxda/i18n";
-import { useEffect, useRef } from "react";
+import { POINT_IDS } from "@shaxda/game-engine";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { AccessibilityInfo } from "react-native";
 import { haptic, playSound } from "../feel";
+import { celebrateWin } from "../feel/haptics";
 import { loadFeelPreferences } from "../feel/preferences";
 import { preloadSounds } from "../feel/sound";
 import type { BoardProps } from "./types";
-
-// TODO(translation-review): Review action and turn phrasing together on a screen reader.
-function announceAction(state: GameState, action: GameAction, jare: boolean) {
-  const { announce: copy, playerNames, phases } = messages.so.localGame;
-  const name = playerNames[action.player];
-  let actionText: string;
-  switch (action.type) {
-    case "place":
-      actionText = `${copy.placed} ${action.point}`;
-      break;
-    case "move":
-      actionText = `${copy.moved} ${action.from} ${copy.movedTo} ${action.to}`;
-      break;
-    case "capture":
-      actionText = `${copy.captured} ${action.point}`;
-      break;
-    case "removeInitial":
-      actionText = `${copy.removedInitial} ${action.point}`;
-      break;
-    case "resign":
-      actionText = copy.resigned;
-      break;
-  }
-  const status =
-    state.phase === "gameOver"
-      ? state.winner
-        ? `${copy.winner}: ${playerNames[state.winner]}.`
-        : copy.draw
-      : `${copy.turnPrefix}: ${playerNames[getActingPlayer(state)]}. ${copy.phasePrefix}: ${phases[state.phase]}.`;
-  AccessibilityInfo.announceForAccessibility(
-    `${name} ${actionText}${jare ? " " + copy.jareFormed : ""}. ${status}`,
-  );
-}
+import { announcement } from "./accessibility";
 
 export function useBoardFeedback({
   state,
@@ -50,9 +14,18 @@ export function useBoardFeedback({
   invalidNonce = 0,
   muted = false,
   interactive,
+  onPointPress,
+  replayCue,
+  jareContext,
 }: BoardProps) {
+  const celebration = useRef<AbortController | null>(null);
+  useLayoutEffect(
+    () => () => celebration.current?.abort(),
+    [muted, lastAction?.nonce],
+  );
   const seenAction = useRef(lastAction?.nonce);
   const seenInvalid = useRef(invalidNonce);
+  const previousState = useRef(state);
   const wasInteractive = useRef(interactive);
   useEffect(() => {
     if (!muted) {
@@ -60,26 +33,60 @@ export function useBoardFeedback({
       void preloadSounds();
     }
   }, [muted]);
-  useEffect(() => {
-    const live = interactive || wasInteractive.current;
+  // Dispatch warm audio in the same commit as the native action animation.
+  useLayoutEffect(() => {
+    // A live opponent may take consecutive actions while this seat is disabled.
+    // A replay owns its speech when stepping or scrubbing.
+    const live =
+      !replayCue && (onPointPress || interactive || wasInteractive.current);
     wasInteractive.current = interactive;
-    if (!lastAction || seenAction.current === lastAction.nonce) return;
+    const previous = previousState.current;
+    previousState.current = state;
+    if (!lastAction) {
+      if (
+        live &&
+        previous !== state &&
+        (previous.phase !== state.phase ||
+          previous.currentPlayer !== state.currentPlayer ||
+          previous.winner !== state.winner ||
+          POINT_IDS.some((id) => previous.board[id] !== state.board[id]))
+      ) {
+        seenAction.current = undefined;
+        AccessibilityInfo.announceForAccessibility(
+          announcement(state, null, undefined),
+        );
+      }
+      return;
+    }
+    if (seenAction.current === lastAction.nonce) return;
     seenAction.current = lastAction.nonce;
     const { action, formedJare } = lastAction;
-    // Replay controls own announcements about manual steps and scrubbing.
-    if (live) announceAction(state, action, formedJare);
+    if (live)
+      AccessibilityInfo.announceForAccessibility(
+        announcement(state, lastAction, jareContext),
+      );
     if (muted) return;
     const cue = action.type === "removeInitial" ? "capture" : action.type;
     if (cue !== "resign") playSound(cue);
     if (formedJare) playSound("jare");
     if (state.phase === "gameOver") {
       playSound(state.winner === null ? "draw" : "win");
-      if (state.winner !== null) void haptic("win");
-      else if (cue !== "resign") void haptic(cue);
+      if (state.winner !== null) {
+        celebration.current = new AbortController();
+        void celebrateWin(celebration.current.signal);
+      } else if (cue !== "resign") void haptic(cue);
     } else if (cue !== "resign") {
       void haptic(formedJare ? "jare" : cue);
     }
-  }, [state, lastAction, muted, interactive]);
+  }, [
+    state,
+    lastAction,
+    muted,
+    interactive,
+    onPointPress,
+    replayCue,
+    jareContext,
+  ]);
   useEffect(() => {
     if (invalidNonce === seenInvalid.current) return;
     seenInvalid.current = invalidNonce;

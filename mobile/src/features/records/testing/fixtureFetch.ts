@@ -6,6 +6,8 @@ import {
   liveRecordsTransport,
   matchDetail,
   matchRating,
+  ownerPeriodPoints,
+  periodBoard,
   profile,
   standing,
   type RecordsTransport,
@@ -20,6 +22,8 @@ const routes = [
   leaderboard,
   standing,
   active,
+  periodBoard,
+  ownerPeriodPoints,
 ].map((endpoint) => ({
   endpoint,
   pattern: new RegExp(
@@ -41,7 +45,7 @@ export function fixtureFetch(serve: RecordsTransport = fixtureTransport()) {
           decodeURIComponent(value),
         ]),
       );
-      const { status, body } = await serve({
+      const { status, body, headers } = await serve({
         endpoint,
         path,
         params: endpoint.request.params.parse(params),
@@ -49,9 +53,11 @@ export function fixtureFetch(serve: RecordsTransport = fixtureTransport()) {
           Object.fromEntries(url.searchParams),
         ),
       });
+      const responseHeaders = new Headers(headers);
+      responseHeaders.set("Content-Type", "application/json");
       return new Response(JSON.stringify(body), {
         status,
-        headers: { "Content-Type": "application/json" },
+        headers: responseHeaders,
       });
     }
     throw new Error("Unexpected records URL: " + url.pathname);

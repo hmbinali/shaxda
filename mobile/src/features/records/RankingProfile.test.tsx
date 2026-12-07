@@ -43,16 +43,20 @@ test("public ranks page independently of the private standing and weekly activit
   expect(screen.getByText("#1")).toBeVisible();
   await fireEvent.press(screen.getByTestId("next-ranked-page"));
   expect(await screen.findByText("#2")).toBeVisible();
-  const firstPage = await transport.mock.results[0].value;
+  const firstPageIndex = transport.mock.calls.findIndex(
+    ([r]) => r.endpoint.id === "leaderboard",
+  );
+  const firstPage = await transport.mock.results[firstPageIndex].value;
   expect(transport.mock.lastCall![0].query).toEqual({
     limit: 50,
     cursor: leaderboardEndpoint.read.parse(firstPage.body).nextCursor,
   });
-  expect(transport.mock.calls.map(([r]) => r.endpoint.id)).toEqual([
+  expect(transport.mock.calls.map(([r]) => r.endpoint.id).sort()).toEqual([
+    "leaderboard",
     "leaderboard",
     "leaderboardMe",
     "mostActive",
-    "leaderboard",
+    "periodBoard",
   ]);
 });
 test("profile changes the window and displays a private comparison from the viewer side", async () => {

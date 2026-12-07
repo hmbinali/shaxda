@@ -40,17 +40,15 @@ pair and the other way round.
 
 ## Wave 2: Somali articles
 
-Drafting started 2026-12-06, so the drafts are ready to check once wave 1 is
-live. They go live one or two at a time after wave 1, each after the
-founder's review. Each must add something `/learn` doesn't already say.
+The founder approved the Somali wording on 2026-12-07. These articles go
+live one or two at a time after wave 1. Each must add something `/learn` doesn't already say.
 
-| Article                     | Page                                | Writer | Draft                                            |
-| --------------------------- | ----------------------------------- | ------ | ------------------------------------------------ |
-| Taariikhda shaxda (history) | `/taariikhda-shaxda`                | Astra  | `content/taariikhda-shaxda.so.md`                |
-| Habeen shax (a Shax night)  | `/habeen-shax`                      | Astra  | `content/habeen-shax.so.md`                      |
-| Talooyin (strategy tips)    | `/talooyin-shax`                    | Sol    | `content/talooyin-shax.so.md`                    |
-| Teaching Shax to children   | `/shaxda-carruurta`                 | Sol    | `content/shaxda-carruurta.so.md`                 |
-| Shax and the Morris family  | `/shaxda-iyo-ciyaaraha-la-midka-ah` | Astra  | `content/shaxda-iyo-ciyaaraha-la-midka-ah.so.md` |
+| Article                        | Page                 | Writer | Draft                             |
+| ------------------------------ | -------------------- | ------ | --------------------------------- |
+| Taariikhda shaxda (history)    | `/taariikhda-shaxda` | Astra  | `content/taariikhda-shaxda.so.md` |
+| Habeenka shaxda (a Shax night) | `/habeenka-shaxda`   | Astra  | `content/habeenka-shaxda.so.md`   |
+| Talooyin (strategy tips)       | `/talooyin-shax`     | Sol    | `content/talooyin-shax.so.md`     |
+| Teaching Shax to children      | `/shaxda-carruurta`  | Sol    | `content/shaxda-carruurta.so.md`  |
 
 Sol reviewed Astra's two drafts and Astra reviewed Sol's. Claude applied the
 fixes that make a rule clearer and left the wording choices to the founder.
@@ -138,7 +136,7 @@ its body with `<!-- Q4 native review: pending -->`; the founder changes it to
    | `release/game-head`      | `shaxda-game-head`        | sitemap release + game-page head tags + site JSON-LD |
    | `release/articles`       | `shaxda-articles-release` | sitemap release + wave 1 pages                       |
    | `release/head-tags`      | `shaxda-head-tags`        | `release/articles` + the same head tags and JSON-LD  |
-   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + the five wave 2 pages           |
+   | `release/articles-wave2` | `shaxda-articles-wave2`   | `release/articles` + the wave 2 pages                |
 
    `release/game-head` needs no review and can ship first. After it ships,
    merge `release/head-tags` for wave 1; its versions of the shared files

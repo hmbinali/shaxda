@@ -246,7 +246,7 @@ The public rules and sidebar list no separate promotion policy. The feed include
 
 **Title** I built a free way to play Shax. How would you approach placement?
 
-I built Shaxda, a free browser version of Shax, the Somali strategy game for two. Shax uses the same board as Nine Men’s Morris. With twelve pieces per side, placement fills all 24 points. The earliest jare, a straight, connected line of three of your own pieces, earns the lead in opening removal and movement. Both players still remove one opposing piece before movement begins.
+I built Shaxda, a free browser version of Shax, the Somali strategy game for two. With twelve pieces per side, placement fills all 24 points. The earliest jare, a straight, connected line of three of your own pieces, earns the lead in opening removal and movement. Both players still remove one opposing piece before movement begins.
 
 When you play on a board that fills completely, how early do you commit to making a jare? I’m interested in what you’d trade away in your starting position to get that lead. You can try the position-building for yourself [on one device](https://shaxda.app/local) or [by inviting a friend](https://shaxda.app/online). The game is in Somali.
 
@@ -288,7 +288,7 @@ If you try it on a small screen, I’d like to know whether it’s easy to tell 
 
 Hi [AUTHOR NAME],
 
-I built [Shaxda](https://shaxda.app), a free browser version of Shax, and I thought the game might fit your article “[ARTICLE TITLE]”. Shax is a traditional Somali strategy game for two on the same board as Nine Men’s Morris, with twelve pieces per player and one opening removal per side before movement. If you’d like to include it, here are the [illustrated rules in Somali](https://shaxda.app/learn) and a link to [try it on one device](https://shaxda.app/local).
+I built [Shaxda](https://shaxda.app), a free browser version of Shax, and I thought the game might fit your article “[ARTICLE TITLE]”. Shax is a traditional Somali strategy game for two, with twelve pieces per player and one opening removal per side before movement. If you’d like to include it, here are the [illustrated rules in Somali](https://shaxda.app/learn) and a link to [try it on one device](https://shaxda.app/local).
 
 Best,  
 [FOUNDER NAME] · hi@shaxda.app
@@ -305,9 +305,9 @@ Shaxda — Shax, the Somali board game
 
 I built Shaxda so you can learn and play Shax, the Somali strategy board game for two. Play a friend, practise against the computer or learn the moves with a guided tutorial. The game is in Somali and is free, with no ads or purchases.
 
-### Maker comment · 690 characters / 5,000 max
+### Maker comment · 624 characters / 5,000 max
 
-Hi, I built Shaxda, a free way to learn and play Shax. If you’ve played Nine Men’s Morris, the board will look familiar. In Shax, each player starts with twelve pieces, so the board fills up before each player removes one opposing piece. During movement, making a new jare, a straight, connected line of three of your own pieces, lets you take one opposing piece.
+Hi, I built Shaxda, a free way to learn and play Shax. In Shax, each player starts with twelve pieces, so the board fills up before each player removes one opposing piece. During movement, making a new jare, a straight, connected line of three of your own pieces, lets you take one opposing piece.
 
 I put the [rules and board diagrams](https://shaxda.app/learn) in Somali. You can also [share one device](https://shaxda.app/local) in the browser. In the app, you can start with the guided tutorial or play against the computer. I’d like to hear which move was hardest to learn and what you’d want the tutorial to show there.
 
@@ -337,11 +337,11 @@ Best,
 
 <!-- Q4 native review: pending -->
 
-**Subject** Ma qaban lahaydeen habeen shax ah?
+**Subject** Ma qaban lahaydeen Habeenkii Shaxda?
 
 Salaan bahda [ORGANISATION NAME],
 
-Waxaan sameeyay Shaxda, bog bilaash ah oo lagu barto laguna ciyaaro shaxda. Ma jeclaan lahaydeen inaad ardaydiinna ama dadka xaruntiinna yimaadda u qabataan habeen shax ah?
+Waxaan sameeyay Shaxda, bog bilaash ah oo lagu barto laguna ciyaaro shaxda. Ma jeclaan lahaydeen inaad ardaydiinna ama dadka xaruntiinna yimaadda u qabataan Habeenkii Shaxda?
 
 Waxaan soo jeedinayaa in qof shax yaqaan uu la ciyaaro qof baranaya. Warqad ku sawira looxa, una diyaariya laba nooc oo dhagax ah oo la kala garan karo. Nooc kasta ha noqdo laba iyo toban dhagax. Waxa kale oo ay [hal taleefan ku wada ciyaari karaan](https://shaxda.app/local). [Xeerarka iyo sawirrada](https://shaxda.app/learn) ayaad ku tusi kartaan sida jare loo sameeyo. Dadka meel kale jooga waxaad u diri kartaan [xiriiriyaha ama koodhka qolka](https://shaxda.app/online).
 

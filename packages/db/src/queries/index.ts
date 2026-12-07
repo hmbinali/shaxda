@@ -11,6 +11,7 @@ export { readOwnerSettings } from "./mobile-account";
 export { readMatchPanels } from "./match-panels";
 export { readOwnerProgress } from "./owner-progress";
 export { readMostActive } from "./most-active";
+export { readOwnerPeriodPoints, readPeriodPointsBoard } from "./period-points";
 export {
   runStatsBackfill,
   runNightlyStatsBackfill,

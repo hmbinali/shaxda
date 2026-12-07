@@ -39,9 +39,15 @@ const INNER = rrect(
 );
 // The artboard tile is 820 units across; ours is 100.
 const ART_TO_UNIT = 820 / 100;
-// The artboard's grain filter: brown ink whose alpha follows the noise.
+// The artboard's grain filter: brown ink whose alpha follows the noise. SVG
+// filters work in linear RGB, so the ink (0.2, 0.1, 0.04) is converted to the
+// sRGB that Skia blends in; left linear it would draw almost black.
+// Skia's fractal noise has more contrast than the browser's feTurbulence at
+// the same settings, so the alpha slope (artboard 1.9, -0.6) and the opacity
+// (artboard 0.5) are lowered until the device render matches it by eye.
+const GRAIN_OPACITY = 0.3;
 const GRAIN_MATRIX = [
-  0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0.1, 0, 0, 0, 0, 0.04, 1.9, 0, 0, 0, -0.6,
+  0, 0, 0, 0, 0.485, 0, 0, 0, 0, 0.349, 0, 0, 0, 0, 0.221, 0.8, 0, 0, 0, -0.2,
 ];
 
 /** Every board line as one path, so overlapping strokes do not darken. */
@@ -61,7 +67,7 @@ function AlwaaxSurface() {
           positions={[0, 0.6, 1]}
         />
       </RoundedRect>
-      <Group clip={TILE} opacity={0.5} blendMode="multiply">
+      <Group clip={TILE} opacity={GRAIN_OPACITY} blendMode="multiply">
         <Rect x={0} y={0} width={100} height={100}>
           <FractalNoise
             freqX={0.003 * ART_TO_UNIT}

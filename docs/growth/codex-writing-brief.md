@@ -147,7 +147,6 @@ The English page is the one assistants should cite for English questions.
 - **The board and pieces:** 24 points on 3 connected squares; 12 pieces each.
 - **The phases:** placement, the opening removal, movement.
 - **Glossary:** jare, irmaan, repeated jare, blocked player, win and draw.
-- **Shax and the Morris family:** how it differs from Nine Men's Morris.
 - **History and culture,** with sources.
 - **How to play on Shaxda:** web now, apps at launch.
 - **"Last updated" date.**
@@ -164,7 +163,7 @@ raise citation rates.
 
 `docs/growth/content/faq.so.md` and `docs/growth/content/faq.en.md`.
 
-- **20 Q&As** that match the W8 prompts and the questions real players ask:
+- **19 Q&As** that match the W8 prompts and the questions real players ask:
   - Is it free?
   - Does it work offline?
   - How do I invite a friend?

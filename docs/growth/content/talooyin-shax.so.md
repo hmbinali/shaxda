@@ -6,10 +6,10 @@ pair: ""
 title: "Talooyin shax oo kaa caawinaya jare iyo difaac"
 description: "Baro sida shaxda loogu hormaro jare, loo doorto dhagaxa laga saarayo bilowga, loogana hortago irmaan. Eeg waxa la sameeyo marka dhagaxyo yar kuu haraan."
 updated: 2026-12-06
-status: checked
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Talooyin shax oo kaa caawinaya jare iyo difaac
 

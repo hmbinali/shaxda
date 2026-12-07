@@ -9,6 +9,9 @@ describe("sitemap", () => {
     expect(sitemap).toContain(
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     );
+    expect(sitemapPaths).toEqual(
+      expect.arrayContaining(["/shax", "/shax-board-game", "/suaalo", "/faq"]),
+    );
     for (const path of sitemapPaths) {
       expect(sitemap).toContain(`<loc>${absoluteUrl(path)}</loc>`);
     }

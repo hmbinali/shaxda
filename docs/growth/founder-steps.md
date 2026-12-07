@@ -229,9 +229,8 @@ The four wave 1 pages (`/shax`, `/shax-board-game`, `/suaalo`, `/faq`) are
 built and committed on the branch `release/articles`. They are not live
 yet.
 
-1. Read the drafts and the questions in
-   `docs/growth/content/README.md` ("What to look at"). Fix the Somali or
-   tell Claude your fixes, and say "approved".
+1. Review the English guide and FAQ in [the review sheet](content/README.md).
+   The founder approved the Somali wording on 2026-12-07.
 2. Claude copies the approved text into `release/articles` and runs the
    checks again.
 3. Claude merges the approved pages into `release/sitemap` when you say so.
@@ -240,7 +239,7 @@ yet.
 4. In Search Console (**URL inspection → Request indexing**) and Bing
    (**URL Submission**), submit the four new addresses.
 
-The five wave 2 Somali articles follow the same path, one or two at a time.
+The four approved wave 2 Somali articles follow the same path, one or two at a time.
 They are built on the branch `release/articles-wave2`, and any one can be held
 back. Wave 3 is built on the same branch and joins the same review: the Somali
 glossary (`erayada-shaxda.so.md`) and the board how-to

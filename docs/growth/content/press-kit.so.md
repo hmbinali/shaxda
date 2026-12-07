@@ -6,10 +6,10 @@ pair: /press
 title: "Shaxda iyo ciyaarta Shax — xogta saxaafadda"
 description: "Halkan ka hel xogta Shaxda ee saxaafadda, taariikh kooban oo ciyaarta shaxda ah iyo halka lagala xiriiro Shaxda."
 updated: 2026-12-06
-status: checked
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Xogta saxaafadda ee Shaxda
 

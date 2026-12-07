@@ -12,6 +12,7 @@ import {
   resolveAccountSession,
   restrictPendingAccount,
 } from "$lib/server/auth/deletion";
+import { pageLanguage } from "$lib/site/pageLanguage";
 
 const bypassAuthHook = new Set([
   // Active beacons resolve their session only after the request guards pass.
@@ -20,7 +21,20 @@ const bypassAuthHook = new Set([
 ]);
 const matchHistoryRouteIds = new Set(["/history", "/match/[id]"]);
 
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
+  // Every page names its language in <html lang>. Any other page transform
+  // passed here runs first, so the two compose.
+  const resolve: typeof resolveRequest = (request, options) =>
+    resolveRequest(request, {
+      ...options,
+      transformPageChunk: async (chunk) => {
+        const html = (await options?.transformPageChunk?.(chunk)) ?? chunk.html;
+        return html.replace(
+          "%shaxda.lang%",
+          pageLanguage(request.url.pathname),
+        );
+      },
+    });
   event.locals.session = null;
   event.locals.user = null;
   event.locals.pendingDeletion = undefined;
@@ -53,7 +67,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     (routeId === "/api/v1/leaderboard" ||
       routeId === "/api/v1/leaderboard/active");
   if (event.locals.sessionIndependentLeaderboard) {
-    return resolve(event);
+    return resolveRequest(event);
   }
 
   if (building || bypassAuthHook.has(event.route.id ?? "")) {
@@ -92,7 +106,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
   }
 
-  if (isApiV1) return resolve(event);
+  if (isApiV1) return resolveRequest(event);
 
   const response = await svelteKitHandler({
     event,

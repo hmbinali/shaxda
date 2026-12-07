@@ -50,7 +50,7 @@
   role="menu"
   aria-label={panelLabel}
   tabindex="-1"
-  class="nav-panel absolute right-2 top-full z-40 w-[min(17.5rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-board-700/30 bg-board-50 shadow-2xl outline-none md:right-4"
+  class="nav-panel absolute right-2 top-full z-40 w-[min(17.5rem,calc(100vw-1rem))] max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-2xl border border-board-700/30 bg-board-50 shadow-2xl outline-none md:right-4"
   use:modal={{ onEscape: () => shell.closePanel() }}
 >
   {#each groups as group, index (group.id)}

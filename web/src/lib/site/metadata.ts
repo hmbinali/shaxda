@@ -37,3 +37,8 @@ export function matchPath(id: string): `/match/${string}` {
 export function matchUrl(id: string): string {
   return absoluteUrl(matchPath(id));
 }
+
+export function jsonLdScript(data: object): string {
+  const json = JSON.stringify(data).replaceAll("<", "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { openAccountPanel } from "./fixtures/panel";
 
@@ -21,6 +22,54 @@ const excludedVisibleTerms = [
   "tournament",
   "language toggle",
 ];
+
+test("the English guide links to its Somali edition", async ({ page }) => {
+  await page.goto("/shax-board-game");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Shaxda — Shax, the Somali board game",
+  );
+  const pair = page.getByRole("link", { name: /Somali guide/ });
+  await expect(pair).toBeVisible();
+  await pair.click();
+  await expect(page).toHaveURL(/\/shax$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "so");
+});
+
+// Each route can ship independently.
+const standaloneArticlePaths = [
+  "/taariikhda-shaxda",
+  "/habeenka-shaxda",
+  "/talooyin-shax",
+  "/shaxda-carruurta",
+  "/erayada-shaxda",
+  "/sida-loo-sameeyo-looxa-shaxda",
+].filter((path) =>
+  existsSync(
+    new URL(`../../web/src/routes${path}/+page.svelte`, import.meta.url),
+  ),
+);
+
+for (const path of standaloneArticlePaths) {
+  test(`${path} renders as a standalone Somali article`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "so");
+    await expect(page.locator("article h1")).toHaveText(/\S/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`${path}$`),
+    );
+    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+    const relatedPaths = await page
+      .locator("article nav a")
+      .evaluateAll((links: HTMLAnchorElement[]) =>
+        links.map((link) => link.pathname),
+      );
+    expect(relatedPaths).toContain("/shax");
+    expect(relatedPaths).not.toContain(path);
+  });
+}
 
 test.describe("C1 public content", () => {
   test("the invite preview follows the browser into sign-in", async ({
@@ -171,6 +220,8 @@ test.describe("C1 public content", () => {
       "Gal",
       "Isdiiwaangeli",
       "Baro xeerarka",
+      "Hagaha shaxda",
+      "Su'aalaha",
       "Caawin",
       "Sharciga",
     ]) {

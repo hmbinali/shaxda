@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { afterNavigate } from "$app/navigation";
+  import { pageLanguage } from "$lib/site/pageLanguage";
   import { page } from "$app/state";
   import { onMount } from "svelte";
   import ActiveBeacon from "$lib/analytics/ActiveBeacon.svelte";
@@ -36,6 +38,9 @@
   const shell = createAppShell();
   setPwaController(pwa);
   setAppShell(shell);
+  afterNavigate(() => {
+    document.documentElement.lang = pageLanguage(page.url.pathname);
+  });
 
   onMount(() => {
     const cleanupBrowser = pwa.startBrowser({
@@ -138,13 +143,17 @@
 <div class="flex h-dvh flex-col overflow-hidden bg-board-50 text-board-900">
   <div class="flex min-h-0 flex-1 flex-col" data-testid="shell-background">
     <a
+      lang="so"
       href="#main-content"
       class="fixed left-3 top-3 z-50 -translate-y-24 rounded-lg bg-board-900 px-4 py-2 text-sm font-semibold text-board-50 outline-none transition-transform focus:translate-y-0 focus:ring-2 focus:ring-focus focus:ring-offset-2 motion-reduce:transition-none"
     >
       {siteContent.so.topBar.skipToContent}
     </a>
-    <PwaNotices />
-    <AppTopBar pathname={page.url.pathname} account={data.account} />
+    <!-- The shell is Somali even on the English discovery pages (D1). -->
+    <div lang="so" class="contents">
+      <PwaNotices />
+      <AppTopBar pathname={page.url.pathname} account={data.account} />
+    </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (the independently scrolling main region must be keyboard reachable) -->
     <!-- `relative` is load-bearing: without a positioned ancestor, absolutely
          positioned descendants (Tailwind's `sr-only`, board overlays) resolve

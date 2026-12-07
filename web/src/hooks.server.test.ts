@@ -46,13 +46,9 @@ describe("server auth hook", () => {
     await expect(handle({ event, resolve })).resolves.toBe(response);
 
     expect(event.locals).toMatchObject({ session: null, user: null });
-    if (routeId === "/local" || routeId === "/online") {
-      expect(resolve).toHaveBeenCalledWith(event, {
-        transformPageChunk: expect.any(Function),
-      });
-    } else {
-      expect(resolve).toHaveBeenCalledWith(event);
-    }
+    expect(resolve).toHaveBeenCalledWith(event, {
+      transformPageChunk: expect.any(Function),
+    });
     expect(authMocks.getAuth).not.toHaveBeenCalled();
     expect(authMocks.svelteKitHandler).not.toHaveBeenCalled();
   });
@@ -108,10 +104,58 @@ describe("server auth hook", () => {
     expect(event.locals).toMatchObject({ session, user });
     expect(authMocks.svelteKitHandler).toHaveBeenCalledWith({
       event,
-      resolve,
+      resolve: expect.any(Function),
       auth,
       building: false,
     });
+  });
+
+  it.each([
+    ["/", "so"],
+    ["/shax", "so"],
+    ["/faq", "en"],
+    ["/shax-board-game", "en"],
+  ])("names the language of %s in the html tag", async (path, lang) => {
+    const event = requestEvent(path, path, {});
+    const resolve = vi.fn<Parameters<Handle>[0]["resolve"]>();
+    authMocks.getAuth.mockReturnValue({
+      api: { getSession: async () => null },
+    });
+    authMocks.svelteKitHandler.mockImplementation(
+      ({ event, resolve }: Parameters<Handle>[0]) => resolve(event),
+    );
+
+    await handle({ event, resolve });
+
+    const transform = resolve.mock.calls[0]?.[1]?.transformPageChunk;
+    await expect(
+      transform?.({ html: '<html lang="%shaxda.lang%">', done: true }),
+    ).resolves.toBe(`<html lang="${lang}">`);
+  });
+
+  it("runs a route's own page transform before naming the language", async () => {
+    const event = requestEvent("/faq", "/faq", {});
+    const resolve = vi.fn<Parameters<Handle>[0]["resolve"]>();
+    authMocks.getAuth.mockReturnValue({
+      api: { getSession: async () => null },
+    });
+    authMocks.svelteKitHandler.mockImplementation(
+      ({ event, resolve }: Parameters<Handle>[0]) =>
+        resolve(event, {
+          transformPageChunk: ({ html }) =>
+            html.replace("</head>", "<x></head>"),
+        }),
+    );
+
+    await handle({ event, resolve });
+
+    const transform = resolve.mock.calls[0]?.[1]?.transformPageChunk;
+    await expect(
+      transform?.({
+        html: '<html lang="%shaxda.lang%"><head></head>',
+        done: true,
+      }),
+    ).resolves.toBe('<html lang="en"><head><x></head>');
   });
 
   it.each([

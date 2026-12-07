@@ -12,7 +12,7 @@ describe("Somali legal content", () => {
     );
   });
 
-  it("describes the live Google accounts and their D1 storage", () => {
+  it("describes the live Google accounts and where their data is kept", () => {
     const account = legalContentSo.sections.find(
       (section) => section.id === "akoonka",
     );
@@ -27,8 +27,8 @@ describe("Somali legal content", () => {
     ]);
 
     const copy = visibleCopy();
-    expect(copy).toContain("Cloudflare D1");
-    expect(copy).toContain("/u/<magaca>");
+    expect(copy).toContain("kaydka xogta Shaxda");
+    expect(copy).toContain("bogga dadweynaha ee akoonkaaga");
     expect(copy).toContain("cinwaanka IP-ga, iyo macluumaadka biraawsarka");
   });
 
@@ -48,7 +48,7 @@ describe("Somali legal content", () => {
     );
 
     expect(services?.bullets).toContain(
-      "Kaydka D1 wuxuu hayaa xogta akoonka oo keliya. Ciyaaraha, natiijooyinka, iyo xogta martida laguma hayo.",
+      "Kaydka xogtu wuxuu hayaa xogta akoonka oo keliya. Ciyaaraha, natiijooyinka, iyo xogta martida laguma hayo.",
     );
   });
 
@@ -60,6 +60,29 @@ describe("Somali legal content", () => {
     expect(copy).not.toMatch(/Tartan/);
     expect(copy).not.toMatch(/Xubin la tirtiray/);
     expect(copy).not.toMatch(/tirakoob/i);
+  });
+
+  it("names no internal technology, vendor plumbing, or storage keys", () => {
+    const copy = visibleCopy();
+
+    for (const internalName of [
+      /Cloudflare/,
+      /\bD1\b/,
+      /Worker/,
+      /Durable Object/,
+      /localStorage/,
+      /IndexedDB/,
+      /service worker/i,
+      /shaxda:[a-z-]+:v\d/,
+      /randomUUID/,
+      /PUBLIC_[A-Z_]+/,
+      /Turnstile/,
+      /cf_clearance/,
+      /user agent/i,
+      /\/u\/</,
+    ]) {
+      expect(copy).not.toMatch(internalName);
+    }
   });
 
   it("names the operator and contact and has no placeholders or draft notice", () => {

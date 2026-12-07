@@ -85,6 +85,7 @@ describe("EAT periods", () => {
   it.each([
     ["day", "2028-02-28", "2028-02-29", "2028-03-01"],
     ["week", "2028-02-21", "2028-02-28", "2028-03-06"],
+    ["month", "2027-02-01", "2027-03-01", "2027-04-01"],
     ["month", "2028-01-01", "2028-02-01", "2028-03-01"],
     ["month", "2028-02-01", "2028-03-01", "2028-04-01"],
     ["month", "2028-04-01", "2028-05-01", "2028-06-01"],
@@ -112,4 +113,22 @@ describe("EAT periods", () => {
       endMs: Date.parse("2028-03-05T21:00:00Z"),
     });
   });
+
+  it.each([
+    ["day", "2028-05-02"],
+    ["week", "2028-05-08"],
+    ["month", "2028-06-01"],
+  ] as const)(
+    "keeps the same %s across UTC midnight (03:00 EAT)",
+    (kind, end) => {
+      // May 1 is a Monday, so all three periods started at the same EAT midnight.
+      const expected = {
+        startMs: Date.parse("2028-05-01T00:00:00+03:00"),
+        endMs: Date.parse(end + "T00:00:00+03:00"),
+      };
+      const utcMidnight = Date.parse("2028-05-01T00:00:00Z");
+      expect(periodRange(kind, utcMidnight - 1)).toEqual(expected);
+      expect(periodRange(kind, utcMidnight)).toEqual(expected);
+    },
+  );
 });

@@ -83,7 +83,6 @@ export function Player({
 
   if (rail) {
     const local = messages.so.localGame;
-    // TODO(translation-review): Confirm the Somali counter labels together on a room rail.
     return (
       <PlayerRail state={rail.state} player={rail.seat} name={name}>
         <View style={styles.row}>

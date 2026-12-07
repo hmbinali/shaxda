@@ -352,7 +352,6 @@ export const messages = {
         dismiss: "Hadda ma aha",
       },
     },
-    // TODO(translation-review): Confirm the on-device opponent level names.
     aiLevels: {
       fudud: "fudud",
       adag: "adag",

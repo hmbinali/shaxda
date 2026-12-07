@@ -58,7 +58,6 @@ function PointHint({ point }: { point: PointId }) {
 function retryHintFor(action: GuidedLesson["actions"][number]) {
   const points =
     action.type === "move" ? `${action.from} → ${action.to}` : action.point;
-  // TODO(translation-review): Review the spoken retry instruction and board coordinates.
   return `${messages.so.onlineGame.identity.retry}. ${actionInstructions[action.type]} (${points}).`;
 }
 

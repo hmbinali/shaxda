@@ -73,9 +73,9 @@ test("an unknown or missing pair falls back to Asal and Qori", () => {
     board: boardSkins.asal,
     stones: stoneSkins.qori,
   });
-  expect(resolveSkins({ board: "dahab", stones: "dahab" })).toEqual(
-    resolveSkins(),
-  );
+  const future = { board: "future-board", stones: "future-stones" } as const;
+  // @ts-expect-error A newer catalog can supply IDs unknown to this build.
+  expect(resolveSkins(future)).toEqual(resolveSkins());
   expect(resolveSkins({ board: "alwaax", stones: "qori" }).board).toBe(
     boardSkins.alwaax,
   );

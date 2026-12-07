@@ -6,10 +6,10 @@ pair: ""
 title: "Taariikhda shaxda Soomaalida"
 description: "Maxay carruur Muqdisho joogtay ugu yeedhi jireen jar duqeed? Akhri taariikhda shaxda, dhaqankii ciyaartoyda iyo sheekada Wiilwaal."
 updated: 2026-12-06
-status: checked
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Taariikhda shaxda Soomaalida
 

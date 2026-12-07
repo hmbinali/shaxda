@@ -6,10 +6,10 @@ pair: ""
 title: "Sida carruurta shaxda loo baro"
 description: "Carruurta shaxda ku bar loox aad wada sawirtaan iyo ciyaaro gaagaaban. Ka bilow dhigista, dabadeed tus sida jare iyo irmaan loo sameeyo."
 updated: 2026-12-06
-status: checked
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Sida carruurta shaxda loo baro
 

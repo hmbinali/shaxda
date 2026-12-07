@@ -6,10 +6,10 @@ pair: ""
 title: "Sida loo sameeyo looxa shaxda"
 description: "Warqad ama ciid ku sawir looxa shaxda. Baro halka ay khadadku ku kulmaan, tiri 24-ka barood, dabadeedna saaxiibkaa la ciyaar adigoon taleefan u baahnayn."
 updated: 2026-12-07
-status: draft
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Sida loo sameeyo looxa shaxda
 

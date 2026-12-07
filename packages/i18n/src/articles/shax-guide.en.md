@@ -5,7 +5,7 @@ path: /shax-board-game
 pair: /shax
 title: "Shax: the Somali board game — rules and where to play"
 description: "Learn how to play Shax, the Somali board game for two. See how jare and irmaan work, then play free with a friend on one device or online."
-updated: 2026-12-06
+updated: 2026-12-07
 status: checked
 ---
 
@@ -55,14 +55,6 @@ You win when your opponent has fewer than three pieces left or resigns. With two
 
 The game is drawn if both players are blocked or if freeing a blocked player would necessarily make a new jare. A draw also follows when the same movement position occurs three times with the same player to move and no capture pending, or when 80 consecutive movement turns end without a capture. A capture starts that count again at zero. [2]
 
-## How is Shax different from Nine Men’s Morris?
-
-Shax and Nine Men’s Morris (Mühle in German) share a board but differ in piece count, captures during placement and how the last three pieces can move. [1] [6]
-
-- **Pieces.** Morris uses nine pieces per player, so points remain empty when movement begins. Shax uses twelve, filling all 24 points before the opening removals. [1] [2] [6]
-- **Placement.** A Morris mill of three pieces earns an immediate capture. A Shax jare during placement earns no capture. Whoever makes one before their opponent leads both the opening removal and movement. [1] [2]
-- **Movement.** In Morris a player down to three pieces may fly to any empty point. In Shax each move follows a line one step to an empty point, even with three pieces left. [1] [2]
-
 ## Where does Shax come from?
 
 Shax belongs to the Somali game tradition of the Horn of Africa. [1] One of the earliest written accounts comes from Richard F. Burton in 1856. As recounted by Ways To Play, he saw Somali players at **Shahh** on lines traced in the sand. Scraps of dry wood or camel dung served as pieces, and onlookers called out advice. [5]
@@ -79,7 +71,7 @@ If you are sitting together, open the [local play page (Ciyaar qalabkan)](/local
 
 Playing against the computer and an interactive tutorial are coming with the app for iPhone and Android. Apple sign-in, match history, quick match, ratings, a leaderboard, and levels and points earned in rated games are also coming with the app.
 
-Last updated: 6 December 2026
+Last updated: 7 December 2026
 
 ## Sources
 

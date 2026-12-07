@@ -5,7 +5,7 @@ path: /faq
 pair: /suaalo
 title: "Shaxda — Shax, the Somali board game FAQ"
 description: "Learn how to play Shax on Shaxda, invite a friend, play offline, and understand rules like jare and irmaan."
-updated: 2026-12-06
+updated: 2026-12-07
 status: checked
 ---
 
@@ -44,10 +44,6 @@ You win when your opponent has fewer than three pieces left or gives up. A game 
 ## How long does a game of Shax take?
 
 There is no fixed length for a game of Shax. The pace of play and how the board develops affect how long it takes. The draw rules keep play from going on indefinitely. A game ends in a draw after 80 consecutive movement turns without a capture, or if the same position occurs three times during movement with the same player to move and no capture pending.
-
-## Is Shax like Nine Men's Morris?
-
-Shax is a mill game on the same 24-point board as Nine Men's Morris, with three differences. Each player starts with 12 pieces instead of nine, so the board fills before movement. A jare during placement captures nothing. The earliest jare decides who removes and moves first. After placement, each player removes one opposing piece. There's no flying. Even with three pieces left, you move one step along a line to an empty point. See the [Shax guide](/shax-board-game).
 
 ## Can children play Shax?
 
@@ -93,4 +89,4 @@ If you create a Shaxda account, other people can see your public username and th
 
 Email [hi@shaxda.app](mailto:hi@shaxda.app) with a question, a suggestion, or a problem you ran into while playing Shax. If you're reporting a problem, tell us which page you were on, what you tapped, and what happened. The name of your device and browser can help us understand what you saw.
 
-Last updated: 6 December 2026
+Last updated: 7 December 2026

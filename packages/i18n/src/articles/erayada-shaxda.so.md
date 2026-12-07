@@ -6,10 +6,10 @@ pair: ""
 title: "Erayada shaxda iyo macnahooda"
 description: "Waa maxay jare, goormuuse noqdaa irmaan? Baro erayada shaxda, laga bilaabo baraha looxa ilaa horraynta, qabashada iyo barbaraha."
 updated: 2026-12-07
-status: draft
+status: approved
 ---
 
-<!-- Q4 native review: pending -->
+<!-- Q4 native review: done -->
 
 # Erayada shaxda
 

@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { readAccount, type AccountState } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
+import { CollectionEntry } from "@/features/collection/CollectionEntry";
 import { AccountScreen } from "@/features/account/AccountScreen";
 import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
 import { theme } from "@/theme";
@@ -84,7 +85,12 @@ function AccountEntries() {
     );
   switch (account.status) {
     case "signedOut":
-      return <Entry href="/login" label={so.nav.login} id="account-login" />;
+      return (
+        <>
+          <Entry href="/login" label={so.nav.login} id="account-login" />
+          <CollectionEntry />
+        </>
+      );
     case "incomplete":
       return (
         <Entry
@@ -105,6 +111,7 @@ function AccountEntries() {
       return (
         <>
           <Text style={styles.username}>{account.settings.username}</Text>
+          <CollectionEntry />
           <Entry
             href={{
               pathname: "/u/[username]",

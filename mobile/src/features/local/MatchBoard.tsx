@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { useBoardSelection } from "@/board";
+import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { colors, palette } from "@/theme/colors";
 import { typography } from "@/theme/typography";
 import {
@@ -63,6 +64,7 @@ export default function MatchBoard({
             action.type === "resign" && action.player === status.actingPlayer,
         )
       : undefined;
+  const equipped = useEquippedSkin();
   const selection = useBoardSelection(state, { enabled, onAction });
   const seating: SeatingInput = computer
     ? { orientation: "solo", viewer: "A" }
@@ -130,6 +132,7 @@ export default function MatchBoard({
       <View style={{ width: size }}>
         {rail(top, rotateTop)}
         <BoardWithTrays
+          skin={equipped}
           state={state}
           lastAction={lastAction}
           interactive={enabled}

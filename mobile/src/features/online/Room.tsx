@@ -16,6 +16,7 @@ import {
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 import { buildGameStatus, resolveSeating } from "@shaxda/shared/game-view";
 import { useBoardSelection } from "@/board";
+import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
@@ -357,6 +358,7 @@ function RoomBoard({
   onAction: (action: GameAction) => void;
   lastAction: typeof emptyRoom.lastAction;
 }) {
+  const equipped = useEquippedSkin();
   const selection = useBoardSelection(state, { enabled, onAction });
   const { top, bottom } = resolveSeating({ orientation: "solo", viewer: mine });
   const { width, height } = useWindowDimensions();
@@ -377,6 +379,7 @@ function RoomBoard({
     <View style={{ width: size, alignSelf: "center" }}>
       {rail(top)}
       <BoardWithTrays
+        skin={equipped}
         state={state}
         size={size}
         perspective={bottom}

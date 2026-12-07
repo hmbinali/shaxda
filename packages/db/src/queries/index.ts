@@ -10,6 +10,10 @@ export {
 export { readOwnerSettings } from "./mobile-account";
 export { readMatchPanels } from "./match-panels";
 export { readOwnerProgress } from "./owner-progress";
+export {
+  readEquippedCosmetics,
+  upsertEquippedCosmetics,
+} from "./player-cosmetic";
 export { readMostActive } from "./most-active";
 export {
   runStatsBackfill,

@@ -1,10 +1,13 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
 import { leaderboard as copy } from "@shaxda/i18n/records";
 import { useCallback, useState } from "react";
+import { View } from "react-native";
 import {
   active,
   leaderboard,
+  ownerPeriodPoints,
   standing,
+  type PeriodBoard,
   type Ranking,
   type Standing,
 } from "./client";
@@ -22,9 +25,13 @@ import {
   Words,
   historyCopy as h,
   so,
+  styles,
 } from "./ui";
 
 type Row = Ranking["rows"][number];
+const boardCopy = so.progression.board;
+const filters = ["day", "week", "month", "all"] as const;
+type Filter = (typeof filters)[number];
 export function Form({ form }: { form: Row["form"] }) {
   if (!form.length) return null;
   return (
@@ -61,15 +68,32 @@ export function RecordCounts({
     </>
   );
 }
-function RankedPlayer({ row }: { row: Row }) {
+function RankedPlayer({ row }: { row: Row | PeriodBoard["rows"][number] }) {
+  const profile =
+    "avatar" in row
+      ? {
+          username: row.username,
+          avatarMode: row.avatar.mode,
+          imageUrl: row.avatar.imageUrl,
+          avatarColor: row.avatar.color,
+          initial: row.avatar.initial,
+        }
+      : row;
   return (
     <Card>
-      <IdentityRow profile={row} />
+      <IdentityRow profile={profile} />
       <Metric label={copy.columns.rank} value={"#" + row.rank} />
-      <Metric label={so.rating.label} value={row.rating} />
+      {"dhibco" in row ? (
+        <Metric label={so.progression.points.label} value={row.dhibco} />
+      ) : (
+        <Metric label={so.rating.label} value={row.rating} />
+      )}
       {row.title && <Words>{so.progression.title[row.title]}</Words>}
-      <Metric label={copy.columns.games} value={row.ratedGames} />
-      <RecordCounts record={row} />
+      <Metric
+        label={copy.columns.games}
+        value={"games" in row ? row.games : row.ratedGames}
+      />
+      {"form" in row && <RecordCounts record={row} />}
     </Card>
   );
 }
@@ -131,17 +155,27 @@ function PersonalStanding({ data }: { data: Standing }) {
     </Card>
   );
 }
-export default function LeaderboardScreen() {
+function EmptyBoard({ title, body }: { title: string; body?: string }) {
+  return (
+    <Card>
+      <Heading>{title}</Heading>
+      {body && <Words>{body}</Words>}
+    </Card>
+  );
+}
+function AllTimeBoard({
+  me,
+}: {
+  me: ReturnType<typeof useResource<Standing>>;
+}) {
   const read = useRecords();
   const [cursor, setCursor] = useState<string>();
   const list = useResource(
     useCallback(() => read(leaderboard, { query: { cursor } }), [read, cursor]),
   );
-  const me = useResource(useCallback(() => read(standing), [read]));
   const week = useResource(useCallback(() => read(active), [read]));
   return (
-    <Page>
-      <Heading>{so.progression.tabs.rank}</Heading>
+    <>
       <Words>{copy.intro}</Words>
       <ReadView resource={list.value} retry={list.retry}>
         {(page) => (
@@ -150,12 +184,7 @@ export default function LeaderboardScreen() {
               {copy.updatedAt.replace("{time}", formatMatchDateTime(page.asOf))}
             </Words>
             {page.maintenance && <Words>{copy.maintenance}</Words>}
-            {!page.rows.length && !cursor && (
-              <Card>
-                <Heading>{copy.empty.title}</Heading>
-                <Words>{copy.empty.body}</Words>
-              </Card>
-            )}
+            {!page.rows.length && !cursor && <EmptyBoard {...copy.empty} />}
             {cursor && !page.nextCursor && <Words>{copy.endOfList}</Words>}
             {page.rows.map((row) => (
               <RankedPlayer key={row.rank} row={row} />
@@ -200,6 +229,112 @@ export default function LeaderboardScreen() {
           </>
         )}
       </ReadView>
+    </>
+  );
+}
+
+export default function LeaderboardScreen() {
+  const read = useRecords();
+  const [filter, setFilter] = useState<Filter>("all");
+  const me = useResource(useCallback(() => read(standing), [read]));
+  const username =
+    me.value.kind === "ready" && me.value.data.status === "complete"
+      ? me.value.data.account.username
+      : null;
+  // Guud has no progression flag. The public day board also works for guests.
+  const period = useResource(
+    useCallback(
+      () => read.periodBoard(filter === "all" ? "day" : filter),
+      [read, filter],
+    ),
+  );
+  const published = period.value.kind === "ready" ? period.value.data : null;
+  const publicDisabled = published?.state === "disabled";
+  const own = useResource(
+    useCallback(
+      () =>
+        filter !== "all" && username && !publicDisabled
+          ? read(ownerPeriodPoints, { query: { period: filter } })
+          : Promise.resolve(null),
+      [read, filter, username, publicDisabled],
+    ),
+  );
+  const disabled =
+    publicDisabled ||
+    (own.value.kind === "error" && own.value.code === "progressionDisabled");
+  const selected = disabled ? "all" : filter;
+  const showPeriodFilters =
+    !disabled && (filter !== "all" || period.value.kind !== "loading");
+  const ownRank = published?.board.rows.find(
+    (row) => row.username === username,
+  )?.rank;
+  return (
+    <Page>
+      <Heading>{so.progression.tabs.rank}</Heading>
+      <View style={styles.row}>
+        {filters
+          .filter((key) => key === "all" || showPeriodFilters)
+          .map((key) => (
+            <Button
+              key={key}
+              label={boardCopy.filter[key]}
+              selected={key === selected}
+              onPress={() => {
+                if (key !== selected) setFilter(key);
+              }}
+            />
+          ))}
+      </View>
+      {selected === "all" ? (
+        <AllTimeBoard me={me} />
+      ) : (
+        <>
+          <Heading>{boardCopy.heading[selected]}</Heading>
+          <ReadView resource={period.value} retry={period.retry}>
+            {({ board, state }) => (
+              <>
+                <Words>
+                  {copy.updatedAt.replace(
+                    "{time}",
+                    formatMatchDateTime(board.asOf),
+                  )}
+                </Words>
+                {state === "ratings-updating" && (
+                  <Words>{copy.maintenance}</Words>
+                )}
+                {!board.rows.length && <EmptyBoard title={boardCopy.empty} />}
+                {board.rows.map((row) => (
+                  <RankedPlayer key={row.rank} row={row} />
+                ))}
+              </>
+            )}
+          </ReadView>
+          <ReadView
+            resource={me.value.kind === "ready" ? own.value : me.value}
+            retry={me.value.kind === "ready" ? own.retry : me.retry}
+            loadingLabel={copy.me.loading}
+            errorLabel={copy.me.error}
+          >
+            {(totals) =>
+              totals && (
+                <>
+                  <Heading>{boardCopy.yourPlace}</Heading>
+                  <Card>
+                    {ownRank !== undefined && (
+                      <Metric label={copy.columns.rank} value={"#" + ownRank} />
+                    )}
+                    <Metric
+                      label={so.progression.points.label}
+                      value={totals.dhibco}
+                    />
+                    <Metric label={copy.columns.games} value={totals.games} />
+                  </Card>
+                </>
+              )
+            }
+          </ReadView>
+        </>
+      )}
     </Page>
   );
 }

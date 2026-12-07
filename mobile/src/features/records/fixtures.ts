@@ -1,8 +1,10 @@
 import {
   friendlyMatchFixture,
   participantProfileFixture,
+  periodPointsRequest,
   responseFixtures as f,
 } from "@shaxda/shared/api";
+import { periodRange } from "@shaxda/shared/progression";
 import type { History, RecordsTransport } from "./client";
 
 const rated = f.matchDetail;
@@ -159,6 +161,32 @@ export function fixtureTransport(
         );
       case "mostActive":
         return ok(f.mostActive);
+      case "periodBoard": {
+        const { period } = periodPointsRequest.query.parse(query);
+        const player = f.leaderboardMe.account;
+        return ok({
+          ...f.periodBoard,
+          period,
+          ...periodRange(period, f.periodBoard.asOf),
+          rows: [
+            {
+              ...f.periodBoard.rows[0],
+              username: player.username,
+              avatar: {
+                mode: player.avatarMode,
+                imageUrl: player.imageUrl,
+                color: player.avatarColor,
+                initial: player.initial,
+              },
+            },
+          ],
+        });
+      }
+      case "ownerPeriodPoints":
+        if (viewer === "signedOut") return missing("signed-out", 401);
+        return ok(
+          viewer === "owner" ? f.ownerPeriodPoints : { dhibco: 0, games: 0 },
+        );
       case "profile": {
         const first = params.username === f.profile.profile.username;
         if (!first && params.username !== secondPlayer.username)

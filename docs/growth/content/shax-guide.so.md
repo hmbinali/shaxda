@@ -13,7 +13,7 @@ status: approved
 
 # Shaxda Soomaalida iyo sida loo ciyaaro
 
-Shaxdu waa ciyaar dhaqameed Soomaaliyeed oo laba qof xeelad ugu tartamaan iyagoo loox wada hor fadhiya. Waxaa laga ciyaaraa dhulka Soomaalida ee Geeska Afrika. [1] Qofkiiba wuxuu leeyahay laba iyo toban dhagax. Saddex dhagax oo aad leedahay ayaa jare noqda marka ay ku wada yaallaan baro isku xiga oo khad toosan isku xiro. [shaxda.app](https://shaxda.app) waxaad bilaash kula ciyaari kartaa qof kula jooga ama saaxiib kaa fog.
+Shaxdu waa ciyaar dhaqameed Soomaaliyeed oo laba qof xeelad ugu tartamaan iyagoo loox wada hor fadhiya. Waxaa laga ciyaaraa dhulka Soomaalida ee Geeska Afrika. [1] Qofkiiba wuxuu leeyahay laba iyo toban dhagax. Saddex dhagax oo aad leedahay ayaa jare noqda marka ay ku wada yaallaan baro isku xiga oo khad toosan isku xiro. [shaxda.app](/) waxaad bilaash kula ciyaari kartaa qof kula jooga ama saaxiib kaa fog.
 
 ## Waa maxay shax, maxaase kale oo loo yaqaan?
 
@@ -82,7 +82,7 @@ La cusboonaysiiyay: 7 Diseembar 2026
 ## Tixraac
 
 1. [Rick Davies, An Introduction to Shax: A Somali Game (1988)](https://mogadishuimages.wordpress.com/wp-content/uploads/2016/05/an-introduction-to-shax-a-somali-game2.pdf)
-2. [Shaxda, Sida loo ciyaaro shaxda](https://shaxda.app/learn)
+2. [Shaxda, Sida loo ciyaaro shaxda](/learn)
 3. [Wikipedia, Shax (board game)](https://en.wikipedia.org/wiki/Shax_%28board_game%29)
 4. [Ahmed Mohamed, “Shah”: A Somali Game (1955), bogagga 110–113](https://arcadia.sba.uniroma3.it/handle/2307/5659)
 5. [Ways To Play, Shax, oo soo xigtay Richard F. Burton, First Footsteps in East Africa (1856), bogagga 179–180](https://games.porg.es/games/shax/)

@@ -68,4 +68,4 @@ La cusboonaysiiyay: 6 Diseembar 2026
 3. [Ahmed Mohamed, “Shah”: A Somali Game (1955), bogagga 110–113](https://arcadia.sba.uniroma3.it/handle/2307/5659)
 4. [Rick Davies, An Introduction to Shax: A Somali Game (1988)](https://mogadishuimages.wordpress.com/wp-content/uploads/2016/05/an-introduction-to-shax-a-somali-game2.pdf)
 5. [Jama Musse Jama, Shax: The Preferred Game of Our Camel-Herders and Other Traditional African Entertainments (2000), bogagga 11–16](https://arcadia.sba.uniroma3.it/handle/2307/2720)
-6. [Shaxda, Sida loo ciyaaro shaxda](https://shaxda.app/learn)
+6. [Shaxda, Sida loo ciyaaro shaxda](/learn)

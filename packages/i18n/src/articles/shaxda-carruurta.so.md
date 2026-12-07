@@ -60,6 +60,6 @@ La cusboonaysiiyay: 6 Diseembar 2026
 ## Tixraac
 
 1. [Rick Davies, An Introduction to Shax: A Somali Game (1988)](https://mogadishuimages.wordpress.com/wp-content/uploads/2016/05/an-introduction-to-shax-a-somali-game2.pdf)
-2. [Shaxda, Sida loo ciyaaro shaxda](https://shaxda.app/learn)
+2. [Shaxda, Sida loo ciyaaro shaxda](/learn)
 3. [G. Marin, Somali Games (1931), bogga 505](https://arcadia.sba.uniroma3.it/handle/2307/5662)
-4. [Shaxda, Sharciga iyo asturnaanta](https://shaxda.app/legal)
+4. [Shaxda, Sharciga iyo asturnaanta](/legal)

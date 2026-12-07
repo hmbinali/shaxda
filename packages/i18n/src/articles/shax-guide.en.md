@@ -11,7 +11,7 @@ status: checked
 
 # Shaxda — Shax, the Somali board game
 
-Shax is a traditional Somali strategy board game for two, played in Somali communities across the Horn of Africa. [1] Each player has twelve pieces and tries to line up three to form a jare. You can play Shax free at [shaxda.app](https://shaxda.app), sharing one device or inviting a friend to play online.
+Shax is a traditional Somali strategy board game for two, played in Somali communities across the Horn of Africa. [1] Each player has twelve pieces and tries to line up three to form a jare. You can play Shax free at [shaxda.app](/), sharing one device or inviting a friend to play online.
 
 ## What is Shax, and what other names does it go by?
 
@@ -76,7 +76,7 @@ Last updated: 7 December 2026
 ## Sources
 
 1. [Rick Davies, An Introduction to Shax: A Somali Game (1988)](https://mogadishuimages.wordpress.com/wp-content/uploads/2016/05/an-introduction-to-shax-a-somali-game2.pdf)
-2. [Shaxda, How to play Shax (Sida loo ciyaaro shaxda)](https://shaxda.app/learn)
+2. [Shaxda, How to play Shax (Sida loo ciyaaro shaxda)](/learn)
 3. [Wikipedia, Shax (board game)](https://en.wikipedia.org/wiki/Shax_%28board_game%29)
 4. [Ahmed Mohamed, “Shah”: A Somali Game (1955), pp. 110–113](https://arcadia.sba.uniroma3.it/handle/2307/5659)
 5. [Ways To Play, Shax, quoting Richard F. Burton, First Footsteps in East Africa (1856), pp. 179–180](https://games.porg.es/games/shax/)

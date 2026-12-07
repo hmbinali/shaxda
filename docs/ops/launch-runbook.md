@@ -188,8 +188,9 @@ pnpm deploy:web
 
 Check these flows on `https://shaxda.app` before announcing launch:
 
-- `/`, `/learn`, and `/legal` load successfully; `/rules`, `/privacy`, and
-  `/terms` return the Somali 404 page.
+- `/`, `/learn`, and `/legal` load successfully; `/rules` returns the Somali
+  404 page; `/privacy` redirects to `/legal` and `/terms` to
+  `/legal#shuruudaha`.
 - [ ] BLOCKER — `/legal` is not launch-ready until:
   - all five placeholder tokens are replaced with real values
     (`[MAGACA MULKIILAHA]`, `[EMAIL XIRIIRKA]`, `[WADDANKA SHARCIGA]`,

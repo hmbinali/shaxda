@@ -1,76 +1,30 @@
-import { BOARD_VIEWBOX_SIZE, POINT_COORDS } from "@shaxda/board";
-import { messages, siteContent } from "@shaxda/i18n";
+import { siteContent } from "@shaxda/i18n";
 import {
   Box,
   BoxShadow,
-  Circle,
-  drawAsImage,
   Glyphs,
-  Group,
-  ImageFormat,
   LinearGradient,
-  Line,
-  Path,
-  Rect,
   RoundedRect,
   Skia,
   Text,
-  rect,
-  rrect,
   vec,
+  type SkTypeface,
 } from "@shopify/react-native-skia";
-import type { SkTypeface } from "@shopify/react-native-skia";
-import { resolveSkins } from "@/board/skins";
 import { palette } from "@/theme/colors";
 import { readProfileShareData, type ProfileShareData } from "./profileShare";
-import { loadShareFonts, type ShareFonts } from "./shareFonts";
+import {
+  BoardIllustration,
+  ShareCardHeader,
+  ShareInitial,
+  fittedFont,
+  renderSharePng,
+  shareLink,
+  tile,
+} from "./shareCard";
+import type { ShareFonts } from "./shareFonts";
 
-const SIZE = { width: 1080, height: 1350 };
 const { progression, pages } = siteContent.so;
 const TILE_WIDTH = (912 - 2 * 28) / 3;
-
-function tile(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  return rrect(rect(x, y, width, height), radius, radius);
-}
-
-function Logo() {
-  const frame = tile(0, 0, 100, 100, 22);
-  return (
-    <Group
-      transform={[{ translateX: 84 }, { translateY: 84 }, { scale: 0.92 }]}
-    >
-      <RoundedRect rect={frame} color={palette.walnut} />
-      <Group clip={frame}>
-        <Path
-          path="M110 14H24Q14 14 14 24V110 M110 36H44Q36 36 36 44V110 M110 58H63Q58 58 58 63V110 M80 14V58 M14 80H58"
-          style="stroke"
-          strokeWidth={5.5}
-          strokeCap="round"
-          color="#664028"
-        />
-        {[14, 36, 58].map((cy) => (
-          <Group key={cy}>
-            <Circle cx={80} cy={cy} r={8.6} color={palette.honey} />
-            <Circle
-              cx={80}
-              cy={cy}
-              r={8.6}
-              style="stroke"
-              strokeWidth={2.4}
-              color={palette.walnut}
-            />
-          </Group>
-        ))}
-      </Group>
-    </Group>
-  );
-}
 
 // Share-Me's uppercase captions use 0.1 em tracking.
 function Caption({
@@ -105,18 +59,6 @@ function Caption({
       glyphs={glyphs}
     />
   );
-}
-
-function fittedFont(
-  face: SkTypeface,
-  size: number,
-  text: string,
-  maxWidth: number,
-) {
-  const font = Skia.Font(face, size);
-  const width = font.measureText(text).width;
-  if (width > maxWidth) font.setSize((size * maxWidth) / width);
-  return font;
 }
 
 function Stat({
@@ -156,54 +98,6 @@ const illustration = {
   B: ["O2", "M2", "I2", "M5", "O8", "I6"],
 } as const;
 
-function BoardIllustration({ equipped }: Pick<ProfileShareData, "equipped">) {
-  const {
-    board: { Surface },
-    stones: { Stone },
-  } = resolveSkins(equipped);
-  return (
-    <>
-      <Box box={tile(84, 936, 330, 330, 21)} color={palette.paper}>
-        <BoxShadow dx={0} dy={26} blur={28} color="#2E1D144D" />
-      </Box>
-      <Group
-        transform={[
-          { translateX: 84 },
-          { translateY: 936 },
-          { scale: 330 / BOARD_VIEWBOX_SIZE },
-        ]}
-      >
-        <Surface />
-        <Line
-          p1={POINT_COORDS.O2}
-          p2={POINT_COORDS.I2}
-          strokeWidth={3.8}
-          strokeCap="round"
-          color="#2A1A1280"
-        />
-        <Line
-          p1={POINT_COORDS.O2}
-          p2={POINT_COORDS.I2}
-          strokeWidth={2.9}
-          strokeCap="round"
-          color="#F0C06A"
-        />
-        {(["A", "B"] as const).map((player) =>
-          illustration[player].map((point) => (
-            <Stone
-              key={point}
-              player={player}
-              cx={POINT_COORDS[point].x}
-              cy={POINT_COORDS[point].y}
-              scale={1}
-            />
-          )),
-        )}
-      </Group>
-    </>
-  );
-}
-
 /** Skia children in image pixels; use inside a Canvas or offscreen recorder. */
 export function ProfileShareCard({
   data,
@@ -214,23 +108,13 @@ export function ProfileShareCard({
 }) {
   const { username, title, level, rank, wins } = data;
   const handle = `@${username}`;
-  const initial = username[0].toUpperCase();
-  const link = `shaxda.app/u/${username}`;
+  const link = shareLink(username);
   const titleText = title && progression.title[title];
   const titleFont = Skia.Font(fonts.bold, 44);
-  const initialFont = Skia.Font(fonts.display, 101);
   const hero = tile(84, 256, 912, 332, 64);
   return (
     <>
-      <Rect x={0} y={0} {...SIZE} color={palette.paper} />
-      <Logo />
-      <Text
-        x={198}
-        y={154}
-        text={messages.so.appName}
-        font={Skia.Font(fonts.display, 68)}
-        color={palette.ink}
-      />
+      <ShareCardHeader fonts={fonts} />
       <Caption
         right={996}
         y={141}
@@ -253,14 +137,13 @@ export function ProfileShareCard({
         strokeWidth={1}
         color="#E9B8668C"
       />
-      <Circle cx={250} cy={422} r={113} color={palette.honey} />
-      <Circle cx={250} cy={422} r={110} color={palette.walnut} />
-      <Text
-        x={250 - initialFont.measureText(initial).width / 2}
-        y={458}
-        text={initial}
-        font={initialFont}
-        color={palette.maple}
+      <ShareInitial
+        username={username}
+        face={fonts.display}
+        cx={250}
+        cy={422}
+        radius={110}
+        fontSize={101}
       />
       <Text
         x={404}
@@ -306,7 +189,17 @@ export function ProfileShareCard({
         value={String(wins)}
         fonts={fonts}
       />
-      <BoardIllustration equipped={data.equipped} />
+      <Box box={tile(84, 936, 330, 330, 21)} color={palette.paper}>
+        <BoxShadow dx={0} dy={26} blur={28} color="#2E1D144D" />
+      </Box>
+      <BoardIllustration
+        equipped={data.equipped}
+        pieces={illustration}
+        jareLines={[["O2", "M2", "I2"]]}
+        x={84}
+        y={936}
+        size={330}
+      />
       <Text
         x={462}
         y={1104}
@@ -328,17 +221,7 @@ export function ProfileShareCard({
 /** Returns the PNG bytes as base64 (without a data URI prefix). */
 export async function renderProfileSharePng(profile: unknown): Promise<string> {
   const data = readProfileShareData(profile);
-  const fonts = await loadShareFonts();
-  const image = await drawAsImage(
-    <ProfileShareCard data={data} fonts={fonts} />,
-    SIZE,
-  );
-  if (!image) throw new Error("Could not snapshot the profile share card");
-  try {
-    const png = image.encodeToBase64(ImageFormat.PNG);
-    if (!png) throw new Error("Could not encode the profile share PNG");
-    return png;
-  } finally {
-    image.dispose();
-  }
+  return renderSharePng((fonts) => (
+    <ProfileShareCard data={data} fonts={fonts} />
+  ));
 }

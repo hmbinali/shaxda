@@ -82,7 +82,11 @@ type Input<E extends ApiEndpoint> = {
 
 export function route<E extends ApiEndpoint>(
   endpoint: E,
-  handle: (event: RequestEvent, input: Input<E>) => Promise<unknown>,
+  handle: (
+    event: RequestEvent,
+    input: Input<E>,
+    successHeaders: Headers,
+  ) => Promise<unknown>,
 ): RequestHandler {
   return async (event) => {
     try {
@@ -128,19 +132,24 @@ export function route<E extends ApiEndpoint>(
       }
       const body = endpoint.request.body.safeParse(raw);
       if (!body.success) invalidBody(endpoint.id, raw, body.error.issues);
-      const result = await handle(event, {
-        params: params.data,
-        query: query.data,
-        body: body.data,
-      } as Input<E>);
+      const successHeaders = new Headers(headers);
+      const result = await handle(
+        event,
+        {
+          params: params.data,
+          query: query.data,
+          body: body.data,
+        } as Input<E>,
+        successHeaders,
+      );
       // The hook marks these URLs only when it bypasses session resolution entirely.
       const sharePage =
         (endpoint.id === "mostActive" || endpoint.id === "leaderboard") &&
         event.locals.sessionIndependentLeaderboard === true;
+      if (sharePage)
+        successHeaders.set("cache-control", "public, max-age=0, s-maxage=55");
       return Response.json(endpoint.response.parse(result), {
-        headers: sharePage
-          ? { "cache-control": "public, max-age=0, s-maxage=55" }
-          : headers,
+        headers: successHeaders,
       });
     } catch (error) {
       if (endpoint.id === "profile" && error instanceof ProfileAlias)

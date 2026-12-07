@@ -1,4 +1,5 @@
 import { ownerProgressFixtures } from "../progression-fixtures";
+import { periodRange } from "../period-range";
 import type { endpoints } from "./index";
 
 const ownerProgress = {
@@ -234,6 +235,27 @@ export const responseFixtures = {
     maintenance: false,
     nextCursor: null,
   },
+  periodBoard: {
+    period: "day",
+    ...periodRange("day", asOf),
+    asOf,
+    rows: [
+      {
+        rank: 1,
+        username: "board_test",
+        avatar: {
+          mode: "initial",
+          imageUrl: null,
+          initial: "B",
+          color: "#355f5a",
+        },
+        title: "bilow",
+        dhibco: 3,
+        games: 1,
+      },
+    ],
+  },
+  ownerPeriodPoints: { dhibco: 3, games: 1 },
   leaderboardMe: {
     status: "complete",
     account: { status: "complete", ...cali },

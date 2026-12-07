@@ -1,14 +1,23 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { messages } from "@shaxda/i18n";
-import { applyAction, createInitialState } from "@shaxda/game-engine";
-import { serverMessageSchema } from "@shaxda/shared";
+import {
+  applyAction,
+  createInitialState,
+  type PlayerId,
+} from "@shaxda/game-engine";
+import { learningFixtures, serverMessageSchema } from "@shaxda/shared";
 import { Board, type BoardProps } from "@/board";
+import { PlayerTurnRing } from "@/feel";
 import { RoomSocket } from "@/net/roomSocket";
 import { Room } from "./Room";
 import { requestApi } from "@/net/web";
 
 jest.mock("@/net/roomSocket");
 jest.mock("@/net/web");
+jest.mock("@/feel", () => {
+  const feel = jest.requireActual("@/feel");
+  return { ...feel, PlayerTurnRing: jest.fn(feel.PlayerTurnRing) };
+});
 jest.mock("@/board", () => ({
   ...jest.requireActual("@/board"),
   Board: jest.fn(() => null),
@@ -28,7 +37,7 @@ beforeEach(() => {
 function props(): BoardProps {
   return jest.mocked(Board).mock.calls.at(-1)![0];
 }
-async function setup(accounts: boolean, creator = false) {
+async function setup(accounts: boolean, creator = false, seat: PlayerId = "B") {
   const view = await render(
     <Room
       invite={{
@@ -48,7 +57,16 @@ async function setup(accounts: boolean, creator = false) {
   }
   const players = accounts
     ? {
-        A: { kind: "account", username: "ciyaar_a" },
+        A: {
+          kind: "account",
+          username: "ciyaar_a",
+          avatar: {
+            mode: "initial",
+            initial: "C",
+            color: "#6e4327",
+            imageUrl: null,
+          },
+        },
         B: { kind: "account", username: "ciyaar_b" },
       }
     : { A: { displayName: "Marti A" }, B: { displayName: "Marti B" } };
@@ -64,7 +82,7 @@ async function setup(accounts: boolean, creator = false) {
     consent: { A: null, B: null },
   };
   await act(() => {
-    frame({ type: "joined", guestId, slot: "B" });
+    frame({ type: "joined", guestId, slot: seat });
     frame({ type: "presence", players, started: true });
     frame(status);
     frame({
@@ -77,6 +95,113 @@ async function setup(accounts: boolean, creator = false) {
   });
   return { view, events, frame, status };
 }
+
+test.each([
+  ["A", "B"],
+  ["B", "A"],
+] as const)(
+  "seat %s sees the opponent above the board and its own rail and tray below",
+  async (mine, opponent) => {
+    const { view } = await setup(false, false, mine);
+    const order = view.getAllByTestId(
+      /^(rail-[AB]|capture-tray-[AB]|board-origin)$/,
+      { includeHiddenElements: true },
+    );
+    expect(order.map((node) => node.props.testID)).toEqual([
+      `rail-${opponent}`,
+      `capture-tray-${opponent}`,
+      "board-origin",
+      `capture-tray-${mine}`,
+      `rail-${mine}`,
+    ]);
+    const rail = (seat: PlayerId) => within(view.getByTestId(`rail-${seat}`));
+    expect(rail(mine).getByText(copy.youLabel)).toBeVisible();
+    expect(rail(mine).getByText(`Marti ${mine}`)).toBeVisible();
+    expect(rail(opponent).getByText(copy.opponentLabel)).toBeVisible();
+    expect(rail(opponent).getByText(`Marti ${opponent}`)).toBeVisible();
+    expect(props().perspective).toBe(mine);
+    async function layout(
+      id: string,
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ) {
+      const element = view.getByTestId(id, { includeHiddenElements: true });
+      await fireEvent(element, "layout", {
+        nativeEvent: { layout: { x, y, width, height } },
+      });
+    }
+    await layout("board-origin", 0, 24, 300, 300);
+    await layout(`capture-tray-${opponent}`, 100, 4, 100, 16);
+    await layout(`capture-tray-${mine}`, 100, 328, 100, 16);
+    expect(props().captureTrayCenters).toEqual({
+      [opponent]: { x: 150, y: -12 },
+      [mine]: { x: 150, y: 312 },
+    });
+  },
+);
+
+test("placement counters and turn rings change only when the room acknowledges a placement", async () => {
+  const { view, frame } = await setup(false);
+  const local = messages.so.localGame;
+  function checkRingState(state: BoardProps["state"]) {
+    const calls = jest.mocked(PlayerTurnRing).mock.calls;
+    for (const player of ["A", "B"] as const) {
+      expect(
+        calls.filter(([props]) => props.player === player).at(-1)?.[0].state,
+      ).toEqual(state);
+    }
+  }
+  function checkPlacement(seat: PlayerId, onBoard: number) {
+    const rail = within(view.getByTestId(`rail-${seat}`));
+    expect(
+      rail.getByText(`${local.inHandLabel} ${12 - onBoard}`),
+    ).toBeVisible();
+    expect(rail.getByText(`${local.onBoardLabel} ${onBoard}`)).toBeVisible();
+    expect(rail.getByText(`${local.capturedLabel} 0`)).toBeVisible();
+  }
+  await act(() => props().onPointPress!("O1"));
+  checkPlacement("B", 0);
+  checkRingState(initial);
+  const next = applyAction(initial, places);
+  if (!next.ok) throw new Error(next.error);
+  await act(() => frame({ type: "state", state: next.state }));
+  checkPlacement("B", 1);
+  checkPlacement("A", 0);
+  checkRingState(next.state);
+});
+
+test("an accepted movement-phase capture credits the captor and adds the removed stone to its owner's tray", async () => {
+  const { view, frame } = await setup(true);
+  const state = learningFixtures.repeatedJareFormed;
+  const action = { type: "capture", player: "A", point: "M1" } as const;
+  const next = applyAction(state, action);
+  if (!next.ok) throw new Error(next.error);
+  const local = messages.so.localGame;
+  const tray = () =>
+    view.getByTestId("capture-tray-B", { includeHiddenElements: true });
+  await act(() => frame({ type: "state", state }));
+  const before = tray().children.length;
+  await act(() => frame({ type: "state", state: next.state }));
+  expect(props()).toMatchObject({
+    state: { phase: "movement" },
+    lastAction: { action },
+  });
+  expect(tray().children).toHaveLength(before + 1);
+  expect(within(view.getByTestId("rail-A")).getByText("C")).toBeVisible();
+  for (const seat of ["A", "B"] as const) {
+    const rail = within(view.getByTestId(`rail-${seat}`));
+    expect(rail.getByText(`ciyaar_${seat.toLowerCase()}`)).toBeVisible();
+    expect(rail.queryByText(new RegExp(local.inHandLabel))).toBeNull();
+    expect(
+      rail.getByText(`${local.onBoardLabel} ${seat === "A" ? 5 : 4}`),
+    ).toBeVisible();
+    expect(
+      rail.getByText(`${local.capturedLabel} ${seat === "A" ? 1 : 0}`),
+    ).toBeVisible();
+  }
+});
 
 test("render the server starter, ignore a tap until acknowledged, restore a fresh board on rematch", async () => {
   const { view, frame, status } = await setup(false);

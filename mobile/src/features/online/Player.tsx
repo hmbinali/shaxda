@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { messages, siteContent } from "@shaxda/i18n";
+import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { allowedGoogleAvatarUrl, type ServerMessage } from "@shaxda/shared";
+import type { GameStatus } from "@shaxda/shared/game-view";
+import { PlayerRail } from "@/features/local/PlayerRail";
 import { requestApi } from "@/net/web";
 import { styles } from "./controls";
 
@@ -10,10 +13,16 @@ export function Player({
   player,
   label,
   opponent,
+  rail,
 }: {
   player: SeatPlayer;
   label: string;
   opponent?: boolean;
+  rail?: {
+    state: GameState;
+    seat: PlayerId;
+    counts: GameStatus["players"][PlayerId];
+  };
 }) {
   const account = player?.kind === "account" ? player : null;
   const username = account?.username;
@@ -47,33 +56,67 @@ export function Player({
   const avatar = account?.avatar;
   const url =
     avatar?.mode === "google" && allowedGoogleAvatarUrl(avatar.imageUrl);
+  const name =
+    account?.username ??
+    player?.displayName ??
+    messages.so.onlineGame.emptySlot;
+  const snapshot = url ? (
+    <Image
+      source={{ uri: url }}
+      accessibilityIgnoresInvertColors
+      style={{ width: 36, height: 36, borderRadius: 18 }}
+    />
+  ) : avatar ? (
+    <View
+      style={{
+        backgroundColor: avatar.color,
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={styles.light}>{avatar.initial}</Text>
+    </View>
+  ) : null;
+
+  if (rail) {
+    const local = messages.so.localGame;
+    // TODO(translation-review): Confirm the Somali counter labels together on a room rail.
+    return (
+      <PlayerRail state={rail.state} player={rail.seat} name={name}>
+        <View style={styles.row}>
+          {snapshot}
+          <Text style={styles.body}>
+            {label}
+            {rating ? " · " + rating : ""}
+          </Text>
+        </View>
+        <View style={styles.row}>
+          {rail.state.phase === "placement" && (
+            <Text style={styles.label}>
+              {local.inHandLabel} {rail.counts.inHand}
+            </Text>
+          )}
+          <Text style={styles.label}>
+            {local.onBoardLabel} {rail.counts.onBoard}
+          </Text>
+          <Text style={styles.label}>
+            {local.capturedLabel} {rail.counts.captured}
+          </Text>
+        </View>
+      </PlayerRail>
+    );
+  }
+
   return (
     <View style={styles.row}>
-      {url ? (
-        <Image
-          source={{ uri: url }}
-          accessibilityIgnoresInvertColors
-          style={{ width: 36, height: 36, borderRadius: 18 }}
-        />
-      ) : avatar ? (
-        <View
-          style={{
-            backgroundColor: avatar.color,
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={styles.light}>{avatar.initial}</Text>
-        </View>
-      ) : null}
+      {snapshot}
       <View>
         <Text style={styles.label}>{label}</Text>
         <Text style={styles.body}>
-          {(account ? username : player?.displayName) ??
-            messages.so.onlineGame.emptySlot}
+          {name}
           {rating ? " · " + rating : ""}
         </Text>
       </View>

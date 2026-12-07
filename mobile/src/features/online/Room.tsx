@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { AppState, ScrollView, Text, View } from "react-native";
+import {
+  AppState,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { messages } from "@shaxda/i18n";
 import {
   getActingPlayer,
@@ -8,7 +14,9 @@ import {
   type PlayerId,
 } from "@shaxda/game-engine";
 import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
-import { Board, useBoardSelection } from "@/board";
+import { buildGameStatus, resolveSeating } from "@shaxda/shared/game-view";
+import { useBoardSelection } from "@/board";
+import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
 import { RoomSocket, type RoomCommand } from "@/net/roomSocket";
@@ -17,7 +25,7 @@ import { InviteActions } from "./InviteActions";
 import { Player } from "./Player";
 import { Result } from "./Result";
 import { roomMode } from "./mode";
-import { emptyRoom, receive } from "./roomState";
+import { emptyRoom, receive, type RoomState } from "./roomState";
 
 const { onlineGame: copy, ratedPlay: rated, localGame: local } = messages.so;
 export function Room({
@@ -97,9 +105,11 @@ export function Room({
     }
   }, [answer, mode.voting, mineConsent, number]);
   const game = room.state;
+  const presence = room.presence;
+  const showBoard = mine && game && presence?.started;
   const over = game?.phase === "gameOver";
   const active =
-    room.connection === "connected" && !!room.presence?.started && !!number;
+    room.connection === "connected" && !!presence?.started && !!number;
   const [first, setFirst] = useState<{
     action: GameAction;
     state: GameState;
@@ -142,7 +152,7 @@ export function Room({
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      {mine && !room.presence?.started && room.connection === "connected" && (
+      {mine && !presence?.started && room.connection === "connected" && (
         <InviteActions code={invite.roomCode} />
       )}
       {over && <Result key={number} room={room} />}
@@ -164,21 +174,21 @@ export function Room({
         {room.connection === "reconnecting" && (
           <Text style={styles.body}>{copy.notices.reconnecting}</Text>
         )}
-        {mine && (
+        {mine && !showBoard && (
           <>
             <Player
               label={copy.youLabel}
-              player={room.presence?.players[mine] ?? null}
+              player={presence?.players[mine] ?? null}
             />
             <Player
               key={number}
               label={copy.opponentLabel}
-              player={room.presence?.players[opponent] ?? null}
+              player={presence?.players[opponent] ?? null}
               opponent={number !== undefined}
             />
           </>
         )}
-        {mine && !room.presence?.started && (
+        {mine && !presence?.started && (
           <Text style={styles.body}>{copy.waiting}</Text>
         )}
         {mode.label && !over && <Text style={styles.label}>{mode.label}</Text>}
@@ -218,7 +228,7 @@ export function Room({
           </>
         )}
       </View>
-      {room.presence?.started && game && mine && (
+      {showBoard && (
         <>
           {!over && (
             <Text style={styles.label}>
@@ -231,6 +241,8 @@ export function Room({
           <RoomBoard
             state={game}
             mine={mine}
+            players={presence.players}
+            matchNumber={number}
             enabled={
               active &&
               !over &&
@@ -320,7 +332,7 @@ export function Room({
             ))}
         </>
       )}
-      {room.presence?.started && room.connection === "connected" && (
+      {presence?.started && room.connection === "connected" && (
         <InviteActions code={invite.roomCode} />
       )}
       <Action label={local.controls.leaveRoom} onPress={onLeave} />
@@ -331,24 +343,48 @@ export function Room({
 function RoomBoard({
   state,
   mine,
+  players,
+  matchNumber,
   enabled,
   onAction,
   lastAction,
 }: {
   state: GameState;
   mine: PlayerId;
+  players: NonNullable<RoomState["presence"]>["players"];
+  matchNumber?: number;
   enabled: boolean;
   onAction: (action: GameAction) => void;
   lastAction: typeof emptyRoom.lastAction;
 }) {
   const selection = useBoardSelection(state, { enabled, onAction });
+  const { top, bottom } = resolveSeating({ orientation: "solo", viewer: mine });
+  const { width, height } = useWindowDimensions();
+  const size = Math.min(width - 32, height * 0.6, 580);
+  const { players: counts } = buildGameStatus(state);
+  function rail(seat: PlayerId) {
+    return (
+      <Player
+        key={`${seat}-${matchNumber}`}
+        label={seat === mine ? copy.youLabel : copy.opponentLabel}
+        player={players[seat]}
+        opponent={seat !== mine && matchNumber !== undefined}
+        rail={{ state, seat, counts: counts[seat] }}
+      />
+    );
+  }
   return (
-    <Board
-      state={state}
-      perspective={mine}
-      interactive={enabled}
-      lastAction={lastAction}
-      {...selection}
-    />
+    <View style={{ width: size, alignSelf: "center" }}>
+      {rail(top)}
+      <BoardWithTrays
+        state={state}
+        size={size}
+        perspective={bottom}
+        interactive={enabled}
+        lastAction={lastAction}
+        {...selection}
+      />
+      {rail(bottom)}
+    </View>
   );
 }

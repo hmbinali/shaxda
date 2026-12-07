@@ -67,6 +67,11 @@ test("guests can set each preference independently and enter sign-in", async () 
   );
   expect(setSoundEnabled).toHaveBeenCalledWith(false);
   expect(setHapticsEnabled).toHaveBeenCalledWith(true);
+  // Android would otherwise draw its teal theme accent on the knob.
+  for (const name of [sound, vibration])
+    expect(app.getByRole("switch", { name }).props.thumbTintColor).toBe(
+      "#FFFFFF",
+    );
   await fireEvent.press(await app.findByTestId("account-login"));
   expect(app.getPathname()).toBe("/login");
 });
@@ -83,12 +88,10 @@ test("an incomplete account can register but cannot share a profile", async () =
   expect(app.queryByRole("button", { name: shareName })).toBeNull();
 });
 test("a pending deletion account cannot share a profile", async () => {
-  jest
-    .mocked(readAccount)
-    .mockResolvedValue({
-      status: "pendingDeletion",
-      dueAt: responseFixtures.requestDeletion.dueAt,
-    });
+  jest.mocked(readAccount).mockResolvedValue({
+    status: "pendingDeletion",
+    dueAt: responseFixtures.requestDeletion.dueAt,
+  });
   const app = await renderRouter(routes, { initialUrl: "/account" });
   expect(await app.findByTestId("account-deletion")).toBeVisible();
   expect(app.queryByRole("button", { name: shareName })).toBeNull();

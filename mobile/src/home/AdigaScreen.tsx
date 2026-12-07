@@ -167,6 +167,8 @@ function AccountEntries() {
 
 // The selected filter chips use walnut too; the platform default is iOS green.
 const switchTrack = { true: theme.palette.walnut } as const;
+// iOS already draws a white knob; Android would use its teal theme accent.
+const switchThumb = theme.palette.white;
 
 function Preferences() {
   const { sound, haptics } = useFeelPreferences();
@@ -177,6 +179,7 @@ function Preferences() {
         <Switch
           accessibilityLabel={so.progression.menu.sound}
           trackColor={switchTrack}
+          thumbColor={switchThumb}
           value={sound}
           onValueChange={setSoundEnabled}
         />
@@ -186,6 +189,7 @@ function Preferences() {
         <Switch
           accessibilityLabel={so.progression.menu.vibration}
           trackColor={switchTrack}
+          thumbColor={switchThumb}
           value={haptics}
           onValueChange={setHapticsEnabled}
         />

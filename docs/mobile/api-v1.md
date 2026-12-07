@@ -55,6 +55,7 @@ The request column names the exported descriptor containing the three Zod schema
 | GET    | `/api/v1/leaderboard/me`           | session | `emptyRequest`        | `standingSchema`                 | R3 §3.5, R5 §3.3                   | L5 → L6           |
 | GET    | `/api/v1/leaderboard/active`       | public  | `emptyRequest`        | `mostActiveSchema`               | R3 §4.6 (Should)                   | L5 → L6           |
 | GET    | `/api/v1/me/progress`              | owner   | `emptyRequest`        | `progressSchema`                 | G1 §3.4, §4.5, §5 (G1a)            | L5 → L3, L4, L6   |
+| PUT    | `/api/v1/me/cosmetics`             | owner   | `cosmeticsRequest`    | `cosmeticsSavedSchema`           | G1 §3.4, §4.2, §4.5                | L5 → L6           |
 
 ¹ Rated matches are public, including held, pair-capped, or invalidated games. A friendly match requires an active participant session. Both match routes use the same access decision and always use `no-store`.
 
@@ -69,7 +70,8 @@ The request column names the exported descriptor containing the three Zod schema
 - **Profile.** Public numbers, form, chart, and Shaxda aggregates count processed rated events only. The ten most recent rated matches also show pending, held, pair-capped, and invalidated results with their labels. Missing stats on any included game yield `incomplete` with a count. The chart accepts `days=7|30|90` and defaults to 30 for missing or invalid values. Use one `asOf` for the record and chart. Send at most 99 event points plus the start. A failed chart or card read yields `unavailable` for that section.
 - **Head-to-head.** Return the card only for an active complete viewer on another active player's profile. Count all shared saved games, split by their rated flag. Return the latest shared result from the viewer's side. Friendly games occur only in that pair's card and the participants' private records. Signed-out, incomplete, pending, and self views have `headToHead: null`.
 - **Leaderboard.** List active complete accounts with at least ten processed rated games, effective RD at most 110, a processed game within 90 days, and no exclusion. The private standing gives up to three neighbors on each side or ordered reasons for being unranked. Signed-out and pending sessions get `status: "signedOut"`. Only the pending owner's private account state includes its due time. The optional seven-day most-active list counts processed games and returns up to 20 accounts.
-- **Progression.** When enabled, profile and rating carry `title`, `dhibco`, and `level` together. Ranked leaderboard rows gain `title`. Owner progress uses the shared G1a view, including the private first name and next threshold. Until G1b, the server returns the base equipped ids `asal` and `qori`. With progression off ([G1 §4.5](../specs/g1-progression.md#45-kill-switch)), public responses omit the added fields. The owner off-state keeps `progressionV`, `firstName`, `asOf`, level 1, and the base set. Absence of `dhibco` distinguishes it from a new player with zero points.
+- **Progression.** When enabled, profile and rating carry `title`, `dhibco`, `level`, and `equipped` together. Ranked leaderboard rows gain `title`. Owner progress includes the private first name and next threshold. All three player reads return the saved board and stones, defaulting to `asal` and `qori` when no choice exists. After a level correction, each locked item reads as the highest unlocked item of its kind. The saved choice returns if the level recovers. With progression off, public responses omit the progression fields. Owner progress keeps `progressionV`, `firstName`, `asOf`, level 1, and the base set. Absence of `dhibco` distinguishes it from a new player with zero points. [G1 §4.2–4.5](../specs/g1-progression.md#42-equipping)
+- **Equip.** Send exactly `{ board, stones }` using the catalog ids. A successful PUT returns `200 { equipped: { board, stones } }`. Repeating it preserves the saved pair and its timestamp. A locked item returns `403 cosmeticLocked`. With progression off, an active owner's PUT returns `503 progressionDisabled`. Both failures preserve the saved pair. The common owner errors also apply.
 
 ## Existing auth and game transports
 
@@ -93,7 +95,6 @@ The queue accepts `cancelQueue` and `ping`. It sends `queueStatus`, `matched`, `
 
 | Milestone | Reserved surface                                                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| G1b       | Owner `PUT /api/v1/me/cosmetics`. Public equipped ids on player reads also wait for G1b.                                               |
 | G1c       | Public `GET /api/v1/leaderboard/points` and owner `GET /api/v1/leaderboard/points/me`. Both take `period` of `day`, `week` or `month`. |
 | G1d       | The app renders profile and result share images locally. G1d defines no HTTP route.                                                    |
 

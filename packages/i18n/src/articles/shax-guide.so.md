@@ -41,7 +41,7 @@ Sida Davies sheegay, looxa badanaa dhulka ayaa lagu jeexi jiray. Waxaa lagu ciya
 
 Jare waa saddex dhagax oo aad leedahay oo ku wada yaal baro isku xiga oo khad toosan isku xiro. Davies wuxuu qoray in gobollada dhexe iyo koonfurta Soomaaliya ciyaarta laga yidhaahdo **jar**, oo micnihiisu yahay gooy. Wuxuu **jare** ku macneeyay wax gooya. [1] Haddii aad xilliga dhaqdhaqaaqa jare cusub samayso, waxaad qabsan kartaa hal dhagax oo aad ka doorato kuwa qofka kale, xataa haddii laba jare hal mar kuu wada samaysmaan. [2]
 
-Si aad isla sadarkaas wax ugu qabsato mar kale, jare-ka fur adigoo hal dhagax ka dhaqaajinaya. Qofka kale ha ciyaaro. Haddii bartii weli kuu bannaan tahay, dhagaxa ku celi. Jare cusub ayaad samaysay oo haddana dhagax ayaad qabsan kartaa. [2]
+Si aad isla sadarkaas wax ugu qabsato mar kale, jare-ka fur adigoo hal dhagax ka dhaqaajinaya. Qofka kale ha ciyaaro. Haddii bartii weli bannaan tahay oo labada dhagax ee kale ay weli sadarka ku jiraan, dhagaxa ku celi. Jare cusub ayaad samaysay oo haddana dhagax ayaad qabsan kartaa. [2]
 
 ## Maxaa irmaan lagu gartaa?
 
@@ -81,7 +81,7 @@ Davies wuxuu shaxda ku xusay sheekooyin laga weriyo Garaad Xirsi Garaad Faarax (
 
 Haddii aad kala fog tihiin, fur [Ciyaar marti ah](/online). Riix **Samee qol**, dabadeed saaxiibkaa u dir xiriiriyaha ama koodhka qolka. Waad wada ciyaari kartaan idinkoo marti ah. Haddii aad Google ku gasho, waxaad dooran kartaa magac iyo sawir dadka kale arki karaan.
 
-Haddii aad is ag fadhidaan, fura [Ciyaar qalabkan](/local) oo telefoonka isu dhiiba. Boggaas markaad hal mar furato, waad ku ciyaari kartaa xataa marka internetku kaa go'an yahay. Shaxda waxaad ku dari kartaa shaashadda hore ee telefoonkaaga. Ciyaartu waa Af-Soomaali, waana bilaash. Xayeysiis iyo wax la iibsado midna ma leh. Tusaale irmaan ah ka eeg [Baro xeerarka](/learn). Waxa kale oo aad akhrisan kartaa [hagahan oo Ingiriisi ah](/shax-board-game).
+Haddii aad is ag fadhidaan, fura [Ciyaar qalabkan](/local) oo telefoonka isu dhiiba. Boggaas markaad hal mar furato adigoo internet haysta, waad ku ciyaari kartaa xataa marka internetku kaa go'an yahay. Shaxda waxaad ku dari kartaa shaashadda hore ee telefoonkaaga. Ciyaartu waa Af-Soomaali, waana bilaash. Xayeysiis iyo wax la iibsado midna ma leh. Tusaale irmaan ah ka eeg [Baro xeerarka](/learn). Waxa kale oo aad akhrisan kartaa [hagahan oo Ingiriisi ah](/shax-board-game).
 
 Marka appka loo soo saaro iPhone iyo Android, waxaad la ciyaari kartaa kombiyuutarka, tallaabooyinkana cashar ayaad ku tijaabin kartaa. Appka waxaa kaloo lagu geli doonaa akoonka Apple. Waxa kale oo ku jiri doona taariikhda ciyaarahaaga, kulan degdeg ah, darajo, miiska darajada, heerar iyo dhibco aad ciyaaraha Tartanka ku kasbato.
 

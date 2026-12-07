@@ -299,17 +299,21 @@ test.describe("C1 public content", () => {
     await expect(page.getByText("Not Found", { exact: true })).toHaveCount(0);
   });
 
-  for (const route of ["/privacy", "/terms"] as const) {
-    test(`${route} is retired and returns the Somali 404 page`, async ({
-      page,
-    }) => {
+  for (const [route, target] of [
+    ["/privacy", "/legal"],
+    ["/terms", "/legal#shuruudaha"],
+  ] as const) {
+    test(`${route} opens the one legal page`, async ({ page }) => {
       const response = await page.goto(route);
 
-      expect(response?.status()).toBe(404);
-      await expect(
-        page.getByRole("heading", { name: "Bogga lama helin" }),
-      ).toBeVisible();
-      await expect(page.getByText("Not Found", { exact: true })).toHaveCount(0);
+      expect(response?.status()).toBe(200);
+      expect(response?.request().redirectedFrom()?.url()).toMatch(
+        new RegExp(`${route}$`),
+      );
+      expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(
+        target,
+      );
+      await expect(page.getByTestId("legal-page")).toBeVisible();
     });
   }
 

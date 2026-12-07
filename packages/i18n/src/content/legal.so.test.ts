@@ -67,6 +67,7 @@ describe("Somali legal content", () => {
 
     expect(copy).not.toMatch(/\[[A-Z ]+\]/);
     expect(copy).not.toMatch(/qabyo/i);
+    expect(copy).not.toMatch(/weli waa in laga xaqiijiyaa/);
     expect(legalContentSo).not.toHaveProperty("draftNotice");
     expect(copy).toContain("Shaxda Game PLC");
     expect(copy).toContain("hi@shaxda.app");

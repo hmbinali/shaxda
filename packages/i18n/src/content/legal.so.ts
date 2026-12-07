@@ -235,7 +235,7 @@ export const legalContentSo = {
         },
       ],
       notes: [
-        "Turnstile caadi ahaan wuxuu soo saaraa calaamad hal mar la isticmaalo. Haddii pre-clearance laga shido Cloudflare, wuxuu sidoo kale dhigi karaa cookie la yiraahdo cf_clearance; dejintaas weli waa in laga xaqiijiyaa dashboard-ka Cloudflare.",
+        "Turnstile caadi ahaan wuxuu soo saaraa calaamad hal mar la isticmaalo. Haddii pre-clearance laga shido Cloudflare, wuxuu sidoo kale dhigi karaa cookie la yiraahdo cf_clearance.",
       ],
     },
     {

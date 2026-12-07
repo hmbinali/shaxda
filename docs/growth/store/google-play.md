@@ -1,5 +1,4 @@
-<!-- Q4 native review: pending -->
-<!-- TODO(translation-review): All draft listing fields, alternatives, captions and Somali sublines below. These markers are editorial; omit them from store fields. -->
+<!-- Q4 native review: done -->
 
 # Google Play listing draft
 
@@ -27,19 +26,21 @@ Shax is a Somali board game for two. Share one phone and play offline.
 
 ### Full description
 
+<!-- TODO(translation-review): Only the new English wording from “A round of Shax begins” through “corner or crossing” and “When the Shax board is full” has not been reviewed. -->
+
 ```text
 Shaxda puts a traditional Somali board game on one phone. You each have twelve stones and share a board with 24 points. The menus and instructions are in Somali.
 
-Shax shares its three-square board with Nine Men's Morris, another traditional mill game. A round of Shax starts with placement. Take turns adding one stone. Line up three of your stones on a connected straight line to make a jare. The first player to make a jare during placement gets to remove first and move first. If neither player makes one, the player who placed second removes first and moves first.
+A round of Shax begins on an empty board of three connected squares. Take turns placing one stone at a time on an empty corner or crossing. Line up three of your stones on a connected straight line to make a jare. The first player to make a jare during placement gets to remove first and move first. If neither player makes one, the player who placed second removes first and moves first.
 
-When all 24 points are full, each player removes one opposing stone. Now the two gaps matter. Slide along a line to the next empty point. Completing a new line of three lets you take an opposing stone. Look for an irmaan, a line you can reopen and rebuild because your opponent cannot block it.
+When the Shax board is full, each player removes one opposing stone. Now the two gaps matter. Slide along a line to the next empty point. Completing a new line of three lets you take an opposing stone. Look for an irmaan, a line you can reopen and rebuild because your opponent cannot block it.
 
 The Somali guide to Shax is live on the web at shaxda.app/learn.
 
 At app launch, play Shax on a shared Android phone. Take a turn and pass the phone. There are no ads or in-app purchases.
 ```
 
-Append one founder-approved Af-Soomaali option from the review section below.
+Append the [approved Somali block](#approved-somali-block) after the English description with one blank line.
 
 ### Description additions after release checks
 
@@ -68,21 +69,20 @@ Counts include spaces, punctuation and paragraph breaks. Exclude Markdown fences
 | Title                                   |         30 |    30 |
 | Short description · base                |         68 |    80 |
 | Short description · offline verified    |         70 |    80 |
-| Description · English                   |       1054 |  4000 |
-| Description · English + Somali option A |       1451 |  4000 |
-| Description · English + Somali option B |       1363 |  4000 |
+| Description · English                   |       1036 |  4000 |
+| Description · English + approved Somali |       1433 |  4000 |
 
-With one blank line per addition, the verified offline sentence adds 62 characters in English and 79 more if approved in Somali. The verified guest-invite sentence adds 64.
+With one blank line per addition, the verified offline sentence adds 62 characters in English and 79 more in Somali. The verified guest-invite sentence adds 64.
 
 ## Search terms in the full description
 
-Play indexes the listing text. The counts include whole words and phrases in each draft, ignoring case. The optional verified guest-invite sentence adds one use of Shax.
+Play indexes the listing text. The counts include whole words and phrases in the English description and in the assembled bilingual description, ignoring case. The optional verified guest-invite sentence adds one use of Shax.
 
-| Term              | English base | With Somali A | With Somali B | Reason                                         |
-| ----------------- | -----------: | ------------: | ------------: | ---------------------------------------------- |
-| Shax              |            4 |             4 |             5 | Names the game.                                |
-| jare              |            2 |             2 |             2 | Names the line that decides who removes first. |
-| Somali board game |            1 |             1 |             1 | Identifies the game for new players.           |
+| Term              | English base | With approved Somali | Reason                                         |
+| ----------------- | -----------: | -------------------: | ---------------------------------------------- |
+| Shax              |            4 |                    4 | Names the game.                                |
+| jare              |            2 |                    2 | Names the line that decides who removes first. |
+| Somali board game |            1 |                    1 | Identifies the game for new players.           |
 
 ## Alternatives for later experiments
 
@@ -100,7 +100,7 @@ Capture the real Somali UI on the release Android build. Use frames 1–8 with f
 | Frame and capture                               | English caption                      | Characters / 40 |
 | ----------------------------------------------- | ------------------------------------ | --------------: |
 | 1 · Ciyaar, local game entry                    | Play Shax, the Somali board game     |              32 |
-| 2 · Pass the phone                              | Share a Somali Shax board            |              25 |
+| 2 · Pass the phone                              | Share a Somali Shaxda board          |              27 |
 | 3 · Three connected stones                      | Spot a jare in Somali Shax           |              26 |
 | 4 · Placement, block a line                     | Where would you put your next stone? |              36 |
 | 5 · Opening removal                             | Choose which stone to remove         |              28 |
@@ -111,55 +111,42 @@ Capture the real Somali UI on the release Android build. Use frames 1–8 with f
 
 Make a 1024 × 500 feature graphic from the board. Cut a 20-second preview using Android footage: 4 seconds to establish the board, 7 for the jare move, 5 for the capture, then a 4-second hold. Keep the wood placement and capture sounds from the game. Check that the same sequence is clear when muted.
 
-## For the founder's Q4 Somali review
+## Approved Somali copy
 
-<!-- Q4 native review: pending -->
-<!-- TODO(translation-review): The description options, offline sentence and screenshot sublines await the founder’s choice. -->
+The founder approved the description, offline sentence and screenshot sublines on 2026-12-07.
 
-The founder can choose or edit either draft. Append the approved block after the English description with one blank line. Recount the assembled field after edits.
-
-### Description option A
+### Approved Somali block
 
 ```text
 Af-Soomaali
 
-Shaxda qofka kula jooga ayaad hal taleefan kula ciyaari kartaa. Kala doorta dhagaxyada, dabadeed midba markiisa ha dhigo hal dhagax. Ka fikir meesha aad dhigato iyo barta aad qofka kale uga tagayso. Markii dhagaxyada oo dhan la dhigo oo midkiinba hal dhagax ka saaro kuwa kan kale, waxaa furmaya waddo aad ku dhaqaaqdo.
+Shaxda qofka kula jooga ayaad hal taleefan kula ciyaari kartaa. Kala doorta dhagaxyada, dabadeed midba markiisa ha dhigo hal dhagax. Ka fikir meesha aad dhigaysid iyo barta aad qofka kale uga tagayso. Markii dhagaxyada oo dhan la dhigo oo midkiinba hal dhagax ka saaro kuwa kan kale, waxaa furmaya jid aad ku dhaqaaqdo.
 
 Haddii aad xeer ku kala shakidaan, hagaha ka fura shaxda.app.
 ```
 
-### Description option B
-
-```text
-Af-Soomaali
-
-Shaxdu waxay ka mid tahay ciyaaraha Soomaalida ee soo jireenka ah. Hal taleefan ayaa idinku filan ciyaar shax ah. Kala doorta dhagaxyada, dabadeed midba markiisa ha dhigo hal dhagax. Ka fikir meesha aad dhigato iyo barta aad qofka kale uga tagayso.
-
-Xeerarka shaxda ka akhriya shaxda.app/learn.
-```
-
-Only after the offline check passes on both builds, the founder may also approve this Somali sentence. Append it as a separate paragraph.
+Append this sentence as a separate paragraph after the Somali block only when the offline check passes on both release builds.
 
 ```text
 Markaad hal taleefan ku wada ciyaaraysaan, uma baahnidiin akoon ama internet.
 ```
 
-### Screenshot subline options
+### Approved screenshot sublines
 
 Frame numbers match the English capture list. Use the two invite options only if the guest-invite gate passes and the lobby replaces the jare in frame 3.
 
-| Frame                              | Somali option                        | Characters / 40 |
+| Frame                              | Somali subline                       | Characters / 40 |
 | ---------------------------------- | ------------------------------------ | --------------: |
 | 1                                  | Ciyaar shaxda Soomaaliyeed           |              26 |
-| 2                                  | Hal qalab ku wada ciyaara            |              25 |
-| 2 · alternative                    | Laba qof, hal qalab.                 |              20 |
+| 2                                  | Hal moobil ku wada ciyaara           |              26 |
+| 2 · alternative                    | Laba qof, hal moobil.                |              21 |
 | 3                                  | Saddex dhagax ku samee jare          |              27 |
 | 4                                  | Xaggee dhigaysaa dhagaxaaga?         |              28 |
 | 5                                  | Dooro dhagaxa aad ka saarayso        |              29 |
 | 6                                  | Meel aad u dhaqaaqdo bannee          |              27 |
 | 7                                  | Ma aragtaa irmaanka?                 |              20 |
 | 8                                  | Mar kale ma wada ciyaaraysaan?       |              30 |
-| 3 · only after invite verification | Saaxiib shax ku casuun               |              22 |
+| 3 · only after invite verification | Saaxiib shax ku casuum               |              22 |
 | 3 · only after invite verification | Saaxiibkaa ku casuum ciyaar shax ah. |              36 |
 
 ## Founder handoff

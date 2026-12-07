@@ -1,5 +1,4 @@
-<!-- Q4 native review: pending -->
-<!-- TODO(translation-review): All draft listing fields, alternatives, captions and Somali sublines below. These markers are editorial; omit them from store fields. -->
+<!-- Q4 native review: done -->
 
 # App Store listing draft
 
@@ -26,16 +25,16 @@ Strategy board game for two
 Use this field while offline play awaits verification.
 
 ```text
-ciyaar,soomaalida,jare,irmaan,morris,mill,pattern,traditional,stones,jar,loox,somalia,tactics,dhaqan
+ciyaar,soomaalida,jare,irmaan,shah,lines,pattern,traditional,stones,jar,loox,somalia,tactics,dhaqan
 ```
 
 After the offline gate passes on both builds, use the reviewed field.
 
 ```text
-ciyaar,soomaalida,jare,irmaan,morris,mill,offline,traditional,stones,jar,loox,somalia,tactics,dhaqan
+ciyaar,soomaalida,jare,irmaan,shah,lines,offline,traditional,stones,jar,loox,somalia,tactics,dhaqan
 ```
 
-After the guest-invite gate passes, replace `tactics` with `online` in whichever field applies (99/100).
+After the guest-invite gate passes, replace `tactics` with `online` in whichever field applies (98/100).
 
 ### Promotional text
 
@@ -56,7 +55,7 @@ Slide to an adjacent empty point. Form a fresh jare and you can take a stone. Ca
 • At app launch, take turns on the same phone. There are no ads or in-app purchases.
 ```
 
-Append one founder-approved Af-Soomaali option from the review section below.
+Append the [approved Somali block](#approved-somali-block) after the English description with one blank line.
 
 ### Description additions after release checks
 
@@ -92,15 +91,14 @@ Counts include spaces, punctuation and paragraph breaks. Exclude Markdown fences
 | --------------------------------------- | ---------: | ----: |
 | Name                                    |         19 |    30 |
 | Subtitle                                |         27 |    30 |
-| Keywords · base or offline verified     |        100 |   100 |
-| Keywords · with verified online swap    |         99 |   100 |
+| Keywords · base or offline verified     |         99 |   100 |
+| Keywords · with verified online swap    |         98 |   100 |
 | Promotional text                        |         91 |   170 |
 | Description · English                   |        720 |  4000 |
-| Description · English + Somali option A |       1040 |  4000 |
-| Description · English + Somali option B |       1086 |  4000 |
+| Description · English + approved Somali |        940 |  4000 |
 | What’s New                              |          0 |     — |
 
-With one blank line per addition, the verified offline sentence adds 62 characters in English and 79 more if approved in Somali. The verified guest-invite sentence adds 64.
+With one blank line per addition, the verified offline sentence adds 62 characters in English and 79 more in Somali. The verified guest-invite sentence adds 64.
 
 ## Search terms
 
@@ -110,8 +108,8 @@ With one blank line per addition, the verified offline sentence adds 62 characte
 | soomaalida  | Matches the Somali phrase for games of the Somali people. |
 | jare        | Names the three-stone line.                               |
 | irmaan      | Names the line a player can reopen and rebuild.           |
-| morris      | Reaches players who recognise the related board.          |
-| mill        | Names the family of line-forming games.                   |
+| shah        | An alternate spelling of Shax.                            |
+| lines       | Players form lines of three stones to make a jare.        |
 | pattern     | Describes the lines players look for on the board.        |
 | traditional | Describes the kind of game.                               |
 | stones      | Names the pieces each player places.                      |
@@ -122,6 +120,8 @@ With one blank line per addition, the verified offline sentence adds 62 characte
 | dhaqan      | Somali for culture.                                       |
 | offline     | Shared-phone play in airplane mode, after verification.   |
 | online      | Guest invite play, after verification.                    |
+
+For a later keyword test, replacing `somalia` with `soomaali` (the Somali spelling of “Somali”) uses 100/100 characters in the base or offline field and 99/100 with the verified `online` swap.
 
 ## Alternatives for later experiments
 
@@ -139,7 +139,7 @@ Capture the real Somali UI from the release iPhone build. Use frames 1–8 with 
 | Frame and capture                               | English caption                      | Characters / 40 |
 | ----------------------------------------------- | ------------------------------------ | --------------: |
 | 1 · Ciyaar, local game entry                    | Play Shax, the Somali board game     |              32 |
-| 2 · Pass the phone                              | Share a Somali Shax board            |              25 |
+| 2 · Pass the phone                              | Share a Somali Shaxda board          |              27 |
 | 3 · Three connected stones                      | Spot a jare in Somali Shax           |              26 |
 | 4 · Placement, block a line                     | Where would you put your next stone? |              36 |
 | 5 · Opening removal                             | Choose which stone to remove         |              28 |
@@ -150,70 +150,44 @@ Capture the real Somali UI from the release iPhone build. Use frames 1–8 with 
 
 Record a 20-second portrait preview on the same build. Show the two sides of the board for 4 seconds. Spend 7 seconds sliding a stone to complete a jare, then 5 seconds choosing the capture. Hold the resulting position for 4 seconds. Keep the original wood sounds and time the captions to the taps. Verify captions with the sound muted.
 
-## Custom product page for Morris and Mills players
+## Approved Somali copy
 
-Use real play from the same release build.
+The founder approved the description, offline sentence and screenshot sublines on 2026-12-07.
 
-| Field     | Copy                                     | Characters |
-| --------- | ---------------------------------------- | ---------: |
-| Headline  | Like Nine Men's Morris? Meet Shax        |         33 |
-| Caption 1 | A familiar board with twelve stones each |         40 |
-| Caption 2 | Fill the board before the first removal  |         39 |
-| Caption 3 | Open a line and form a fresh jare        |         33 |
-
-## For the founder's Q4 Somali review
-
-<!-- Q4 native review: pending -->
-<!-- TODO(translation-review): The description options, offline sentence and screenshot sublines await the founder’s choice. -->
-
-The founder can choose or edit either draft. Append the approved block after the English description with one blank line. Recount the assembled field after edits.
-
-### Description option A
+### Approved Somali block
 
 ```text
 Af-Soomaali
 
-Shaxda waxaad ku ciyaari kartaan laba qof oo hal qalab wada haysta. Midkiinba wuxuu leeyahay laba iyo toban dhagax. Fiiri halka uu qofka kale dhagaxa dhigayo. Mararka qaar barta ugu fiican ee aad dhagax dhigi karto waa tan ka hor istaagaysa inuu jare sameeyo.
+Shaxda waxaad ku ciyaari kartaan laba qof oo hal moobil wada haysta. Midkiinba wuxuu leeyahay laba iyo toban dhagax. Fiiri halka uu qofka kale dhagaxa dhigayo.
 
 Xeerarka shaxda ka akhriya shaxda.app/learn.
 ```
 
-### Description option B
-
-```text
-Af-Soomaali
-
-Shaxdu waxay ka mid tahay ciyaaraha Soomaalida ee soo jireenka ah. Hal taleefan ayaa idinku filan ciyaar shax ah. Midkiinba wuxuu leeyahay laba iyo toban dhagax. Fiiri halka uu qofka kale dhagaxa dhigayo. Mararka qaar barta ugu fiican ee aad dhagax dhigi karto waa tan ka hor istaagaysa inuu jare sameeyo.
-
-Xeerarka shaxda ka akhriya shaxda.app/learn.
-```
-
-Only after the offline check passes on both builds, the founder may also approve this Somali sentence. Append it as a separate paragraph.
+Append this sentence as a separate paragraph after the Somali block only when the offline check passes on both release builds.
 
 ```text
 Markaad hal taleefan ku wada ciyaaraysaan, uma baahnidiin akoon ama internet.
 ```
 
-### Screenshot subline options
+### Approved screenshot sublines
 
 Frame numbers match the English capture list. Use the two invite options only if the guest-invite gate passes and the lobby replaces the jare in frame 3.
 
-| Frame                              | Somali option                        | Characters / 40 |
+| Frame                              | Somali subline                       | Characters / 40 |
 | ---------------------------------- | ------------------------------------ | --------------: |
 | 1                                  | Ciyaar shaxda Soomaaliyeed           |              26 |
-| 2                                  | Hal qalab ku wada ciyaara            |              25 |
-| 2 · alternative                    | Laba qof, hal qalab.                 |              20 |
+| 2                                  | Hal moobil ku wada ciyaara           |              26 |
+| 2 · alternative                    | Laba qof, hal moobil.                |              21 |
 | 3                                  | Saddex dhagax ku samee jare          |              27 |
 | 4                                  | Xaggee dhigaysaa dhagaxaaga?         |              28 |
 | 5                                  | Dooro dhagaxa aad ka saarayso        |              29 |
 | 6                                  | Meel aad u dhaqaaqdo bannee          |              27 |
 | 7                                  | Ma aragtaa irmaanka?                 |              20 |
 | 8                                  | Mar kale ma wada ciyaaraysaan?       |              30 |
-| 3 · only after invite verification | Saaxiib shax ku casuun               |              22 |
+| 3 · only after invite verification | Saaxiib shax ku casuum               |              22 |
 | 3 · only after invite verification | Saaxiibkaa ku casuum ciyaar shax ah. |              36 |
-
-The founder can also test `shah` (phonetic spelling) or `soomaali` (plain form) in place of `somalia`. The `shah` swap gives 97/100 in either 100-character field. The `soomaali` swap fits the verified 99-character `online` variant exactly (100/100).
 
 ## Founder handoff
 
-Confirm the app record uses `app.shaxda.play`, collect its numeric Apple ID, enable Associated Domains for the App ID, and rebuild with its updated provisioning profile. Complete App Privacy, age rating and review access from the actual build. Verify the legal and support URLs when signed out. Review the Somali copy and captures on a physical iPhone, including a cold-start invite. After both stores are live, check that the banner opens this listing in the intended storefront. [Founder’s store steps](../founder-steps.md)
+Confirm the app record uses `app.shaxda.play`, collect its numeric Apple ID, enable Associated Domains for the App ID, and rebuild with its updated provisioning profile. Complete App Privacy, age rating and review access from the actual build. Verify the legal and support URLs when signed out. Check the captions and sublines against the approved copy in the physical iPhone captures, including the lobby capture if the cold-start invite passes. After both stores are live, check that the banner opens this listing in the intended storefront. [Founder’s store steps](../founder-steps.md)

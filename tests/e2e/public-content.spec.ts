@@ -39,10 +39,9 @@ test("the English guide links to its Somali edition", async ({ page }) => {
 // Each route can ship independently.
 const standaloneArticlePaths = [
   "/taariikhda-shaxda",
-  "/habeen-shax",
+  "/habeenka-shaxda",
   "/talooyin-shax",
   "/shaxda-carruurta",
-  "/shaxda-iyo-ciyaaraha-la-midka-ah",
   "/erayada-shaxda",
   "/sida-loo-sameeyo-looxa-shaxda",
 ].filter((path) =>

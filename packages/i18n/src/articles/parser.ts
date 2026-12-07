@@ -105,6 +105,39 @@ function frontMatter(header: string): FrontMatter {
   };
 }
 
+// Fixed month names: the Workers runtime's ICU data has no Somali months, so
+// Intl would format a different string there than in Node.
+const MONTHS = {
+  so: [
+    "Jannaayo",
+    "Febraayo",
+    "Maarso",
+    "Abriil",
+    "Maayo",
+    "Juun",
+    "Luulyo",
+    "Ogosto",
+    "Sebteembar",
+    "Oktoobar",
+    "Noofeembar",
+    "Diseembar",
+  ],
+  en: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+} as const;
+
 function link(text: string, href: string): ArticleLink {
   // The FAQ drafts also link to the site's contact mailbox.
   const internal = /^\/(?!\/)[a-z0-9/-]*(?:#[\p{L}\p{N}-]+)?$/u.test(href);
@@ -221,11 +254,8 @@ function parseBody(
     if (date) {
       const label =
         meta.lang === "en" ? "Last updated:" : "La cusboonaysiiyay:";
-      const [year, , day] = meta.updated.split("-");
-      const month = new Intl.DateTimeFormat(meta.lang, {
-        month: "long",
-        timeZone: "UTC",
-      }).format(new Date(meta.updated));
+      const [year, monthNumber, day] = meta.updated.split("-");
+      const month = MONTHS[meta.lang][Number(monthNumber) - 1];
       if (
         hasDate ||
         date[1] !== label ||

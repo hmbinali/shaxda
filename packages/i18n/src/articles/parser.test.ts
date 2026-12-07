@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseArticle } from "./parser";
 
 const header = `---
@@ -29,6 +29,28 @@ describe("article Markdown", () => {
       expect(`${article.slug}.${article.lang}.md`).toBe(file);
     });
   }
+
+  it("checks Somali dates without the runtime's locale data", () => {
+    // The Workers runtime has no Somali month names and formats them in English.
+    const english = Intl.DateTimeFormat;
+    vi.stubGlobal(
+      "Intl",
+      Object.assign({}, Intl, {
+        DateTimeFormat: (_: string, options?: Intl.DateTimeFormatOptions) =>
+          new english("en", options),
+      }),
+    );
+    try {
+      const somali = header.replace("lang: en", "lang: so");
+      expect(() =>
+        parseArticle(
+          somali + "# Hage\n\nQoraal.\n\nLa cusboonaysiiyay: 6 Diseembar 2026",
+        ),
+      ).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("accepts an explicitly empty translation path", () => {
     expect(parseArticle(sample("Text").replace("/tusaale", '""')).pair).toBe(

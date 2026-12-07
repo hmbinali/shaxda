@@ -2,10 +2,11 @@ import { AI_LEVELS, type AiLevel } from "@shaxda/ai";
 import { messages } from "@shaxda/i18n";
 import { createInitialState, getActingPlayer } from "@shaxda/game-engine";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import MatchBoard from "@/features/local/MatchBoard";
 import { scheduleComputerMove } from "@/features/local/computerMove";
+import { AiMoveTiming } from "@/features/local/aiTiming";
 import { useMatch } from "@/features/local/useMatch";
 import { colors } from "@/theme/colors";
 import { typography } from "@/theme/typography";
@@ -19,6 +20,7 @@ function ComputerGame({
 }) {
   const [initial] = useState(() => createInitialState("A"));
   const { position, play } = useMatch(initial);
+  const timing = useRef<AiMoveTiming | undefined>(undefined);
   useFocusEffect(
     useCallback(() => {
       if (
@@ -26,11 +28,14 @@ function ComputerGame({
         getActingPlayer(position.state) !== "B"
       )
         return;
+      if (__DEV__)
+        timing.current = new AiMoveTiming(level, position.state.phase);
       return scheduleComputerMove(
         position.state,
         level,
         Math.floor(Math.random() * 2 ** 32),
         play,
+        timing.current,
       );
     }, [position, level, play]),
   );
@@ -40,6 +45,7 @@ function ComputerGame({
       onAction={play}
       onNewGame={onNewGame}
       computerLevel={level}
+      aiTiming={__DEV__ ? timing : undefined}
     />
   );
 }
@@ -57,7 +63,6 @@ export default function AiScreen() {
           style={styles.level}
           onPress={() => setLevel(level)}
         >
-          {/* TODO(translation-review): AI1 canonical Somali level names. */}
           <Text style={styles.name}>{messages.so.aiLevels[level]}</Text>
         </Pressable>
       ))}

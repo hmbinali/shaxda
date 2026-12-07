@@ -5,7 +5,7 @@ import {
   type PlayerId,
 } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import {
   Alert,
   Pressable,
@@ -27,6 +27,7 @@ import {
   type SeatingInput,
 } from "@shaxda/shared/game-view";
 import type { Position } from "./position";
+import type { AiMoveTiming } from "./aiTiming";
 import { PlayerRail } from "./PlayerRail";
 import { BoardWithTrays } from "./BoardWithTrays";
 
@@ -37,6 +38,7 @@ interface MatchProps {
   onAction: (action: GameAction) => void;
   onNewGame: () => void;
   computerLevel?: AiLevel;
+  aiTiming?: RefObject<AiMoveTiming | undefined>;
 }
 
 export default function MatchBoard({
@@ -44,10 +46,12 @@ export default function MatchBoard({
   onAction,
   onNewGame,
   computerLevel,
+  aiTiming,
 }: MatchProps) {
   const { state, lastAction } = position;
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
+  const sampleMenuLayout = useRef<(() => void) | undefined>(undefined);
   const { width, height } = useWindowDimensions();
   const status = buildGameStatus(state);
   const enabled =
@@ -143,12 +147,33 @@ export default function MatchBoard({
           accessibilityRole="button"
           accessibilityState={{ expanded: menu }}
           style={styles.control}
-          onPress={() => setMenu(!menu)}
+          onPress={(event) => {
+            if (__DEV__ && aiTiming) {
+              const timing = aiTiming.current;
+              const releasedAt = event?.nativeEvent?.timestamp;
+              sampleMenuLayout.current =
+                !menu && timing && typeof releasedAt === "number"
+                  ? () => timing.menuOpened(releasedAt)
+                  : undefined;
+            }
+            setMenu(!menu);
+          }}
         >
           <Text style={styles.body}>{copy.tabletop.details}</Text>
         </Pressable>
         {menu && (
-          <View style={styles.menu}>
+          <View
+            testID="match-menu"
+            style={styles.menu}
+            onLayout={
+              __DEV__ && aiTiming
+                ? () => {
+                    sampleMenuLayout.current?.();
+                    sampleMenuLayout.current = undefined;
+                  }
+                : undefined
+            }
+          >
             <Pressable
               accessibilityRole="button"
               style={styles.control}

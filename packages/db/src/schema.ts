@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { BOARD_IDS, STONE_IDS } from "@shaxda/shared/progression-view";
 import {
   check,
   index,
@@ -114,3 +115,10 @@ export const jobFence = sqliteTable(
   { ok: integer("ok").notNull() },
   (table) => [check("job_fence_guard", sql`${table.ok} = 1`)],
 );
+
+export const playerCosmetic = sqliteTable("player_cosmetic", {
+  userId: text("user_id").primaryKey(),
+  boardId: text("board_id", { enum: BOARD_IDS }).notNull(),
+  stoneId: text("stone_id", { enum: STONE_IDS }).notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});

@@ -1,6 +1,10 @@
 // @vitest-environment node
 import type { RequestHandler } from "@sveltejs/kit";
-import { endpoints, responseFixtures } from "@shaxda/shared/api";
+import {
+  endpoints,
+  periodPointsRequest,
+  responseFixtures,
+} from "@shaxda/shared/api";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { testStore } from "./_test-store";
 
@@ -65,10 +69,12 @@ it.each(cases)(
     await check(path + "?userId=other", "invalid-request");
     const has = (code: string) =>
       endpoint.errors.some((entry) => entry.code === code);
-    if (has("signed-out")) await check(path, "signed-out");
+    const validPath =
+      endpoint.request === periodPointsRequest ? path + "?period=day" : path;
+    if (has("signed-out")) await check(validPath, "signed-out");
     if (has("incomplete-account"))
-      await check(path, "incomplete-account", incomplete);
+      await check(validPath, "incomplete-account", incomplete);
     if (has("account-pending-deletion"))
-      await check(path, "account-pending-deletion", pending);
+      await check(validPath, "account-pending-deletion", pending);
   },
 );

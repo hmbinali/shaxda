@@ -35,15 +35,28 @@ import { BoardInput } from "./BoardInput";
 import { hitRadius, pointCenter } from "./geometry";
 import { useBoardFeedback } from "./useBoardFeedback";
 import { useReducedMotion } from "../feel/useReducedMotion";
-import { learnContentSo, messages } from "@shaxda/i18n";
+import { pointHint, jareDescription } from "./accessibility";
+import { messages } from "@shaxda/i18n";
+
+const useBoardRenderProbe = __DEV__
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
+    (require("../feel/devBoardProbe") as typeof import("../feel/devBoardProbe"))
+      .useBoardRenderProbe
+  : () => {};
 
 export function Board(props: BoardProps) {
   const { state, size: fixedSize } = props;
   const [measured, setMeasured] = useState(0);
   const size = fixedSize ?? measured;
-  useBoardFeedback(props);
+  useBoardRenderProbe(size);
+  const [invalidDrops, setInvalidDrops] = useState(0);
+  const invalidNonce = (props.invalidNonce ?? 0) + invalidDrops;
+  useBoardFeedback({ ...props, invalidNonce });
   const reducedMotion = useReducedMotion();
-  const shake = useInvalidShake(props.invalidNonce ?? 0, reducedMotion);
+  const { offset, warningOpacity } = useInvalidShake(
+    invalidNonce,
+    reducedMotion,
+  );
   // A new position, orientation or seat must cancel any in-flight touch.
   const position = Object.values(state.board)
     .map((p) => p ?? "-")
@@ -59,6 +72,7 @@ export function Board(props: BoardProps) {
               setMeasured(event.nativeEvent.layout.width)
           : undefined
       }
+      accessible={false}
       accessibilityLabel={props.accessibilityLabel}
     >
       {size > 0 && (
@@ -66,15 +80,32 @@ export function Board(props: BoardProps) {
           style={{
             width: size,
             height: size,
-            transform: [{ translateX: shake }],
+            transform: [{ translateX: offset }],
           }}
         >
           <BoardFace
             inputKey={`${position}:${state.phase}:${state.currentPlayer}:${props.perspective}:${size}:${props.interactive}`}
             {...props}
+            onInvalidDrop={() => setInvalidDrops((count) => count + 1)}
             size={size}
             reducedMotion={reducedMotion}
           />
+          {reducedMotion && (
+            <Animated.View
+              testID="board-invalid-outline"
+              pointerEvents="none"
+              aria-hidden
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  opacity: warningOpacity,
+                  borderWidth: 3,
+                  borderRadius: size * 0.054,
+                  borderColor: palette.clay,
+                },
+              ]}
+            />
+          )}
         </Animated.View>
       )}
     </View>
@@ -96,7 +127,13 @@ function BoardFace({
   size,
   reducedMotion,
   inputKey,
-}: BoardProps & { size: number; reducedMotion: boolean; inputKey: string }) {
+  onInvalidDrop,
+}: BoardProps & {
+  size: number;
+  reducedMotion: boolean;
+  inputKey: string;
+  onInvalidDrop: () => void;
+}) {
   const [contact, setContact] = useState<{
     point: PointId;
     kind: "press" | "lift";
@@ -129,13 +166,10 @@ function BoardFace({
     view.jareLines
       .filter((line) => line.isCompleted)
       .map((line) => line.points);
+  const markedAction =
+    replayCue?.action ?? (reducedMotion ? lastAction?.action : undefined);
   const litPoints = new Set(jareLines.flat());
-  const jareLabel =
-    jareContext === "irmaan"
-      ? irmaanLabel
-      : jareContext === "repeatedJare"
-        ? messages.so.boardGallery.fixtureLabels.repeatedJare
-        : undefined;
+  const jareLabel = jareDescription(jareContext);
   function press(id: PointId) {
     if (!muted && selected !== id && view.movablePoints.has(id))
       void haptic("select");
@@ -219,8 +253,8 @@ function BoardFace({
             />
           );
         })}
-        {replayCue && (
-          <ReplayActionMarks action={replayCue.action} at={at} scale={scale} />
+        {markedAction && (
+          <ActionMarks action={markedAction} at={at} scale={scale} />
         )}
       </Canvas>
       <JareGlow
@@ -242,6 +276,11 @@ function BoardFace({
               point.occupant,
               litPoints.has(point.id) ? jareLabel : undefined,
             )}
+            accessibilityHint={
+              interactive
+                ? pointHint(point, view.movablePoints.has(point.id), state)
+                : undefined
+            }
             accessibilityState={{
               selected: point.isSelected,
               disabled: !interactive,
@@ -278,6 +317,7 @@ function BoardFace({
           reducedMotion={reducedMotion}
           onPress={press}
           onCancel={onCancelSelection}
+          onInvalidDrop={onInvalidDrop}
           onDrop={(from, to) => setReleased({ state, from, to })}
           onPreview={(point) =>
             setContact((current) =>
@@ -297,7 +337,7 @@ function BoardFace({
   );
 }
 
-function ReplayActionMarks({
+function ActionMarks({
   action,
   at,
   scale,
@@ -371,16 +411,6 @@ function PointMarks(props: {
           strokeWidth={0.85 * scale}
         />
       )}
-      {(props.isSelected || props.pressed) && (
-        <Circle
-          cx={cx}
-          cy={cy}
-          r={pieceR + 1.1 * scale}
-          color={palette.selected}
-          style="stroke"
-          strokeWidth={0.9 * scale}
-        />
-      )}
       {props.isMovable && !props.isSelected && (
         <Circle
           cx={cx}
@@ -409,13 +439,19 @@ function PointMarks(props: {
           color={palette.legal}
         />
       )}
+      {(props.isSelected || props.pressed) && (
+        <Circle
+          cx={cx}
+          cy={cy}
+          r={pieceR + 1.1 * scale}
+          color={palette.selected}
+          style="stroke"
+          strokeWidth={0.9 * scale}
+        />
+      )}
     </>
   );
 }
-
-const irmaanLabel = learnContentSo.sections.find(
-  (section) => section.id === "irmaan",
-)?.navLabel;
 
 // TODO(translation-review): Review the spoken order of the shared Somali labels.
 function pointLabel(

@@ -16,6 +16,7 @@ import { AccessibilityInfo, Animated } from "react-native";
 import { haptic, playSound } from "../feel";
 import { palette } from "../theme/colors";
 import { Board, type BoardProps } from "./index";
+import { JareGlow } from "./JareLine";
 import { pointCenter } from "./geometry";
 
 // Keep the actual Skia drawing tree available to the test renderer.
@@ -205,4 +206,67 @@ test("initial removal marks only the emptied socket and resignation clears that 
   expect(rings(palette.clay)).toEqual([]);
   expect(rings(palette.selected)).toEqual([]);
   expect(litLines()).toEqual([]);
+});
+
+test("Reduce Motion keeps both last-move endpoints visible and replaces an illegal shake with a stationary outline", async () => {
+  jest.useFakeTimers();
+  jest
+    .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
+    .mockResolvedValue(true);
+  const timing = jest.spyOn(Animated, "timing");
+  const script = learningActionScripts.repeatedJareIrmaan;
+  const live = { ...props, interactive: true, muted: true };
+  await render(<Board {...live} state={script.initialState} />);
+  const move = { action: script.actions[0], formedJare: true, nonce: 1 };
+  const position = {
+    ...live,
+    state: learningFixtures.repeatedJareFormed,
+    lastAction: move,
+  };
+  await screen.rerender(<Board {...position} invalidNonce={1} />);
+  expect(rings(palette.selected)).toEqual([
+    at(move.action.from),
+    at(move.action.to),
+  ]);
+  expect(litLines()).toHaveLength(1);
+  const warning = () =>
+    screen.queryByTestId("board-invalid-outline", {
+      includeHiddenElements: true,
+    });
+  expect(warning()).toHaveStyle({ opacity: 1 });
+  await act(async () => jest.advanceTimersByTime(600));
+  expect(warning()).toHaveStyle({ opacity: 0 });
+  expect(rings(palette.selected)).toHaveLength(2);
+  expect(timing).not.toHaveBeenCalled();
+  await screen.rerender(
+    <Board {...position} invalidNonce={1} lastAction={null} />,
+  );
+  expect(rings(palette.selected)).toEqual([]);
+});
+
+test("a jare pulses its connecting segment and all three points together once", async () => {
+  jest.useFakeTimers();
+  const timing = jest.spyOn(Animated, "timing");
+  const line = ["O1", "O2", "O3"] as const;
+  const glow = {
+    size: props.size,
+    perspective: props.perspective,
+    lines: [line],
+    reduced: false,
+  };
+  await render(<JareGlow {...glow} />);
+  await screen.rerender(<JareGlow {...glow} nonce={1} />);
+  const segments = screen.container.queryAll((node) => node.type === "skLine");
+  expect(segments).toHaveLength(1);
+  expect(segments[0].props).toMatchObject({
+    p1: at("O1"),
+    p2: at("O3"),
+    color: palette.cream,
+  });
+  expect(rings(palette.cream)).toEqual(line.map(at));
+  await screen.rerender(<JareGlow {...glow} nonce={1} />);
+  expect(timing).toHaveBeenCalledTimes(1);
+  await screen.rerender(<JareGlow {...glow} reduced nonce={2} />);
+  expect(rings(palette.cream)).toEqual([]);
+  expect(timing).toHaveBeenCalledTimes(1);
 });

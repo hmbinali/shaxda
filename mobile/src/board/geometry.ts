@@ -1,6 +1,11 @@
 import { BOARD_VIEWBOX_SIZE, HIT_RADIUS, POINT_COORDS } from "@shaxda/board";
 import { POINT_IDS, type PlayerId, type PointId } from "@shaxda/game-engine";
 
+export function systemEdge(pageX: number, windowWidth: number) {
+  "worklet";
+  return pageX < 16 || pageX > windowWidth - 16;
+}
+
 export function hitRadius(size: number) {
   "worklet";
   return Math.max(22, (HIT_RADIUS * size) / BOARD_VIEWBOX_SIZE);

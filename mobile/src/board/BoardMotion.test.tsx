@@ -1,5 +1,6 @@
 import { render, renderHook } from "@testing-library/react-native";
-import { haptic, playSound } from "../feel";
+import { celebrateWin } from "../feel/haptics";
+import { playSound } from "../feel";
 import { AccessibilityInfo, Animated } from "react-native";
 import {
   gameFixtures,
@@ -13,6 +14,7 @@ import type { BoardProps } from "./types";
 import { pointCenter } from "./geometry";
 import { actionPath, useActionMotion } from "./useActionMotion";
 
+jest.mock("../feel/haptics", () => ({ celebrateWin: jest.fn() }));
 jest.mock("../feel/sound", () => ({ preloadSounds: jest.fn() }));
 jest.mock("../feel/preferences", () => ({ loadFeelPreferences: jest.fn() }));
 jest.mock("../feel", () => ({ playSound: jest.fn(), haptic: jest.fn() }));
@@ -86,7 +88,7 @@ test("the annotated repeated jare and irmaan label just their three lit points",
 
 test("a terminal nonce announces the winner and plays the capture and victory cues once", async () => {
   const sound = jest.mocked(playSound);
-  const vibration = jest.mocked(haptic);
+  const victory = jest.mocked(celebrateWin);
   const announce = jest
     .spyOn(AccessibilityInfo, "announceForAccessibility")
     .mockImplementation(() => {});
@@ -109,7 +111,12 @@ test("a terminal nonce announces the winner and plays the capture and victory cu
     await rerender(end);
     await rerender(end);
     expect(sound.mock.calls).toEqual([["capture"], ["win"]]);
-    expect(vibration.mock.calls).toEqual([["win"]]);
+    expect(victory.mock.calls).toEqual([
+      [expect.objectContaining({ aborted: false })],
+    ]);
+    const signal = victory.mock.calls[0][0];
+    await rerender({ ...end, muted: true });
+    expect(signal?.aborted).toBe(true);
     expect(announce.mock.calls[0]?.[0]).toContain("Guuleystay");
   } finally {
     jest.restoreAllMocks();

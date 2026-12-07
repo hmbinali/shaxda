@@ -1,6 +1,6 @@
 import { PIECE_RADIUS } from "@shaxda/board";
 import { render } from "@testing-library/react-native";
-import { Circle } from "@shopify/react-native-skia";
+import { Circle, RadialGradient } from "@shopify/react-native-skia";
 import { palette } from "../theme/colors";
 import { Socket, Stone } from "./Stone";
 
@@ -29,4 +29,23 @@ test("Ebony carries a light carved ring and Maple carries a dark pip", async () 
   });
   await screen.rerender(<Stone cx={40} cy={40} scale={1} player="B" />);
   expect(lastCircle()).toMatchObject({ color: palette.walnut, r: 0.85 });
+});
+
+test("lifting enlarges and softens the shadow beneath the stone", async () => {
+  const circle = jest.mocked(Circle);
+  circle.mockClear();
+  const stone = await render(<Stone cx={40} cy={40} scale={1} player="A" />);
+  const resting = circle.mock.calls[0][0];
+  circle.mockClear();
+  await stone.rerender(<Stone cx={40} cy={40} scale={1} player="A" lifted />);
+  const shadow = circle.mock.calls[0][0];
+  expect(shadow.children).toMatchObject({
+    type: RadialGradient,
+    props: { colors: [palette.theme, palette.theme, palette.theme + "00"] },
+  });
+  expect(Number(shadow.r)).toBeGreaterThan(Number(resting.r));
+  if (!("cy" in shadow && "cy" in resting))
+    throw new Error("Expected centered shadow circles");
+  expect(Number(shadow.cy)).toBeGreaterThan(Number(resting.cy));
+  expect(Number(shadow.opacity)).toBeGreaterThan(Number(resting.opacity));
 });

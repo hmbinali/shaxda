@@ -71,6 +71,7 @@ export function deletionScrubStatements(
   return [
     db.prepare("DELETE FROM session WHERE user_id = ?").bind(id),
     db.prepare("DELETE FROM account WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM player_cosmetic WHERE user_id = ?").bind(id),
     db
       .prepare(
         `DELETE FROM verification WHERE value = ?1

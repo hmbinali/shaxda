@@ -20,6 +20,7 @@ import {
   requestDeletion,
   USERNAME_HOLD_MS,
 } from "./account-deletion";
+import { upsertEquippedCosmetics } from "./player-cosmetic";
 
 const { DB: db, TEST_MIGRATIONS } = env as unknown as {
   DB: D1Database;
@@ -107,6 +108,9 @@ describe("account deletion", () => {
   it("scrubs attributable data atomically, keeps other rows and releases claims at 30 days", async () => {
     await addAccount("owner");
     await addAccount("other");
+    const pair = { board: "alwaax", stones: "quruurux" } as const;
+    await upsertEquippedCosmetics(db, "owner", pair, now);
+    await upsertEquippedCosmetics(db, "other", pair, now);
     await claimUsername(db, "owner", "deletion_owner", "initial");
     await requestDeletion(db, "owner", now);
     await addSession("owner", now + 1);
@@ -151,6 +155,16 @@ describe("account deletion", () => {
       (await db.prepare("SELECT id FROM verification ORDER BY id").all())
         .results,
     ).toEqual([{ id: "link-other" }, { id: "state" }]);
+    expect(
+      (await db.prepare("SELECT * FROM player_cosmetic").all()).results,
+    ).toEqual([
+      {
+        user_id: "other",
+        board_id: pair.board,
+        stone_id: pair.stones,
+        updated_at: now,
+      },
+    ]);
     const release = due + USERNAME_HOLD_MS;
     await runAccountDeletionJob(
       db,
@@ -220,6 +234,12 @@ describe("account deletion", () => {
 
     for (const id of ["fail", "ok"]) {
       await addAccount(id);
+      await upsertEquippedCosmetics(
+        db,
+        id,
+        { board: "asal", stones: "qori" },
+        now,
+      );
       await requestDeletion(db, id, now);
       await addSession(id, now + 1);
     }
@@ -239,6 +259,9 @@ describe("account deletion", () => {
     expect((await readDeletion(db, "ok"))?.deleted_at).toBe(due + 2);
     expect(
       (await db.prepare("SELECT user_id FROM session").all()).results,
+    ).toEqual([{ user_id: "fail" }]);
+    expect(
+      (await db.prepare("SELECT user_id FROM player_cosmetic").all()).results,
     ).toEqual([{ user_id: "fail" }]);
   });
 });

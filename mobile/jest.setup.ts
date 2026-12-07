@@ -2,18 +2,23 @@
 jest.mock("@shopify/react-native-skia", () => {
   const Stub = () => null;
   return {
+    Blur: Stub,
     Canvas: ({ children }: { children?: unknown }) => children ?? null,
-    Group: ({ children }: { children?: unknown }) => children ?? null,
     Circle: Stub,
     ColorMatrix: Stub,
     DashPathEffect: Stub,
+    DisplacementMap: Stub,
     FractalNoise: Stub,
+    Group: ({ children }: { children?: unknown }) => children ?? null,
     Line: Stub,
     Oval: Stub,
+    Paint: Stub,
+    Path2DPathEffect: Stub,
     Path: Stub,
     RadialGradient: Stub,
     Rect: Stub,
     RoundedRect: Stub,
+    Skia: { Matrix: (values: number[]) => values },
     rect: (x: number, y: number, width: number, height: number) => ({
       x,
       y,

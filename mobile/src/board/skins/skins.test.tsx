@@ -1,5 +1,6 @@
-import { BOARD_LINES, PIECE_RADIUS, POINT_COORDS } from "@shaxda/board";
+import { BOARD_LINES, POINT_COORDS, SOCKET_RADIUS } from "@shaxda/board";
 import { createInitialState } from "@shaxda/game-engine";
+import { BOARD_IDS } from "@shaxda/shared/progression-view";
 import { render } from "@testing-library/react-native";
 import { Board } from "../Board";
 import { boardLinesPath } from "./alwaax";
@@ -30,15 +31,36 @@ describe.each(Object.values(boardSkins))("the $id surface", (skin) => {
   test("draws a recessed socket on all 24 points, smaller than a stone", async () => {
     const tree = await draw();
     for (const { x, y } of points) {
-      const sockets = tree.queryAll(
-        (node) =>
-          node.type === "skCircle" &&
-          node.props.cx === x &&
-          node.props.cy === y,
-      );
-      expect(sockets.length).toBeGreaterThan(0);
-      for (const socket of sockets)
-        expect(socket.props.r).toBeLessThanOrEqual(PIECE_RADIUS * 0.6);
+      if (skin.id === "dahab") {
+        const diamonds = tree.queryAll(
+          (node) =>
+            node.type === "skRect" &&
+            node.props.origin?.x === x &&
+            node.props.origin?.y === y,
+        );
+        expect(diamonds).toHaveLength(1);
+        const { width, height, transform, ...box } = diamonds[0].props;
+        expect(width).toBe(height);
+        expect(width).toBeGreaterThan(0);
+        expect(box.x + width / 2).toBeCloseTo(x);
+        expect(box.y + height / 2).toBeCloseTo(y);
+        expect(transform).toEqual([{ rotate: Math.PI / 4 }]);
+        expect(Math.hypot(width, height) / 2).toBeLessThanOrEqual(
+          SOCKET_RADIUS,
+        );
+      } else {
+        const sockets = tree.queryAll(
+          (node) =>
+            node.type === "skCircle" &&
+            node.props.cx === x &&
+            node.props.cy === y,
+        );
+        expect(sockets.length).toBeGreaterThan(0);
+        for (const socket of sockets) {
+          expect(socket.props.r).toBeGreaterThan(0);
+          expect(socket.props.r).toBeLessThanOrEqual(SOCKET_RADIUS);
+        }
+      }
     }
   });
   test("draws every board line", async () => {
@@ -64,8 +86,42 @@ describe.each(Object.values(boardSkins))("the $id surface", (skin) => {
   });
 });
 
+// SVG applies opacity after the noise filter. A Skia colour matrix can
+// overwrite paint alpha, turning fine speckles or chalk dust opaque.
+test.each([
+  ["bacaad", 5, 0.55 * 0.55],
+  ["dheri", 5, 0.55 * 0.4],
+  ["sabuurad", 11, (1.5 * 0.75 - 0.62) * 0.16],
+] as const)(
+  "%s keeps the artboard texture translucent",
+  async (id, seed, expectedAlpha) => {
+    const { Surface } = boardSkins[id];
+    const { container } = await render(<Surface />);
+    const [texture] = container.queryAll(
+      (node) =>
+        node.type === "skRoundedRect" &&
+        node.queryAll(
+          (child) =>
+            child.type === "skFractalNoise" && child.props.seed === seed,
+        ).length > 0,
+    );
+    const [filter] = texture.queryAll((node) => node.type === "skColorMatrix");
+    const matrix = filter.props.matrix;
+    // Test the output alpha for a sample with a 75% red noise channel.
+    expect(matrix[15] * 0.75 + matrix[19]).toBeCloseTo(expectedAlpha);
+  },
+);
+
 test("Alwaax draws its lines as one path, so crossings do not darken", () => {
   expect(boardLinesPath.match(/M /g)).toHaveLength(BOARD_LINES.length);
+});
+
+test("all ten catalog board ids resolve to their own surfaces", () => {
+  const boards = BOARD_IDS.map(
+    (board) => resolveSkins({ board, stones: "qori" }).board,
+  );
+  expect(boards.map(({ id }) => id)).toEqual(BOARD_IDS);
+  expect(new Set(boards.map(({ Surface }) => Surface)).size).toBe(10);
 });
 
 test("an unknown or missing pair falls back to Asal and Qori", () => {
@@ -76,6 +132,10 @@ test("an unknown or missing pair falls back to Asal and Qori", () => {
   const future = { board: "future-board", stones: "future-stones" } as const;
   // @ts-expect-error A newer catalog can supply IDs unknown to this build.
   expect(resolveSkins(future)).toEqual(resolveSkins());
+  expect(resolveSkins({ board: "dahab", stones: "dahab" })).toEqual({
+    board: boardSkins.dahab,
+    stones: stoneSkins.dahab,
+  });
   expect(resolveSkins({ board: "alwaax", stones: "qori" }).board).toBe(
     boardSkins.alwaax,
   );

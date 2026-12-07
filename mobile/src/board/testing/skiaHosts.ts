@@ -3,18 +3,23 @@
 // plain values. Use it as
 // `jest.mock("@shopify/react-native-skia", () => jest.requireActual("./testing/skiaHosts").skiaHosts)`.
 export const skiaHosts = {
+  Blur: "skBlur",
   Canvas: "skCanvas",
   Circle: "skCircle",
   ColorMatrix: "skColorMatrix",
   DashPathEffect: "skDashPathEffect",
+  DisplacementMap: "skDisplacementMap",
   FractalNoise: "skFractalNoise",
   Group: "skGroup",
   Line: "skLine",
   Oval: "skOval",
+  Paint: "skPaint",
+  Path2DPathEffect: "skPath2DPathEffect",
   Path: "skPath",
   RadialGradient: "skRadialGradient",
   Rect: "skRect",
   RoundedRect: "skRoundedRect",
+  Skia: { Matrix: (values: number[]) => values },
   rect: (x: number, y: number, width: number, height: number) => ({
     x,
     y,

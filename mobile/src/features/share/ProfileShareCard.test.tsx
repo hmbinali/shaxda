@@ -16,6 +16,7 @@ jest.mock("@shopify/react-native-skia", () => ({
   LinearGradient: "skLinearGradient",
   loadData: jest.fn(async (asset, factory) => factory(asset)),
   Skia: {
+    ...jest.requireActual("@/board/testing/skiaHosts").skiaHosts.Skia,
     Typeface: { MakeFreeTypeFaceFromData: jest.fn(() => ({})) },
     Font: (_face: unknown, size: number) => ({
       measureText: (text: string) => ({ width: (size * text.length) / 2 }),
@@ -97,7 +98,9 @@ test("draws only the public fields and Share-Me captions, using the equipped sur
   });
 });
 
-test.each(["future_board", "dahab"])(
+// Every catalog board is drawn now, so only an id from a newer catalog
+// falls back.
+test.each(["future_board"])(
   "draws Asal when the board is %s",
   async (board) => {
     const tree = await draw({

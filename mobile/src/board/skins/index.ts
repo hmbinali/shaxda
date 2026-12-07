@@ -7,16 +7,34 @@ import { dhoobo } from "./dhoobo";
 import { foox } from "./foox";
 import { kuul } from "./kuul";
 import { luul } from "./luul";
+import { bacaad } from "./bacaad";
+import { badweyn } from "./badweyn";
+import { dahab } from "./dahab";
+import { dermo } from "./dermo";
+import { dheri } from "./dheri";
+import { habeen } from "./habeen";
+import { marmar } from "./marmar";
 import { qori } from "./qori";
 import { quraarad } from "./quraarad";
 import { quruurux } from "./quruurux";
+import { sabuurad } from "./sabuurad";
 import type { BoardSkin, StoneSkin } from "./types";
 import { xiddig } from "./xiddig";
 
 export type { BoardSkin, StoneProps, StoneSkin } from "./types";
 
-/** The skins drawn so far. G1b.6 and G1b.7 add the rest of the catalog. */
-export const boardSkins: Partial<Record<BoardId, BoardSkin>> = { asal, alwaax };
+export const boardSkins: Record<BoardId, BoardSkin> = {
+  asal,
+  alwaax,
+  bacaad,
+  sabuurad,
+  dheri,
+  dermo,
+  badweyn,
+  marmar,
+  habeen,
+  dahab,
+};
 export const stoneSkins: Record<StoneId, StoneSkin> = {
   qori,
   quruurux,

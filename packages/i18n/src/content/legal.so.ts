@@ -72,7 +72,7 @@ export const legalContentSo = {
       heading: "Waxa boggani daboolayo",
       paragraphs: [
         "Shaxda waa adeeg bilaash ah oo lagu barto laguna ciyaaro ciyaarta dhaqameed ee shaxda. Shaxda Game PLC ayaa maamula bogga, akoonka Shaxda, iyo adeegga ciyaarta khadka.",
-        "Qaybaha asturnaantu waxay sharxayaan xogta ku jirta qalabkaaga, xogta akoonka haddii aad Google ku gasho, xogta loo diro adeegga marka aad khadka ku ciyaarto, iyo adeegyada Cloudflare iyo Google ee boggu adeegsado. Qaybaha shuruuduhu waxay qeexayaan sida adeegga loo isticmaali karo.",
+        "Qaybaha asturnaantu waxay sharxayaan xogta ku jirta qalabkaaga, xogta akoonka haddii aad Google ku gasho, xogta loo diro adeegga marka aad khadka ku ciyaarto, iyo adeeg bixiyeyaasha boggu adeegsado. Qaybaha shuruuduhu waxay qeexayaan sida adeegga loo isticmaali karo.",
       ],
       bullets: [],
       details: [],
@@ -85,7 +85,7 @@ export const legalContentSo = {
       heading: "Xogta Shaxda isticmaasho",
       paragraphs: [
         "Akoonku waa ikhtiyaari. Waxaad ku ciyaari kartaa marti ahaan adigoon akoon samaysan: martidu waxay doorataa magac bandhig, qalabkuna wuxuu samaystaa aqoonsi marti oo aan kala sooc lahayn. Haddii aad Google ku gasho, waxaad yeelanaysaa akoon leh magac dadweyne oo joogto ah iyo bog dadweyne.",
-        "Xogta akoonka waxaa lagu kaydiyaa Cloudflare D1, oo ah kayd xogeed. Marka ciyaar khadka ahi bilaabato oo dhammaato iyadoo labada ciyaaryahanba akoon ku galeen, Shaxda waxay kaydisaa natiijada, sababta ay ku dhammaatay, tirada dhagaxa iyo qabashooyinka, waqtiyada, tallaabooyinka ciyaarta, koodhka qolka, iyo aqoonsiga gudaha ee labada akoon. Magacyo laguma kaydiyo ciyaarta. Magaca dadweynaha iyo sawirka akoonka ee hadda ayaa la muujiyaa. Ciyaaraha uu marti ka qayb qaatay lama kaydiyo.",
+        "Xogta akoonka waxaa lagu kaydiyaa kaydka xogta Shaxda. Marka ciyaar khadka ahi bilaabato oo dhammaato iyadoo labada ciyaaryahanba akoon ku galeen, Shaxda waxay kaydisaa natiijada, sababta ay ku dhammaatay, tirada dhagaxa iyo qabashooyinka, waqtiyada, tallaabooyinka ciyaarta, koodhka qolka, iyo aqoonsiga gudaha ee labada akoon. Magacyo laguma kaydiyo ciyaarta. Magaca dadweynaha iyo sawirka akoonka ee hadda ayaa la muujiyaa. Ciyaaraha uu marti ka qayb qaatay lama kaydiyo.",
         // TODO(translation-review)
         'Ciyaarta Saaxiibtinimada waxaa bogga ku arki kara labada ciyaaryahan oo keliya. Haddii labada ciyaaryahan oggolaadaan Tartan kahor bilowga, qof walba wuu arki karaa natiijada iyo magacyada dadweynaha ee ciyaarta. Ciyaaraha la kaydiyay way sii jiraan haddii akoon la tirtiro. Magaca akoonkaas waxaa lagu beddelaa "Xubin la tirtiray".',
         // TODO(translation-review)
@@ -95,7 +95,7 @@ export const legalContentSo = {
         "Xogta qalabka: ciyaarta maxalliga ah, aqoonsiga martida, magaca bandhigga, dookha codka, iyo xusuusta diidmada rakibidda.",
         "Xogta akoonka: iimaylka Google ee la xaqiijiyay, aqoonsiga Google iyo xogta gelitaanka ee Google soo diro, magaca dadweynaha iyo magacyadii hore, dookha sawirka, iyo diiwaanka fadhiyada gelitaanka.",
         "Xogta qolka: aqoonsiyada martida ama akoonka, magacyada bandhigga ama magacyada dadweynaha, koodhka qolka, xaaladda ciyaarta, iyo waqtiyada hawsha.",
-        "Xogta ilaalinta: cinwaanka IP-ga, waqtiyada isku dayga qol-samaynta, iyo calaamadaha biraawsarka ama qalabka ee Turnstile.",
+        "Xogta ilaalinta: cinwaanka IP-ga, waqtiyada isku dayga qol-samaynta, iyo calaamadaha biraawsarka ama qalabka ee hubinta amniga.",
         "Xogta tirakoobka: summad magac-beddel ah oo maalinle ah (90 maalmood) iyo tirooyin maalinle ah oo la isku geeyey.",
         "Xogta cabbirka: jidka bogga, halka booqashadu ka timid, waddanka, biraawsarka, nidaamka qalabka, iyo nooca qalabka.",
       ],
@@ -106,38 +106,38 @@ export const legalContentSo = {
       id: "kaydka-qalabka",
       heading: "Waxa ku kaydsan qalabkaaga",
       paragraphs: [
-        "Shaxda waxay isticmaashaa localStorage si ay qalabkaaga ugu xafiddo ciyaarta maxalliga ah iyo dookhyo kooban. Nuqulladan qalabka ku jira si toos ah looguma raro kayd xogeed dhexe. Haddii aad Google ku gasho, biraawsarku wuxuu sidoo kale kaydiyaa cookie fadhi oo lagama maarmaan ah; qaybta akoonka ayaa sharxaysa.",
-        "Service worker-ku wuxuu qalabka ku sii diyaariyaa faylasha bogga, sawirrada, codadka, iyo boggaga horay loo dhisay si ciyaarta maxalliga ahi u shaqayn karto marka khadku maqan yahay. Kaydkan waxaa laga saari karaa dejimaha biraawsarka ama marka barnaamijka laga tirtiro qalabka. Shaxda ma isticmaasho IndexedDB.",
+        "Shaxda waxay biraawsarkaaga ku kaydisaa ciyaarta maxalliga ah iyo dookhyo kooban. Nuqulladan qalabka ku jira si toos ah looguma raro kayd xogeed dhexe. Haddii aad Google ku gasho, biraawsarku wuxuu sidoo kale kaydiyaa cookie fadhi oo lagama maarmaan ah; qaybta akoonka ayaa sharxaysa.",
+        "Si ciyaarta maxalliga ahi u shaqayn karto marka khadku maqan yahay, biraawsarku wuxuu qalabka ku kaydiyaa faylasha bogga, sawirrada, iyo codadka. Kaydkan waxaa laga saari karaa dejimaha biraawsarka ama marka barnaamijka laga tirtiro qalabka.",
       ],
       bullets: [],
       details: [
         {
-          term: "shaxda:local-game:v1",
+          term: "Ciyaarta maxalliga ah",
           detail:
             "Xaaladda ciyaarta maxalliga ah; waxay ku jirtaa qalabkaaga oo keliya.",
         },
         {
-          term: "shaxda:guest-id:v1",
+          term: "Aqoonsiga martida",
           detail:
-            "Aqoonsi uu qalabku ku sameeyo crypto.randomUUID(); waxaa loo diraa server-ka marka aad qol marti ah gasho ama biraawsarku diro calaamadda firfircoonida.",
+            "Aqoonsi aan kala sooc lahayn oo qalabku sameeyo; waxaa loo diraa server-ka marka aad qol marti ah gasho ama biraawsarku diro calaamadda firfircoonida.",
         },
         {
-          term: "shaxda:analytics-active:v1",
+          term: "Calaamadda firfircoonida",
           detail:
             "Taariikhda (UTC) ee biraawsarku ugu dambeysay u sheegay server-ka inuu firfircoon yahay, loo kala saaray marti iyo magaca dadweynaha akoon kasta. Waxaa la hayaa taariikhihii ugu dambeeyey ee maalinta la diiwaangeliyey.",
         },
         {
-          term: "shaxda:guest-name:v1",
+          term: "Magaca bandhigga",
           detail:
             "Magaca bandhigga; wuxuu ku sii jiraa qalabkaaga, waxaana loo diraa server-ka marka aad qol marti ah gasho.",
         },
         {
-          term: "shaxda:sound-enabled:v1",
+          term: "Dookha codka",
           detail:
             "Dookha ah in codadka ciyaartu shidan yihiin ama dansan yihiin.",
         },
         {
-          term: "shaxda:pwa-install-dismissed:v1",
+          term: "Soo-jeedinta rakibidda",
           detail: "Xusuusta ah inaad hadda diidday soo-jeedinta rakibidda.",
         },
       ],
@@ -148,7 +148,7 @@ export const legalContentSo = {
       heading: "Akoonka Google iyo bogga dadweynaha",
       paragraphs: [
         "Marka aad Google ku gasho, Google wuxuu Shaxda u soo diraa aqoonsigaaga Google, iimaylkaaga la xaqiijiyay, magacaaga, xiriiriyaha sawirkaaga, iyo calaamadaha gelitaanka. Magacaaga Google looma isticmaalo magac ahaan, meelna lagama muujiyo Shaxda. Shaxda uma adeegsato gelitaanka Google inay adeegyada kale ee Google wax ka akhrido.",
-        "Kadib waxaad doorataa magac dadweyne iyo sawirka bogga. Magaca dadweynaha iyo sawirka aad doorato ayaa ka muuqda bogga dadweynaha ee /u/<magaca> iyo qolalka ciyaarta khadka. Iimaylka, aqoonsiga Google, iyo aqoonsiga gudaha ee akoonku waa gaar; lama tuso ciyaartoyda kale ama booqdayaasha.",
+        "Kadib waxaad doorataa magac dadweyne iyo sawirka bogga. Magaca dadweynaha iyo sawirka aad doorato ayaa ka muuqda bogga dadweynaha ee akoonkaaga iyo qolalka ciyaarta khadka. Iimaylka, aqoonsiga Google, iyo aqoonsiga gudaha ee akoonku waa gaar; lama tuso ciyaartoyda kale ama booqdayaasha.",
       ],
       bullets: [],
       details: [
@@ -170,12 +170,12 @@ export const legalContentSo = {
         {
           term: "Fadhiga gelitaanka",
           detail:
-            "Cookie lagama maarmaan ah ayaa biraawsarkaaga kugu haya adigoo galsan. D1 wuxuu kaydiyaa fadhiga, waqtiyadiisa, cinwaanka IP-ga, iyo macluumaadka biraawsarka (user agent) si akoonka loo ilaaliyo. Fadhigu wuxuu dhacaa 7 maalmood oo aan la isticmaalin kadib, ama marka aad akoonka ka baxdo.",
+            "Cookie lagama maarmaan ah ayaa biraawsarkaaga kugu haya adigoo galsan. Shaxda waxay kaydisaa fadhiga, waqtiyadiisa, cinwaanka IP-ga, iyo macluumaadka biraawsarka si akoonka loo ilaaliyo. Fadhigu wuxuu dhacaa 7 maalmood oo aan la isticmaalin kadib, ama marka aad akoonka ka baxdo.",
         },
         {
           term: "Habka gelitaanka Google",
           detail:
-            "Inta gelitaanku socdo, cookie gaaban oo ugu badnaan 5 daqiiqo ah iyo diiwaan D1 ah oo ugu badnaan 10 daqiiqo ah ayaa hubiya in jawaabta Google ay adiga kuu socoto.",
+            "Inta gelitaanku socdo, cookie gaaban oo ugu badnaan 5 daqiiqo ah iyo diiwaan ku-meel-gaar ah oo ugu badnaan 10 daqiiqo ah ayaa hubiya in jawaabta Google ay adiga kuu socoto.",
         },
       ],
       notes: [
@@ -187,8 +187,8 @@ export const legalContentSo = {
       id: "ciyaarta-martida",
       heading: "Xogta qolalka ciyaarta khadka",
       paragraphs: [
-        "Marka aad samayso ama gasho qol marti ah, aqoonsiga martida iyo magaca bandhigga waxaa loo diraa Worker-ka Shaxda. Waxaa lagu hayaa Durable Object-ka qolka si labada ciyaaryahan loo kala garto, xaaladda ciyaartana loo waafajiyo.",
-        "Haddii aad akoonkaaga ku ciyaarto, Worker-ka bogga wuxuu bixiyaa tigidh saxiixan oo 90 ilbiriqsi ah. Tigidhku wuxuu sidaa aqoonsiga gudaha ee akoonka, magaca dadweynaha, iyo sawirka la doortay. Qolku wuxuu aqoonsiga gudaha u hayaa si gaar ah si kursigu akoonkaaga ugu xirnaado; ciyaaryahanka kale wuxuu arkaa magaca dadweynaha iyo sawirka oo keliya. Iimaylka iyo cookie-ga gelitaanka looma diro Worker-ka ciyaarta.",
+        "Marka aad samayso ama gasho qol marti ah, aqoonsiga martida iyo magaca bandhigga waxaa loo diraa server-ka ciyaarta ee Shaxda. Waxaa lagu hayaa qolka si labada ciyaaryahan loo kala garto, xaaladda ciyaartana loo waafajiyo.",
+        "Haddii aad akoonkaaga ku ciyaarto, boggu wuxuu server-ka ciyaarta u diraa xaqiijin saxiixan oo muddo gaaban shaqaysa. Xaqiijintu waxay sidaa aqoonsiga gudaha ee akoonka, magaca dadweynaha, iyo sawirka la doortay. Qolku wuxuu aqoonsiga gudaha u hayaa si gaar ah si kursigu akoonkaaga ugu xirnaado; ciyaaryahanka kale wuxuu arkaa magaca dadweynaha iyo sawirka oo keliya. Iimaylka iyo cookie-ga gelitaanka looma diro server-ka ciyaarta.",
         "Xaaladda qolka waxaa ka mid ah boosaska ciyaartoyda, magacyada bandhigga, looxa, wareegga, iyo waqtiyada xiriirka. Server-ku wuxuu hubiyaa tallaabo kasta oo ciyaarta khadka ah. Qof haysta koodhka ama xiriiriyaha qolka ayaa isku dayi kara inuu qolka galo.",
       ],
       bullets: [],
@@ -201,7 +201,7 @@ export const legalContentSo = {
         {
           term: "Xaaladda ciyaarta",
           detail:
-            "Durable Object-ku wuxuu tirtiraa xaaladda qolka 60 daqiiqo oo firfircoonaan la'aan ah kadib. Haddii natiijo akoon weli sugayso in la kaydiyo, qolka waa la hayaa ilaa kaydintu guulaysato ama hawlwadeenku xalliyo.",
+            "Xaaladda qolka waa la tirtiraa 60 daqiiqo oo firfircoonaan la'aan ah kadib. Haddii natiijo akoon weli sugayso in la kaydiyo, qolka waa la hayaa ilaa kaydintu guulaysato ama hawlwadeenku xalliyo.",
         },
       ],
       notes: [
@@ -217,33 +217,26 @@ export const legalContentSo = {
         "Summaddu waa magac-beddel: ma muujiso magacaaga, laakiin maalin kasta way isku mid tahay, sidaas darteed maalmaha isticmaalka waa la isku xiri karaa. Safafka summadaha waxaa la tirtiraa 90 maalmood kadib; tirooyinka maalinlaha ah ee la isku geeyey waa la sii hayaa.",
         "Waxaa kale oo la tiriyaa ciyaaraha maxalliga ah ee la bilaabay iyo kuwa la dhammeeyey. Tirooyinkan maalinlaha ah aqoonsi ma xambaaraan, lamana diro marka qalabku khadka ka maqan yahay.",
         "Server-ka ciyaarta khadka wuxuu tiriyaa qolalka la sameeyey ama la galay iyo ciyaaraha la bilaabay ama la dhammeeyey. Wuxuu kaydiyaa tirooyin maalinle ah oo keliya, aqoonsi, koodh qol, ama magac la'aan.",
-        "Haddii calaamadda PUBLIC_CF_BEACON_TOKEN la dejiyo, boggu wuxuu shidaa Cloudflare Web Analytics. Beacon-kan ma isticmaalo cookie ama localStorage, laakiin wuxuu diraa cabbirro la isku geeyey oo ku saabsan booqashada.",
-        "Cabbirrada waxaa ka mid noqon kara jidka bogga, bogga ama goobta booqashada laga yimid, waddanka, biraawsarka, nidaamka qalabka, iyo haddii qalabku yahay kombiyuutar, moobil, ama tablet. Cloudflare waxay sheegaysaa inay xogta beacon-ka ee aan la yarayn hayso 7 maalmood, dabadeedna u soo koobto qiyaastii boqolkiiba 10; xogta la isku geeyey waxaa laga heli karaa 6dii bilood ee u dambeeyey.",
+        "Shaxda waxay isticmaali kartaa adeeg cabbir booqasho oo aan isticmaalin cookie ama kayd qalab. Adeeggaasi wuxuu helaa cabbirro la isku geeyey oo ku saabsan booqashada.",
+        "Cabbirrada waxaa ka mid noqon kara jidka bogga, bogga ama goobta booqashada laga yimid, waddanka, biraawsarka, nidaamka qalabka, iyo haddii qalabku yahay kombiyuutar, moobil, ama tablet. Xogtan waxaa la hayaa ugu badnaan lix bilood.",
       ],
       bullets: [],
       details: [],
-      notes: [
-        "Web Analytics wuxuu shaqeeyaa oo keliya marka calaamaddiisa dadweynaha lagu daro dhismaha bogga.",
-      ],
+      notes: [],
     },
     {
       id: "ilaalinta",
-      heading: "Xaddidaadda codsiyada iyo Turnstile",
+      heading: "Xaddidaadda codsiyada iyo hubinta amniga",
       paragraphs: [
-        "Si loo yareeyo samaynta qolal badan iyo isticmaalka otomaatiga ah, isku-duwaha qolalku wuxuu kaydiyaa cinwaanka IP-ga oo aan la qarin iyo waqtiyada isku dayga. Hal IP wuxuu samayn karaa ugu badnaan 10 isku day 60 ilbiriqsi gudahood.",
-        "Marka qol la samaynayo, cinwaanka IP-ga iyo jawaabta Turnstile waxaa loo diraa Cloudflare. Turnstile wuxuu sidoo kale ururiyaa calaamado biraawsar iyo qalab si uu u kala saaro qof iyo aalad otomaatig ah.",
+        "Si loo yareeyo samaynta qolal badan iyo isticmaalka otomaatiga ah, Shaxda waxay muddo gaaban haysaa cinwaanka IP-ga ee qofka qolka sameeya iyo waqtiyada isku dayga.",
+        "Marka qol la samaynayo, boggu wuxuu samaynayaa hubin amni oo kala saarta qof iyo aalad otomaatig ah. Hubintani waxay adeeg bixiyaha amniga u dirtaa cinwaanka IP-ga iyo calaamado biraawsar iyo qalab, waxayna biraawsarkaaga ku dhigi kartaa cookie amni.",
       ],
       bullets: [],
       details: [
         {
-          term: "Isku dayga qol-samaynta",
+          term: "Cinwaanka IP-ga iyo waqtiyada isku dayga",
           detail:
-            "Waqtiyada isku dayga ee IP kasta waxay ku jiraan daaqad wareegaysa oo 60 ilbiriqsi ah; ugu badnaan 10 ayaa la hayaa.",
-        },
-        {
-          term: "Diiwaanka qolka firfircoon",
-          detail:
-            "Cinwaanka IP-ga ceeriin wuxuu caadi ahaan ku jiraa diiwaanka qolka ugu badnaan 70 daqiiqo laga bilaabo samaynta. Haddii natiijo akoon ay sugayso kaydin, diiwaanka waxaa la hayn karaa ilaa kaydintu guulaysato ama hawlwadeenku xalliyo.",
+            "Waxay caadi ahaan ku jiraan diiwaanka qolalka ugu badnaan 70 daqiiqo laga bilaabo samaynta qolka. Haddii natiijo akoon ay sugayso kaydin, diiwaanka waxaa la hayn karaa ilaa kaydintu guulaysato ama hawlwadeenku xalliyo.",
         },
         {
           term: "Xaaladda qolka ciyaarta",
@@ -251,21 +244,19 @@ export const legalContentSo = {
             "Muddada 60 daqiiqo ee xaaladda qolka waxay ka bilaabataa hawshii ugu dambeysay ee qolka. Qol leh natiijo sugaysa kaydin waa la sii hayaa.",
         },
       ],
-      notes: [
-        "Turnstile caadi ahaan wuxuu soo saaraa calaamad hal mar la isticmaalo. Haddii pre-clearance laga shido Cloudflare, wuxuu sidoo kale dhigi karaa cookie la yiraahdo cf_clearance.",
-      ],
+      notes: [],
     },
     {
       id: "adeegyada",
-      heading: "Cloudflare iyo diiwaannada hawlgalka",
+      heading: "Adeeg bixiyeyaasha iyo diiwaannada hawlgalka",
       paragraphs: [
-        "Cloudflare waa adeeg bixiye martigeliya bogga oo socodsiiya Workers-ka, Durable Objects-ka, kaydka D1, Turnstile, iyo Web Analytics marka la shido. Sidaas darteed xogta codsiyada, qolalka, iyo akoonka waxay dhex martaa nidaamyada Cloudflare. Google wuxuu bixiyaa gelitaanka akoonka.",
-        "Diiwaannada Workers-ka iyo la-socodka hawlgalka waa shidan yihiin. Diiwaannadani waxay ka koobnaan karaan macluumaad codsi, khaladaad, iyo xog farsamo oo lagu baaro cilladaha. Muddadu waxay ku xiran tahay qorshaha Cloudflare: 3 maalmood qorshaha bilaashka ah ama 7 maalmood qorshaha lacagta leh, sidaas darteed ugu badnaan toddobaad.",
+        "Shaxda waxay isticmaashaa adeeg bixiyeyaal martigeliya bogga iyo server-yada, kaydiya xogta, bixiya hubinta amniga, iyo cabbira booqashada. Sidaas darteed xogta codsiyada, qolalka, iyo akoonka waxay dhex martaa nidaamyadooda. Google wuxuu bixiyaa gelitaanka akoonka.",
+        "Server-yadu waxay qoraan diiwaanno hawlgal oo ka koobnaan kara macluumaad codsi, khaladaad, iyo xog farsamo oo lagu baaro cilladaha. Diiwaannadan waxaa la hayaa ugu badnaan toddobaad.",
       ],
       bullets: [
-        "Cloudflare waxay xogta uga shaqayn kartaa dalal kala duwan iyadoo raacaysa heshiisyadeeda iyo sharciyada khuseeya.",
+        "Adeeg bixiyeyaashani waxay xogta uga shaqayn karaan dalal kala duwan iyagoo raacaya heshiisyadooda iyo sharciyada khuseeya.",
         "Shaxda ma iibiso xogta martida ama akoonka, mana isticmaasho xayeysiis, lacag bixin, taageero ganacsi, ama xiriir iib.",
-        "Kaydka D1 wuxuu hayaa xogta akoonka, ciyaaraha la kaydiyay ee u dhexeeya laba akoon, summadaha tirakoobka (90 maalmood), iyo tirooyin maalinle ah. Aqoonsiga martida ee ceeriin laguma hayo.",
+        "Kaydka xogtu wuxuu hayaa xogta akoonka, ciyaaraha la kaydiyay ee u dhexeeya laba akoon, summadaha tirakoobka (90 maalmood), iyo tirooyin maalinle ah. Aqoonsiga martida ee ceeriin laguma hayo.",
       ],
       details: [],
       notes: [],
@@ -285,7 +276,7 @@ export const legalContentSo = {
       id: "xuquuqda",
       heading: "Doorashooyinkaaga iyo codsiyada xogta",
       paragraphs: [
-        "Waxaad localStorage-ka iyo kaydka service worker-ka ka tirtiri kartaa dejimaha biraawsarka, ama waxaad ka saari kartaa barnaamijka la rakibay. Tani waxay tirtiri kartaa ciyaarta maxalliga ah, aqoonsiga martida, magaca bandhigga, iyo dookhyada ku jira qalabkaas.",
+        "Xogta qalabkaaga ku kaydsan waxaad ka tirtiri kartaa dejimaha biraawsarka, ama waxaad ka saari kartaa barnaamijka la rakibay. Tani waxay tirtiri kartaa ciyaarta maxalliga ah, aqoonsiga martida, magaca bandhigga, iyo dookhyada ku jira qalabkaas.",
         "Xogta qolalka si otomaatig ah ayay u baaba'daa marka muddada firfircoonaan la'aantu dhammaato. Magaca dadweynaha iyo sawirka bogga waxaad ka beddeli kartaa bogga akoonkaaga. Halkaas ayaad sidoo kale ka codsan kartaa tirtiridda akoonka. Si aad u weydiisato helitaan, sixid ama xog dheeraad ah oo sharcigaagu kuu oggol yahay, la xiriir hi@shaxda.app. Ciyaarta martida akoon ma leh, sidaas darteed mararka qaar xog gaar ah laguma nisbayn karo adiga.",
       ],
       bullets: [],
@@ -311,7 +302,7 @@ export const legalContentSo = {
       ],
       bullets: [
         "Ha dooran magac bandhig ama magac dadweyne oo aflagaado, handadaad, nacayb, ama qof kale iska dhigaya.",
-        "Ha isku dayin inaad hareer marto Turnstile, xaddidaadaha codsiga, ama hubinta tallaabooyinka ciyaarta.",
+        "Ha isku dayin inaad hareer marto hubinta amniga, xaddidaadaha codsiga, ama hubinta tallaabooyinka ciyaarta.",
         "Ha carqaladayn adeegga, ha gelin koodh waxyeello leh, hana isku dayin inaad gasho qol ama nidaam aadan fasax u haysan.",
         "Ha u isticmaalin adeegga fal sharci-darro ah ama waxyeello u geysanaya qof kale.",
       ],

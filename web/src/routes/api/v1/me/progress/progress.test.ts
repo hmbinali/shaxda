@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { responseFixtures } from "@shaxda/shared/api";
 import { testStore } from "../../_test-store";
 import { GET as compact } from "../../players/[username]/rating/+server";
+import { PUT as equip } from "../cosmetics/+server";
 import { GET as progress } from "./+server";
 
 let store: ReturnType<typeof testStore>;
@@ -47,8 +48,15 @@ it("uses the private username fallback, base equipment and the published process
     VALUES('owner',1,1540,100,0.06,24,12,4,8,1,3,'WLDLW',1540,24,?,?,24)`,
     )
     .run(Date.now(), Date.now());
+  const saved = await store.call(equip, "/api/v1/me/cosmetics", {
+    cookie,
+    method: "PUT",
+    body: responseFixtures.equipCosmetics.equipped,
+  });
+  expect(await saved.json()).toEqual(responseFixtures.equipCosmetics);
   expect(await getOwner()).toEqual({
     ...responseFixtures.progress,
+    equipped: responseFixtures.equipCosmetics.equipped,
     firstName: "board_test",
   });
   expect(await (await getRating()).json()).toEqual(

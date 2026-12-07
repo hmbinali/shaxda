@@ -9,7 +9,7 @@ export {
 } from "../jobs/accountDeletion";
 export { readOwnerSettings } from "./mobile-account";
 export { readMatchPanels } from "./match-panels";
-export { readOwnerProgress } from "./owner-progress";
+export { readOwnerProgress, readPublicPlayerRating } from "./owner-progress";
 export {
   readEquippedCosmetics,
   upsertEquippedCosmetics,

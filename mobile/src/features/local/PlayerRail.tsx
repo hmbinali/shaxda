@@ -12,14 +12,12 @@ export function PlayerRail({
   player,
   flipped = false,
   name = messages.so.localGame.playerNames[player],
-  singleLineName = false,
   children,
 }: {
   state: GameState;
   player: PlayerId;
   flipped?: boolean;
   name?: string;
-  singleLineName?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -41,14 +39,7 @@ export function PlayerRail({
         <PlayerTurnRing state={state} player={player} />
       </View>
       <View style={styles.details}>
-        {/* Keep the difficulty at the end of a shortened opponent name visible. */}
-        <Text
-          style={styles.name}
-          numberOfLines={singleLineName ? 1 : undefined}
-          ellipsizeMode={singleLineName ? "middle" : undefined}
-        >
-          {name}
-        </Text>
+        <Text style={styles.name}>{name}</Text>
         {children}
       </View>
     </View>

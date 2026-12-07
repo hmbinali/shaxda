@@ -1,3 +1,4 @@
+import type { AiLevel } from "@shaxda/ai";
 import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
 import { blockedPlayerFixture } from "@shaxda/shared";
@@ -33,42 +34,47 @@ jest.mock("@/feel", () => ({
   },
 }));
 
-function BlockedMatch({ computer }: { computer: boolean }) {
+function BlockedMatch({ level }: { level?: AiLevel }) {
   const { position, play, restart } = useMatch(blockedPlayerFixture);
   return (
     <MatchBoard
       position={position}
       onAction={play}
       onNewGame={restart}
-      computerLevel={computer ? "fudud" : undefined}
+      computerLevel={level}
     />
   );
 }
 
 test.each([
-  [1, 1],
-  [1.5, undefined],
+  [360, 1, "adag"],
+  [402, 1, "fudud"],
+  [360, 1.5, "adag"],
 ] as const)(
-  "at 402 pt and font scale %s the AI opponent rail uses the appropriate line limit",
-  async (fontScale, lines) => {
+  "at width %i and font scale %s the opponent name and %s level have their own lines",
+  async (width, fontScale, level) => {
     const window = {
       ...Dimensions.get("window"),
-      width: 402,
+      width,
       height: 874,
       fontScale,
     };
     const dimensions = jest.spyOn(Dimensions, "get").mockReturnValue(window);
     try {
-      const screen = await render(<BlockedMatch computer />);
-      const title = screen.getByText(
-        `${messages.so.onlineGame.opponentLabel} · ${messages.so.aiLevels.fudud}`,
-      );
-      expect(title.props.numberOfLines).toBe(lines);
-      if (lines === 1) expect(title.props.ellipsizeMode).toBe("middle");
-      expect(title.props.allowFontScaling).not.toBe(false);
-      expect(
-        screen.getByText(messages.so.onlineGame.youLabel).props.numberOfLines,
-      ).toBeUndefined();
+      const screen = await render(<BlockedMatch level={level} />);
+      const opponent = within(screen.getByTestId("rail-B"));
+      for (const label of [
+        messages.so.onlineGame.opponentLabel,
+        messages.so.aiLevels[level],
+      ]) {
+        const line = opponent.getByText(label);
+        expect(line).toBeVisible();
+        expect(line.props.numberOfLines).toBeUndefined();
+        expect(line.props.allowFontScaling).not.toBe(false);
+      }
+      const human = within(screen.getByTestId("rail-A"));
+      expect(human.getByText(messages.so.onlineGame.youLabel)).toBeVisible();
+      expect(human.queryByText(messages.so.aiLevels[level])).toBeNull();
     } finally {
       dimensions.mockRestore();
     }
@@ -85,7 +91,7 @@ test.each(["local", "AI", "tutorial"])(
           initialIndex={lessons.findIndex(({ id }) => id === "xannibaad")}
         />
       ) : (
-        <BlockedMatch computer={mode === "AI"} />
+        <BlockedMatch level={mode === "AI" ? "fudud" : undefined} />
       ),
     );
     for (const player of ["A", "B"] as const) {

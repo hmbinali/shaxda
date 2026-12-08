@@ -1,4 +1,5 @@
-import { messages, siteContent } from "@shaxda/i18n";
+import { appLegalCopy, messages, siteContent } from "@shaxda/i18n";
+import * as Browser from "expo-web-browser";
 import {
   Link,
   router,
@@ -23,6 +24,7 @@ import { AccountScreen } from "@/features/account/AccountScreen";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { useSharePng } from "@/features/share/useSharePng";
 import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
+import { siteOrigin } from "@/net/origins";
 import { requestApi } from "@/net/web";
 import { theme } from "@/theme";
 import { homeCopy } from "./copy";
@@ -203,6 +205,35 @@ function Preferences() {
   );
 }
 
+// Apple 5.1.1(i): the privacy policy and terms open from inside the app.
+function LegalEntries() {
+  const legal = siteOrigin() + so.pages.legal.path;
+  const rows = [
+    { id: "account-privacy", label: appLegalCopy.privacy, url: legal },
+    {
+      id: "account-terms",
+      label: appLegalCopy.terms,
+      url: legal + "#shuruudaha",
+    },
+  ];
+  return (
+    <>
+      {rows.map(({ id, label, url }) => (
+        <Pressable
+          key={id}
+          testID={id}
+          accessibilityRole="link"
+          accessibilityHint={appLegalCopy.opensInBrowser}
+          style={styles.row}
+          onPress={() => void Browser.openBrowserAsync(url)}
+        >
+          <Text style={styles.label}>{label}</Text>
+        </Pressable>
+      ))}
+    </>
+  );
+}
+
 export default function AdigaScreen() {
   const focused = useIsFocused();
   const { view } = useLocalSearchParams<{ view?: string }>();
@@ -226,6 +257,7 @@ export default function AdigaScreen() {
       </Text>
       {focused && <AccountEntries />}
       <Preferences />
+      <LegalEntries />
     </ScrollView>
   );
 }

@@ -11,7 +11,7 @@ import {
   useLocalSearchParams,
   type Href,
 } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -415,6 +415,10 @@ export default function AdigaScreen() {
   const { view } = useLocalSearchParams<{ view?: string }>();
   const settings = view === "settings";
   const { account, retry } = useAccount(focused && !settings);
+  const closeSettings = useCallback(
+    () => router.setParams({ view: undefined }),
+    [],
+  );
   if (settings)
     return (
       <View style={styles.page}>
@@ -427,12 +431,13 @@ export default function AdigaScreen() {
             accessibilityLabel={so.progression.tabs.me}
             hitSlop={8}
             style={styles.back}
-            onPress={() => router.setParams({ view: undefined })}
+            onPress={closeSettings}
           >
             <View style={styles.backMark} />
           </Pressable>
         </View>
-        <AccountScreen route="account" />
+        {/* After a sign-out the tab goes back to its list, as a guest. */}
+        <AccountScreen route="account" onSignedOut={closeSettings} />
       </View>
     );
   const member =

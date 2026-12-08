@@ -45,9 +45,9 @@ jest.mock("@/auth/session", () => ({
   subscribeSession: jest.fn(() => () => {}),
 }));
 jest.mock("@/features/account/AccountScreen", () => ({
-  AccountScreen: () => {
+  AccountScreen: ({ onSignedOut }: { onSignedOut?: () => void }) => {
     const { Text } = jest.requireActual("react-native");
-    return <Text>settings form</Text>;
+    return <Text onPress={onSignedOut}>settings form</Text>;
   },
 }));
 jest.mock("@/feel", () => ({
@@ -230,6 +230,17 @@ test.each([
   expect(app.getPathname()).toBe(url);
   if (id === "settings")
     expect(await app.findByText("settings form")).toBeVisible();
+});
+test("a sign-out in the settings view returns to the Adiga list as a guest", async () => {
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  await fireEvent.press(await app.findByTestId("account-settings"));
+  // The account page reports the sign-out; the tab stays in place.
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  await fireEvent.press(await app.findByText("settings form"));
+  expect(app.getPathname()).toBe("/account");
+  expect(app.queryByText("settings form")).toBeNull();
+  expect(await app.findByTestId("account-login")).toBeVisible();
 });
 test("a session change rereads the account entries", async () => {
   let changed!: () => void;

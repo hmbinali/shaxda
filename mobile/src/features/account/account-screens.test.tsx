@@ -7,6 +7,7 @@ import { accountRequest, readAccount, type AccountState } from "@/auth/account";
 import { AccountError, signOut, subscribeSession } from "@/auth/session";
 import { signInWithApple } from "@/auth/providers";
 import LoginRoute from "../../../app/login";
+import { AccountScreen } from "./AccountScreen";
 import DeleteRoute from "../../../app/account/delete";
 import { Deletion } from "./Deletion";
 import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
@@ -517,6 +518,35 @@ test.each([999, 1000])(
   },
 );
 
+test("signing out of the account view inside a tab hands back to the tab", async () => {
+  jest.mocked(readAccount).mockResolvedValue(complete);
+  api.mockResolvedValue(responseFixtures.progress);
+  let changed!: () => void;
+  jest.mocked(subscribeSession).mockImplementationOnce((notify) => {
+    changed = notify;
+    return () => {};
+  });
+  const onSignedOut = jest.fn();
+  const screen = await render(
+    <AccountScreen route="account" onSignedOut={onSignedOut} />,
+  );
+  expect(screen.getByDisplayValue(complete.settings.username)).toBeVisible();
+  expect(onSignedOut).not.toHaveBeenCalled();
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  await act(async () => changed());
+  // The tab closes the view. A redirect would put the sign-in screen in
+  // place of the tabs, with no way back.
+  expect(onSignedOut).toHaveBeenCalledTimes(1);
+  expect(Redirect).not.toHaveBeenCalled();
+  expect(screen.queryByText(copy.pages.login.google)).toBeNull();
+});
+test("the account route on its own still sends a signed-out visitor to sign-in", async () => {
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  await render(<AccountScreen route="account" />);
+  expect(jest.mocked(Redirect).mock.calls[0]?.[0]).toMatchObject({
+    href: "/login",
+  });
+});
 test("sign-in says what an account gives and offers guest play as a text link", async () => {
   jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
   const screen = await render(<LoginRoute />);

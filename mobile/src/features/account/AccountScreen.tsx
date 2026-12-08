@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { appAccount } from "@shaxda/i18n/app-account";
 import { type AccountState, readAccount } from "@/auth/account";
@@ -21,7 +21,18 @@ import {
 } from "./controls";
 
 type Route = "login" | "register" | "account" | "avatar" | "delete";
-export function AccountScreen({ route }: { route: Route }) {
+export function AccountScreen({
+  route,
+  onSignedOut,
+}: {
+  route: Route;
+  /**
+   * The Adiga tab shows the account page as a view of the tab. A redirect
+   * from there would replace the tabs with the sign-in screen and leave no
+   * way back, so the tab closes the view itself.
+   */
+  onSignedOut?: () => void;
+}) {
   const [state, setState] = useState<AccountState | "unavailable" | null>(null);
   const reload = useRef<() => void>(() => {});
   const [receipt, setReceipt] = useState<number>();
@@ -55,6 +66,10 @@ export function AccountScreen({ route }: { route: Route }) {
       };
     }, []),
   );
+  const signedOut =
+    state !== null && state !== "unavailable" && state.status === "signedOut";
+  const leave = signedOut && receipt === undefined ? onSignedOut : undefined;
+  useEffect(() => leave?.(), [leave]);
   if (receipt !== undefined)
     return (
       <Page>
@@ -97,6 +112,12 @@ export function AccountScreen({ route }: { route: Route }) {
       </Page>
     );
   if (state.status === "signedOut") {
+    if (onSignedOut)
+      return (
+        <Page>
+          <Busy />
+        </Page>
+      );
     if (route !== "login") return <Redirect href="/login" />;
     return (
       <Page>

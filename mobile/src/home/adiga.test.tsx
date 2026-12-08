@@ -15,7 +15,8 @@ import * as Sharing from "expo-sharing";
 import { readAccount } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
 import type { useCollection } from "@/features/collection/equippedSkin";
-import { setHapticsEnabled, setSoundEnabled } from "@/feel";
+import { haptic, playSound, setHapticsEnabled, setSoundEnabled } from "@/feel";
+import { preloadSounds } from "@/feel/sound";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { write } from "@/features/share/testing/shareFile";
 import { siteOrigin } from "@/net/origins";
@@ -49,7 +50,10 @@ jest.mock("@/feel", () => ({
   useFeelPreferences: () => ({ sound: true, haptics: false }),
   setHapticsEnabled: jest.fn(),
   setSoundEnabled: jest.fn(),
+  haptic: jest.fn(),
+  playSound: jest.fn(),
 }));
+jest.mock("@/feel/sound", () => ({ preloadSounds: jest.fn(async () => {}) }));
 // The store that the boards and stones row and the profile card both read.
 type Collection = ReturnType<typeof useCollection>;
 const guestCollection: Collection = {
@@ -75,6 +79,7 @@ jest.mock("expo-constants", () => {
   };
 });
 beforeEach(() => {
+  jest.clearAllMocks();
   mockCollection = guestCollection;
 });
 const target = () => <Text>destination</Text>;
@@ -114,6 +119,10 @@ test("guests can set each preference independently and enter sign-in", async () 
   );
   expect(setSoundEnabled).toHaveBeenCalledWith(false);
   expect(setHapticsEnabled).toHaveBeenCalledWith(true);
+  // Switching haptics on answers with one tick; switching sound off is silent.
+  expect(jest.mocked(haptic).mock.calls).toEqual([["place"]]);
+  expect(preloadSounds).not.toHaveBeenCalled();
+  expect(playSound).not.toHaveBeenCalled();
   // Android would otherwise draw its teal theme accent on the knob.
   for (const name of [sound, vibration])
     expect(app.getByRole("switch", { name }).props.thumbTintColor).toBe(
@@ -121,6 +130,37 @@ test("guests can set each preference independently and enter sign-in", async () 
     );
   await fireEvent.press(await app.findByTestId("account-login"));
   expect(app.getPathname()).toBe("/login");
+});
+test("switching sound on plays one sample after the sounds are warm; switching haptics off does nothing", async () => {
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const { sound, vibration } = siteContent.so.progression.menu;
+  let warm!: () => void;
+  jest.mocked(preloadSounds).mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      warm = resolve;
+    }),
+  );
+  await fireEvent(
+    app.getByRole("switch", { name: sound }),
+    "valueChange",
+    true,
+  );
+  expect(setSoundEnabled).toHaveBeenCalledWith(true);
+  // A cue that is not decoded yet would be dropped, so the sample waits.
+  expect(playSound).not.toHaveBeenCalled();
+  await act(async () => warm());
+  expect(jest.mocked(playSound).mock.calls).toEqual([["place"]]);
+  expect(jest.mocked(setSoundEnabled).mock.invocationCallOrder[0]).toBeLessThan(
+    jest.mocked(playSound).mock.invocationCallOrder[0],
+  );
+  await fireEvent(
+    app.getByRole("switch", { name: vibration }),
+    "valueChange",
+    false,
+  );
+  expect(setHapticsEnabled).toHaveBeenCalledWith(false);
+  expect(haptic).not.toHaveBeenCalled();
 });
 test("an incomplete account can register but cannot share a profile", async () => {
   const { email, imageUrl, avatarColor } = responseFixtures.me.settings;

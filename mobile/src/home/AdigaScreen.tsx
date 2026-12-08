@@ -29,7 +29,14 @@ import { useCollection } from "@/features/collection/equippedSkin";
 import { AccountScreen } from "@/features/account/AccountScreen";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { useSharePng } from "@/features/share/useSharePng";
-import { setSoundEnabled, setHapticsEnabled, useFeelPreferences } from "@/feel";
+import {
+  haptic,
+  playSound,
+  setSoundEnabled,
+  setHapticsEnabled,
+  useFeelPreferences,
+} from "@/feel";
+import { preloadSounds } from "@/feel/sound";
 import { siteOrigin } from "@/net/origins";
 import { requestApi } from "@/net/web";
 import { theme } from "@/theme";
@@ -239,6 +246,20 @@ const switchTrack = { true: theme.palette.walnut } as const;
 // iOS already draws a white knob; Android would use its teal theme accent.
 const switchThumb = theme.palette.white;
 
+// Switching a preference on answers with the cue for placing a stone, so the
+// player hears or feels what the switch controls. Switching it off is silent.
+function changeSound(on: boolean) {
+  setSoundEnabled(on);
+  // playSound drops a cue that is not decoded yet, and this page has no board
+  // to warm the sounds, so the sample waits for the warm-up that
+  // setSoundEnabled started.
+  if (on) void preloadSounds().then(() => playSound("place"));
+}
+function changeHaptics(on: boolean) {
+  setHapticsEnabled(on);
+  if (on) void haptic("place");
+}
+
 function Preferences() {
   const { sound, haptics } = useFeelPreferences();
   return (
@@ -250,7 +271,7 @@ function Preferences() {
           trackColor={switchTrack}
           thumbColor={switchThumb}
           value={sound}
-          onValueChange={setSoundEnabled}
+          onValueChange={changeSound}
         />
       </View>
       <View style={styles.row}>
@@ -260,7 +281,7 @@ function Preferences() {
           trackColor={switchTrack}
           thumbColor={switchThumb}
           value={haptics}
-          onValueChange={setHapticsEnabled}
+          onValueChange={changeHaptics}
         />
       </View>
     </>

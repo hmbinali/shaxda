@@ -1,0 +1,186 @@
+import { applyAction, legalActions, type GameState } from "@shaxda/game-engine";
+import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
+import { blockedPlayerFixture, initialRemovalFixture } from "@shaxda/shared";
+import {
+  blockingPlacements,
+  coachTip,
+  eventLine,
+  hintAction,
+  jareChances,
+  opponentThreatens,
+} from "./coach";
+import { after, sameAction } from "./lessonEngine";
+import { positions } from "./positions";
+import { RANDOM_SHARE, carelessAction } from "./sparring";
+
+const copy = learnOnboarding.game;
+const flip = (state: GameState): GameState => ({
+  ...state,
+  currentPlayer: state.currentPlayer === "A" ? "B" : "A",
+});
+
+/** The same stones with the owners exchanged; the player to move stays. */
+const swapSeats = (state: GameState): GameState => ({
+  ...state,
+  board: Object.fromEntries(
+    Object.entries(state.board).map(([point, owner]) => [
+      point,
+      owner === null ? null : owner === "A" ? "B" : "A",
+    ]),
+  ) as GameState["board"],
+});
+
+test("an empty board asks for a placement", () => {
+  expect(coachTip(positions.empty)).toEqual({
+    kind: "place",
+    text: copy.place,
+    actions: [],
+  });
+});
+
+test("two in a line is a jare chance, and the tip marks the placement", () => {
+  const tip = coachTip(positions.twoInLine);
+  expect(tip.kind).toBe("jareChance");
+  expect(tip.actions).toEqual([{ type: "place", player: "A", point: "O3" }]);
+  expect(jareChances(positions.twoInLine)).toEqual(tip.actions);
+});
+
+test("the opponent's two in a line is a threat, and the tip marks the block", () => {
+  // Seat A plays elsewhere twice while seat B lines up M5 and M6.
+  let state = positions.empty;
+  for (const point of ["O1", "M6", "I3", "M5"] as const)
+    state = after(state, { type: "place", player: state.currentPlayer, point });
+  expect(opponentThreatens(state)).toBe(true);
+  expect(blockingPlacements(state)).toEqual([
+    { type: "place", player: "A", point: "M7" },
+  ]);
+  expect(coachTip(state)).toEqual({
+    kind: "threat",
+    text: copy.threat,
+    actions: [{ type: "place", player: "A", point: "M7" }],
+  });
+});
+
+test("once first advantage is decided, placement jares are no longer pushed", () => {
+  const state = after(positions.twoInLine, {
+    type: "place",
+    player: "A",
+    point: "O3",
+  });
+  expect(state.firstAdvantage).toBe("A");
+  const next = after(state, { type: "place", player: "B", point: "M5" });
+  expect(coachTip(next).kind).toBe("place");
+});
+
+test("the phase decides the line when the learner must remove or capture", () => {
+  // The shared fixture gives seat B first advantage, so seat A removes second.
+  const waiting = coachTip(initialRemovalFixture);
+  expect(waiting.kind).toBe("waiting");
+  const removed = after(initialRemovalFixture, {
+    type: "removeInitial",
+    player: "B",
+    point: "O1",
+  });
+  expect(coachTip(removed)).toMatchObject({
+    kind: "remove",
+    text: copy.remove,
+  });
+  const capture = after(positions.oneMoveFromJare, {
+    type: "move",
+    player: "A",
+    from: "O4",
+    to: "O3",
+  });
+  expect(coachTip(capture)).toMatchObject({
+    kind: "capture",
+    text: copy.capture,
+  });
+});
+
+test("movement tips: a jare chance, a standing jare, a plain move", () => {
+  expect(coachTip(positions.oneMoveFromJare)).toMatchObject({
+    kind: "jareChance",
+    actions: [{ type: "move", player: "A", from: "O4", to: "O3" }],
+  });
+  expect(coachTip(positions.standingJare).kind).toBe("openClose");
+  expect(coachTip(positions.openBoard).kind).toBe("move");
+});
+
+test("a movement threat is a warning without a mark", () => {
+  // Seat B is one move from closing the top side.
+  const mirrored = swapSeats(positions.oneMoveFromJare);
+  expect(opponentThreatens(mirrored)).toBe(true);
+  expect(coachTip(mirrored)).toEqual({
+    kind: "threat",
+    text: copy.threat,
+    actions: [],
+  });
+});
+
+test("a blocked opponent asks for space, and a blocked learner waits", () => {
+  expect(coachTip(blockedPlayerFixture).kind).toBe("makeSpace");
+  const learnerBlocked = flip(swapSeats(blockedPlayerFixture));
+  expect(coachTip(learnerBlocked)).toMatchObject({
+    kind: "blocked",
+    text: copy.blocked,
+  });
+});
+
+test("events name an opposing capture, a removal and the start of movement", () => {
+  const removal = {
+    type: "removeInitial",
+    player: "B",
+    point: "O1",
+  } as const;
+  const afterB = after(initialRemovalFixture, removal);
+  expect(eventLine(initialRemovalFixture, removal, afterB)).toBe(
+    copy.opponentRemoved,
+  );
+  const mine = { type: "removeInitial", player: "A", point: "O2" } as const;
+  expect(eventLine(afterB, mine, after(afterB, mine))).toBe(
+    copy.movementBegins,
+  );
+  const place = { type: "place", player: "A", point: "O1" } as const;
+  expect(
+    eventLine(positions.empty, place, after(positions.empty, place)),
+  ).toBeNull();
+});
+
+test.each([
+  ["placement", positions.empty],
+  ["a jare chance", positions.oneMoveFromJare],
+  ["a standing jare", positions.standingJare],
+  ["a blocked opponent", blockedPlayerFixture],
+])("the hint in %s is a legal action for the learner", (_name, state) => {
+  const hint = hintAction(state);
+  expect(hint).not.toBeNull();
+  expect(hint!.player).toBe("A");
+  expect(legalActions(state).some((action) => sameAction(action, hint!))).toBe(
+    true,
+  );
+  expect(hintAction(state)).toEqual(hint);
+});
+
+test("the hint takes a jare when one is on offer and is silent off-turn", () => {
+  expect(hintAction(positions.oneMoveFromJare)).toEqual({
+    type: "move",
+    player: "A",
+    from: "O4",
+    to: "O3",
+  });
+  expect(hintAction(flip(positions.empty))).toBeNull();
+});
+
+test("the training partner's careless turns are legal and about half of all turns", () => {
+  const state = flip(positions.empty);
+  let careless = 0;
+  for (let seed = 0; seed < 400; seed++) {
+    const action = carelessAction(state, seed);
+    if (!action) continue;
+    careless++;
+    expect(applyAction(state, action).ok).toBe(true);
+    expect(carelessAction(state, seed)).toEqual(action);
+  }
+  expect(careless / 400).toBeGreaterThan(RANDOM_SHARE - 0.1);
+  expect(careless / 400).toBeLessThan(RANDOM_SHARE + 0.1);
+});

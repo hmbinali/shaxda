@@ -119,7 +119,7 @@ export async function listBlockedUsernames(
     )
     .bind(blockerId)
     .all<{ username: string }>();
-  return results.map(({ username }) => username);
+  return results.map(({ username }: { username: string }) => username);
 }
 
 export type OpenReportGroup = {
@@ -134,6 +134,18 @@ export type OpenReportGroup = {
   reasons: ReportReason[];
   firstAt: number;
   lastAt: number;
+};
+
+type OpenReportRow = {
+  key: string;
+  target_user_id: string | null;
+  reported_name: string;
+  room_code: string | null;
+  count: number;
+  reasons: string;
+  first_at: number;
+  last_at: number;
+  current_name: string | null;
 };
 
 /** Open reports grouped by target, most reported first. Operator only. */
@@ -159,22 +171,12 @@ export async function listOpenReports(
        LEFT JOIN user u ON u.id = r.target_user_id
        WHERE r.status = 'open'
        GROUP BY key
-       ORDER BY count DESC, last_at DESC
+       ORDER BY count DESC, last_at DESC, key
        LIMIT ?1`,
     )
     .bind(limit)
-    .all<{
-      key: string;
-      target_user_id: string | null;
-      reported_name: string;
-      room_code: string | null;
-      count: number;
-      reasons: string;
-      first_at: number;
-      last_at: number;
-      current_name: string | null;
-    }>();
-  return results.map((row) => ({
+    .all<OpenReportRow>();
+  return results.map((row: OpenReportRow) => ({
     key: row.key,
     kind: row.target_user_id === null ? "guest" : "account",
     currentName:

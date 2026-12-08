@@ -27,6 +27,7 @@ const accountPages = new Set([
   "/account",
   "/history",
   "/admin/stats",
+  "/admin/reports",
 ]);
 
 export async function resolveAccountSession(

@@ -35,19 +35,24 @@ function Action({
   label,
   onPress,
   testID,
+  secondary = false,
 }: {
   label: string;
   onPress: () => void;
   testID?: string;
+  /** A quieter button, for an action that is not the way forward. */
+  secondary?: boolean;
 }) {
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
-      style={styles.button}
+      style={[styles.button, secondary && styles.secondaryButton]}
     >
-      <Text style={styles.buttonText}>{label}</Text>
+      <Text style={[styles.buttonText, secondary && styles.secondaryText]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -153,6 +158,7 @@ export default function SearchScreen() {
         <Action
           testID="quickmatch-cancel"
           label={copy.cancel}
+          secondary
           onPress={() => client.cancel()}
         />
       </>
@@ -260,4 +266,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.palette.walnut,
   },
   buttonText: { ...theme.typography.label, color: theme.palette.white },
+  // Cream with a thin outline: visible on the white panel, quieter than walnut.
+  secondaryButton: {
+    minHeight: theme.sizes.secondaryButtonMinHeight,
+    borderRadius: theme.radii.secondaryButton,
+    backgroundColor: theme.palette.cream,
+    borderWidth: 1,
+    borderColor: theme.palette.umber,
+  },
+  secondaryText: { color: theme.colors.text },
 });

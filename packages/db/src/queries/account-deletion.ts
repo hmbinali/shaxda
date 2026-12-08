@@ -74,6 +74,16 @@ export function deletionScrubStatements(
     db.prepare("DELETE FROM player_cosmetic WHERE user_id = ?").bind(id),
     db
       .prepare(
+        "DELETE FROM player_block WHERE blocker_user_id = ?1 OR blocked_user_id = ?1",
+      )
+      .bind(id),
+    db
+      .prepare(
+        "DELETE FROM player_report WHERE reporter_user_id = ?1 OR target_user_id = ?1",
+      )
+      .bind(id),
+    db
+      .prepare(
         `DELETE FROM verification WHERE value = ?1
        OR CASE WHEN json_valid(value) THEN json_extract(value, '$.link.userId') END = ?1`,
       )

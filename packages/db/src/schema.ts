@@ -45,6 +45,8 @@ export const usernameClaim = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     claimedAt: integer("claimed_at", { mode: "timestamp_ms" }).notNull(),
     releasedAt: integer("released_at", { mode: "timestamp_ms" }),
+    // Migration 0013: an operator-retired name blocks reuse but never redirects.
+    retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
   },
   (table) => [
     index("username_claim_user_released_idx").on(

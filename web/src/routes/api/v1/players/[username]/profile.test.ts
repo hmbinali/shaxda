@@ -148,7 +148,9 @@ it("keeps friendly history in the participant card, mirrors the card, and counts
   });
 });
 it("redirects active aliases, hides pending targets, and isolates failed chart and card reads", async () => {
-  store.sql.exec("INSERT INTO username_claim VALUES('old_target','owner',1,2)");
+  store.sql.exec(
+    "INSERT INTO username_claim (username, user_id, claimed_at, released_at) VALUES('old_target','owner',1,2)",
+  );
   const alias = await get("old_target", undefined, "?days=7");
   expect(alias.status).toBe(302);
   expect(alias.headers.get("location")).toBe(

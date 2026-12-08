@@ -129,6 +129,7 @@ describe("username confirmation", () => {
         user_id: "u1",
         claimed_at: start.getTime(),
         released_at: null,
+        retired_at: null,
       },
     ]);
   });

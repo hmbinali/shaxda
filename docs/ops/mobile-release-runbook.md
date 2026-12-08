@@ -18,11 +18,11 @@ locally before this runbook was handed over.
 
 ## 0. Where things stand
 
-| Environment                  | Game Worker                                                                                                     | Web Worker                       | D1 (shared by both Workers)        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------- |
-| Production                   | `shaxda-worker`, August A2 build                                                                                | `shaxda-web`, August A2 build    | `shaxda-db`: `0000` only           |
-| Preview                      | `shaxda-worker-preview`, 2026-11-14                                                                             | `shaxda-web-preview`, 2026-11-14 | `shaxda-db-preview`: `0000`–`0005` |
-| Not deployed anywhere remote | K1 quick-match queue, Wave 4 routes, G1 progression, Mobile API v1 (`/api/v1/*`), Apple sign-in, app-link files |                                  | `0012_player_cosmetic.sql`         |
+| Environment                  | Game Worker                                                                                                                     | Web Worker                       | D1 (shared by both Workers)                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------- |
+| Production                   | `shaxda-worker`, August A2 build                                                                                                | `shaxda-web`, August A2 build    | `shaxda-db`: `0000` only                             |
+| Preview                      | `shaxda-worker-preview`, 2026-11-14                                                                                             | `shaxda-web-preview`, 2026-11-14 | `shaxda-db-preview`: `0000`–`0005`                   |
+| Not deployed anywhere remote | K1 quick-match queue, Wave 4 routes, G1 progression, Mobile API v1 (`/api/v1/*`), Apple sign-in, app-link files, auth purge job |                                  | `0012_player_cosmetic.sql`, `0014_session_purge.sql` |
 
 Read-only probes of `https://shaxda.app` on 2026-12-08:
 
@@ -97,7 +97,7 @@ web Worker.
 Both Workers bind the same database in each environment. Apply migrations
 through the **web** config. Wrangler records them in the `d1_migrations` table
 and applies only the files that table lacks, in filename order. The gap from
-`0006` to `0011` is intentional; no files are missing.
+`0006` to `0011` and the unused `0013` are intentional; no files are missing.
 
 | Migration                   | What it adds                               | Preview   | Production |
 | --------------------------- | ------------------------------------------ | --------- | ---------- |
@@ -108,6 +108,7 @@ and applies only the files that table lacks, in filename order. The gap from
 | `0004_rating_integrity.sql` | corrections, fences, audit (R6-core)       | has       | **lacks**  |
 | `0005_account_deletion.sql` | deletion state and sweep indexes (A3)      | has       | **lacks**  |
 | `0012_player_cosmetic.sql`  | `player_cosmetic` (G1b)                    | **lacks** | **lacks**  |
+| `0014_session_purge.sql`    | `expires_at` indexes for the auth purge    | **lacks** | **lacks**  |
 
 Every migration is additive. The live August build keeps working after they
 are applied, because it never reads the new tables.
@@ -188,11 +189,11 @@ code and is served as soon as the new web build is live.
 - **D1 migrations**, on throwaway local databases in a scratch persist
   directory (the shared `web/.wrangler/state` was not touched), all with
   `wrangler d1 migrations apply --local`:
-  - fresh database, every file in order: all seven applied;
-  - production's path, `0000` first and then the rest: `0001`–`0005` and
-    `0012` applied on top;
-  - preview's path, `0000`–`0005` first and then the rest: only `0012`
-    applied.
+  - fresh database, every file in order: all eight applied;
+  - production's path, `0000` first and then the rest: `0001`–`0005`,
+    `0012` and `0014` applied on top;
+  - preview's path, `0000`–`0005` first and then the rest: only `0012` and
+    `0014` applied.
 
   Each ended with "No migrations to apply" and the same 27 tables.
 
@@ -424,15 +425,16 @@ Write down the current version id of each Worker and the D1 bookmark.
 pnpm --filter @shaxda/web exec wrangler d1 migrations list shaxda-db-preview --config wrangler.preview.jsonc --remote
 ```
 
-Expect exactly one pending file, `0012_player_cosmetic.sql`. If the list shows
-anything else, stop and ask: preview is not in the recorded state.
+Expect exactly two pending files, `0012_player_cosmetic.sql` and
+`0014_session_purge.sql`. If the list shows anything else, stop and ask:
+preview is not in the recorded state.
 
 ```bash
 pnpm --filter @shaxda/web exec wrangler d1 migrations apply shaxda-db-preview --config wrangler.preview.jsonc --remote
 ```
 
-Answer `y` at the prompt. Expect "2 commands executed successfully" and a ✅
-for `0012_player_cosmetic.sql`.
+Answer `y` at the prompt. Expect a ✅ for `0012_player_cosmetic.sql` and for
+`0014_session_purge.sql`.
 
 ### 4.3 Secrets
 
@@ -634,15 +636,16 @@ the D1 bookmark.
 pnpm --filter @shaxda/web exec wrangler d1 migrations list shaxda-db --remote
 ```
 
-Expect six pending files: `0001_analytics.sql`, `0002_match_ledger.sql`,
+Expect seven pending files: `0001_analytics.sql`, `0002_match_ledger.sql`,
 `0003_ratings.sql`, `0004_rating_integrity.sql`, `0005_account_deletion.sql`,
-`0012_player_cosmetic.sql`. Anything else: stop and ask.
+`0012_player_cosmetic.sql`, `0014_session_purge.sql`. Anything else: stop and
+ask.
 
 ```bash
 pnpm --filter @shaxda/web exec wrangler d1 migrations apply shaxda-db --remote
 ```
 
-Expect a ✅ for each of the six. `shaxda.app` keeps serving throughout.
+Expect a ✅ for each of the seven. `shaxda.app` keeps serving throughout.
 
 ### 5.3 Secrets
 
@@ -953,23 +956,28 @@ Elsewhere:
 
 ### Known gaps
 
-- **Expired sessions are never purged.** Better Auth deletes an expired
-  `session` row only when its token comes back. A device that never returns
-  leaves its row, with the IP address (`cf-connecting-ip`) and user agent,
-  until the account is deleted. Abandoned sign-in state rows in
-  `verification` stay the same way. The data summary
-  (`docs/mobile/release/paperwork/legal/data-collection-summary.md`) already
-  says so. Until a purge ships, the privacy policy and store forms must not
-  promise that session data is deleted when it expires.
+- **Expired sign-in data was never purged; the purge ships in this
+  release.** Better Auth deletes an expired `session` row only when its token
+  comes back, so a device that never returns left its row, with the IP
+  address (`cf-connecting-ip`) and user agent, until the account was deleted.
+  Abandoned sign-in state rows in `verification` stayed the same way.
 
-  Proposed fix (not in this release): a nightly job beside `a3.finalize` in
-  `web/src/worker/scheduled.ts`, under the same job lease
-  (`packages/db/src/jobs/lease.ts`). It deletes `session` and `verification`
-  rows whose `expires_at` has passed, in bounded batches. It needs a migration
-  that indexes `session (expires_at)` and `verification (expires_at)`, so the
-  delete never scans a table. That adds one pending migration to both
-  environments, so it ships in a later release unless the integrator
-  schedules it now.
+  The nightly `auth.purge` job (`packages/db/src/jobs/authPurge.ts`, run from
+  `web/src/worker/scheduled.ts` beside `a3.finalize` with the same job lease)
+  now deletes `session` and `verification` rows whose `expires_at` has
+  passed. It deletes at most 500 rows per table per statement and 20 batches
+  per run; anything left over goes on the next minute's tick, and the job
+  counts as done for the day only once both tables are empty of expired
+  rows. It logs only counts, under `authPurge`. Migration
+  `0014_session_purge.sql` indexes `expires_at` on both tables so no batch
+  scans a table.
+
+  The first run after `0014` is applied clears the backlog. An expired row
+  now lasts until the next run after 00:15 UTC, so at most about a day past
+  its expiry. The data summary
+  (`docs/mobile/release/paperwork/legal/data-collection-summary.md`) still
+  says expired rows are not purged; it needs updating before the store forms
+  are filed.
 
 ## 10. Later: ads
 

@@ -14,6 +14,7 @@ import {
   authenticate,
   maestroAccount,
   pkceSchema,
+  sendAppleGrant,
   webOrigin,
 } from "./session";
 
@@ -85,8 +86,9 @@ export function signInWithGoogle(reauthenticate = false) {
   }, reauthenticate);
 }
 
-export function signInWithApple(reauthenticate = false) {
-  return authenticate(async () => {
+export async function signInWithApple(reauthenticate = false) {
+  const grant: { code?: string | null } = {};
+  const signedIn = await authenticate(async () => {
     const secret = await randomSecret();
     if (Platform.OS === "ios") {
       try {
@@ -99,6 +101,7 @@ export function signInWithApple(reauthenticate = false) {
           requestedScopes: [Apple.AppleAuthenticationScope.EMAIL],
         });
         if (!result.identityToken) throw new AccountError("sign-in");
+        grant.code = result.authorizationCode;
         return {
           path: "/api/auth/sign-in/social",
           body: {
@@ -138,4 +141,7 @@ export function signInWithApple(reauthenticate = false) {
       body: { code: code.data, verifier: secret },
     };
   }, reauthenticate);
+  // Only iOS has a code; Android's token arrives with the web callback.
+  if (signedIn) sendAppleGrant(grant.code);
+  return signedIn;
 }

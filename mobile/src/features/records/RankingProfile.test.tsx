@@ -98,6 +98,37 @@ test("owner sees full history and a section failure never implies zero meetings"
   expect(failed.queryByText(profile.matches.history)).toBeNull();
 });
 
+test.each([true, false])(
+  "an unrated profile is one line, with a way to play for its owner (owner: %s)",
+  async (isOwner) => {
+    const screen = await show(<ProfileFixture initialDays={7} />, async () => ({
+      status: 200,
+      body: {
+        ...f.profile,
+        isOwner,
+        record: { kind: "notRated" },
+        matches: [],
+        stats: { kind: "none" },
+        headToHead: null,
+        ratingHistory: { kind: "notRated" },
+      },
+    }));
+    expect(await screen.findByText(profile.overview.notRated)).toBeVisible();
+    for (const text of [
+      profile.overview.explainer,
+      profile.overview.notRatedBody,
+      profile.matches.title,
+      profile.matches.empty,
+    ])
+      expect(screen.queryByText(text)).toBeNull();
+    const count = isOwner ? 1 : 0;
+    expect(
+      screen.queryAllByRole("link", { name: quickMatch.start }),
+    ).toHaveLength(count);
+    expect(screen.queryAllByText(profile.matches.history)).toHaveLength(count);
+  },
+);
+
 test("a new player sees progress to ten rated games and a way to play before the empty board and its rule", async () => {
   const reasons = [
     "tooFewGames",

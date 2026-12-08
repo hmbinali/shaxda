@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { profile as copy } from "@shaxda/i18n/records";
 import { Redirect } from "expo-router";
 import { messages } from "@shaxda/i18n";
@@ -198,14 +199,22 @@ export function ProfileScreen({
                 )}
                 {data.ratingsUpdating && <Words>{so.rating.updating}</Words>}
                 <Heading>{copy.overview.title}</Heading>
-                <Words>{copy.overview.explainer}</Words>
                 {record.kind === "notRated" ? (
+                  // One line, and for the owner a way to get a first rating.
                   <>
                     <Words>{copy.overview.notRated}</Words>
-                    <Words>{copy.overview.notRatedBody}</Words>
+                    {data.isOwner && (
+                      <Nav
+                        primary
+                        testID="profile-play"
+                        href="/quickmatch"
+                        label={quickMatch.start}
+                      />
+                    )}
                   </>
                 ) : (
                   <>
+                    <Words>{copy.overview.explainer}</Words>
                     <Metric
                       label={so.rating.label}
                       value={
@@ -250,8 +259,13 @@ export function ProfileScreen({
                 busy={value.kind === "loading"}
               />
               <HeadToHead data={data} />
-              <Heading>{copy.matches.title}</Heading>
-              {!data.matches.length && <Words>{copy.matches.empty}</Words>}
+              {/* An unrated profile with no games already says so above. */}
+              {(record.kind === "rated" || data.matches.length > 0) && (
+                <Heading>{copy.matches.title}</Heading>
+              )}
+              {record.kind === "rated" && !data.matches.length && (
+                <Words>{copy.matches.empty}</Words>
+              )}
               {data.matches.map((match) => (
                 <Card key={match.matchId}>
                   <Person participant={match.opponent} />

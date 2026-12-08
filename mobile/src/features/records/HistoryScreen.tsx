@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { history, type History } from "./client";
@@ -69,6 +70,14 @@ function Summary({ data }: { data: NonNullable<History["summary"]> }) {
     </Card>
   );
 }
+// No saved game at all: there is nothing to filter, so the page invites a
+// first game. An empty filter over saved games keeps the filters instead.
+function noSavedGames(page: History) {
+  return (
+    page.rows.length === 0 &&
+    (page.summary?.games === 0 || page.filter === "all")
+  );
+}
 export default function HistoryScreen() {
   const read = useRecords();
   useBlocks(true);
@@ -78,33 +87,44 @@ export default function HistoryScreen() {
     () => read(history, { query: { filter, cursor } }),
     [read, filter, cursor],
   );
-  const { value, retry } = useResource(load);
+  // The last page read in this session decides whether there is anything to
+  // filter, so the filters stay in place while another filter loads.
+  const { value, retry, previous } = useResource(load, read);
+  const known = value.kind === "ready" ? value.data : previous;
   return (
     <Page>
       <Heading>{copy.title}</Heading>
-      <View accessibilityLabel={copy.filters.label} style={styles.row}>
-        {filters.map((f) => (
-          <Button
-            key={f}
-            label={copy.filters[f]}
-            selected={f === filter}
-            onPress={() => {
-              setFilter(f);
-              setCursor(undefined);
-            }}
-          />
-        ))}
-      </View>
+      {known && !noSavedGames(known) && (
+        <View accessibilityLabel={copy.filters.label} style={styles.row}>
+          {filters.map((f) => (
+            <Button
+              key={f}
+              label={copy.filters[f]}
+              selected={f === filter}
+              onPress={() => {
+                setFilter(f);
+                setCursor(undefined);
+              }}
+            />
+          ))}
+        </View>
+      )}
       <ReadView resource={value} retry={retry}>
         {(page) => (
           <>
             {!!page.summary?.games && <Summary data={page.summary} />}
-            {page.rows.length === 0 && (
-              <Words>
-                {page.summary?.games === 0 || page.filter === "all"
-                  ? copy.empty.title + " · " + copy.empty.body
-                  : copy.emptyFiltered}
-              </Words>
+            {noSavedGames(page) ? (
+              <>
+                <Words>{copy.empty.title}</Words>
+                <Nav
+                  primary
+                  testID="history-play"
+                  href="/quickmatch"
+                  label={quickMatch.start}
+                />
+              </>
+            ) : (
+              page.rows.length === 0 && <Words>{copy.emptyFiltered}</Words>
             )}
             {page.rows.map((row) => (
               <Card key={row.id}>

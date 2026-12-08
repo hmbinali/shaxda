@@ -29,6 +29,15 @@ export function preloadSounds(): Promise<void> {
     const audio =
       // eslint-disable-next-line @typescript-eslint/no-require-imports -- Load the native audio runtime only when warming cues.
       require("react-native-audio-api") as typeof import("react-native-audio-api");
+    if (!context) {
+      // The engine starts at board mount, before any cue. Board game cues play
+      // over the player's own music and follow the silent switch, instead of
+      // the library's default Playback session, which stops that music.
+      // Android plays alongside other audio already: no audio focus is requested.
+      audio.AudioManager.setSystemOptions({
+        ios: { category: "ambient", options: ["mixWithOthers"] },
+      });
+    }
     const ctx = (context ??= new audio.AudioContext({
       latencyHint: "interactive",
     }));

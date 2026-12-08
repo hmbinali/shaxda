@@ -12,8 +12,14 @@ const mockSource = jest.fn(() => ({
   disconnect: jest.fn(),
   start: mockStart,
 }));
+const mockSystemOptions = jest.fn();
+const mockContexts = jest.fn();
 jest.mock("react-native-audio-api", () => ({
+  AudioManager: { setSystemOptions: mockSystemOptions },
   AudioContext: class {
+    constructor() {
+      mockContexts();
+    }
     decodeAudioData = mockDecode;
     createBufferSource = mockSource;
     currentTime = 3;
@@ -27,6 +33,14 @@ test("decodes each bundled cue once and starts warm sounds immediately", async (
   setSoundEnabled(true);
   await Promise.all([preloadSounds(), preloadSounds()]);
   expect(mockDecode).toHaveBeenCalledTimes(soundEvents.length);
+  // Cues mix with the player's music on iOS, set once before the engine exists.
+  expect(mockSystemOptions).toHaveBeenCalledTimes(1);
+  expect(mockSystemOptions).toHaveBeenCalledWith({
+    ios: { category: "ambient", options: ["mixWithOthers"] },
+  });
+  expect(mockSystemOptions.mock.invocationCallOrder[0]).toBeLessThan(
+    mockContexts.mock.invocationCallOrder[0],
+  );
   // The engine starts before the first move, so a move and a jare cue in the
   // same commit never wait for it.
   expect(mockResume).toHaveBeenCalledTimes(1);

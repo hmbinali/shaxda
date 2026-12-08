@@ -40,11 +40,12 @@ const ui = learnOnboarding.ui;
 export const REPLY_DELAY_MS = 700;
 
 /**
- * The board's side. The header, coach, seats, trays and footer need about
- * 520 pt, so on a normal phone the lesson fits one screen without scrolling.
+ * The board's side. The header, progress bar, coach, seats, trays and footer
+ * need about 530 pt, so on a normal phone a lesson fits one screen and the
+ * board never scrolls away from the coach.
  */
 export function boardSize(width: number, height: number) {
-  return Math.min(588, width - 32, Math.max(260, height - 520));
+  return Math.min(588, width - 32, Math.max(260, height - 530));
 }
 
 /** Runs one scripted lesson: the learner's steps and the opponent's replies. */
@@ -168,7 +169,9 @@ export function LessonBeat({
     speak(spoken);
   }, [text, spoken]);
 
-  const acting = state.phase === "gameOver" ? null : getActingPlayer(state);
+  // A finished lesson waits for nobody.
+  const acting =
+    done || state.phase === "gameOver" ? null : getActingPlayer(state);
   return (
     <Stage
       header={header}

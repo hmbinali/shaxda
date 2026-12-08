@@ -143,7 +143,7 @@ export function Spotlight({
     };
   }, [active, urgent, pulse]);
   const scale = size / BOARD_VIEWBOX_SIZE;
-  const radius = (PIECE_RADIUS + 2.6) * scale;
+  const radius = (PIECE_RADIUS + 1.6) * scale;
   return (
     <View
       pointerEvents="none"
@@ -178,7 +178,7 @@ export function Spotlight({
                       ? 1
                       : pulse.interpolate({
                           inputRange: [0, 1],
-                          outputRange: [1, 1.35],
+                          outputRange: [1, 1.2],
                         }),
                   },
                 ],
@@ -301,12 +301,14 @@ export function Stage({
   const inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
     <View style={styles.page}>
-      {header}
+      {/* iOS draws the navigation header over the page. "automatic" keeps
+          the lesson below it, as on every other pushed screen. */}
       <ScrollView
         style={styles.page}
         contentContainerStyle={styles.stage}
-        contentInsetAdjustmentBehavior="never"
+        contentInsetAdjustmentBehavior="automatic"
       >
+        {header}
         {coach}
         <View style={styles.boardColumn}>
           {top}
@@ -315,7 +317,16 @@ export function Stage({
         </View>
       </ScrollView>
       <View
-        style={[styles.footer, { paddingBottom: spacing[12] + inset }]}
+        style={[
+          styles.footer,
+          {
+            paddingBottom: spacing[12] + inset,
+            // Room for the primary button, so the page above keeps its
+            // height when the button appears.
+            minHeight:
+              spacing[8] + sizes.primaryButtonMinHeight + spacing[12] + inset,
+          },
+        ]}
         testID="lesson-footer"
       >
         {footer}
@@ -370,7 +381,9 @@ export const styles = StyleSheet.create({
   primaryButtonLabel: { color: palette.white, fontSize: 15 },
   dimmed: { opacity: 0.6 },
   coach: {
-    minHeight: 104,
+    // Room for the title and three lines, or two lines and a nudge, so the
+    // board does not move when the coach says more.
+    minHeight: 124,
     gap: spacing[4],
     padding: spacing[14],
     backgroundColor: colors.surface,
@@ -392,11 +405,6 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[12],
-    paddingHorizontal: spacing[16],
-    paddingTop: spacing[8],
-    width: "100%",
-    maxWidth: 620,
-    alignSelf: "center",
   },
   segments: { flex: 1, flexDirection: "row", gap: spacing[4] },
   segment: {
@@ -431,7 +439,6 @@ export const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 620,
     alignSelf: "center",
-    minHeight: 78,
     paddingHorizontal: spacing[16],
     paddingTop: spacing[8],
     gap: spacing[8],

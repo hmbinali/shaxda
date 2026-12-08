@@ -8,7 +8,7 @@ import { scheduleComputerMove } from "@/features/local/computerMove";
  * `fudud`. The share was set with the arena in `packages/ai`
  * (docs/mobile/learn-onboarding.md §5).
  */
-export const RANDOM_SHARE = 0.5;
+export const RANDOM_SHARE = 0.7;
 
 /** A random legal action when this turn is a careless one, else null. */
 export function carelessAction(

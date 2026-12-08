@@ -110,13 +110,23 @@ A tap that is legal in the rules but outside the step never plays the
 A full game from an empty board, under the real rules, on the same engine as
 every other game.
 
-- **Opponent: the training partner.** Half of its actions come from `fudud`
-  (`chooseAction` in `packages/ai`) and half are a random legal action
-  (`playableActions`). The screen names it "Tababare", not "fudud". In
-  simulation a player who takes a jare when one is on offer and otherwise
-  plays at random wins about half of these games; a player who follows the
-  coach half the time wins 29 of 30. Against plain `fudud` the same two
-  players win 3 of 30 and 19 of 30, which is too hard for a first game.
+- **Opponent: the training partner.** 70% of its actions are a random legal
+  action (`playableActions`) and 30% come from `fudud` (`chooseAction` in
+  `packages/ai`). The screen names it "Tababare", not "fudud". The share was
+  set by simulation, 300 games per row, against a learner who plays the
+  coach's hint part of the time and a random legal action otherwise:
+
+  | Random share | Learner follows the hint 1 time in 4 | 1 time in 2  |
+  | ------------ | ------------------------------------ | ------------ |
+  | 50%          | wins 26%                             | wins 76%     |
+  | 60%          | wins 40%                             | wins 84%     |
+  | **70%**      | **wins 53%**                         | **wins 89%** |
+
+  Plain `fudud` is too hard for a first game: a player who takes a jare when
+  one is on offer and otherwise plays at random wins 3 games in 30 against
+  it. A first game against the training partner takes about 80 actions by
+  both seats together (90th percentile: about 110).
+
 - **Coach line.** One line above the board, chosen from the position:
   1. the player must capture or remove: say so;
   2. the player can make a jare now: say so, and mark the move the first two
@@ -129,9 +139,13 @@ every other game.
   never plays the move for the player.
 - **Events.** When the phase changes (board full, movement begins) or the
   opponent captures, the coach says what happened in one line.
+- **Refused taps.** A tap the rules forbid shakes the board and shows the
+  game's own reason under the coach line.
 - **End.** Win: a short celebration line and two buttons, "play the computer"
   (`/local/ai`) and "more rules". Loss or draw: "try again" first, "finish"
-  second. The guide counts as finished when the game ends, whatever the
+  second. About 3 first games in 100 end in a draw, some of them right after the
+  board fills (a blocked player whose only release would complete a jare); the
+  coach then adds the game's own reason. The guide counts as finished when the game ends, whatever the
   result, or when the player skips the beat.
 - **Resume.** The game is saved after every action. Coming back to the guide
   reopens the same position.

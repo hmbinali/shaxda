@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { GameAction, GameState } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
+import { a2ConformanceActionScripts } from "@shaxda/shared";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { haptic, playSound } from "@/feel";
@@ -422,6 +423,24 @@ test("losing the first game still finishes the guide and offers another try", as
   expect(screen.getByLabelText(`O1, ${empty}`)).toBeVisible();
   await fireEvent.press(screen.getByTestId("lesson-hint"));
   expect(marks(screen)).toHaveLength(1);
+});
+
+test("a draw in the first game gives the reason and offers another try", async () => {
+  // The opponent is left without a move, and the only move that would make
+  // space completes a jare, so the engine ends the game as a draw.
+  const script = a2ConformanceActionScripts.find(
+    ({ name }) => name === "forced-jare-space-making",
+  )!;
+  await saveFirstGame(script.initialState);
+  mockLesson = "ciyaar";
+  const screen = await render(<LessonRoute />);
+  await screen.findByTestId("lesson-hint");
+  await tap(screen, "M2", "O2");
+  expect(screen.getByTestId("coach-line")).toHaveTextContent(
+    `${game.draw} ${messages.so.localGame.result.reasons.forcedJareSpaceMaking}`,
+  );
+  expect(screen.getByTestId("lesson-again")).toBeVisible();
+  expect(screen.getByTestId("lesson-finish")).toBeVisible();
 });
 
 test("irmaan: the open jare closes whatever the opponent does, and the line is named", async () => {

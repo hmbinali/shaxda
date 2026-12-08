@@ -197,11 +197,18 @@ function CoachedGame({
     acting === LEARNER ? markedPoints(marked, selection.selected) : [];
 
   const tip = coachTip(state);
+  // A draw right after the board fills is rare and surprising, so the
+  // coach adds the game's own reason for it.
+  const drawReason =
+    state.endReason === "bothBlocked" ||
+    state.endReason === "forcedJareSpaceMaking"
+      ? messages.so.localGame.result.reasons[state.endReason]
+      : null;
   const text = over
     ? state.winner === LEARNER
       ? copy.won
       : state.winner === null
-        ? copy.draw
+        ? [copy.draw, drawReason].filter(Boolean).join(" ")
         : copy.lost
     : [turn.event, tip.text].filter(Boolean).join(" ");
   const spoken = spokenLine(text, markedPoints(marked, null));

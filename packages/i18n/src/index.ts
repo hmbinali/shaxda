@@ -448,6 +448,11 @@ export const siteContent = {
       recordedSince: "La diiwaangeliyey laga bilaabo",
       day: "Maalinta (UTC)",
       days: { "1d": "1 maalin", "7d": "7 maalmood", "30d": "30 maalmood" },
+      // TODO(translation-review): New. Apple client-secret renewal warning.
+      appleSecrets: "Sirta macmiilka Apple",
+      secretDays: "{days} maalmood ayaa ka hadhay",
+      secretUnknown: "Lama dejin ama lama akhriyi karo",
+      secretRenew: "Dib u cusboonaysii (runbook §7.1)",
     },
     errorPage: {
       forbidden: {

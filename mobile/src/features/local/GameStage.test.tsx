@@ -1,5 +1,5 @@
-import { fireEvent, render } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
+import { StyleSheet, Text } from "react-native";
 import { initialRemovalFixture } from "@shaxda/shared";
 import { GameStage } from "./GameStage";
 import MatchBoard from "./MatchBoard";
@@ -59,4 +59,32 @@ test("a game page does not scroll and opens its menu over the page", async () =>
   expect(screen.getByTestId("match-menu")).toBeVisible();
   await fireEvent.press(screen.getByTestId("game-menu-backdrop"));
   expect(screen.queryByTestId("match-menu")).toBeNull();
+});
+
+test("the open menu takes the place of the controls, in one row, and leaves the near seat in view", async () => {
+  const screen = await render(
+    <MatchBoard
+      position={{ state: initialRemovalFixture, lastAction: null }}
+      onAction={jest.fn()}
+      onNewGame={jest.fn()}
+    />,
+  );
+  const style = (id: string) =>
+    StyleSheet.flatten(screen.getByTestId(id).props.style);
+  expect(style("game-controls").opacity).toBeUndefined();
+  await fireEvent.press(screen.getByRole("button", { expanded: false }));
+  // The menu starts where the page's own bottom padding ends, which is
+  // where the controls start: it is not stacked above them.
+  expect(style("game-menu").bottom).toBe(style("game-stage").paddingBottom);
+  expect(style("game-controls").opacity).toBe(0);
+  // The menu button is still there for a screen reader to close the menu.
+  expect(screen.getByRole("button", { expanded: true })).toBeTruthy();
+  const items = within(screen.getByTestId("match-menu")).getAllByRole("button");
+  expect(items).toHaveLength(2);
+  expect(StyleSheet.flatten(items[0].parent!.props.style)).toMatchObject({
+    flexDirection: "row",
+    flexWrap: "wrap",
+  });
+  await fireEvent.press(screen.getByTestId("game-menu-backdrop"));
+  expect(style("game-controls").opacity).toBeUndefined();
 });

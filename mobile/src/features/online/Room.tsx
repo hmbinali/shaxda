@@ -281,6 +281,9 @@ export function Room({
     if (inGame) confirmLeave(local.prompts.leave, leave);
     else leave();
   };
+  const leaveAction = (
+    <Action label={local.controls.leaveRoom} onPress={askToLeave} />
+  );
 
   // Whose turn it is, as the line above the board says it.
   const turn =
@@ -489,18 +492,29 @@ export function Room({
         onDismissMenu={() => setMenu(false)}
         menu={
           menu && (
-            <StageCard testID="room-menu" width={300}>
-              <Text style={styles.label}>
-                {copy.connectionLabel} · {copy.connection[room.connection]}
-              </Text>
-              {connected && <InviteActions compact code={invite.roomCode} />}
+            <StageCard dense testID="room-menu" width={340}>
+              {/* As in the waiting room, a working connection needs no
+                  line. The code and one row of buttons keep the menu short
+                  enough to stay below the player's seat. */}
+              {!connected && (
+                <Text style={styles.label}>
+                  {copy.connectionLabel} · {copy.connection[room.connection]}
+                </Text>
+              )}
+              {connected && (
+                <InviteActions
+                  compact
+                  code={invite.roomCode}
+                  extra={leaveAction}
+                />
+              )}
               {mode.voting && mineConsent !== null && (
                 <>
                   <Text style={styles.body}>{rated.disclosure.rated}</Text>
                   {consentChoice}
                 </>
               )}
-              <Action label={local.controls.leaveRoom} onPress={askToLeave} />
+              {!connected && leaveAction}
             </StageCard>
           )
         }

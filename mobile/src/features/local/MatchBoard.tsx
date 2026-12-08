@@ -240,6 +240,7 @@ export default function MatchBoard({
       menu={
         menu && (
           <StageCard
+            dense
             testID="match-menu"
             onLayout={
               __DEV__ && aiTiming
@@ -250,29 +251,33 @@ export default function MatchBoard({
                 : undefined
             }
           >
-            <Pressable
-              accessibilityRole="button"
-              style={styles.item}
-              onPress={confirmNewGame}
-            >
-              <Text style={styles.body}>{copy.controls.newGame}</Text>
-            </Pressable>
-            {resignation && (
+            {/* One row, so the menu stays below the near seat. It wraps
+                only when large text leaves no room. */}
+            <View style={styles.row}>
               <Pressable
                 accessibilityRole="button"
                 style={styles.item}
-                onPress={() => {
-                  setMenu(false);
-                  setQuestion({
-                    state,
-                    prompt: copy.prompts.resign,
-                    onConfirm: () => onAction(resignation),
-                  });
-                }}
+                onPress={confirmNewGame}
               >
-                <Text style={styles.body}>{copy.controls.resign}</Text>
+                <Text style={styles.body}>{copy.controls.newGame}</Text>
               </Pressable>
-            )}
+              {resignation && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.item}
+                  onPress={() => {
+                    setMenu(false);
+                    setQuestion({
+                      state,
+                      prompt: copy.prompts.resign,
+                      onConfirm: () => onAction(resignation),
+                    });
+                  }}
+                >
+                  <Text style={styles.body}>{copy.controls.resign}</Text>
+                </Pressable>
+              )}
+            </View>
           </StageCard>
         )
       }
@@ -288,7 +293,6 @@ const styles = StyleSheet.create({
   status: { ...typography.label, color: colors.textMuted },
   acting: { color: palette.clay },
   item: {
-    minWidth: 180,
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 12,

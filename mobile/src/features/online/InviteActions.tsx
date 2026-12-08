@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AccessibilityInfo, Share, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { messages, siteContent } from "@shaxda/i18n";
@@ -12,9 +12,12 @@ import { Action, styles } from "./controls";
 export function InviteActions({
   code,
   compact = false,
+  extra,
 }: {
   code: string;
   compact?: boolean;
+  /** More buttons for the same row of the compact form. */
+  extra?: ReactNode;
 }) {
   const [notice, setNotice] = useState("");
   const copy = messages.so.onlineGame;
@@ -40,6 +43,7 @@ export function InviteActions({
         label={siteContent.so.progression.share.invite}
         onPress={() => void invite(true)}
       />
+      {compact && extra}
     </View>
   );
   const status = !!notice && (

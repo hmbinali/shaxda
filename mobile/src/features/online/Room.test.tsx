@@ -349,6 +349,12 @@ test("a started game stays on one page: the room details open in a menu, and res
   const menu = within(view.getByTestId("room-menu"));
   expect(menu.getByText(new RegExp(roomCode))).toBeVisible();
   expect(menu.getByText(local.controls.leaveRoom)).toBeVisible();
+  // A short menu: no line for a working connection, and the code's two
+  // buttons and the leave button share one row.
+  expect(menu.queryByText(new RegExp(copy.connectionLabel))).toBeNull();
+  const buttons = menu.getAllByRole("button");
+  expect(buttons).toHaveLength(3);
+  expect(new Set(buttons.map((button) => button.parent)).size).toBe(1);
   await fireEvent.press(view.getByTestId("game-menu-backdrop"));
   expect(view.queryByTestId("room-menu")).toBeNull();
 

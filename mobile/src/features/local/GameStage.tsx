@@ -59,7 +59,6 @@ export function GameStage({
   const [pageTop, setPageTop] = useState(Platform.OS === "ios" ? 0 : header);
   const [area, setArea] = useState<{ width: number; height: number }>();
   const [seats, setSeats] = useState({ top: 0, bottom: 0 });
-  const [controlsHeight, setControlsHeight] = useState(CONTROLS_MIN);
   const paddingTop = Math.max(0, header - pageTop) + spacing[8];
   const paddingBottom = inset + spacing[8];
   const size = Math.floor(
@@ -123,9 +122,11 @@ export function GameStage({
           </View>
         </View>
       </View>
+      {/* The open menu takes the place of the controls, so they are not
+          drawn under it. A screen reader still reaches the menu button. */}
       <View
-        style={styles.controls}
-        onLayout={(event) => setControlsHeight(event.nativeEvent.layout.height)}
+        testID="game-controls"
+        style={[styles.controls, !!menu && styles.covered]}
       >
         {controls}
       </View>
@@ -138,9 +139,12 @@ export function GameStage({
             onPress={onDismissMenu}
           />
           <View
+            testID="game-menu"
             style={[
               styles.menu,
-              { bottom: paddingBottom + controlsHeight + spacing[8] },
+              // The menu opens over the buttons that opened it. They do
+              // nothing while it is open, and the near seat stays in view.
+              { bottom: paddingBottom },
             ]}
           >
             {menu}
@@ -165,6 +169,7 @@ export function StageCard({
   testID,
   onLayout,
   width,
+  dense = false,
   onClose,
   closeLabel,
 }: {
@@ -173,6 +178,8 @@ export function StageCard({
   onLayout?: (event: LayoutChangeEvent) => void;
   /** A menu with wrapping content needs a width of its own. */
   width?: number;
+  /** Less padding, for a short menu that opens beside the near seat. */
+  dense?: boolean;
   /** Adds a close button in the top corner. */
   onClose?: () => void;
   closeLabel?: string;
@@ -181,7 +188,11 @@ export function StageCard({
     <View
       testID={testID}
       onLayout={onLayout}
-      style={[styles.card, width !== undefined && { width, maxWidth: "100%" }]}
+      style={[
+        styles.card,
+        dense && styles.dense,
+        width !== undefined && { width, maxWidth: "100%" },
+      ]}
     >
       {onClose && (
         <Pressable
@@ -213,6 +224,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
+  dense: { padding: spacing[8] },
   close: {
     position: "absolute",
     top: spacing[4],
@@ -249,6 +261,7 @@ const styles = StyleSheet.create({
     gap: spacing[8],
     paddingTop: spacing[8],
   },
+  covered: { opacity: 0 },
   // The board lifts itself with zIndex 1, and layout-only parents are
   // flattened, so everything drawn over the page needs a higher zIndex.
   backdrop: { ...StyleSheet.absoluteFill, zIndex: 2 },

@@ -1,3 +1,4 @@
+import { BottomInset } from "@/features/BottomInset";
 import {
   encodeAction,
   type GameAction,
@@ -177,6 +178,7 @@ function Exercise({
           <LessonButton title={nextTitle} onPress={next} />
         </>
       )}
+      <BottomInset />
     </ScrollView>
   );
 }

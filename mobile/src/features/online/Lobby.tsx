@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BottomInset } from "@/features/BottomInset";
 import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { messages } from "@shaxda/i18n";
@@ -267,6 +268,7 @@ export function Lobby({
             {error}
           </Text>
         )}
+        <BottomInset />
       </ScrollView>
       {challenge && (
         <Turnstile

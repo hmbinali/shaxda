@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { BottomInset } from "@/features/BottomInset";
 import {
   ActivityIndicator,
   Pressable,
@@ -76,6 +77,7 @@ export function Page({ children }: { children: ReactNode }) {
       contentContainerStyle={styles.content}
     >
       {children}
+      <BottomInset />
     </ScrollView>
   );
 }

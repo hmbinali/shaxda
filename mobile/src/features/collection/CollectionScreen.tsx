@@ -1,4 +1,5 @@
 import { messages, siteContent } from "@shaxda/i18n";
+import { BottomInset } from "@/features/BottomInset";
 import { COSMETIC_CATALOG } from "@shaxda/shared";
 import type { Equipped } from "@shaxda/shared/progression-view";
 import { router, useFocusEffect } from "expo-router";
@@ -245,6 +246,7 @@ export function CollectionScreen() {
           nextAt={progress.nextAt}
         />
       )}
+      <BottomInset />
     </ScrollView>
   );
 }

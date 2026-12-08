@@ -8,7 +8,7 @@ export const gloss = {
   "hero.intro":
     "This page explains in one place the data Shaxda holds, why it is held, how long it is kept, and the terms of use of the service.",
   lastUpdatedLabel: "Last updated",
-  lastUpdated: "7 December 2026",
+  lastUpdated: "8 December 2026",
 
   "guudmar.heading": "What this page covers",
   "guudmar.paragraphs.0":
@@ -27,6 +27,8 @@ export const gloss = {
     "A Friendly (Saaxiibtinimo) game can be seen on the site only by its two players. If both players agree to Tartan (rated play) before the start, anyone can see the result and the players' public names. Saved games remain if an account is deleted; that account's name is replaced with \"Deleted member\".",
   "xogta.paragraphs.3":
     "Shaxda administrators may keep internal notes about reviews of rated games and accounts; those notes are not displayed.",
+  "xogta.paragraphs.4":
+    "When you report or block a player, Shaxda stores the internal identifiers of both accounts, the name you saw, the reason you chose, the room code if it was in a room, and the time. The player is not told who reported or blocked them. A resolved report is deleted after 180 days, and deleting an account deletes its reports and blocks.",
   "xogta.bullets.0":
     "Device data: the local game, the guest identifier, the display name, the sound preference, and the record that you dismissed the install prompt.",
   "xogta.bullets.1":
@@ -165,6 +167,8 @@ export const gloss = {
   "isticmaal-fiican.heading": "Fair play and protecting the service",
   "isticmaal-fiican.paragraphs.0":
     "Use Shaxda lawfully, fairly and respectfully. You are responsible for the display name or public name you choose, the profile picture you choose, and the people you share a room link with.",
+  "isticmaal-fiican.paragraphs.1":
+    "You can report or block a player whose name or behaviour is inappropriate, from the player's profile or the game room. Guests and people without an account can send a report to hi@shaxda.app. We review reports within 48 hours, and we may change a name that breaks these terms.",
   "isticmaal-fiican.bullets.0":
     "Do not choose a display name or public name that is abusive, threatening or hateful, or that impersonates someone else.",
   "isticmaal-fiican.bullets.1":

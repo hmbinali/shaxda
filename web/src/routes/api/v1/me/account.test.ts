@@ -107,6 +107,7 @@ describe("mobile account", () => {
       "invalid-request",
     );
     await check(await save({ ...body, username: "admin" }), 400, "reserved");
+    await check(await save({ ...body, username: "wasmo_99" }), 400, "reserved");
     await check(
       await store.call(register, accountEndpoints[0].path, {
         cookie,
@@ -132,6 +133,7 @@ describe("mobile account", () => {
     store.sql.exec("UPDATE user SET username_changed_at=0 WHERE id='owner'");
     for (const [username, status, code] of [
       ["admin", 400, "reserved"],
+      ["sh1t_head", 400, "reserved"],
       [body.username, 409, "taken"],
     ] as const) {
       await check(

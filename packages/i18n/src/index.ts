@@ -775,7 +775,8 @@ export const siteContent = {
     accountErrors: {
       taken: "Magacan qof kale ayaa qaatay ama waa naanays hore.",
       cooldown: "Magaca mar kale waxaad beddeli kartaa {date}.",
-      reserved: "Magacan Shaxda ayaa u xafidan.",
+      // TODO(translation-review): covers reserved and filtered names (UGC safety).
+      reserved: "Magacan lama oggola. Dooro magac kale.",
       invalid: "Magacu waa inuu noqdaa 3–20 xaraf oo ah a–z, 0–9, ama _.",
       alreadyComplete: "Akoonkan horay ayaa loo dhammeeyay.",
       unchanged: "Magacani waa magacaaga hadda.",

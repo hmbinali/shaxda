@@ -12,6 +12,7 @@ import {
   type Standing,
 } from "./client";
 import { useRecords, useResource } from "./resource";
+import { useBlocks } from "@/features/moderation/blocks";
 import {
   Button,
   formatMatchDateTime,
@@ -235,6 +236,7 @@ function AllTimeBoard({
 
 export default function LeaderboardScreen() {
   const read = useRecords();
+  useBlocks(true);
   const [filter, setFilter] = useState<Filter>("all");
   const me = useResource(useCallback(() => read(standing), [read]));
   const username =

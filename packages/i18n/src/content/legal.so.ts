@@ -65,7 +65,7 @@ export const legalContentSo = {
       "Boggan wuxuu hal meel ku sharxayaa xogta Shaxda qabato, sababta loo qabto, muddada la hayo, iyo shuruudaha isticmaalka adeegga.",
   },
   lastUpdatedLabel: "Cusboonaysiin ugu dambeeyay",
-  lastUpdated: "7 Diseembar 2026",
+  lastUpdated: "8 Diseembar 2026",
   sections: [
     {
       id: "guudmar",
@@ -90,6 +90,8 @@ export const legalContentSo = {
         'Ciyaarta Saaxiibtinimada waxaa bogga ku arki kara labada ciyaaryahan oo keliya. Haddii labada ciyaaryahan oggolaadaan Tartan kahor bilowga, qof walba wuu arki karaa natiijada iyo magacyada dadweynaha ee ciyaarta. Ciyaaraha la kaydiyay way sii jiraan haddii akoon la tirtiro. Magaca akoonkaas waxaa lagu beddelaa "Xubin la tirtiray".',
         // TODO(translation-review)
         "Maamulka Shaxda wuxuu kaydin karaa qoraallo gudaha ah oo ku saabsan dib-u-eegista ciyaaraha Tartanka iyo akoonnada; qoraalladaas lama soo bandhigo.",
+        // TODO(translation-review): new, UGC safety (reports and blocks).
+        "Marka aad ka warbixiso ama xannibto ciyaaryahan, Shaxda waxay kaydisaa aqoonsiga gudaha ee labada akoon, magaca aad aragtay, sababta aad dooratay, koodhka qolka haddii ay ahayd qol, iyo waqtiga. Ciyaaryahanka lagama sheego cidda ka warbixisay ama xannibtay. Warbixin la xalliyey waxaa la tirtiraa 180 maalmood kadib, tirtiridda akoonkuna waxay tirtirtaa warbixinnadiisa iyo xannibaadyadiisa.",
       ],
       bullets: [
         "Xogta qalabka: ciyaarta maxalliga ah, aqoonsiga martida, magaca bandhigga, dookha codka, iyo xusuusta diidmada rakibidda.",
@@ -299,6 +301,8 @@ export const legalContentSo = {
       heading: "Ciyaar caddaalad ah iyo ilaalinta adeegga",
       paragraphs: [
         "Isticmaal Shaxda si sharci ah, si caddaalad ah, oo ixtiraam leh. Adiga ayaa masuul ka ah magaca bandhigga ama magaca dadweynaha aad doorato, sawirka bogga aad doorato, iyo cidda aad la wadaagto xiriiriyaha qolka.",
+        // TODO(translation-review): new, UGC safety (reports and blocks).
+        "Waxaad ka warbixin kartaa ama xannibi kartaa ciyaaryahan magaciisu ama dhaqankiisu aanu habboonayn, adigoo isticmaalaya bogga ciyaaryahanka ama qolka ciyaarta. Martida iyo kuwa aan akoon ku jirin waxay warbixinta u diri karaan hi@shaxda.app. Warbixinnada waxaan dib u eegnaa 48 saac gudahood, magac jebiya shuruudahanna waan beddeli karnaa.",
       ],
       bullets: [
         "Ha dooran magac bandhig ama magac dadweyne oo aflagaado, handadaad, nacayb, ama qof kale iska dhigaya.",

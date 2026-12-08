@@ -117,7 +117,7 @@ and a lane that needs more asks the integrator.
 | `0006`–`0009` | L5         | H4 derivation and backfill, R3, R4 and R5 read support |
 | `0010`–`0011` | L4         | Apple provider or account changes, if any are needed   |
 | `0012`        | G1a        | The one G1 migration (`g1-progression.md`)             |
-| `0013`        | Spare      | Assigned by the integrator                             |
+| `0013`        | UGC        | UGC reports and blocks (`release/ugc-safety.md`)       |
 | `0014`        | Integrator | Session and sign-in state purge index                  |
 
 Durable Object migration tag `v3` belongs to L7 (`MatchmakingQueue`, K1 §6).

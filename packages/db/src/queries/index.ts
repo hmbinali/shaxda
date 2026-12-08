@@ -23,6 +23,21 @@ export {
   upsertEquippedCosmetics,
 } from "./player-cosmetic";
 export { readMostActive } from "./most-active";
+export {
+  BLOCK_LIMIT,
+  REPORT_LIMIT,
+  dismissReports,
+  fileReport,
+  forceRename,
+  listBlockedUsernames,
+  listOpenReports,
+  parseReportKey,
+  setBlock,
+  type OpenReportGroup,
+  type ReportContext,
+  type ReportReason,
+  type ReportTarget,
+} from "./moderation";
 export { readOwnerPeriodPoints, readPeriodPointsBoard } from "./period-points";
 export {
   runStatsBackfill,

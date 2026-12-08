@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { history, type History } from "./client";
 import { useRecords, useResource } from "./resource";
+import { useBlocks } from "@/features/moderation/blocks";
 import {
   Button,
   Card,
@@ -70,6 +71,7 @@ function Summary({ data }: { data: NonNullable<History["summary"]> }) {
 }
 export default function HistoryScreen() {
   const read = useRecords();
+  useBlocks(true);
   const [filter, setFilter] = useState<History["filter"]>("all");
   const [cursor, setCursor] = useState<string>();
   const load = useCallback(

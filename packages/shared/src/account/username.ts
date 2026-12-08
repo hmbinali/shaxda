@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isNameAllowed } from "./name-filter";
 import { RESERVED_USERNAMES } from "./reserved";
 
 export const USERNAME_MIN_LENGTH = 3;
@@ -50,4 +51,19 @@ export function validateUsername(value: string): UsernameValidationResult {
 export function isNormalizedUsername(value: string): boolean {
   const result = validateUsername(value);
   return result.ok && result.username === value;
+}
+
+// Validation for a username someone is choosing (registration and rename).
+// It adds the offensive-name filter to `validateUsername` and reports a
+// filtered name as `reserved`, so no new error code reaches the clients. Keep
+// lookups (profiles, aliases) on `validateUsername`: an existing name the
+// filter catches must still resolve until an operator renames it.
+export function validateChosenUsername(
+  value: string,
+): UsernameValidationResult {
+  const result = validateUsername(value);
+  if (result.ok && !isNameAllowed(result.username)) {
+    return { ok: false, username: result.username, reason: "reserved" };
+  }
+  return result;
 }

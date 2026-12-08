@@ -155,6 +155,7 @@ export async function changeUsername(
            WHERE username = ?2
              AND user_id = ?1
              AND released_at IS NOT NULL
+             AND retired_at IS NULL
              AND ${changeEligibility}`,
         )
         .bind(userId, username, cutoff),
@@ -242,7 +243,7 @@ export async function resolveProfile(
       `SELECT u.id, u.username, u.image, u.avatar_mode, c.released_at
        FROM username_claim c
        JOIN user u ON u.id = c.user_id
-       WHERE c.username = ?1 AND ${ACTIVE_PUBLIC_USER}
+       WHERE c.username = ?1 AND c.retired_at IS NULL AND ${ACTIVE_PUBLIC_USER}
        LIMIT 1`,
     )
     .bind(username)
@@ -272,7 +273,7 @@ async function readUserAndClaim(
   username: string,
 ): Promise<{
   user: UserAccountRow | null;
-  claim: { user_id: string } | null;
+  claim: { user_id: string; retired_at: number | null } | null;
 }> {
   const [userResult, claimResult] = await db.batch([
     db
@@ -281,12 +282,16 @@ async function readUserAndClaim(
       )
       .bind(userId),
     db
-      .prepare("SELECT user_id FROM username_claim WHERE username = ?1 LIMIT 1")
+      .prepare(
+        "SELECT user_id, retired_at FROM username_claim WHERE username = ?1 LIMIT 1",
+      )
       .bind(username),
   ]);
   return {
     user: (userResult?.results[0] as UserAccountRow | undefined) ?? null,
-    claim: (claimResult?.results[0] as { user_id: string } | undefined) ?? null,
+    claim:
+      (claimResult?.results[0] as
+        { user_id: string; retired_at: number | null } | undefined) ?? null,
   };
 }
 
@@ -311,7 +316,11 @@ async function classifyChange(
       ),
     };
   }
-  if (state.claim !== null && state.claim.user_id !== userId) {
+  // A retired name (operator force rename) is taken, even for its old owner.
+  if (
+    state.claim !== null &&
+    (state.claim.user_id !== userId || state.claim.retired_at !== null)
+  ) {
     return { kind: "taken" };
   }
   return null;

@@ -3,6 +3,7 @@ import { historyEndpoints } from "./history";
 import { leaderboardEndpoints } from "./leaderboard";
 import { matchEndpoints } from "./match";
 import { meEndpoints } from "./me";
+import { moderationEndpoints } from "./moderation";
 import { periodPointsEndpoints } from "./period-points";
 import { profileEndpoints } from "./profile";
 import { progressionEndpoints } from "./progression";
@@ -15,6 +16,7 @@ export * from "./history";
 export * from "./leaderboard";
 export * from "./match";
 export * from "./me";
+export * from "./moderation";
 export * from "./period-points";
 export * from "./profile";
 export * from "./progression";
@@ -33,4 +35,5 @@ export const endpoints = [
   ...leaderboardEndpoints,
   ...periodPointsEndpoints,
   ...progressionEndpoints,
+  ...moderationEndpoints,
 ] as const;

@@ -20,6 +20,7 @@ const i18nFiles = [
   "packages/i18n/src/index.ts",
   "packages/i18n/src/records.ts",
   "packages/i18n/src/quick-match.ts",
+  "packages/i18n/src/moderation.ts",
   "packages/i18n/src/content/learn.so.ts",
   "packages/i18n/src/content/legal.so.ts",
   "packages/i18n/src/content/progression.so.ts",
@@ -59,6 +60,7 @@ for (const f of i18nFiles) {
 const nsOf: Record<string, string> = {
   "packages/i18n/src/records.ts": "records",
   "packages/i18n/src/quick-match.ts": "quick-match",
+  "packages/i18n/src/moderation.ts": "moderation",
 };
 
 function hasReview(node: ts.Node, sf: ts.SourceFile): boolean {
@@ -303,7 +305,11 @@ function refsIn(file: string): string[] {
       if (!orig) continue;
       const local = (as ?? orig).trim();
       if (!sub) alias.set(local, orig.trim());
-      else if (sub === "records" || sub === "quick-match")
+      else if (
+        sub === "records" ||
+        sub === "quick-match" ||
+        sub === "moderation"
+      )
         alias.set(local, `${sub}:${orig.trim()}`);
       else if (sub === "rated-label") alias.set(local, "__ratedLabel");
     }

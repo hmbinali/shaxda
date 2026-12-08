@@ -206,6 +206,36 @@ describe("match room hibernation spike", () => {
     third.close();
   });
 
+  it("drops a guest display name the name filter rejects", async () => {
+    const roomCode = await createRoom();
+    const first = await connectRoom(roomCode);
+    const second = await connectRoom(roomCode);
+
+    const firstJoin = await joinAndWait(first, roomCode, "guest-id-a", "w4smo");
+    expect(firstJoin.presence.players.A).toEqual({ kind: "guest" });
+
+    const secondJoin = await joinAndWait(
+      second,
+      roomCode,
+      "guest-id-b",
+      "Cabdi",
+    );
+    expect(secondJoin.presence.players).toMatchObject({
+      A: { kind: "guest" },
+      B: { kind: "guest", displayName: "Cabdi" },
+    });
+    expect(JSON.stringify(secondJoin.presence)).not.toContain("w4smo");
+    await expect(readStoredRoom(roomCode)).resolves.toMatchObject({
+      seats: { A: { kind: "guest" } },
+    });
+    expect(JSON.stringify(await readStoredRoom(roomCode))).not.toContain(
+      "w4smo",
+    );
+
+    first.close();
+    second.close();
+  });
+
   it("seats an account by user id and broadcasts only its public snapshot", async () => {
     const roomCode = await createRoom();
     const account = await connectRoom(roomCode);

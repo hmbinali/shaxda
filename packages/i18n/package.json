@@ -28,6 +28,10 @@
       "types": "./src/quick-match.ts",
       "default": "./src/quick-match.ts"
     },
+    "./moderation": {
+      "types": "./src/moderation.ts",
+      "default": "./src/moderation.ts"
+    },
     "./articles": {
       "types": "./src/articles/index.ts",
       "default": "./src/articles/index.ts"

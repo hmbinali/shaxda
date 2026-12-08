@@ -1,3 +1,4 @@
+import { isNameAllowed } from "./name-filter";
 import { RESERVED_USERNAMES } from "./reserved";
 import { USERNAME_MAX_LENGTH, usernameSchema } from "./username";
 
@@ -20,10 +21,9 @@ function suggestionBase(email: string): string {
     .replace(/_+/g, "_")
     .replace(/^_+|_+$/g, "");
 
-  return (cleaned.length < 3 ? "player" : cleaned).slice(
-    0,
-    USERNAME_MAX_LENGTH,
-  );
+  return (
+    cleaned.length < 3 || !isNameAllowed(cleaned) ? "player" : cleaned
+  ).slice(0, USERNAME_MAX_LENGTH);
 }
 
 function assemble(base: string, suffix: number): string {
@@ -44,7 +44,8 @@ function drawSuffix(random: UsernameRandom): number {
 function isCandidate(candidate: string): boolean {
   return (
     usernameSchema.safeParse(candidate).success &&
-    !RESERVED_USERNAMES.has(candidate)
+    !RESERVED_USERNAMES.has(candidate) &&
+    isNameAllowed(candidate)
   );
 }
 

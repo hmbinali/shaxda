@@ -63,7 +63,7 @@ it("uses the private username fallback, base equipment and the published process
     responseFixtures.playerRating,
   );
   store.sql.exec(
-    "INSERT INTO username_claim VALUES('former_name','owner',1,2)",
+    "INSERT INTO username_claim (username, user_id, claimed_at, released_at) VALUES('former_name','owner',1,2)",
   );
   expect((await getRating("former_name")).status).toBe(404);
   store.sql.exec("UPDATE user SET deletion_requested_at=1,deletion_due_at=2");

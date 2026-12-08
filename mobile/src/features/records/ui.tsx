@@ -18,6 +18,8 @@ import type { History, Match } from "./client";
 import type { Resource } from "./resource";
 import { profile } from "@shaxda/i18n/records";
 import { ratedLabel } from "@shaxda/i18n/rated-label";
+import { moderation } from "@shaxda/i18n/moderation";
+import { isBlocked, useBlocks } from "@/features/moderation/blocks";
 
 export {
   computeStreak,
@@ -161,7 +163,10 @@ export function ReadView<T>({
 }
 type Participant = History["rows"][number]["opponent"];
 export function nameOf(p: Participant) {
-  return p.kind === "neutral" ? so.neutralMember : "@" + p.profile.username;
+  if (p.kind === "neutral") return so.neutralMember;
+  return isBlocked(p.profile.username)
+    ? moderation.blockedName
+    : "@" + p.profile.username;
 }
 type Identity = Extract<Participant, { kind: "member" }>["profile"];
 export function IdentityRow({
@@ -172,6 +177,19 @@ export function IdentityRow({
   heading?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
+  const blocks = useBlocks();
+  if (blocks.names.has(profile.username))
+    return heading ? (
+      <Heading>{moderation.blockedName}</Heading>
+    ) : (
+      <Nav
+        href={{
+          pathname: "/u/[username]",
+          params: { username: profile.username },
+        }}
+        label={moderation.blockedName}
+      />
+    );
   return (
     <View style={styles.row}>
       {profile.avatarMode === "google" &&

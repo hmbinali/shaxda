@@ -117,6 +117,12 @@ const groups = [
     [/features\/online\//, /features\/share\/ResultShareCard/, /net\/invite/],
   ],
   [
+    "moderation",
+    "Report and block a player",
+    "Report and block sheets under the opponent in an online room and on another player's profile, the hidden-name label for blocked players, the email-report fallback, and the terms line above the guest name and the registration username. New for UGC safety.",
+    [/features\/moderation\//],
+  ],
+  [
     "quickmatch",
     "Quick match (Kulan degdeg ah)",
     "Searching for a rated opponent, cancel, notices and errors.",
@@ -246,6 +252,7 @@ const humanKey = (k) =>
     .replace(/^siteContent\.so\./, "site.")
     .replace(/^records:/, "records.")
     .replace(/^quick-match:/, "")
+    .replace(/^moderation:/, "moderation.")
     .replace(/^dates:.*/, "dates (month names, UTC)");
 const placeholders = (v) =>
   [

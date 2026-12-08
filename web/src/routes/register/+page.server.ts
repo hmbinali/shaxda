@@ -4,7 +4,7 @@ import {
   avatarColorForUserId,
   avatarModeSchema,
   suggestUsernames,
-  validateUsername,
+  validateChosenUsername,
 } from "@shaxda/shared";
 import { safeInternalPath } from "$lib/server/redirects";
 import type { Actions, PageServerLoad } from "./$types";
@@ -36,7 +36,7 @@ export const actions: Actions = {
     const form = await request.formData();
     const rawUsername = String(form.get("username") ?? "");
     const returnTo = safeInternalPath(String(form.get("returnTo") ?? ""), "/");
-    const validation = validateUsername(rawUsername);
+    const validation = validateChosenUsername(rawUsername);
     const avatarResult = avatarModeSchema.safeParse(form.get("avatarMode"));
 
     if (!validation.ok) {

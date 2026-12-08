@@ -159,6 +159,12 @@ export function Lobby({
       setError(copy.errors.roomNotFound);
       return;
     }
+    if (create && !siteKey && !__DEV__) {
+      // Only local builds may skip Turnstile; the server rejects a release
+      // request without a token.
+      setError(copy.errors.createFailed);
+      return;
+    }
     Keyboard.dismiss();
     busy.current = true;
     setWorking(true);

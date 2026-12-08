@@ -136,6 +136,28 @@ test("the local bypass proceeds straight to the existing create request", async 
   );
 });
 
+test("a release build without a site key refuses to create a room", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const scope = globalThis as typeof globalThis & { __DEV__: boolean };
+  const dev = scope.__DEV__;
+  scope.__DEV__ = false;
+  try {
+    const onJoin = jest.fn();
+    const view = await render(<Lobby onJoin={onJoin} />);
+    await fireEvent.changeText(
+      await view.findByTestId("online-guest-name"),
+      "Marti",
+    );
+    await fireEvent.press(view.getByText(copy.createRoom));
+    expect(view.getByText(copy.errors.createFailed)).toBeTruthy();
+    expect(view.queryByTestId("turnstile")).toBeNull();
+    expect(wire).not.toHaveBeenCalled();
+    expect(onJoin).not.toHaveBeenCalled();
+  } finally {
+    scope.__DEV__ = dev;
+  }
+});
+
 test("placeholders use the muted text token, not the faint system grey", async () => {
   jest.mocked(turnstileSiteKey).mockReturnValue("");
   const view = await render(<Lobby onJoin={jest.fn()} />);

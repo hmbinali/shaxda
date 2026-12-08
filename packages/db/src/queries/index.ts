@@ -7,6 +7,7 @@ export {
   RELEASE_USERNAME_JOB,
   runAccountDeletionJob,
 } from "../jobs/accountDeletion";
+export { AUTH_PURGE_JOB, runAuthPurgeJob } from "../jobs/authPurge";
 export { readOwnerSettings } from "./mobile-account";
 export { readMatchPanels } from "./match-panels";
 export { readOwnerProgress, readPublicPlayerRating } from "./owner-progress";

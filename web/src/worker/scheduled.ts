@@ -6,6 +6,8 @@ import {
   FINALIZE_DELETION_JOB,
   RELEASE_USERNAME_JOB,
   runAccountDeletionJob,
+  AUTH_PURGE_JOB,
+  runAuthPurgeJob,
 } from "@shaxda/db";
 import { ANALYTICS_JOB_NAME, runAnalyticsNightly } from "@shaxda/db/analytics";
 import { UTC_DAY_MS } from "@shaxda/shared/analytics/events";
@@ -52,6 +54,12 @@ export const jobs: readonly ScheduledJob[] = [
         runAccountDeletionJob(env.DB, name, now),
     }),
   ),
+  {
+    name: AUTH_PURGE_JOB,
+    testCron: "18 0 * * *",
+    due: nightlyDue,
+    run: (env, now) => runAuthPurgeJob(env.DB, now),
+  },
 ];
 
 export function scheduled(

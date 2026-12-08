@@ -223,9 +223,8 @@ export function sendAppleGrant(authorizationCode: string | null | undefined) {
   const body = appleGrant.safeParse({ authorizationCode });
   if (!body.success) return;
   void credential()
-    .then(
-      (token) =>
-        token && send("/auth/native/apple/grant", "POST", body.data, token),
+    .then((token) =>
+      token ? send("/auth/native/apple/grant", "POST", body.data, token) : null,
     )
     .catch(() => undefined);
 }

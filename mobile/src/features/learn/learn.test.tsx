@@ -125,6 +125,10 @@ test("a new player goes from the first placement to the first game", async () =>
   const screen = await open("hage", beats.dhig.first);
   expect(screen.getByLabelText("Tallaabo 1 ee 7")).toBeVisible();
   expect(screen.queryByTestId("lesson-next")).toBeNull();
+  // The very first step marks every point, and says the line without
+  // reading out 24 names.
+  expect(marks(screen)).toHaveLength(24);
+  expect(speak).toHaveBeenLastCalledWith(beats.dhig.first, { queue: true });
 
   // Dhig: any empty point is accepted, and the opponent answers.
   await tap(screen, "I4");
@@ -134,6 +138,7 @@ test("a new player goes from the first placement to the first game", async () =>
   await reply();
   expect(screen.getByLabelText(`M6, ${stoneB}`)).toBeVisible();
   expect(screen.getByText(beats.dhig.second)).toBeVisible();
+  expect(marks(screen)).toEqual([]);
   // A point that is taken is against the rules: the board shakes and the
   // coach gives the game's own reason.
   await tap(screen, "M6");

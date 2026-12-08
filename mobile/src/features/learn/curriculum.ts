@@ -36,7 +36,8 @@ export const coreBeats = [
         kind: "do",
         text: copy.dhig.first,
         nudge: copy.dhig.nudge,
-        mark: "never",
+        // Every point pulses once, so a newcomer sees where stones can go.
+        mark: "always",
       },
       replyWith(place("M6"), place("I4"), place("M2")),
       {

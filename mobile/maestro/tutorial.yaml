@@ -1,111 +1,114 @@
 appId: app.shaxda.play
 ---
-- launchApp
+# The guided run from a fresh install: six lessons, then the first game opens.
+# Each wait is for the coach line that follows the opponent's reply.
+- launchApp:
+    clearState: true
 - openLink: "shaxda:///"
 - tapOn:
     id: tab-account
 - tapOn:
     id: account-tutorial
+
+# 1. Dhig
+- assertVisible: "Taabo bar si aad dhagax u dhigto."
 - tapOn:
     id: board-point-O1
-- tapOn:
-    id: board-point-O2
-- scrollUntilVisible:
-    element:
-      text: "Ka saarista bilowga"
-    direction: DOWN
-- tapOn: "Ka saarista bilowga"
-- tapOn:
-    id: board-point-O1
-- tapOn:
-    id: board-point-O2
-- scrollUntilVisible:
-    element:
-      text: "Dhaqdhaqaaq"
-    direction: DOWN
-- tapOn: "Dhaqdhaqaaq"
-- tapOn:
-    id: board-point-O1
-- tapOn:
-    id: board-point-O2
-- scrollUntilVisible:
-    element:
-      text: "Jare"
-    direction: DOWN
-- tapOn: "Jare"
-- tapOn:
-    id: board-point-O4
+- extendedWaitUntil:
+    visible: "Kan kale ayaa isna dhigay. Mid kale dhig."
+    timeout: 10000
 - tapOn:
     id: board-point-O3
-- scrollUntilVisible:
-    element:
-      text: "Qabasho"
-    direction: DOWN
-- tapOn: "Qabasho"
+- extendedWaitUntil:
+    visible:
+      id: lesson-next
+    timeout: 10000
 - tapOn:
-    id: board-point-M1
-- scrollUntilVisible:
-    element:
-      text: "Jare soo noqnoqda"
-    direction: DOWN
-- tapOn: "Jare soo noqnoqda"
-- tapOn:
-    id: board-point-O4
+    id: lesson-next
+
+# 2. Jare
+- assertVisible: "Saddex dhagax oo hal sadar ku toosan waa jare. Buuxi sadarka!"
 - tapOn:
     id: board-point-O3
+- extendedWaitUntil:
+    visible: "Jare! Hadda fiiri: kan kale laba ayuu isku xigsiiyay. Ka hortag!"
+    timeout: 10000
 - tapOn:
-    id: board-point-M1
+    id: board-point-M7
 - tapOn:
-    id: board-point-I7
+    id: lesson-next
+
+# 3. Looxa buuxa
+- assertVisible: "Dhig dhagaxaaga ugu dambeeya."
 - tapOn:
-    id: board-point-I8
+    id: board-point-O7
+- extendedWaitUntil:
+    visible: "Looxu waa buuxsamay.*"
+    timeout: 10000
 - tapOn:
-    id: board-point-O2
+    id: board-point-M6
+- extendedWaitUntil:
+    visible:
+      id: lesson-next
+    timeout: 10000
 - tapOn:
-    id: board-point-M2
+    id: lesson-next
+
+# 4. Dhaqaaq
+- assertVisible: "Taabo dhagaxa dhalaalaya, kadibna mid ka mid ah dhibcaha."
 - tapOn:
-    id: board-point-I8
-- tapOn:
-    id: board-point-I7
-- tapOn:
-    id: board-point-M2
-- tapOn:
-    id: board-point-O2
-- scrollUntilVisible:
-    element:
-      text: "Irmaan"
-    direction: DOWN
-- tapOn: "Irmaan"
-- tapOn:
-    id: board-point-I8
-- tapOn:
-    id: board-point-I7
-- tapOn:
-    id: board-point-M2
-- tapOn:
-    id: board-point-O2
+    id: board-point-M6
 - tapOn:
     id: board-point-M5
-- scrollUntilVisible:
-    element:
-      text: "Xannibaad"
-    direction: DOWN
-- tapOn: "Xannibaad"
+- extendedWaitUntil:
+    visible: "Hadda adigu dooro: dhaqaaji dhagax kasta, hal tallaabo."
+    timeout: 10000
 - tapOn:
-    id: board-point-O2
+    id: board-point-O7
+- tapOn:
+    id: board-point-O8
+- tapOn:
+    id: lesson-next
+
+# 5. Qabasho
+- assertVisible: "Hal dhaqaaq ayaa jare kuu samaynaya. Raadi!"
+- tapOn:
+    id: board-point-O4
 - tapOn:
     id: board-point-O3
+- assertVisible: "Jare! Hadda ka qabso hal dhagax oo uu kan kale leeyahay."
 - tapOn:
-    id: board-point-O1
+    id: board-point-I3
+- tapOn:
+    id: lesson-next
+
+# 6. Fur oo xir
 - tapOn:
     id: board-point-O2
-- scrollUntilVisible:
-    element:
-      text: "Qaybaha hagaha"
-    direction: DOWN
-- tapOn: "Qaybaha hagaha"
-- scrollUntilVisible:
-    element:
-      text: "Xannibaad · La dhammeeyey"
-    direction: DOWN
-- assertVisible: "Xannibaad · La dhammeeyey"
+- tapOn:
+    id: board-point-M2
+- extendedWaitUntil:
+    visible: "Hadda xir: dhagaxa ku celi booskiisii."
+    timeout: 10000
+- tapOn:
+    id: board-point-M2
+- tapOn:
+    id: board-point-O2
+- assertVisible: "Jare cusub! Mar kale qabso."
+- tapOn:
+    id: board-point-O6
+- assertVisible: "Waad guuleysatay!.*"
+- tapOn:
+    id: lesson-next
+
+# 7. The first game opens with the coach and the hint.
+- assertVisible: "Ciyaartaada koowaad"
+- assertVisible:
+    id: lesson-hint
+- tapOn:
+    id: board-point-O1
+- extendedWaitUntil:
+    visible:
+      id: "board-point-.*"
+      text: ".*, Dhagaxa ciyaaryahan B"
+    timeout: 10000

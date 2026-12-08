@@ -31,9 +31,12 @@ export function speak(text: string) {
   else AccessibilityInfo.announceForAccessibility(text);
 }
 
+/** More marks than this mean "anywhere", which the coach line already says. */
+const SPOKEN_MARKS = 4;
+
 /** The coach line plus the names of the marked points, for a screen reader. */
 export function spokenLine(text: string, marks: readonly PointId[]) {
-  return marks.length
+  return marks.length > 0 && marks.length <= SPOKEN_MARKS
     ? `${text} ${ui.markedPoints.replace("{points}", marks.join(", "))}`
     : text;
 }

@@ -21,12 +21,14 @@ export default function TutorialOffer() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void Promise.all([shouldOfferTutorial(), guideProgress()]).then(
-        ([show, progress]) => {
-          if (!active) return;
-          setOffer(!show ? null : progress.started ? "resume" : "start");
-        },
-      );
+      void (async () => {
+        // Progress is only read when the card will be shown.
+        const started = (await shouldOfferTutorial())
+          ? (await guideProgress()).started
+          : null;
+        if (active)
+          setOffer(started === null ? null : started ? "resume" : "start");
+      })();
       return () => {
         active = false;
       };

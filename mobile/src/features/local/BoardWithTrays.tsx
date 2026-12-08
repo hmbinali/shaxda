@@ -1,5 +1,5 @@
 import type { PlayerId } from "@shaxda/game-engine";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Board, type BoardProps } from "@/board";
 import { colors, palette } from "@/theme/colors";
@@ -8,8 +8,13 @@ type Point = { x: number; y: number };
 type Part = "top" | "bottom" | "board";
 
 export function BoardWithTrays(
-  props: Omit<BoardProps, "captureTrayCenters"> & { size: number },
+  props: Omit<BoardProps, "captureTrayCenters"> & {
+    size: number;
+    /** Drawn above the board, in the board's own coordinates. Must not take touches. */
+    overlay?: ReactNode;
+  },
 ) {
+  const { overlay, ...boardProps } = props;
   const bottom = props.perspective ?? "A";
   const seats = { bottom, top: bottom === "A" ? "B" : "A" } as const;
   const [points, setPoints] = useState<Partial<Record<Part, Point>>>({});
@@ -74,7 +79,8 @@ export function BoardWithTrays(
         onLayout={(event) => measure("board", event)}
         style={styles.board}
       >
-        <Board {...props} captureTrayCenters={centers} />
+        <Board {...boardProps} captureTrayCenters={centers} />
+        {overlay}
       </View>
       {tray("bottom")}
     </View>

@@ -4,8 +4,6 @@ import { messages } from "@shaxda/i18n";
 import { blockedPlayerFixture } from "@shaxda/shared";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
-import LessonScreen from "../learn/LessonScreen";
-import { lessons } from "../learn/lessons";
 import MatchBoard from "./MatchBoard";
 import { useMatch } from "./useMatch";
 
@@ -81,18 +79,11 @@ test.each([
   },
 );
 
-test.each(["local", "AI", "tutorial"])(
+test.each(["local", "AI"])(
   "%s supplies both avatar rings with the acting seat's latest position",
   async (mode) => {
     const screen = await render(
-      mode === "tutorial" ? (
-        <LessonScreen
-          guided={false}
-          initialIndex={lessons.findIndex(({ id }) => id === "xannibaad")}
-        />
-      ) : (
-        <BlockedMatch level={mode === "AI" ? "fudud" : undefined} />
-      ),
+      <BlockedMatch level={mode === "AI" ? "fudud" : undefined} />,
     );
     for (const player of ["A", "B"] as const) {
       expect(

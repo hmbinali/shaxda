@@ -21,6 +21,9 @@ export async function runAccountDeletionJob(
   job: typeof FINALIZE_DELETION_JOB | typeof RELEASE_USERNAME_JOB,
   now: number,
   clock: () => number = Date.now,
+  // Runs before each account's finalize batch (A3 §3.5 amendment: Apple
+  // token revocation). It never blocks the deletion.
+  beforeFinalize?: (userId: string) => Promise<void>,
 ) {
   const lease = await acquireJobLease(db, job, now);
   if (!lease) return;
@@ -51,6 +54,13 @@ export async function runAccountDeletionJob(
       const writes = finalize
         ? deletionScrubStatements(db, { id, deleted_at: now })
         : [db.prepare("DELETE FROM username_claim WHERE user_id = ?").bind(id)];
+      if (finalize && beforeFinalize) {
+        await beforeFinalize(id).catch((error: unknown) => {
+          console.warn("a3BeforeFinalizeFailed", {
+            errorClass: error instanceof Error ? error.name : "UnknownError",
+          });
+        });
+      }
       try {
         await fencedJobBatch(db, lease, clock(), writes, null, guard);
       } catch (error) {

@@ -1,4 +1,10 @@
 import { bindAppleReturn } from "./native";
+import {
+  appleBundle,
+  appleService,
+  openAppleToken,
+  sealAppleToken,
+} from "./apple";
 import { getRequestEvent } from "$app/server";
 import * as schema from "@shaxda/db";
 import { sveltekitCookies } from "better-auth/svelte-kit";
@@ -7,9 +13,7 @@ import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import type { BetterAuthOptions } from "better-auth";
 import { bearer } from "better-auth/plugins/bearer";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-
-const appleService = "app.shaxda.play.signin";
-const appleBundle = "app.shaxda.play";
+import { symmetricDecrypt } from "better-auth/crypto";
 
 export type AuthEnvironment = {
   DB: AnyD1Database;
@@ -19,6 +23,7 @@ export type AuthEnvironment = {
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_NATIVE_AUDIENCES?: string;
   APPLE_CLIENT_SECRET?: string;
+  APPLE_NATIVE_CLIENT_SECRET?: string;
 };
 
 export function canonicalAuthOrigin(value: string | undefined): string {
@@ -211,16 +216,46 @@ export function createAuthOptions(env: AuthEnvironment): BetterAuthOptions {
           },
         },
       },
+      // Every provider token is dropped except an Apple refresh token, kept
+      // sealed with its client id for revocation at A3 finalization
+      // (auth-flow §2.3). Android's Apple callback supplies one; the iOS
+      // grant route writes its own sealed value through `update`.
       account: {
         create: {
-          before: async (account) => ({
-            data: { ...account, ...discardedProviderTokens },
+          before: async (account, ctx) => ({
+            data: {
+              ...account,
+              ...discardedProviderTokens,
+              refreshToken:
+                account.providerId === "apple" && ctx?.path === "/callback/:id"
+                  ? await resealCallbackToken(
+                      env.BETTER_AUTH_SECRET,
+                      account.refreshToken,
+                    )
+                  : null,
+            },
           }),
         },
         update: {
-          before: async (account) => ({
-            data: { ...account, ...discardedProviderTokens },
-          }),
+          before: async (account) => {
+            const { refreshToken, ...dropped } = discardedProviderTokens;
+            return {
+              data: {
+                ...account,
+                ...dropped,
+                ...("refreshToken" in account
+                  ? {
+                      refreshToken: (await openAppleToken(
+                        env.BETTER_AUTH_SECRET,
+                        account.refreshToken,
+                      ))
+                        ? account.refreshToken
+                        : refreshToken,
+                    }
+                  : {}),
+              },
+            };
+          },
         },
       },
     },
@@ -251,6 +286,24 @@ export function createAuthOptions(env: AuthEnvironment): BetterAuthOptions {
       },
     ],
   };
+}
+
+// Better Auth hands the hook a token it already encrypted with the same
+// secret (`encryptOAuthTokens`).
+async function resealCallbackToken(
+  secret: string,
+  token: string | null | undefined,
+): Promise<string | null> {
+  if (!token) return null;
+  try {
+    return await sealAppleToken(
+      secret,
+      appleService,
+      await symmetricDecrypt({ key: secret, data: token }),
+    );
+  } catch {
+    return null;
+  }
 }
 
 const discardedProviderTokens = {

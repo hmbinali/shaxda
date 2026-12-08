@@ -70,14 +70,14 @@ test("the UI frame loop reports full gaps, isolated drags and cancellation, with
   });
   expect(frames.size).toBe(0);
   expect(log.mock.calls[0]).toEqual([
-    "[feel] drag end=release durationMs=55.0 frames=3 meanIntervalMs=25.0 maxGapMs=33.3 dropped60=1 dropped120=4",
+    "[feel] drag end=release durationMs=55.0 frames=3 meanIntervalMs=25.0 maxGapMs=33.3 maxGapAtMs=54 dropped60=1 dropped120=4",
   ]);
   now = 70;
   pan.onActivate!({} as Start);
   now = 123;
   pan.onDeactivate!({ canceled: true } as End);
   expect(log.mock.calls[1]).toEqual([
-    "[feel] drag end=cancel durationMs=53.0 frames=0 meanIntervalMs=na maxGapMs=53.0 dropped60=2 dropped120=5",
+    "[feel] drag end=cancel durationMs=53.0 frames=0 meanIntervalMs=na maxGapMs=53.0 maxGapAtMs=53 dropped60=2 dropped120=5",
   ]);
   expect(frames.size).toBe(0);
   pan.onActivate!({} as Start);

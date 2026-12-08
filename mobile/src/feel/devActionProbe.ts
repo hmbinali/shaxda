@@ -20,7 +20,7 @@ function report(kind: Kind, thread: "js" | "ui", sample: Sample, extra = "") {
   const mean =
     sample.frames < 2 ? "na" : (sample.total / (sample.frames - 1)).toFixed(1);
   console.info(
-    `[feel] action kind=${kind} thread=${thread}${extra} frames=${sample.frames} meanIntervalMs=${mean} maxGapMs=${sample.maxGap.toFixed(1)} dropped60=${sample.dropped60} dropped120=${sample.dropped120}`,
+    `[feel] action kind=${kind} thread=${thread}${extra} frames=${sample.frames} meanIntervalMs=${mean} maxGapMs=${sample.maxGap.toFixed(1)} maxGapAtMs=${sample.maxGapAt.toFixed(0)} dropped60=${sample.dropped60} dropped120=${sample.dropped120}`,
   );
 }
 

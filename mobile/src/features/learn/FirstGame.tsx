@@ -4,17 +4,19 @@ import {
   type GameAction,
   type GameState,
 } from "@shaxda/game-engine";
+import type { PointInteractionInvalidReason } from "@shaxda/board";
+import { messages } from "@shaxda/i18n";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { useRouter } from "expo-router";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import { ActivityIndicator, useWindowDimensions } from "react-native";
-import { useBoardSelection } from "@/board";
 import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { advance, type Position } from "@/features/local/position";
 import { coachTip, eventLine, hintAction } from "./coach";
@@ -24,6 +26,7 @@ import {
   LEARNER,
   OPPONENT,
   markedPoints,
+  playable,
   type PlayAction,
 } from "./lessonEngine";
 import {
@@ -37,6 +40,7 @@ import {
 } from "./learnUi";
 import { loadFirstGame, saveFirstGame } from "./progress";
 import { scheduleSparringMove } from "./sparring";
+import { useGuidedSelection } from "./useGuidedSelection";
 
 const { ui, game: copy, beats } = learnOnboarding;
 
@@ -164,9 +168,28 @@ function CoachedGame({
     if (over) finished.current();
   }, [over]);
 
-  const selection = useBoardSelection(state, {
+  // The whole game is free: every legal action is accepted. A tap the rules
+  // forbid shakes the board and shows the game's own reason under the coach.
+  const accepted = useMemo(() => playable(state, LEARNER), [state]);
+  const [refusal, setRefusal] = useState<{
+    state: GameState;
+    count: number;
+    text: string;
+  } | null>(null);
+  const onInvalid = useCallback(
+    (reason: PointInteractionInvalidReason) => {
+      const text = messages.so.localGame.invalid[reason];
+      setRefusal((last) => ({ state, count: (last?.count ?? 0) + 1, text }));
+      speak(text);
+    },
+    [state],
+  );
+  const selection = useGuidedSelection(state, {
+    accepted,
     enabled: acting === LEARNER,
     onAction: play,
+    onOffScript: () => {},
+    onInvalid,
   });
   const asked = hint?.state === state ? hint.action : null;
   const marked = asked ? [asked] : turn.marks;
@@ -200,7 +223,13 @@ function CoachedGame({
   return (
     <Stage
       header={header}
-      coach={<CoachBubble title={beats[FIRST_GAME_ID].title} text={text} />}
+      coach={
+        <CoachBubble
+          title={beats[FIRST_GAME_ID].title}
+          text={text}
+          nudge={refusal?.state === state ? refusal.text : null}
+        />
+      }
       top={
         <SideChip
           state={state}
@@ -214,7 +243,10 @@ function CoachedGame({
           state={state}
           lastAction={turn.lastAction}
           interactive={acting === LEARNER}
-          {...selection}
+          selected={selection.selected}
+          onPointPress={selection.onPointPress}
+          onCancelSelection={selection.onCancelSelection}
+          invalidNonce={refusal?.count ?? 0}
           size={size}
           overlay={<Spotlight points={marks} size={size} />}
         />

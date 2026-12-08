@@ -309,6 +309,12 @@ test("the first game coaches a jare chance, answers a hint and is saved after ev
   expect(screen.getByTestId("lesson-hint")).toBeDisabled();
   await reply();
   expect(screen.getByLabelText(`I8, ${stoneB}`)).toBeVisible();
+  // A tap the rules forbid shakes the board and gives the reason.
+  await tap(screen, "I8");
+  expect(screen.getByTestId("coach-nudge")).toHaveTextContent(
+    messages.so.localGame.invalid.illegalPoint,
+  );
+  expect(haptic).toHaveBeenLastCalledWith("invalid");
   await tap(screen, "O2");
   await reply();
   // Two in a line: the coach says so and marks the point by itself.

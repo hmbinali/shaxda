@@ -39,6 +39,8 @@ export default function HomeScreen() {
       <Text accessibilityRole="header" style={styles.heading}>
         {so.progression.tabs.play}
       </Text>
+      {/* A new player sees the tutorial before the play modes. */}
+      <TutorialOffer />
       {/* Link asChild drops a function style, so these rows push directly. */}
       <Pressable
         testID="home-quickmatch"
@@ -76,7 +78,6 @@ export default function HomeScreen() {
           </Text>
         </Pressable>
       ))}
-      <TutorialOffer />
     </ScrollView>
   );
 }

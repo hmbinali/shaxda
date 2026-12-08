@@ -581,6 +581,9 @@ test("the lesson list shows progress, the rare rules, and opens each lesson", as
   ).toBeVisible();
   expect(fresh.getByText(indexCopy.moreHeading)).toBeVisible();
   expect(fresh.getByText(indexCopy.drawBody)).toBeVisible();
+  // Every row shows that it opens a page; none is finished yet.
+  expect(fresh.getAllByTestId(/^lesson-\w+-chevron$/)).toHaveLength(9);
+  expect(fresh.queryAllByTestId(/^lesson-\w+-done$/)).toEqual([]);
   await fireEvent.press(fresh.getByRole("button", { name: "Irmaan" }));
   expect(mockRouter.push).toHaveBeenCalledWith({
     pathname: "/learn/[lesson]",
@@ -595,9 +598,19 @@ test("the lesson list shows progress, the rare rules, and opens each lesson", as
   expect(
     await started.findByRole("button", { name: indexCopy.resume }),
   ).toBeVisible();
+  // A finished lesson gets a check mark. The words stay for a screen reader
+  // only, so the name is no longer followed by "· La dhammeeyey" on screen.
   expect(
     started.getByRole("button", { name: "1. Dhig · La dhammeeyey" }),
   ).toBeVisible();
+  expect(started.getByText("1. Dhig")).toBeVisible();
+  expect(started.queryByText(/La dhammeeyey/)).toBeNull();
+  expect(
+    started
+      .getAllByTestId(/^lesson-\w+-done$/)
+      .map((mark) => mark.props.testID),
+  ).toEqual(["lesson-dhig-done"]);
+  expect(started.getAllByTestId(/^lesson-\w+-chevron$/)).toHaveLength(9);
   await started.unmount();
 
   for (const id of ["jare", "buuxa", "dhaqaaq", "qabasho", "guul"])

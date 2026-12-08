@@ -8,7 +8,7 @@ import {
   guideIds,
   lessonTitles,
 } from "@/features/learn/curriculum";
-import { LessonButton, styles } from "@/features/learn/learnUi";
+import { LessonButton, LessonRow, styles } from "@/features/learn/learnUi";
 import { guideProgress, type GuideProgress } from "@/features/learn/progress";
 
 const copy = learnOnboarding.index;
@@ -32,12 +32,12 @@ export default function LearnScreen() {
     router.push({ pathname: "/learn/[lesson]", params: { lesson } });
   const row = (id: string, index?: number) => {
     const title = lessonTitles[id] ?? id;
-    const numbered = index === undefined ? title : `${index + 1}. ${title}`;
     return (
-      <LessonButton
+      <LessonRow
         key={id}
         testID={`lesson-${id}`}
-        title={done.has(id) ? `${numbered} · ${copy.done}` : numbered}
+        title={index === undefined ? title : `${index + 1}. ${title}`}
+        done={done.has(id)}
         onPress={() => open(id)}
       />
     );

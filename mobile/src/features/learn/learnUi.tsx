@@ -76,6 +76,47 @@ export function LessonButton({
   );
 }
 
+/**
+ * One lesson in the list: its name, a check mark once it is finished, and a
+ * chevron, since the row opens a page.
+ */
+export function LessonRow({
+  title,
+  done,
+  onPress,
+  testID,
+}: {
+  title: string;
+  done: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      // The two marks are drawn, so a screen reader gets "finished" in words.
+      accessibilityLabel={
+        done ? `${title} · ${learnOnboarding.index.done}` : title
+      }
+      style={({ pressed }) => [
+        styles.button,
+        styles.row,
+        pressed && styles.dimmed,
+      ]}
+      onPress={onPress}
+    >
+      <Text style={[styles.label, styles.rowTitle]}>{title}</Text>
+      {done ? (
+        <View testID={`${testID}-done`} style={styles.check}>
+          <View style={styles.checkMark} />
+        </View>
+      ) : null}
+      <View testID={`${testID}-chevron`} style={styles.chevron} />
+    </Pressable>
+  );
+}
+
 /** The coach: a lesson title, one instruction, and a nudge after a miss. */
 export function CoachBubble({
   title,
@@ -380,6 +421,43 @@ export const styles = StyleSheet.create({
   },
   primaryButtonLabel: { color: palette.white, fontSize: 15 },
   dimmed: { opacity: 0.6 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[10],
+    // Room for a name that wraps at a large text size.
+    paddingVertical: spacing[10],
+  },
+  rowTitle: { flex: 1 },
+  // The same colour as a finished segment of the progress bar.
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.accent,
+  },
+  // A tick: the right and bottom edges of a turned box. No icon font needed.
+  checkMark: {
+    width: 6,
+    height: 11,
+    marginTop: -2,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: colors.text,
+    transform: [{ rotate: "45deg" }],
+  },
+  // A chevron: the top and right edges of a turned box.
+  chevron: {
+    width: 8,
+    height: 8,
+    marginRight: spacing[4],
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderColor: colors.textMuted,
+    transform: [{ rotate: "45deg" }],
+  },
   coach: {
     // Room for the title and three lines, or two lines and a nudge, so the
     // board does not move when the coach says more.

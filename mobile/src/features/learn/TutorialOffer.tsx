@@ -1,41 +1,60 @@
-import { learnContentSo, messages, siteContent } from "@shaxda/i18n";
-import { useRouter } from "expo-router";
-import { useState, useEffect } from "react";
+import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { LessonButton, styles } from "./learnUi";
-import { dismissTutorialOffer, shouldOfferTutorial } from "./progress";
+import {
+  dismissTutorialOffer,
+  guideProgress,
+  shouldOfferTutorial,
+} from "./progress";
 
-// Mount on the home screen. Settings can always open /learn/hage directly.
+const copy = learnOnboarding.offer;
+
+/**
+ * The home-screen card for a new player. It stays, as "continue", until the
+ * guide is finished or the player says they know the game.
+ */
 export default function TutorialOffer() {
   const router = useRouter();
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void shouldOfferTutorial().then((offer) => {
-      if (active) setVisible(offer);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  function close() {
-    setVisible(false);
-    void dismissTutorialOffer();
-  }
-  if (!visible) return null;
+  const [offer, setOffer] = useState<"start" | "resume" | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void (async () => {
+        // Progress is only read when the card will be shown.
+        const started = (await shouldOfferTutorial())
+          ? (await guideProgress()).started
+          : null;
+        if (active)
+          setOffer(started === null ? null : started ? "resume" : "start");
+      })();
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+  if (offer === null) return null;
   return (
-    <View style={styles.card}>
+    <View testID="tutorial-offer" style={styles.card}>
       <Text accessibilityRole="header" style={styles.heading}>
-        {learnContentSo.title}
+        {copy.title}
       </Text>
+      <Text style={styles.body}>{copy.body}</Text>
       <LessonButton
-        title={siteContent.so.nav.learn}
+        testID="tutorial-start"
+        tone="primary"
+        title={offer === "resume" ? copy.resume : copy.start}
+        onPress={() => router.push("/learn/hage")}
+      />
+      <LessonButton
+        testID="tutorial-skip"
+        title={copy.skip}
         onPress={() => {
-          close();
-          router.push("/learn/hage");
+          setOffer(null);
+          void dismissTutorialOffer();
         }}
       />
-      <LessonButton title={messages.so.pwa.install.dismiss} onPress={close} />
     </View>
   );
 }

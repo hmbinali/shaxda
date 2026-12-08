@@ -1,6 +1,6 @@
 import { fireEvent, renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
-import { messages, siteContent } from "@shaxda/i18n";
+import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import HomeScreen from "./HomeScreen";
 import {
   shouldOfferTutorial,
@@ -10,6 +10,7 @@ import {
 jest.mock("@/features/learn/progress", () => ({
   shouldOfferTutorial: jest.fn(async () => true),
   dismissTutorialOffer: jest.fn(async () => {}),
+  guideProgress: jest.fn(async () => ({ started: false })),
 }));
 const destination = () => <Text>destination</Text>;
 const routes = {
@@ -38,11 +39,12 @@ test("home offers the tutorial from local state without a network request", asyn
     .mockRejectedValue(new Error("offline"));
   try {
     const app = await renderRouter(routes);
-    expect(await app.findByText(messages.so.pwa.install.dismiss)).toBeVisible();
+    expect(await app.findByText(learnOnboarding.offer.skip)).toBeVisible();
     expect(shouldOfferTutorial).toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
-    await fireEvent.press(app.getByText(siteContent.so.nav.learn));
-    expect(dismissTutorialOffer).toHaveBeenCalled();
+    await fireEvent.press(app.getByText(learnOnboarding.offer.start));
+    // Starting keeps the offer, so a player who leaves midway can continue.
+    expect(dismissTutorialOffer).not.toHaveBeenCalled();
     expect(app.getPathname()).toBe("/learn/hage");
   } finally {
     fetch.mockRestore();

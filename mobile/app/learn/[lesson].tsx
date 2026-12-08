@@ -1,13 +1,11 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
-import LessonScreen from "@/features/learn/LessonScreen";
-import { lessons } from "@/features/learn/lessons";
+import { lessonTitles } from "@/features/learn/curriculum";
+import { GuidedRun, SingleLesson } from "@/features/learn/LessonScreen";
 
 export default function LessonRoute() {
   const { lesson } = useLocalSearchParams<{ lesson: string | string[] }>();
-  if (lesson === "hage")
-    return <LessonScreen key="hage" guided initialIndex={0} />;
-  const index = lessons.findIndex(({ id }) => id === lesson);
-  if (typeof lesson !== "string" || index === -1)
+  if (lesson === "hage") return <GuidedRun key="hage" />;
+  if (typeof lesson !== "string" || !Object.hasOwn(lessonTitles, lesson))
     return <Redirect href="/+not-found" />;
-  return <LessonScreen key={lesson} guided={false} initialIndex={index} />;
+  return <SingleLesson key={lesson} id={lesson} />;
 }

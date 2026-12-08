@@ -21,6 +21,7 @@ The app is what goes to the stores, but the copy was written for the browser gam
 6. **Rating-integrity audit rows are kept after account deletion and cannot be edited.** These are the admin notes with a free-text reason, keyed by the internal user id. The copy mentions internal notes but not that they outlive deletion.
 7. **Restore points:** D1 and SQLite-backed Durable Objects keep point-in-time restore data for 30 days on the Workers Paid plan. The current wording ("restoring a backup does not bring back a deleted account") is an operating promise. It should be paired with the 30-day fact (see `cloudflare-checks.md`).
 8. **The age position needs a decision** that matches the store answers (13+ is proposed in `../store-forms/play-declarations.md`). The copy says only that the service is not designed for collecting children's data. It sets no minimum age and mentions no parental consent.
+9. **If ads ship, the policy needs an advertising section.** The founder decided on 2026-12-08 to add ad slots. The network is not chosen; the store forms assume Google AdMob. The policy currently says there are no ads and names no ad partner. With AdMob it must name Google as an ad partner, and list the data the ads SDK collects (advertising ID, IP-derived approximate location, ad interactions, diagnostics). It must explain personalised versus non-personalised ads and the consent message shown in the EEA, UK and Switzerland, and on iOS the App Tracking Transparency choice. It must say how to opt out (device ad settings) and link Google's partner-sites policy. An outline is in `data-collection-summary.md` §11. Section 1 (`guudmar`), the services section (`adeegyada`), the children section (`carruurta`) and the rights section (`xuquuqda`) all change.
 
 ## Page header
 
@@ -448,6 +449,7 @@ The database holds account data, saved games between two accounts, statistics to
 
 - Worth naming the providers: Cloudflare (hosting, database, Turnstile, Web Analytics), Google (sign-in; profile photos load from Google's servers), Apple (sign-in). Also Expo/EAS (build service only, no runtime SDK), Apple App Store and Google Play (distribution).
 - The 7-day log retention is confirmed. See `cloudflare-checks.md` §3.
+- If ads ship, bullet 2 ("no advertising") becomes false. The ad network must then be named here as a partner that uses data for its own purposes, not only as a service provider. Google AdMob is the working assumption. See main gap 9.
 - "Different countries": supported by Cloudflare's DPA. See `cloudflare-checks.md` §5 for a firmer sentence.
 
 ## 9. Children and private data (`#carruurta`)

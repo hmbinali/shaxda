@@ -46,3 +46,7 @@ ios: {
 This writes `ITSAppUsesNonExemptEncryption = NO` to `Info.plist`. It is not set today, so App Store Connect will ask on every upload.
 
 Re-check this answer if an ad SDK, analytics SDK or any library with its own crypto is added.
+
+## If ads ship
+
+The Google Mobile Ads SDK uses the operating system's TLS, so the answer is expected to stay **"None of the algorithms mentioned above"**. Re-check the final SDK's documentation and its bundled frameworks before keeping `usesNonExemptEncryption: false`.

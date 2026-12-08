@@ -2,7 +2,11 @@
 
 This folder holds the material for the store consoles, the legal reviewer and the Somali reviewer. Everything is derived from the code on `main` at commit `7cdd0b0` (2026-12-08). The Cloudflare facts were checked against live docs on the same date.
 
-**These answers describe the current build.** The founder decided on 2026-12-08 to add ad slots before release. If any ad SDK lands, redo every form marked ⚠ below:
+**These answers describe the current build, which has no ads.** Every store form now ends with an **"If ads ship"** section, written with Google AdMob as the working assumption. The legal pack has the matching outline (`legal/data-collection-summary.md` §11, `legal/legal-copy-gloss.md` main gap 9).
+
+**The design will change before release**, so the Somali sheet's screen-specific copy may change too. The sheet says so at the top.
+
+The founder decided on 2026-12-08 to add ad slots before release. When an ad SDK lands, apply the "If ads ship" sections and confirm every form marked ⚠ below:
 
 - ads change the Apple privacy labels and tracking answers;
 - they change Play's Ads, Advertising ID and Data safety answers;

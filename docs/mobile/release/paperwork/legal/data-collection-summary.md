@@ -187,3 +187,32 @@ Friendly invite games between accounts are saved in the two players' own history
 6. **Restore after deletion.** No runbook step re-applies finished deletions after a D1 Time Travel restore.
 7. **Coordinator IP pruning** is lazy. An alarm or bounded wording would make the "60 seconds" figure exact.
 8. **expo-image disk cache** of Google avatars.
+
+## 11. If ads ship (working assumption: Google AdMob)
+
+> ⚠ **Not in the current build.** The founder decided on 2026-12-08 to add ad slots; the network and placement are not chosen. The privacy policy will need an advertising section before any ad SDK ships.
+
+**What the Google Mobile Ads SDK adds**, per Google's disclosure pages read on 2026-12-08:
+
+- the advertising id (IDFA on iOS with ATT permission; AAID and app set id on Android);
+- the IP address, used to estimate approximate location;
+- ad and app interactions (launches, taps, video views);
+- diagnostics (crash logs, launch time, hang rate, energy use).
+
+This data goes to Google for advertising, analytics and fraud prevention. Google is an independent partner here, not only Shaxda's service provider.
+
+**Outline for the policy's advertising section** (for the lawyer):
+
+1. That the app shows ads, and where. The website stays ad-free unless decided otherwise.
+2. The ad partner (Google AdMob), with a link to Google's "How Google uses information from sites or apps that use our services".
+3. The data the ads SDK collects, from the list above, and that Shaxda does not give it the account email, username or account id.
+4. Personalised and non-personalised ads:
+   - the consent message in the EEA, UK and Switzerland (a Google-certified CMP, e.g. UMP), and how to change the choice later;
+   - on iOS, the App Tracking Transparency choice;
+   - on Android, resetting or deleting the advertising id in device settings.
+5. US state privacy rights, if the GPP message is used.
+6. Children: no ads targeted at children, and the maximum ad content rating used.
+7. How to report an inappropriate ad (App Store guideline 2.5.18).
+8. Retention: the ad data is held by Google under its own policy.
+
+The current copy says Shaxda uses no advertising (`adeegyada`, bullet 2). That sentence must change in the same release.

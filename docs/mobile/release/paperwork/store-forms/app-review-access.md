@@ -63,3 +63,10 @@ Apple also accepts that reviewers use **Sign in with Apple** with their own Appl
 
 - Whether the Turnstile check shows a visible challenge to reviewers in the US. It usually passes silently.
 - Whether a new Google review account gets a verification challenge on an Apple review device. Ask the founder to sign in once on a clean simulator to see.
+
+## If ads ship
+
+- **Say where ads appear** in the Notes, for example "a banner on the result screen". Then the reviewer does not treat them as a bug.
+- **Name the consent flow:** the EEA/UK consent message and, on iOS, the App Tracking Transparency prompt.
+- **Explain how to report an ad** (guideline 2.5.18).
+- Make sure no ad blocks the guest paths described above.

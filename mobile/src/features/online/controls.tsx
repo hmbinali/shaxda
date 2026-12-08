@@ -68,10 +68,14 @@ export const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
+    flexDirection: "row",
+    gap: 3,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: palette.cream,
   },
+  // Three drawn dots: the text font draws a row of middle dots as a dash.
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.text },
   sheetScroll: { maxHeight: 420 },
   button: {
     minHeight: 44,

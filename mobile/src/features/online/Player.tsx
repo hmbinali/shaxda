@@ -105,7 +105,9 @@ export function Player({
               style={styles.more}
               onPress={onActions}
             >
-              <Text style={styles.label}>···</Text>
+              <View style={styles.dot} />
+              <View style={styles.dot} />
+              <View style={styles.dot} />
             </Pressable>
           )
         }

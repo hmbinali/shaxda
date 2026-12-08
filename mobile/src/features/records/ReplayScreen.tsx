@@ -1,4 +1,5 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { buildReplayFrames, type ReplayFrame } from "@shaxda/board";
 import { getActingPlayer } from "@shaxda/game-engine";
 import { matchReplay as replayCopy } from "@shaxda/i18n/records";
 import { useFocusEffect } from "expo-router";
@@ -20,7 +21,6 @@ import {
 import { Board } from "@/board";
 import { readPosition } from "./replay/position";
 import { matchDetail, type Match } from "./client";
-import { buildReplayFrames, type ReplayFrame } from "./replay/frames";
 import { endReason, matchResult } from "./MatchScreen";
 import { useRecords, useResource } from "./resource";
 import {

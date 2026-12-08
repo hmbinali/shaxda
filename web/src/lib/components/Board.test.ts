@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
+import { buildReplayCue } from "@shaxda/board";
 import {
   applyAction,
   getActingPlayer,
@@ -9,7 +10,6 @@ import { gameFixtures } from "@shaxda/shared";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Board from "./Board.svelte";
-import { buildReplayCue } from "$lib/replay/frames";
 
 describe("Board", () => {
   afterEach(() => {

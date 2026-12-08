@@ -1,8 +1,8 @@
+import { parseReplayPosition } from "@shaxda/board";
+
+// The replay position lives in the ?a= query parameter. The first one wins.
 export function readReplayPosition(url: URL, total: number): number {
-  const value = url.searchParams.get("a");
-  if (value === null || value === "" || /[^0-9]/.test(value)) return 0;
-  const position = Number(value);
-  return Number.isSafeInteger(position) ? Math.min(position, total) : 0;
+  return parseReplayPosition(url.searchParams.get("a"), total);
 }
 
 export function replayPositionUrl(url: URL, position: number): URL {

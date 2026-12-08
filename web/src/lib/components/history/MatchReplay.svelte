@@ -1,6 +1,11 @@
 <script lang="ts">
   import { afterNavigate, beforeNavigate, replaceState } from "$app/navigation";
   import { page } from "$app/state";
+  import {
+    buildReplayFrames,
+    type ReplayFacts,
+    type ReplayFrame,
+  } from "@shaxda/board";
   import { messages } from "@shaxda/i18n";
   import type { PlayerId } from "@shaxda/game-engine";
   import { onMount, type Snippet } from "svelte";
@@ -14,11 +19,6 @@
   import { buildGameStatus, classifyActionFeedback } from "$lib/game/status";
   import { interpolate } from "$lib/history/presentation";
   import type { MatchReplayData } from "$lib/replay/data";
-  import {
-    buildReplayFrames,
-    type ReplayFacts,
-    type ReplayFrame,
-  } from "$lib/replay/frames";
   import { readReplayPosition, replayPositionUrl } from "$lib/replay/position";
 
   let {

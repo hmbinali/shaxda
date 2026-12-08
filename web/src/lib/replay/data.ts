@@ -1,6 +1,6 @@
 import type { CompactReplay } from "@shaxda/game-engine";
 import { parseStoredReplay } from "@shaxda/shared";
-import { getReplayAdapter } from "./adapters";
+import { getReplayAdapter } from "@shaxda/board";
 
 export type MatchReplayData =
   | { kind: "ready"; rulesV: number; replayV: number; replay: CompactReplay }

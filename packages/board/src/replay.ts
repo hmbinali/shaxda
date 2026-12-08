@@ -1,6 +1,14 @@
+// The H3 replay frame builder, shared by the web viewer and the mobile app.
+// It never re-implements the rules: every frame comes from the engine adapter
+// pinned to the stored rules and replay versions.
 import {
+  applyAction,
   completedJareLines,
+  createInitialState,
+  decodeCompactReplay,
   formsNewJare,
+  serialize,
+  type CompactReplay,
   type FirstAdvantageBy,
   type GameAction,
   type GameEndReason,
@@ -9,9 +17,28 @@ import {
   type Phase,
   type PlayerId,
 } from "@shaxda/game-engine";
-import { buildGameStatus } from "$lib/game/status";
-import { getReplayAdapter } from "./adapters";
-import type { MatchReplayData } from "./data";
+
+const replayV1 = {
+  applyAction,
+  createInitialState,
+  decodeCompactReplay,
+  serialize,
+};
+
+export type ReplayAdapter = typeof replayV1;
+
+export function getReplayAdapter(
+  rulesV: number,
+  replayV: number,
+): ReplayAdapter | null {
+  return rulesV === 1 && replayV === 1 ? replayV1 : null;
+}
+
+export type ReadyReplay = {
+  rulesV: number;
+  replayV: number;
+  replay: CompactReplay;
+};
 
 export type ReplayCue = {
   action: GameAction;
@@ -67,7 +94,7 @@ export function buildReplayCue(
 }
 
 export function buildReplayFrames(
-  data: Extract<MatchReplayData, { kind: "ready" }>,
+  data: ReadyReplay,
   facts: ReplayFacts,
   adapter = getReplayAdapter(data.rulesV, data.replayV),
 ):
@@ -98,7 +125,9 @@ export function buildReplayFrames(
     frames.push({ state, cue });
   }
 
-  const status = buildGameStatus(state);
+  const pieces = Object.values(state.board);
+  const onBoard = (seat: PlayerId) =>
+    pieces.filter((owner) => owner === seat).length;
   const checks = {
     finalState: adapter.serialize(state) === adapter.serialize(decoded.state),
     actionCount: frames.length === facts.actionCount + 1,
@@ -109,14 +138,25 @@ export function buildReplayFrames(
     firstAdvantageSeat: state.firstAdvantage === facts.firstAdvantageSeat,
     firstAdvantageBy: firstAdvantageBy === facts.firstAdvantageBy,
     piecesLeft:
-      status.players.A.onBoard === facts.players.A.piecesLeft &&
-      status.players.B.onBoard === facts.players.B.piecesLeft,
+      onBoard("A") === facts.players.A.piecesLeft &&
+      onBoard("B") === facts.players.B.piecesLeft,
     captured:
-      status.players.A.captured === facts.players.A.captured &&
-      status.players.B.captured === facts.players.B.captured,
+      state.players.A.captured === facts.players.A.captured &&
+      state.players.B.captured === facts.players.B.captured,
   };
   const failure = Object.entries(checks).find(([, valid]) => !valid);
   return failure
     ? { ok: false, reason: "ledgerMismatch", field: failure[0] }
     : { ok: true, frames };
+}
+
+// A replay position is a plain decimal action count, clamped to the replay.
+// Anything else (signs, exponents, whitespace, unsafe integers) opens at zero.
+export function parseReplayPosition(
+  raw: string | null | undefined,
+  total: number,
+): number {
+  if (!raw || /[^0-9]/.test(raw)) return 0;
+  const position = Number(raw);
+  return Number.isSafeInteger(position) ? Math.min(position, total) : 0;
 }

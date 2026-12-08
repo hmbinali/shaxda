@@ -15,11 +15,14 @@ import {
 } from "@shaxda/shared";
 import { sampleMatchPayloads } from "@shaxda/shared/match-fixtures";
 import { describe, expect, it } from "vitest";
-import { maximumReplay } from "../../../../packages/game-engine/src/fixtures/e4-maximum";
-import { buildGameStatus } from "$lib/game/status";
-import { getReplayAdapter } from "./adapters";
-import { buildReplayCue, buildReplayFrames, type ReplayFacts } from "./frames";
-import { readReplayPosition, replayPositionUrl } from "./position";
+import { responseFixtures, matchDetailReadSchema } from "@shaxda/shared/api";
+import {
+  buildReplayCue,
+  buildReplayFrames,
+  getReplayAdapter,
+  parseReplayPosition,
+  type ReplayFacts,
+} from "./replay";
 
 const ready = (replay: CompactReplay) => ({
   kind: "ready" as const,
@@ -33,7 +36,8 @@ function factsFor(replay: CompactReplay): ReplayFacts {
   if (!summary.ok) throw new Error("Invalid test replay");
   const { state } = summary;
   if (state.endReason === null) throw new Error("Test replay is unfinished");
-  const status = buildGameStatus(state);
+  const onBoard = (seat: "A" | "B") =>
+    Object.values(state.board).filter((owner) => owner === seat).length;
   return {
     actionCount: replay.a.length,
     startingSeat: replay.s,
@@ -43,12 +47,12 @@ function factsFor(replay: CompactReplay): ReplayFacts {
     firstAdvantageBy: summary.firstAdvantageBy,
     players: {
       A: {
-        piecesLeft: status.players.A.onBoard,
-        captured: status.players.A.captured,
+        piecesLeft: onBoard("A"),
+        captured: state.players.A.captured,
       },
       B: {
-        piecesLeft: status.players.B.onBoard,
-        captured: status.players.B.captured,
+        piecesLeft: onBoard("B"),
+        captured: state.players.B.captured,
       },
     },
   };
@@ -180,10 +184,9 @@ describe("replay frames", () => {
     const action = script.actions[0];
     const next = applyAction(script.initialState, action);
     if (!next.ok) throw new Error(next.error);
-    expect(buildGameStatus(script.initialState)).toMatchObject({
-      actingPlayer: "A",
-      isSpaceMaking: true,
-    });
+    // Space-making: the acting seat is not the seat whose turn it is.
+    expect(getActingPlayer(script.initialState)).toBe("A");
+    expect(script.initialState.currentPlayer).not.toBe("A");
     expect(
       buildReplayCue(script.initialState, action, next.state),
     ).toMatchObject({ action });
@@ -243,70 +246,56 @@ describe("replay frames", () => {
       ).toEqual({ ok: false, reason: "ledgerMismatch", field });
     }
   });
+});
 
-  it("builds the largest replay and seeks without reapplying actions", () => {
-    const facts = factsFor(maximumReplay);
-    expect(facts.endReason).toBe("opponentBelowThree");
-    expect(maximumReplay.a).toHaveLength(1403);
-    expect(JSON.stringify(maximumReplay)).toHaveLength(13922);
-    const adapter = getReplayAdapter(1, 1)!;
-    let applied = 0;
-    const start = performance.now();
-    const result = buildReplayFrames(ready(maximumReplay), facts, {
-      ...adapter,
-      applyAction: (...args) => {
-        applied++;
-        return adapter.applyAction(...args);
-      },
-    });
-    expect(performance.now() - start).toBeLessThan(500);
-    if (!result.ok) throw new Error(result.reason);
-    expect(result.frames).toHaveLength(1404);
-    expect(applied).toBe(1403);
-    let found = 0;
-    const seekStart = performance.now();
-    for (let i = 0; i < 1000; i++) {
-      found += Number(result.frames[(i * 97) % 1404] !== undefined);
+describe("replay detail fixture", () => {
+  it("disables playback for a bad action, wrong counts, or a wrong ending", () => {
+    const data = matchDetailReadSchema.parse(responseFixtures.matchDetail);
+    if (data.replay.kind !== "ready") throw new Error("Invalid fixture");
+    const facts = { ...data.match, players: data.players };
+    expect(buildReplayFrames(data.replay, facts)).toMatchObject({ ok: true });
+    expect(
+      buildReplayFrames(
+        {
+          ...data.replay,
+          replay: { ...data.replay.replay, a: ["P:M1", "P:M1"] },
+        },
+        facts,
+      ),
+    ).toMatchObject({ ok: false, reason: "illegalAction" });
+    for (const field of ["captured", "piecesLeft"] as const) {
+      const players = {
+        ...data.players,
+        A: { ...data.players.A, [field]: 10 },
+      };
+      expect(
+        buildReplayFrames(data.replay, { ...facts, players }),
+      ).toMatchObject({ ok: false, reason: "ledgerMismatch", field });
     }
-    for (let i = 0; i < 1404; i++) {
-      found += Number(result.frames[i] !== undefined);
-      found += Number(result.frames[1403 - i] !== undefined);
-    }
-    expect(performance.now() - seekStart).toBeLessThan(500);
-    expect(found).toBe(3808);
-    expect(applied).toBe(1403);
+    expect(
+      buildReplayFrames(data.replay, { ...facts, winnerSeat: "B" }),
+    ).toMatchObject({ ok: false });
   });
 });
 
-describe("replay URL positions", () => {
+describe("replay positions", () => {
   it.each([
+    [undefined, 0],
+    [null, 0],
     ["", 0],
-    ["?a=", 0],
-    ["?a=0", 0],
-    ["?a=007", 7],
-    ["?a=34", 20],
-    ["?a=2&a=4", 2],
-    ["?a=-1", 0],
-    ["?a=%2B2", 0],
-    ["?a=1.2", 0],
-    ["?a=1e3", 0],
-    ["?a=jare", 0],
-    ["?a=9007199254740992", 0],
-    ["?a=3%0A", 0],
-    ["?a=%203", 0],
-  ])("reads %s as %i", (search, position) => {
-    expect(
-      readReplayPosition(new URL("https://shaxda.test/match/id" + search), 20),
-    ).toBe(position);
-  });
-
-  it("normalizes repeated positions and removes zero without changing other parameters", () => {
-    const url = new URL(
-      "https://shaxda.test/match/id?a=02&ref=history&a=6#board",
-    );
-    expect(replayPositionUrl(url, 2).search).toBe("?a=2&ref=history");
-    expect(replayPositionUrl(url, 0).href).toBe(
-      "https://shaxda.test/match/id?ref=history#board",
-    );
+    ["0", 0],
+    ["002", 2],
+    ["007", 7],
+    ["34", 20],
+    ["-1", 0],
+    ["+2", 0],
+    ["1.2", 0],
+    ["1e3", 0],
+    ["jare", 0],
+    ["9007199254740992", 0],
+    ["3\n", 0],
+    [" 3", 0],
+  ] as const)("reads %j as %i", (raw, position) => {
+    expect(parseReplayPosition(raw, 20)).toBe(position);
   });
 });

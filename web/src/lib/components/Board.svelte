@@ -16,7 +16,7 @@
   } from "@shaxda/game-engine";
   import { messages } from "@shaxda/i18n";
   import { tick, type Snippet } from "svelte";
-  import type { ReplayCue } from "$lib/replay/frames";
+  import type { ReplayCue } from "@shaxda/board";
 
   interface Props {
     state: GameState;

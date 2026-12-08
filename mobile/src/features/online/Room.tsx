@@ -23,6 +23,7 @@ import { useBoardSelection } from "@/board";
 import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { GameStage, StageCard } from "@/features/local/GameStage";
+import { SeatText, seatScaleCap } from "@/features/local/PlayerRail";
 import { LeaveGuard, confirmLeave } from "@/navigation/LeaveGuard";
 import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
@@ -374,26 +375,28 @@ export function Room({
           <View style={styles.notices}>
             {problems}
             {mode.label && !over && (
-              <Text style={styles.label}>{mode.label}</Text>
+              <SeatText style={styles.label}>{mode.label}</SeatText>
             )}
             {active && !over && !room.status?.connections[opponent] && (
-              <Text style={styles.body}>
+              <SeatText style={styles.body}>
                 {copy.notices.opponentDisconnected}
-              </Text>
+              </SeatText>
             )}
             {active && room.status?.idleSlot === mine && (
-              <Text style={styles.body}>{copy.notices.idleNudge}</Text>
+              <SeatText style={styles.body}>{copy.notices.idleNudge}</SeatText>
             )}
             {claimable && (
-              <Text style={styles.body}>{copy.notices.claimAvailable}</Text>
+              <SeatText style={styles.body}>
+                {copy.notices.claimAvailable}
+              </SeatText>
             )}
             {!over && (
-              <Text style={styles.label}>
+              <SeatText style={styles.label}>
                 {local.phases[game.phase]} ·{" "}
                 {getActingPlayer(game) === mine
                   ? local.tabletop.states.acting
                   : local.tabletop.states.opponentActing}
-              </Text>
+              </SeatText>
             )}
           </View>
         }
@@ -440,12 +443,14 @@ export function Room({
             {over ? (
               <Action
                 primary
+                scaleCap={seatScaleCap}
                 label={appGame.result.show}
                 onPress={() => setResultHidden(null)}
               />
             ) : claimable ? (
               <Action
                 primary
+                scaleCap={seatScaleCap}
                 label={copy.claimWin}
                 onPress={() => send({ type: "claimWin" })}
               />
@@ -453,6 +458,7 @@ export function Room({
               active &&
               !over && (
                 <Action
+                  scaleCap={seatScaleCap}
                   label={local.controls.resign}
                   onPress={() => setConfirmResign(game)}
                 />
@@ -460,6 +466,7 @@ export function Room({
             )}
             <View style={styles.spacer} />
             <Action
+              scaleCap={seatScaleCap}
               label={local.tabletop.details}
               expanded={menu}
               onPress={() => setMenu(!menu)}

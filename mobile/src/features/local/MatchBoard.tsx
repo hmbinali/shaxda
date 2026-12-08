@@ -23,7 +23,7 @@ import {
 } from "@shaxda/shared/game-view";
 import type { Position } from "./position";
 import type { AiMoveTiming } from "./aiTiming";
-import { PlayerRail } from "./PlayerRail";
+import { PlayerRail, SeatText } from "./PlayerRail";
 import { BoardWithTrays } from "./BoardWithTrays";
 import { Action } from "@/features/online/controls";
 import { GameResult } from "./GameResult";
@@ -99,16 +99,16 @@ export default function MatchBoard({
     return (
       <PlayerRail state={state} player={player} flipped={flipped} name={name}>
         {computer && player === "B" && (
-          <Text style={styles.status}>
+          <SeatText style={styles.status}>
             {appGame.computer.levels[computerLevel].name}
-          </Text>
+          </SeatText>
         )}
-        <Text style={styles.caption}>
+        <SeatText style={styles.caption}>
           {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
           {state.players[player].inHand} · {copy.capturedLabel}{" "}
           {state.players[player].captured}
-        </Text>
-        <Text
+        </SeatText>
+        <SeatText
           accessibilityLiveRegion="polite"
           style={[styles.status, railState === "acting" && styles.acting]}
         >
@@ -119,7 +119,7 @@ export default function MatchBoard({
               : instruction
                 ? copy.tabletop.instructions[instruction]
                 : copy.tabletop.states[label]}
-        </Text>
+        </SeatText>
       </PlayerRail>
     );
   }
@@ -163,7 +163,7 @@ export default function MatchBoard({
         setMenu(!menu);
       }}
     >
-      <Text style={styles.body}>{copy.tabletop.details}</Text>
+      <SeatText style={styles.body}>{copy.tabletop.details}</SeatText>
     </Pressable>
   );
 

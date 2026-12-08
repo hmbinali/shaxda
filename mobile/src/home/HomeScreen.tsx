@@ -185,7 +185,14 @@ function Hero({
       style={({ pressed }) => [styles.hero, pressed && styles.pressed]}
     >
       {badge && <Text style={styles.badge}>{badge}</Text>}
-      <Text maxFontSizeMultiplier={1.3} style={styles.heroTitle}>
+      {/* Two lines at most: a long word shrinks to fit and never breaks. */}
+      <Text
+        maxFontSizeMultiplier={1.3}
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={styles.heroTitle}
+      >
         {title}
       </Text>
       <Text style={styles.heroDetail}>{detail}</Text>

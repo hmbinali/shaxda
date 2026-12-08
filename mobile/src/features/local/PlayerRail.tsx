@@ -1,12 +1,25 @@
 import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, type TextProps } from "react-native";
 import { PlayerTurnRing } from "@/feel";
 import { colors } from "@/theme/colors";
 import { typography } from "@/theme/typography";
 
 const AVATAR = 36;
+
+/**
+ * The seats and controls share a page that does not scroll with the board.
+ * Their text grows with the phone's text size up to here, so a very large
+ * setting does not push the board off the screen. Sheets and menus, which
+ * open over the page, scale freely.
+ */
+export const seatScaleCap = 1.3;
+
+/** Text on a seat, or beside the board. */
+export function SeatText(props: TextProps) {
+  return <Text maxFontSizeMultiplier={seatScaleCap} {...props} />;
+}
 
 export function PlayerRail({
   state,
@@ -43,9 +56,7 @@ export function PlayerRail({
         <PlayerTurnRing state={state} player={player} />
       </View>
       <View style={styles.details}>
-        <Text maxFontSizeMultiplier={1.3} style={styles.name}>
-          {name}
-        </Text>
+        <SeatText style={styles.name}>{name}</SeatText>
         {children}
       </View>
       {trailing}

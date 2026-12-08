@@ -10,6 +10,7 @@ export function Action({
   primary = false,
   selected,
   expanded,
+  scaleCap,
 }: {
   label: string;
   onPress: () => void;
@@ -18,6 +19,8 @@ export function Action({
   selected?: boolean;
   /** Set on a button that opens a menu. */
   expanded?: boolean;
+  /** The largest text scale, for a button beside the board. */
+  scaleCap?: number;
 }) {
   return (
     <Pressable
@@ -31,7 +34,10 @@ export function Action({
         (disabled || pressed) && styles.dim,
       ]}
     >
-      <Text style={[styles.label, (primary || selected) && styles.light]}>
+      <Text
+        maxFontSizeMultiplier={scaleCap}
+        style={[styles.label, (primary || selected) && styles.light]}
+      >
         {label}
       </Text>
     </Pressable>

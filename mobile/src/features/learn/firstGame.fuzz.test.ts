@@ -8,7 +8,7 @@ import {
 } from "@shaxda/game-engine";
 import { coachTip, eventLine, hintAction } from "./coach";
 import { after, markedPoints, sameAction } from "./lessonEngine";
-import { carelessAction } from "./sparring";
+import { quietAction } from "./sparring";
 
 /**
  * Plays whole first games without the screen: a learner who follows the
@@ -38,7 +38,7 @@ function playFirstGame(seed: number) {
       expect(hintAction(state)).toBeNull();
       const turnSeed = Math.floor(rng() * 2 ** 32);
       action =
-        carelessAction(state, turnSeed) ??
+        quietAction(state, turnSeed) ??
         chooseAction(state, { level: "fudud", seed: turnSeed });
     }
     expect(legalActions(state).some((item) => sameAction(item, action))).toBe(
@@ -56,8 +56,10 @@ test("the coach has a line and a legal hint in every position of 12 whole games"
   const results = Array.from({ length: 12 }, (_, seed) =>
     playFirstGame(seed + 1),
   );
-  // A learner who follows the coach half of the time wins most first games.
+  // A learner who follows the coach half of the time does not lose.
+  const losses = results.filter(({ winner }) => winner === "B").length;
+  expect(losses).toBe(0);
   const wins = results.filter(({ winner }) => winner === "A").length;
-  expect(wins).toBeGreaterThanOrEqual(8);
+  expect(wins).toBeGreaterThanOrEqual(10);
   for (const { plies } of results) expect(plies).toBeLessThan(400);
 }, 120_000);

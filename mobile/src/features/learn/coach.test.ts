@@ -11,7 +11,7 @@ import {
 } from "./coach";
 import { after, sameAction } from "./lessonEngine";
 import { positions } from "./positions";
-import { RANDOM_SHARE, carelessAction } from "./sparring";
+import { QUIET_SHARE, quietAction } from "./sparring";
 
 const copy = learnOnboarding.game;
 const flip = (state: GameState): GameState => ({
@@ -171,16 +171,30 @@ test("the hint takes a jare when one is on offer and is silent off-turn", () => 
   expect(hintAction(flip(positions.empty))).toBeNull();
 });
 
-test("the training partner's careless turns are legal and about half of all turns", () => {
-  const state = flip(positions.empty);
-  let careless = 0;
-  for (let seed = 0; seed < 400; seed++) {
-    const action = carelessAction(state, seed);
-    if (!action) continue;
-    careless++;
-    expect(applyAction(state, action).ok).toBe(true);
-    expect(carelessAction(state, seed)).toEqual(action);
+test("the training partner's quiet turns are legal and never complete a jare", () => {
+  // Seat B is one move from a jare and level on stones.
+  const state = flip(swapSeats(positions.oneMoveFromJare));
+  expect(
+    after(state, { type: "move", player: "B", from: "O4", to: "O3" }).phase,
+  ).toBe("capture");
+  for (let seed = 0; seed < 200; seed++) {
+    const action = quietAction(state, seed);
+    expect(action).not.toBeNull();
+    expect(applyAction(state, action!).ok).toBe(true);
+    expect(after(state, action!).phase).not.toBe("capture");
+    expect(quietAction(state, seed)).toEqual(action);
   }
-  expect(careless / 400).toBeGreaterThan(RANDOM_SHARE - 0.1);
-  expect(careless / 400).toBeLessThan(RANDOM_SHARE + 0.1);
+});
+
+test("the training partner plays to win only while it is behind on stones", () => {
+  const level = flip(positions.empty);
+  // Seat B has three stones against five.
+  const behind = flip(positions.standingJare);
+  let serious = 0;
+  for (let seed = 0; seed < 400; seed++) {
+    expect(quietAction(level, seed)).not.toBeNull();
+    if (quietAction(behind, seed) === null) serious++;
+  }
+  expect(serious / 400).toBeGreaterThan(1 - QUIET_SHARE - 0.1);
+  expect(serious / 400).toBeLessThan(1 - QUIET_SHARE + 0.1);
 });

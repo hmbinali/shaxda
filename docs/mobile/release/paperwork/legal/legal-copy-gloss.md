@@ -2,7 +2,7 @@
 
 # /legal copy with an English gloss
 
-This is the Somali text of `https://shaxda.app/legal` as it is at commit `undefined`, with an English gloss under each paragraph. The page is both the privacy policy and the terms of use. It is the Privacy Policy URL in both store listings, and its `#tirtirid` block is the public account-deletion page Google Play asks for.
+This is the Somali text of `https://shaxda.app/legal` as it is at commit `9ad99c9`, with an English gloss under each paragraph. The page is both the privacy policy and the terms of use. It is the Privacy Policy URL in both store listings, and its `#tirtirid` block is the public account-deletion page Google Play asks for.
 
 - **Somali source:** `packages/i18n/src/content/legal.so.ts`. The deletion block at the top of the page is written directly in `web/src/routes/legal/+page.svelte`; it is glossed at the end.
 - **The gloss is a close working translation for the legal reviewer, not an authorised English version.** The site stays Somali-only. When the reviewer wants a change, they mark the English. The Somali is then rewritten and checked again by the Somali reviewer.

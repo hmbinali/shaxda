@@ -138,8 +138,9 @@ test("the local bypass proceeds straight to the existing create request", async 
 
 test("a release build without a site key refuses to create a room", async () => {
   jest.mocked(turnstileSiteKey).mockReturnValue("");
-  const dev = globalThis.__DEV__;
-  globalThis.__DEV__ = false;
+  const scope = globalThis as typeof globalThis & { __DEV__: boolean };
+  const dev = scope.__DEV__;
+  scope.__DEV__ = false;
   try {
     const onJoin = jest.fn();
     const view = await render(<Lobby onJoin={onJoin} />);
@@ -153,7 +154,7 @@ test("a release build without a site key refuses to create a room", async () => 
     expect(wire).not.toHaveBeenCalled();
     expect(onJoin).not.toHaveBeenCalled();
   } finally {
-    globalThis.__DEV__ = dev;
+    scope.__DEV__ = dev;
   }
 });
 

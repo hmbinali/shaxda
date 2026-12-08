@@ -954,6 +954,26 @@ Elsewhere:
   [§3.1](#31-dry-runs-first-before-any-deploy) are the first ones on this
   commit.
 
+### Email deletion requests
+
+The privacy policy offers hi@shaxda.app to anyone who cannot delete their
+account in the app or on the web. The operator verifies that the sender's
+address matches the account email (for Apple accounts this may be the private
+relay address). Never act on an id or username the sender supplies without
+that match. Then record the request with `pnpm account:ops`. It finds the
+account by email or username, prints the username and a masked email, and
+records nothing without `--confirm`:
+
+```bash
+pnpm account:ops -- request-deletion --database production --email "<sender address>"
+pnpm account:ops -- request-deletion --database production --email "<sender address>" --confirm --confirm-database shaxda-db
+```
+
+It calls the same query as the app, so the account gets the same 7-day cancel
+window and due date. It refuses when no account or more than one matches, or
+when a deletion is already pending or done. Reply to the sender with the due
+date. Handle each request within 30 days.
+
 ### Known gaps
 
 - **Expired sign-in data was never purged; the purge ships in this

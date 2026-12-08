@@ -1,5 +1,12 @@
 export * from "./account";
 export * from "./account-deletion";
+export {
+  checkDeletionTargets,
+  confirmOperatorDeletion,
+  findDeletionTargets,
+  maskEmail,
+  parseDeletionLookup,
+} from "./operator-deletion";
 export * from "./history";
 export { ACTIVE_PUBLIC_USER } from "./public-profile";
 export {

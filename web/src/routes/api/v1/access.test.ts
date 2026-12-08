@@ -25,6 +25,12 @@ const mutationBodies: Record<string, unknown> = {
   requestDeletion: { confirm: "board_test", acknowledge: "on" },
   cancelDeletion: {},
   equipCosmetics: responseFixtures.equipCosmetics.equipped,
+  reportPlayer: {
+    target: { kind: "account", username: "cali" },
+    context: "profile",
+    reason: "name",
+  },
+  setBlock: { blocked: true },
 };
 let store: ReturnType<typeof testStore>;
 let pending: string;

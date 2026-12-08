@@ -87,8 +87,9 @@ const linkHost = testHost || "shaxda.app";
 const googleIosUrlScheme =
   "com.googleusercontent.apps.438013044678-gmultrfla111mvge1n6jvio1sk3lght3";
 
-// Walnut, from docs/design/rebrand (Alwaax).
+// Walnut and Paper, from docs/design/rebrand (Alwaax).
 const walnut = "#3B2418";
+const paper = "#FBF8F2";
 
 export default {
   name: "Shaxda",
@@ -166,6 +167,16 @@ export default {
     // every non-DEBUG build.
     "expo-dev-client",
     "expo-system-ui",
+    // Interim launch screen: the corner mark on Paper, light only.
+    [
+      "expo-splash-screen",
+      {
+        image: "./assets/splash-icon.png",
+        imageWidth: 120,
+        resizeMode: "contain",
+        backgroundColor: paper,
+      },
+    ],
     // The app never uses biometrics; false drops the English Face ID prompt.
     ["expo-secure-store", { faceIDPermission: false }],
     "expo-asset",

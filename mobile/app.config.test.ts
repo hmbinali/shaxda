@@ -163,6 +163,15 @@ it("ships the brand icons and drops prompts and permissions the app never uses",
     backgroundColor: "#3B2418",
   });
   expect(config.plugins).toContainEqual([
+    "expo-splash-screen",
+    {
+      image: "./assets/splash-icon.png",
+      imageWidth: 120,
+      resizeMode: "contain",
+      backgroundColor: "#FBF8F2",
+    },
+  ]);
+  expect(config.plugins).toContainEqual([
     "expo-secure-store",
     { faceIDPermission: false },
   ]);

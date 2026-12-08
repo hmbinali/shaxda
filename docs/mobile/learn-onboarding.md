@@ -1,8 +1,9 @@
 # Learn onboarding (mobile)
 
 Status: built on branch `claude/learn-onboarding-fd154a` (2026-12-08). The
-plan below was written before the build and then kept up to date. The
-simulator walkthrough in §12 is **not done yet**; see that section.
+plan below was written before the build and then kept up to date. The whole
+flow was walked on the iOS Simulator: 8 min 09 s from the first lesson to a
+won first game (§12).
 
 ## 1. Goal
 
@@ -78,6 +79,9 @@ Game length comes from simulation with the arena in `packages/ai`: a full
 game against `fudud` takes about 60–70 actions by both seats together (24
 placements, 2 removals, and 35–45 moves and captures).
 
+Measured on the simulator (§12): the six lessons took 3:07 and the first
+game 5:03, 8:09 in all.
+
 ### Step kinds
 
 A beat is a list of steps over one position.
@@ -111,33 +115,56 @@ A tap that is legal in the rules but outside the step never plays the
 A full game from an empty board, under the real rules, on the same engine as
 every other game.
 
-- **Opponent: the training partner.** 70% of its actions are a random legal
-  action (`playableActions`) and 30% come from `fudud` (`chooseAction` in
-  `packages/ai`). The screen names it "Tababare", not "fudud". The share was
-  set by simulation, 300 games per row, against a learner who plays the
-  coach's hint part of the time and a random legal action otherwise:
+- **Opponent: the training partner** (`sparring.ts`). The screen names it
+  "Tababare", not "fudud". Each turn it draws a number:
+  - 70% of turns (`QUIET_SHARE`) are quiet: a random legal action that does
+    not complete a jare, or any legal action when every one does;
+  - the other 30% are serious, but only while it has fewer stones on the
+    board than the learner. Then it plays a real `fudud` move (`chooseAction`
+    in `packages/ai`). When it is level or ahead, that turn is quiet too.
 
-  | Random share | Learner follows the hint 1 time in 4 | 1 time in 2  |
-  | ------------ | ------------------------------------ | ------------ |
-  | 50%          | wins 26%                             | wins 76%     |
-  | 60%          | wins 40%                             | wins 84%     |
-  | **70%**      | **wins 53%**                         | **wins 89%** |
+  So it does not run away with the game, and it fights back once the
+  learner is ahead. Every action is still one of the engine's legal actions.
 
-  Plain `fudud` is too hard for a first game: a player who takes a jare when
-  one is on offer and otherwise plays at random wins 3 games in 30 against
-  it. A first game against the training partner takes about 80 actions by
-  both seats together (90th percentile: about 110).
+  This replaced a first version (70% random, 30% `fudud`, whatever the
+  score). On the simulator that version was beating me 9 stones to 6 after
+  46 actions, and in simulation a careless beginner lost to it more often
+  than not. Both versions, 100 games per cell, learner in seat A, arena in
+  `packages/ai`:
+
+  | Learner                                         | First version (win / loss / draw) | Now (win / loss / draw) | Length now (median, 90th pct.) |
+  | ----------------------------------------------- | --------------------------------- | ----------------------- | ------------------------------ |
+  | Random legal action every turn                  | 6 / 89 / 5                        | 51 / 0 / 49             | 181, —                         |
+  | `greedyBot` on half the turns, random otherwise | 54 / 43 / 3                       | 93 / 0 / 7              | 95, 129                        |
+  | `greedyBot` every turn                          | 71 / 26 / 3                       | 94 / 0 / 6              | 78, 99                         |
+  | Depth-2 hint on 1 turn in 4, `greedyBot` else   | 91 / 9 / 0                        | 98 / 0 / 2              | 69, 92                         |
+
+  Length is actions by both seats together. A learner who plays at random
+  did not lose once in 100 games, but half of those games ended without a
+  winner; the coach line and the hint are there to stop that. The simulated
+  partner differs from the app's in one detail: in the app a quiet turn also
+  avoids the first jare of the placement. Plain `fudud` is too hard for a
+  first game.
 
 - **Coach line.** One line above the board, chosen from the position:
   1. the player must capture or remove: say so;
-  2. the player can make a jare now: say so, and mark the move the first two
-     times;
-  3. the opponent can make a jare next turn: warn;
-  4. the player has a standing jare: remind them to open and close it;
-  5. otherwise the plain instruction for the phase.
-- **Hint button ("Tilmaan").** Marks one good action, chosen by a depth-2
-  search from `packages/ai` (`findBestAction`). It is always available and
-  never plays the move for the player.
+  2. the opponent is blocked: ask the player to make space;
+  3. the player can make a jare now: say so and suggest the move;
+  4. the opponent can make a jare next turn **and the player has an action
+     that stops it**: warn and suggest the block. A threat nobody can stop
+     is not announced; it only crowded out more useful lines;
+  5. the player has a standing jare: remind them to open and close it;
+  6. otherwise the plain instruction for the phase.
+
+  The coach marks its suggestion by itself the first three times
+  (`AUTO_MARKS`); after that it only says the line and the player asks for
+  the mark. In placement, jares and threats are only mentioned until the
+  first jare is made, because later placement jares win nothing.
+
+- **Hint button ("Tilmaan").** Marks one good action: the coach's own
+  suggestion when it has one, otherwise the choice of a depth-2 search from
+  `packages/ai` (`findBestAction`). It is always available and never plays
+  the move for the player.
 - **Events.** When the phase changes (board full, movement begins) or the
   opponent captures, the coach says what happened in one line.
 - **Refused taps.** A tap the rules forbid shakes the board and shows the
@@ -357,37 +384,119 @@ forbid) and the board's spoken announcements.
 
 ## 12. Walkthrough on the iOS Simulator
 
-**Not done.** A simulator was created for this work (`shaxda-learn`, iPhone
-17, iOS 26.5), but the desktop app asked the founder for access to it twice
-and got no answer, so nothing was run on it. There are no measured times and
-no screenshots yet. The simulator was never booted.
+Done on 2026-12-08 on `shaxda-learn` (iPhone 17, iOS 26.5, 402 × 874 pt),
+dev-client build, Metro serving this branch, light mode.
 
-What stands in for it until then:
+### How it was measured
 
-| Check                                                                                    | Result                                          |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| The app bundles for iOS with the new code (Metro, dev client)                            | Yes: 2,551 modules                              |
-| The whole guided run, tap by tap, in a jest-expo screen test                             | Passes (`learn.test.tsx`)                       |
-| Every path through every lesson is legal in the engine and reaches the end               | Passes (`curriculum.test.ts`)                   |
-| Whole first games played without the screen, coach line and hint checked at every action | Passes (`firstGame.fuzz.test.ts`)               |
-| First-game length                                                                        | About 80 actions by both seats (simulation, §5) |
+I played the flow as a new player through the desktop app's simulator tool:
+read the coach line on a screenshot, then tap. The app logged a timestamp
+when each lesson started, finished and was left, and at every action of the
+first game; the logging was removed before the last commit. Each of my taps
+costs a tool round trip of a few seconds, which stands in for a person's
+reading and thinking time. A person who reads Somali fluently will be faster
+in the lessons; one who hesitates in the game will be slower there.
 
-The time budget in §4 is therefore an estimate, not a measurement. The
-lessons need 24 to 30 taps and 6 opponent pauses of 0.7 s; the first game
-needs about 40 taps by the learner.
+The lessons were timed on a fresh run from the home card, with three
+mistakes made on purpose (a tap off the line in Jare, a jump in Dhaqaaq, a
+wrong stone in Qabasho) to see the help. The first game was timed in a
+second run, after the training partner was retuned (below).
 
-To finish this section, on a simulator with the dev client:
+### Times
 
-1. Clear the app's data, open the app, and start from the home card.
-2. Time each beat from its first coach line to the tap on "Xiga", and the
-   first game from its first placement to the result.
-3. Save one screenshot per beat, plus the home card, a missed tap, the hint,
-   and the result, under `docs/mobile/learn-onboarding/`.
-4. Check that a lesson fits one screen without scrolling, that 24 pulsing
-   rings on the first step read as "tap anywhere", and that the coach line
-   never jumps the board when it changes length.
-5. Run `mobile/maestro/tutorial.yaml` (rewritten for the new flow, not yet
-   run).
+| Beat                  | Time     | Notes                                                   |
+| --------------------- | -------- | ------------------------------------------------------- |
+| 1 Dhig                | 0:24     |                                                         |
+| 2 Jare                | 0:39     | one tap off the line, on purpose                        |
+| 3 Looxa buuxa         | 0:26     |                                                         |
+| 4 Dhaqaaq             | 0:28     | one refused jump, on purpose                            |
+| 5 Qabasho             | 0:29     | one wrong stone, on purpose; the mark appeared after it |
+| 6 Fur oo xir, guul    | 0:40     |                                                         |
+| **Six lessons**       | **3:07** | from the first coach line to leaving lesson 6           |
+| 7 Ciyaartaada koowaad | 5:03     | 52 actions by both seats; won 11 stones to 2            |
+| **Total**             | **8:09** | inside the 5–10 minute goal                             |
+
+The first game by phase: placement 2:08 (24 stones), the two removals 0:12,
+movement and captures 2:43 (9 captures, the last one ends the game).
+
+### The first attempt at the first game
+
+The first timed game was against the first version of the training partner.
+After 46 actions and 5:34 I was behind 6 stones to 9 and losing, playing
+the way the lessons teach. I stopped it there. That is what led to the
+retune in §5 and to the coach no longer announcing threats the player
+cannot stop. The 5:03 game above is the next full game, from an empty
+board, against the partner as it now is.
+
+### What was checked
+
+| Check                                                                                | Result                                                                 |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| First launch shows the offer card above the play modes                               | Yes (fresh install)                                                    |
+| Leaving in the middle of the lessons and reloading the app                           | The card says "Sii wad casharka" and reopens the first lesson not done |
+| A lesson fits one screen on an iPhone 17                                             | Yes, after a fix (below)                                               |
+| The board stays still when a nudge or a longer coach line appears                    | Yes, after a fix (below)                                               |
+| Every point pulsing on the first step reads as "tap anywhere"                        | Yes                                                                    |
+| A tap the lesson does not want                                                       | Light tick, a nudge under the coach line, the ring turns urgent        |
+| A tap the rules forbid                                                               | The board shakes and the game's own reason shows                       |
+| First game: the coach marks a jare chance, a full board, the removal, a capture      | Yes                                                                    |
+| First game: hint button marks one move                                               | Yes                                                                    |
+| Winning ends the guide: result line, "La ciyaar kombiyuutarka", "Xeerar dheeraad ah" | Yes; after a reload the home screen no longer shows the offer card     |
+| Leaving a first game after one move and coming back                                  | The same position reopens                                              |
+
+### Fixed because of the walkthrough
+
+- The lesson was taller than the screen and the board jumped when the coach
+  text changed length. The coach bubble and the footer now keep a fixed
+  height and the board is sized from what is left (`c56c6c8`).
+- A finished lesson still showed the opponent as the seat to move.
+- The training partner was too strong (`a9f4889`, §5).
+- The coach warned about jares the player could not stop, and the hint could
+  point somewhere else than the coach (`76485ec`).
+
+### Not checked on the simulator
+
+- VoiceOver. The spoken lines are covered by the screen tests, not by ear.
+- Reduce Motion, dark mode, a small phone (iPhone SE) and a tablet.
+- Sound and haptics: the simulator gives neither.
+- A lost or drawn first game on the device. Both are covered by the screen
+  tests.
+- `mobile/maestro/tutorial.yaml`: rewritten for the new flow, never run
+  (Maestro is not installed on this machine).
+- Android.
+
+### Seen, not changed
+
+- While the opponent removes or captures, the board rings the learner's
+  stones in red, as it does in every local game. A new player may read that
+  as "all of these are in danger". This is board behaviour, outside this
+  work.
+- In the Dhaqaaq lesson every stone that can move has the board's green
+  ring, and the lesson's own stone has the blue pulse on top. It reads well
+  enough, but two ring colours on one board is one too many; the redesign
+  should pick one.
+- A lesson opened by itself from `/learn` has no progress bar, so its board
+  sits about 50 pt higher than in the guided run.
+
+### Screenshots
+
+iPhone 17, light mode. The grey gear at the top right is the dev client's
+menu button and is not part of the app.
+
+|                                                                                                       |                                                                                                   |                                                                                                    |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ![Home card](learn-onboarding/01-home-card.jpg) The offer on first launch                             | ![Dhig](learn-onboarding/02-dhig-first-step.jpg) Lesson 1: every point pulses                     | ![Jare](learn-onboarding/03-jare-complete-the-line.jpg) Lesson 2: complete the line                |
+| ![Jare formed](learn-onboarding/04-jare-formed.jpg) The jare is drawn                                 | ![Missed tap](learn-onboarding/05-jare-missed-tap.jpg) A tap off the line: nudge and urgent ring  | ![Remove](learn-onboarding/06-buuxa-remove-one.jpg) Lesson 3: the board is full, remove one        |
+| ![Move](learn-onboarding/07-dhaqaaq-where-it-can-go.jpg) Lesson 4: where the stone can go             | ![Refused](learn-onboarding/08-dhaqaaq-refused-jump.jpg) A jump is refused with the game's reason | ![Help](learn-onboarding/09-qabasho-help-after-a-miss.jpg) Lesson 5: the mark appears after a miss |
+| ![Capture](learn-onboarding/10-qabasho-capture.jpg) Capture any stone                                 | ![Open](learn-onboarding/11-fur-open-the-jare.jpg) Lesson 6: open the jare                        | ![Win](learn-onboarding/12-fur-oo-xir-win.jpg) Close it, capture, win                              |
+| ![Coach](learn-onboarding/13-first-game-coach-marks-a-jare.jpg) First game: the coach marks a jare    | ![Refused](learn-onboarding/14-first-game-refused-tap.jpg) A refused tap in the game              | ![Full](learn-onboarding/17-first-game-board-full.jpg) The board is full                           |
+| ![Movement](learn-onboarding/15-first-game-movement-begins.jpg) Movement begins, with a jare on offer | ![Capture](learn-onboarding/18-first-game-jare-capture.jpg) Jare: choose a stone to capture       | ![Hint](learn-onboarding/16-first-game-hint.jpg) The hint button marks one move                    |
+| ![Won](learn-onboarding/19-first-game-won.jpg) The result                                             |                                                                                                   |                                                                                                    |
+
+Screenshots 13, 14 and 16 are from the first attempt, so 16 still shows the
+old "Digniin" line next to a threat the player could not stop. Screenshots
+15, 17, 18 and 19 are from the timed game, which was opened by itself, so
+they have no progress bar.
 
 ## 13. Later
 
@@ -417,8 +526,8 @@ To finish this section, on a simulator with the dev client:
 
 ### Tuning
 
-- The training partner's random share (`RANDOM_SHARE` in `sparring.ts`) was
-  set from simulation. Once the app has players, the share should follow the
+- The training partner's quiet share (`QUIET_SHARE` in `sparring.ts`) was
+  set from simulation and one played game. Once the app has players, the share should follow the
   real win rate of first games. That needs two analytics counters (first game
   finished, first game won); X1a's event list is fixed, so they were not
   added here.

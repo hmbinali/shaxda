@@ -88,7 +88,7 @@ export default function MatchBoard({
       ? copy.playerNames[player]
       : player === "A"
         ? messages.so.onlineGame.youLabel
-        : messages.so.onlineGame.opponentLabel;
+        : appGame.computer.name;
     const railState = railStateFor(status, player);
     const label = railStateLabelKeyFor(
       railState,
@@ -100,7 +100,7 @@ export default function MatchBoard({
       <PlayerRail state={state} player={player} flipped={flipped} name={name}>
         {computer && player === "B" && (
           <Text style={styles.status}>
-            {messages.so.aiLevels[computerLevel]}
+            {appGame.computer.levels[computerLevel].name}
           </Text>
         )}
         <Text style={styles.caption}>

@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AI_LEVELS } from "@shaxda/ai";
 import { messages } from "@shaxda/i18n";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -7,12 +8,21 @@ jest.mock("expo-router", () => ({
   useFocusEffect: (callback: () => void | (() => void)) =>
     jest.requireActual("react").useEffect(callback, [callback]),
 }));
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+);
+// The computer game is saved after every move; each test starts without one.
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
 
 test.each(AI_LEVELS)(
   "%s opens the menu between search slices",
   async (level) => {
     const screen = await render(<AiScreen />);
-    await fireEvent.press(screen.getByText(level));
+    await fireEvent.press(await screen.findByTestId("ai-level-" + level));
     // Seed 1 makes fudud search two plies, long enough to cross a slice.
     jest.spyOn(Math, "random").mockReturnValue(1 / 2 ** 32);
     const log = jest.spyOn(console, "info").mockImplementation(() => {});

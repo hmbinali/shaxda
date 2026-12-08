@@ -12,6 +12,24 @@ export const appGame = {
   computer: {
     /** On the computer's seat while it chooses its move. */
     thinking: "Wuu fekerayaa…",
+    /** The computer's name on its seat. */
+    name: "Kombiyuutar",
+    /** Heading of the level picker. */
+    pickLevel: "Dooro heerka",
+    levels: {
+      fudud: {
+        name: "Fudud",
+        hint: "Ku habboon haddii aad ciyaarta baranayso.",
+      },
+      adag: {
+        name: "Adag",
+        hint: "Tartan adag oo u baahan feker.",
+      },
+    },
+  },
+  home: {
+    /** A row on Home that reopens an unfinished game. */
+    continueGame: "Sii wad ciyaartaada",
   },
   moderation: {
     /** Shown after a block, before the player leaves the room. */

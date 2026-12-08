@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator } from "react-native";
 import MatchBoard from "@/features/local/MatchBoard";
-import { loadGame, saveGame } from "@/features/local/savedGame";
+import { isUnfinished, loadGame, saveGame } from "@/features/local/savedGame";
 import { useMatch } from "@/features/local/useMatch";
 
 function PassAndPlay({ initial }: { initial: GameState }) {
@@ -23,7 +23,11 @@ export default function LocalScreen() {
   useEffect(() => {
     let active = true;
     void loadGame().then((saved) => {
-      if (active) setInitial(saved ?? createInitialState("A"));
+      // A finished or untouched game is not worth restoring: start fresh.
+      if (active)
+        setInitial(
+          saved && isUnfinished(saved) ? saved : createInitialState("A"),
+        );
     });
     return () => {
       active = false;

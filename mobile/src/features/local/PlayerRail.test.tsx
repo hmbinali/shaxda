@@ -1,6 +1,7 @@
 import type { AiLevel } from "@shaxda/ai";
 import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
+import { appGame } from "@shaxda/i18n/app-game";
 import { blockedPlayerFixture } from "@shaxda/shared";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
@@ -62,8 +63,8 @@ test.each([
       const screen = await render(<BlockedMatch level={level} />);
       const opponent = within(screen.getByTestId("rail-B"));
       for (const label of [
-        messages.so.onlineGame.opponentLabel,
-        messages.so.aiLevels[level],
+        appGame.computer.name,
+        appGame.computer.levels[level].name,
       ]) {
         const line = opponent.getByText(label);
         expect(line).toBeVisible();
@@ -72,7 +73,7 @@ test.each([
       }
       const human = within(screen.getByTestId("rail-A"));
       expect(human.getByText(messages.so.onlineGame.youLabel)).toBeVisible();
-      expect(human.queryByText(messages.so.aiLevels[level])).toBeNull();
+      expect(human.queryByText(appGame.computer.levels[level].name)).toBeNull();
     } finally {
       dimensions.mockRestore();
     }

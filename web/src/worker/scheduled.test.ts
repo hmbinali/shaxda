@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scheduled } from "./scheduled";
 
-const { run, rate, deletion, stats } = vi.hoisted(() => ({
+const { run, rate, deletion, stats, purge } = vi.hoisted(() => ({
   stats: vi.fn(),
+  purge: vi.fn(),
   run: vi.fn(),
   rate: vi.fn(),
   deletion: vi.fn(),
@@ -13,6 +14,8 @@ vi.mock("@shaxda/db", () => ({
   FINALIZE_DELETION_JOB: "a3.finalize",
   RELEASE_USERNAME_JOB: "a3.release",
   runAccountDeletionJob: deletion,
+  AUTH_PURGE_JOB: "auth.purge",
+  runAuthPurgeJob: purge,
 }));
 vi.mock("@shaxda/db/rating", () => ({ processPendingRatings: rate }));
 vi.mock("@shaxda/db/analytics", () => ({
@@ -57,6 +60,7 @@ describe("scheduled dispatcher", () => {
       [env.DB, "a3.finalize", start],
       [env.DB, "a3.release", start],
     ]);
+    expect(purge.mock.calls).toEqual([[env.DB, start]]);
     await tick(start + 60_000);
     expect(run.mock.calls).toEqual([
       [env.DB, start],

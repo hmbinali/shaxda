@@ -194,6 +194,8 @@ it("ships the brand icons and drops prompts and permissions the app never uses",
     "android.permission.SYSTEM_ALERT_WINDOW",
     "android.permission.READ_EXTERNAL_STORAGE",
     "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.USE_BIOMETRIC",
+    "android.permission.USE_FINGERPRINT",
   ]);
   expect(config.ios.config).toEqual({ usesNonExemptEncryption: false });
   expect(config.ios.privacyManifests.NSPrivacyTracking).toBe(false);

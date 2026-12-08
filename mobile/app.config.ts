@@ -148,11 +148,14 @@ export default {
       monochromeImage: "./assets/adaptive-monochrome.png",
       backgroundColor: walnut,
     },
-    // React Native and old storage libraries add these; the app uses none.
+    // React Native, old storage libraries and expo-secure-store add these;
+    // the app uses none (secure-store never asks for biometrics here).
     blockedPermissions: [
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
     ],
     intentFilters: [
       {

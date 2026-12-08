@@ -47,13 +47,13 @@ export const reportReceivedSchema = z.strictObject({
   received: z.literal(true),
 });
 export const reportReceivedReadSchema = reportReceivedSchema.strip();
-function blockList(object: typeof z.strictObject | typeof z.object) {
-  return object({
-    blocked: z.array(object({ username: usernameSchema })).max(200),
-  });
-}
-export const blockListSchema = blockList(z.strictObject);
-export const blockListReadSchema = blockList(z.object);
+export const blockListSchema = z.strictObject({
+  blocked: z.array(z.strictObject({ username: usernameSchema })).max(200),
+});
+// Read schemas stay tolerant: a later server cap change must not break apps.
+export const blockListReadSchema = z.object({
+  blocked: z.array(z.object({ username: usernameSchema })),
+});
 export const blockSavedSchema = z.strictObject({
   username: usernameSchema,
   blocked: z.boolean(),

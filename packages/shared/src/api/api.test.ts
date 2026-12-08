@@ -4,6 +4,8 @@ import { ownerProgressFixtures } from "../progression-fixtures";
 import { playerRatingReadSchema } from "../rating";
 import {
   accountPrivacyFixtures,
+  blockListReadSchema,
+  blockListSchema,
   blockRequest,
   cosmeticsRequest,
   endpoints,
@@ -365,5 +367,13 @@ describe("moderation requests", () => {
       false,
     );
     expect(blockRequest.body.safeParse({}).success).toBe(false);
+  });
+
+  it("caps the served block list but reads a longer one", () => {
+    const blocked = Array.from({ length: 201 }, (_, i) => ({
+      username: `player_${i}`,
+    }));
+    expect(blockListSchema.safeParse({ blocked }).success).toBe(false);
+    expect(blockListReadSchema.parse({ blocked }).blocked).toHaveLength(201);
   });
 });

@@ -1,6 +1,6 @@
 -- UGC safety: player reports, blocks, the operator's action log, and retired
--- usernames. docs/mobile/release/ugc-safety.md §4–§6. Suspension waits for
--- 0014. User ids are private and carry no FK, like the match ledger:
+-- usernames. docs/mobile/release/ugc-safety.md §4–§6. Suspension comes in a
+-- later migration. User ids are private and carry no FK, like the match ledger:
 -- A3 finalisation scrubs these rows in deletionScrubStatements.
 
 CREATE TABLE player_report (

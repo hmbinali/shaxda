@@ -1,7 +1,8 @@
 # UGC safety: name filter, report, block, operator review
 
 Status: **signed off by the lead, 2026-12-08**, with the changes recorded in
-§9. Suspension is deferred to a later pass (migration `0014` is held for it).
+§9. Suspension is deferred to a later pass, which asks the lead for a
+migration number.
 Section 7 is the approved additive contract change for Mobile API v1.
 
 ## 1. Why this exists
@@ -270,8 +271,8 @@ the old name stops resolving at once (`resolveProfile` treats it as missing).
 
 The lead deferred suspension: force rename, account deletion on request and
 blocking are enough for 1.2, and leaving `/api/online/identity` and the
-public-read queries unchanged keeps risk off the launch path. Migration `0014`
-is held for it. The sketch for that later pass:
+public-read queries unchanged keeps risk off the launch path. That pass asks
+the lead for a migration number. The sketch for it:
 
 `account_suspension (user_id PRIMARY KEY, reason, created_at, created_by)`.
 While a row exists:
@@ -368,7 +369,9 @@ enforcement, and any free-text or chat moderation (there is none).
 2. Migration `0013` holds `player_report`, `player_block`, `moderation_action`
    and `username_claim.retired_at`.
 3. Suspension is deferred: no `account_suspension`, no identity `403`, no
-   public-read filter in this pass. `0014` stays spare for it.
+   public-read filter in this pass. Keep `moderation_action` and
+   `retired_at`. (Correction, 2026-12-08: `0014` went to the session purge
+   job; suspension asks the lead for a new number.)
 4. Guests report by email. Signed-in accounts may report a guest seat through
    the API.
 5. 48 hours, provisional pending the founder.

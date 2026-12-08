@@ -45,9 +45,12 @@ const { onlineGame: copy, ratedPlay: rated, localGame: local } = messages.so;
 export function Room({
   invite,
   onLeave,
+  onQuick,
 }: {
   invite: RoomInvite;
   onLeave: () => void;
+  /** Called once the room turns out to be a quick match, for the header. */
+  onQuick?: () => void;
 }) {
   const [room, dispatch] = useReducer(receive, emptyRoom);
   const socket = useRef<RoomSocket | null>(null);
@@ -105,6 +108,9 @@ export function Room({
     [send],
   );
   const mode = roomMode(room);
+  useEffect(() => {
+    if (mode.quick) onQuick?.();
+  }, [mode.quick, onQuick]);
   const mine = room.seat;
   const opponent = mine === "A" ? "B" : "A";
   const mineConsent = mine && room.status?.consent?.[mine];

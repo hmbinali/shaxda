@@ -1,6 +1,10 @@
+import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { matchReplay } from "@shaxda/i18n/records";
 import { siteContent } from "@shaxda/i18n";
+import { homeCopy } from "../home/copy";
 
+const { nav } = siteContent.so;
 const { tabs } = siteContent.so.progression;
 export const tabTitles = {
   index: tabs.play,
@@ -10,12 +14,14 @@ export const tabTitles = {
 
 // Keys are Expo Router screen names relative to the root Stack.
 export const routeTitles = {
-  "local/index": "Ciyaar gudaha", // TODO(translation-review)
-  "local/ai": "Ka ciyaar kombiyuutarka", // TODO(translation-review)
-  "learn/index": "Baro Shaxda", // TODO(translation-review)
+  // A screen opened from Home carries the name of its Home row, so a player
+  // who taps a row lands under the same words.
+  "local/index": nav.localPlay,
+  "local/ai": learnOnboarding.game.playComputer,
+  "learn/index": nav.learnRules,
   "learn/[lesson]": "Cashar", // TODO(translation-review)
-  online: "Ciyaar khadka", // TODO(translation-review)
-  quickmatch: "Ciyaar degdeg ah", // TODO(translation-review)
+  online: homeCopy.friend,
+  quickmatch: quickMatch.title,
   history: "Taariikhda ciyaaraha", // TODO(translation-review)
   "match/[id]/index": "Faahfaahinta ciyaarta", // TODO(translation-review)
   "match/[id]/replay": matchReplay.title,

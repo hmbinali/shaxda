@@ -34,7 +34,8 @@ const local: Mode = {
 const computer: Mode = {
   path: "/local/ai",
   id: "ai",
-  title: homeCopy.computer,
+  // The same words whether it is the main card or a row.
+  title: learnOnboarding.game.playComputer,
   detail: homeCopy.levels,
 };
 const learn: Mode = {

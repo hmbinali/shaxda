@@ -7,7 +7,6 @@ import { quickMatch } from "@shaxda/i18n/quick-match";
 import { midPlacementFixture } from "@shaxda/shared";
 import { saveComputerGame, saveGame } from "@/features/local/savedGame";
 import { setAuthTokenSource } from "@/net/session";
-import { homeCopy } from "./copy";
 import HomeScreen from "./HomeScreen";
 import {
   shouldOfferTutorial,
@@ -91,7 +90,9 @@ test("a signed-in player keeps quick match as the big card, with a line that say
   expect(hero.queryByText(quickMatch.accountNeeded)).toBeNull();
   // The computer game is an ordinary row again.
   expect(
-    within(app.getByTestId("home-ai")).getByText(homeCopy.computer),
+    within(app.getByTestId("home-ai")).getByText(
+      learnOnboarding.game.playComputer,
+    ),
   ).toBeVisible();
 });
 

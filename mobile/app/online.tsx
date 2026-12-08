@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { roomCodeSchema } from "@shaxda/shared";
 import { Lobby } from "@/features/online/Lobby";
 import { Room } from "@/features/online/Room";
@@ -17,15 +18,28 @@ export default function OnlineScreen() {
 function Online({ code }: { code?: string }) {
   const router = useRouter();
   const [invite, setInvite] = useState<RoomInvite | null>(null);
-  return invite ? (
-    <Room
-      invite={invite}
-      onLeave={() => {
-        if (code) router.replace("/online");
-        else setInvite(null);
-      }}
-    />
-  ) : (
-    <Lobby code={code} onJoin={setInvite} />
+  // A room found by quick match is opened on this route too. Its header
+  // should not say "play a friend".
+  const [quick, setQuick] = useState(false);
+  const markQuick = useCallback(() => setQuick(true), []);
+  return (
+    <>
+      {quick && <Stack.Screen options={{ title: quickMatch.title }} />}
+      {invite ? (
+        <Room
+          invite={invite}
+          onQuick={markQuick}
+          onLeave={() => {
+            if (code) router.replace("/online");
+            else {
+              setInvite(null);
+              setQuick(false);
+            }
+          }}
+        />
+      ) : (
+        <Lobby code={code} onJoin={setInvite} />
+      )}
+    </>
   );
 }

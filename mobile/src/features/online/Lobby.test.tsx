@@ -12,7 +12,6 @@ import * as Clipboard from "expo-clipboard";
 import { InviteActions } from "./InviteActions";
 import { setAuthTokenSource } from "@/net/session";
 import { messages, siteContent } from "@shaxda/i18n";
-import { appLobby } from "@shaxda/i18n/app-lobby";
 import { quickMatch } from "@shaxda/i18n/quick-match";
 import { Lobby } from "./Lobby";
 import { turnstileSiteKey } from "@/net/origins";
@@ -490,17 +489,15 @@ test("a code that cannot be a room is reported under the code field and goes awa
 test.each([
   ["a guest", { status: "signedOut" }, copy.nameLabel],
   ["an account", complete, `${copy.identity.completePrefix} ciyaar_a`],
-])(
-  "%s sees a title that fits guests and accounts",
-  async (_who, identity, line) => {
-    stubIdentityResponse(identity);
-    const view = await render(<Lobby onJoin={jest.fn()} />);
-    await view.findByText(line);
-    expect(view.getByRole("header", { name: appLobby.heading })).toBeTruthy();
-    // "Ciyaar marti ah" told a signed-in player they were a guest.
-    expect(view.queryByText(copy.heading)).toBeNull();
-  },
-);
+])("%s is not told the page is for guests", async (_who, identity, line) => {
+  stubIdentityResponse(identity);
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await view.findByText(line);
+  // The screen's header carries the Home row's name. "Ciyaar marti ah"
+  // told a signed-in player they were a guest.
+  expect(view.queryByText(copy.heading)).toBeNull();
+  expect(view.queryByRole("header")).toBeNull();
+});
 
 test("a guest meets the name, then the terms, then 'create a room', then the code", async () => {
   jest.mocked(turnstileSiteKey).mockReturnValue("");

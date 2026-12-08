@@ -5,6 +5,9 @@ changes. Lane L3 consumes the session and the Turnstile token. A change after
 the freeze is a contract-change commit that the integrator approves, and every
 lane rebases onto it.
 
+Contract changes: 2026-12-08, the iOS Apple token grant (§2.2) and Apple
+token retention for revocation (§2.3), approved by the integrator.
+
 ## 1. Flow
 
 ```txt
@@ -25,15 +28,16 @@ verifies the HMAC ticket and never sees the session token.
 
 ## 2. Endpoints
 
-| Step                   | Request                                                                                                                       | Response                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Google sign-in         | `POST /api/auth/sign-in/social` `{ "provider": "google", "idToken": { "token": "<id token>" } }`                              | Session JSON. The `set-auth-token` response header carries the session token. |
-| Apple sign-in, iOS     | `POST /api/auth/sign-in/social` `{ "provider": "apple", "idToken": { "token": "<identity token>", "nonce": "<raw nonce>" } }` | Same as Google.                                                               |
-| Apple sign-in, Android | Better Auth's redirect flow in the system browser, bound to the app by a one-time code. See §2.1.                             | The session token from `POST /auth/native/exchange`. It is never in a link.   |
-| Read the session       | `GET /api/auth/get-session` with the bearer header                                                                            | Session or `null`.                                                            |
-| Sign out               | `POST /api/auth/sign-out` with the bearer header                                                                              | The app deletes the token from SecureStore whatever the response.             |
-| Account state          | `GET /api/v1/me`                                                                                                              | `meSchema` (incomplete, complete, or pending).                                |
-| Online ticket          | `POST /api/online/identity` with the bearer header and the existing request body                                              | The existing ticket response.                                                 |
+| Step                   | Request                                                                                                                        | Response                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Google sign-in         | `POST /api/auth/sign-in/social` `{ "provider": "google", "idToken": { "token": "<id token>" } }`                               | Session JSON. The `set-auth-token` response header carries the session token. |
+| Apple sign-in, iOS     | `POST /api/auth/sign-in/social` `{ "provider": "apple", "idToken": { "token": "<identity token>", "nonce": "<raw nonce>" } }`  | Same as Google.                                                               |
+| Apple sign-in, Android | Better Auth's redirect flow in the system browser, bound to the app by a one-time code. See §2.1.                              | The session token from `POST /auth/native/exchange`. It is never in a link.   |
+| Apple token grant, iOS | `POST /auth/native/apple/grant` `{ "authorizationCode": "<code>" }` with the bearer header, right after an Apple sign-in. §2.2 | `204`, or an error the app ignores.                                           |
+| Read the session       | `GET /api/auth/get-session` with the bearer header                                                                             | Session or `null`.                                                            |
+| Sign out               | `POST /api/auth/sign-out` with the bearer header                                                                               | The app deletes the token from SecureStore whatever the response.             |
+| Account state          | `GET /api/v1/me`                                                                                                               | `meSchema` (incomplete, complete, or pending).                                |
+| Online ticket          | `POST /api/online/identity` with the bearer header and the existing request body                                               | The existing ticket response.                                                 |
 
 Reauthentication for A3 deletion reuses the same sign-in call. The server
 binds the returning session to the same account, as `api-v1.md` says.
@@ -90,6 +94,64 @@ app: verifier = 32 random bytes (base64url); challenge = base64url(SHA-256(verif
   current bearer is no longer valid. The app keeps its current session. This
   is the only exchange reply other than `invalid_code`.
 
+### 2.2 Apple token grant (iOS)
+
+Apple asks apps to revoke Sign in with Apple tokens when an account is
+deleted, and revocation needs a refresh token. On iOS the native sheet
+returns an `authorizationCode` next to the identity token. Apple's code is
+single-use and valid for five minutes, so the app sends it right after a
+successful Apple sign-in (including A3 reauthentication), without waiting for
+the reply.
+
+```txt
+app ──► POST /auth/native/apple/grant   Authorization: Bearer <session token>
+        { "authorizationCode": "<code from the native sheet>" }
+server ► POST https://appleid.apple.com/auth/token
+         client_id=app.shaxda.play, client_secret=APPLE_NATIVE_CLIENT_SECRET,
+         grant_type=authorization_code, code
+       ◄ { refresh_token, id_token, access_token }
+        checks id_token (Apple keys, aud=app.shaxda.play) and that its sub is
+        the session owner's Apple account id
+        stores the refresh token (§2.3); drops the access and ID tokens
+     ◄ 204
+```
+
+- **Route.** It sits with the other native routes under
+  `web/src/routes/auth/native/**`. It is a bearer-only endpoint: a request
+  without a valid bearer session gets `401`, and a browser `Origin` other
+  than the site's gets `403`. The body is exactly
+  `{ "authorizationCode": string }` (strict Zod object, 1–512 characters).
+  The owner always comes from the session.
+- **Refusals.** If the owner has no `apple` provider row, or the `sub`
+  differs from it, the route stores nothing and returns `403`. If Apple's
+  exchange fails, it returns `502`. Every error body is
+  `{ "error": "grant_failed" }` with `Cache-Control: no-store`.
+- **Silence.** The app never shows a grant failure and never retries it. An
+  account without a stored token falls back to the manual-revoke line on the
+  deletion screens.
+- **Pending accounts.** A3-pending owners may call it, like the other
+  sign-in paths, so that a reauthentication refreshes the stored token.
+- **Logs.** Only the outcome: `stored`, `sub-mismatch`, `exchange-failed`.
+  Never the code, a token, an id or the `sub`.
+
+### 2.3 Apple token retention and revocation
+
+- An `apple` provider row keeps **only** its refresh token, in the existing
+  `account.refresh_token` column, encrypted with `BETTER_AUTH_SECRET` as
+  `{"c":"<client_id>","t":"<refresh token>"}`. No migration. Access tokens,
+  ID tokens and the expiry fields stay empty, and Google keeps none at all.
+- **Android** keeps the token that Better Auth's Apple callback already
+  receives from the Services ID exchange (`client_id` `app.shaxda.play.signin`).
+  **iOS** gets it from the grant (§2.2, `client_id` `app.shaxda.play`). A
+  newer token replaces an older one.
+- A3 finalization revokes it with Apple's `/auth/revoke`, using the stored
+  `client_id` and its client secret, before the finalize batch deletes the
+  row ([A3 §3.5](../specs/a3-account-deletion.md#35-jobs)). A failed revoke
+  never blocks the deletion. Log outcomes: `revoked`, `revoke-failed`.
+- Client secrets are two founder-set Wrangler secrets: `APPLE_CLIENT_SECRET`
+  (`sub` = the Services ID) and `APPLE_NATIVE_CLIENT_SECRET`
+  (`sub` = `app.shaxda.play`). See `docs/ops/mobile-release-runbook.md`.
+
 ## 3. Server changes (L4)
 
 1. Add Better Auth's `bearer()` plugin next to `sveltekitCookies`. Cookie
@@ -122,6 +184,8 @@ app: verifier = 32 random bytes (base64url); challenge = base64url(SHA-256(verif
   iOS client id. Android picks its client from the package name and SHA-1.
 - Apple on iOS uses `expo-apple-authentication` with a random nonce. Send the
   raw nonce to the server and its SHA-256 to Apple.
+- After an iOS Apple sign-in, send `authorizationCode` to the grant route
+  (§2.2) once, fire-and-forget. Never log or store the code.
 - Apple on Android follows §2.1. Make the verifier with `expo-crypto`, keep
   it in memory only, and accept a `shaxda://auth` result only from the auth
   session the app opened.
@@ -159,6 +223,11 @@ These prove the contract. They do not change it.
 - The Android Apple flow (§2.1) refuses a malformed challenge, a wrong
   verifier, a reused code and a code older than 60 seconds. It clears the
   browser's session cookie and never puts the token in a URL.
+- The grant (§2.2) refuses a missing bearer, a foreign `Origin`, a body with
+  extra fields, and a `sub` that belongs to another account. It stores only
+  the encrypted refresh token, and the account hooks keep no other provider
+  token. Finalization revokes with the stored `client_id` and finalizes
+  whether the revoke succeeds or fails.
 - Apple does not accept `localhost` return URLs. Run these tests locally
   against a mocked Apple provider. The founder checks the real flow on the
   preview domain.

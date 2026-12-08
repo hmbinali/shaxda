@@ -1,11 +1,14 @@
 # Apple token revocation on account deletion — proposal
 
-Status: **proposal, waiting for the lead's sign-off.** No code has been
-written for it. It changes the token-retention rule in
-[`v11a-accounts-runbook.md`](../../ops/v11a-accounts-runbook.md) ("Both account
-write hooks clear the provider access, refresh, and ID tokens") and adds a step
-to A3 finalization ([`a3-account-deletion.md`](../../specs/a3-account-deletion.md)
-§3.5), so the lead and founder decide before any code lands.
+Status: **approved by the lead on 2026-12-08, with option A** (a second
+pre-generated client secret, `APPLE_NATIVE_CLIENT_SECRET`). The contract
+lives in [`auth-flow.md` §2.2–2.3](../auth-flow.md#22-apple-token-grant-ios),
+the [A3 §3.5](../../specs/a3-account-deletion.md#35-jobs) amendment and the
+retention rule in
+[`v11a-accounts-runbook.md`](../../ops/v11a-accounts-runbook.md). Option B
+(signing client secrets from the `.p8` in the Worker) stays a follow-up. The
+grant route is `POST /auth/native/apple/grant` with the body
+`{ "authorizationCode" }`, not `{ code }` as first proposed below.
 
 ## 1. What Apple asks (read 2026-12-08)
 

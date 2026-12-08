@@ -208,7 +208,13 @@ D1 retains the minimum sign-in and public-profile data:
 - session/account timestamps and cooldown timestamp.
 
 The Google full name is scrubbed before insertion. Both account write hooks
-clear the provider access, refresh, and ID tokens and their expiry fields.
+clear the provider access, refresh, and ID tokens and their expiry fields,
+with one exception (2026-12-08): an `apple` row keeps its refresh token,
+encrypted with `BETTER_AUTH_SECRET` together with the Apple `client_id` that
+issued it, only so that A3 finalization can revoke it
+([A3 §3.5](../specs/a3-account-deletion.md#35-jobs)). Access tokens, ID
+tokens and every expiry field stay empty for Apple too, and nothing but the
+finalizer decrypts the refresh token.
 Returning sign-in skips provider account updates. Public loaders omit email,
 ids, provider records, session records, token fields, and the cooldown timestamp.
 
@@ -303,7 +309,9 @@ WHERE provider_id = 'google'
 ```
 
 The expected result is one new Google row and zero non-null values in each
-of the five fields. If the window contains other sign-ins or the row count
+of the five fields. The same query with `provider_id = 'apple'` may show a
+non-null `refresh_token` (the encrypted revocation token) and must show zero
+in the other four fields. If the window contains other sign-ins or the row count
 differs, keep the check open until the new row can be attributed to the test.
 Record the observation in the [release verification record](v11a-a2-release-verification.md).
 

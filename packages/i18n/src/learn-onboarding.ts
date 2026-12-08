@@ -39,6 +39,9 @@ export const learnOnboarding = {
       title: "Ma ka boodaysaa ciyaartaada koowaad?",
       body: "Tani waa tallaabada ugu dambaysa. Haddii aad ka booddo, casharku wuu xirmayaa. Mar kale waad ku noqon kartaa.",
     },
+    // Said at the start of a step whose board differs from the one the
+    // learner has just left.
+    newPosition: "Kani waa loox cusub.",
     finish: "Dhammee",
     again: "Mar kale isku day",
     progress: "Tallaabo {current} ee {total}",

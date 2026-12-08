@@ -117,19 +117,32 @@ export function LessonRow({
   );
 }
 
-/** The coach: a lesson title, one instruction, and a nudge after a miss. */
+/**
+ * The coach: a lesson title, one instruction, and a nudge after a miss. A
+ * short remark can follow the title. It shares the title's line, so the
+ * bubble keeps its height and the board stays where it is.
+ */
 export function CoachBubble({
   title,
   text,
   nudge,
+  remark,
 }: {
   title: string;
   text: string;
   nudge?: string | null;
+  remark?: string | null;
 }) {
   return (
     <View testID="coach" style={styles.coach}>
-      <Text style={styles.coachTitle}>{title}</Text>
+      <View style={styles.coachHeading}>
+        <Text style={styles.coachTitle}>{remark ? `${title} ·` : title}</Text>
+        {remark ? (
+          <Text testID="coach-remark" style={styles.coachRemark}>
+            {remark}
+          </Text>
+        ) : null}
+      </View>
       <Text testID="coach-line" style={styles.coachText}>
         {text}
       </Text>
@@ -467,7 +480,15 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.tabIndicator,
   },
+  coachHeading: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: spacing[4],
+  },
   coachTitle: { ...typography.label, color: colors.textMuted },
+  // Darker than the title beside it, so it is read.
+  coachRemark: { ...typography.label, color: colors.text },
   coachText: {
     ...typography.body,
     fontSize: 17,

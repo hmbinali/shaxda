@@ -140,6 +140,8 @@ test("a new player goes from the first placement to the first game", async () =>
   // and says the line without reading out names: any point will do.
   expect(marks(screen)).toEqual(["O1", "O3", "O5", "O7"]);
   expect(speak).toHaveBeenLastCalledWith(beats.dhig.first, { queue: true });
+  // Nothing came before the first lesson, so its board is not "new".
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
 
   // Dhig: any empty point is accepted, ringed or not, and the opponent
   // answers.
@@ -167,14 +169,19 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.jare.complete)).toBeVisible();
   expect(screen.getByLabelText("Tallaabo 2 ee 7")).toBeVisible();
   expect(marks(screen)).toEqual(["O3"]);
+  // The stones are not where the last lesson left them. The coach says so
+  // beside the title, and aloud before the instruction.
+  expect(screen.getByTestId("coach-remark")).toHaveTextContent(ui.newPosition);
   expect(speak).toHaveBeenLastCalledWith(
-    `${beats.jare.complete} Barta la calaamadeeyay: O3.`,
+    `${ui.newPosition} ${beats.jare.complete} Barta la calaamadeeyay: O3.`,
     { queue: true },
   );
   jest.mocked(haptic).mockClear();
   await tap(screen, "I8");
   expect(screen.getByLabelText(`I8, ${empty}`)).toBeVisible();
   expect(screen.getByText(beats.jare.completeNudge)).toBeVisible();
+  // A miss leaves the board as it was, so the remark stays.
+  expect(screen.getByTestId("coach-remark")).toBeVisible();
   // The tap was legal under the rules, so the board does not shake.
   expect(haptic).toHaveBeenCalledWith("select");
   expect(haptic).not.toHaveBeenCalledWith("invalid");
@@ -184,6 +191,8 @@ test("a new player goes from the first placement to the first game", async () =>
   );
   await tap(screen, "O3");
   expect(screen.queryByText(beats.jare.completeNudge)).toBeNull();
+  // The remark goes with the first move.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(playSound).toHaveBeenCalledWith("jare");
   await reply();
   expect(screen.getByLabelText(`M5, ${stoneB}`)).toBeVisible();
@@ -208,14 +217,20 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.buuxa.done)).toBeVisible();
   await next(screen);
 
-  // Dhaqaaq: the marked stone, then any of the points it can reach.
+  // Dhaqaaq: the marked stone, then any of the points it can reach. The
+  // last lesson ended with eleven stones each and this one opens with
+  // three, so the coach says the board is a new one.
   expect(screen.getByText(beats.dhaqaaq.first)).toBeVisible();
+  expect(screen.getByTestId("coach-remark")).toHaveTextContent(ui.newPosition);
   expect(marks(screen)).toEqual(["M6"]);
   await tap(screen, "O7");
   expect(screen.getByText(beats.dhaqaaq.firstNudge)).toBeVisible();
   await tap(screen, "M6");
   expect(marks(screen).sort()).toEqual(["I6", "M5", "M7", "O6"]);
+  // Choosing a stone has not changed the board yet.
+  expect(screen.getByTestId("coach-remark")).toBeVisible();
   await tap(screen, "M5");
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   await reply();
   expect(screen.getByLabelText(`O4, ${stoneB}`)).toBeVisible();
   expect(screen.getByText(beats.dhaqaaq.second)).toBeVisible();
@@ -260,6 +275,8 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.ciyaar.title)).toBeVisible();
   expect(screen.getByText(ui.trainer)).toBeVisible();
   expect(screen.getByTestId("lesson-hint")).toBeEnabled();
+  // An empty board under "your first game" needs no remark.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(await completedLessons()).toEqual(
     new Set(["dhig", "jare", "buuxa", "dhaqaaq", "qabasho", "guul"]),
   );
@@ -272,6 +289,8 @@ test("the guide resumes at the first lesson that is not done", async () => {
   await completeLesson("jare", false);
   const screen = await open("hage", beats.buuxa.last);
   expect(screen.getByLabelText("Tallaabo 3 ee 7")).toBeVisible();
+  // No board was on screen before this one, so it is not called new.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
 });
 
 test("a finished guide replays from the first lesson", async () => {
@@ -303,6 +322,10 @@ test("skipping asks first, moves on without marking a lesson done, and skipping 
     beats.guul.open,
   ]) {
     expect(screen.getByText(line)).toBeVisible();
+    // A skipped lesson also leaves its board behind.
+    expect(screen.getByTestId("coach-remark")).toHaveTextContent(
+      ui.newPosition,
+    );
     await skip();
     // Nothing moves until the learner answers.
     expect(screen.getByText(line)).toBeVisible();
@@ -498,6 +521,8 @@ test("a draw in the first game gives the reason and offers another try", async (
 test("irmaan: the open jare closes whatever the opponent does, and the line is named", async () => {
   const screen = await open("irmaan", beats.irmaan.close);
   expect(screen.getByLabelText(`I7, ${stoneB}`)).toBeVisible();
+  // A lesson opened from the list follows no other board.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(screen.queryAllByLabelText(/, Irmaan$/)).toHaveLength(0);
   expect(marks(screen)).toEqual(["M2"]);
   await tap(screen, "M2", "O2");

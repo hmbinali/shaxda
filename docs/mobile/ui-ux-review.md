@@ -7,7 +7,9 @@ the app was changed.
 **Update, same day.** The Group A fixes are now built on the branch
 `claude/ui-ux-review-adad3d`. Nothing is pushed. The findings below describe
 the app before the fixes. [Round 2](#round-2-what-was-fixed), at the end,
-says what each one looks like now.
+says what each one looks like now, and
+[Round 3](#round-3-the-small-leftovers) covers the four small things that
+round 2 turned up.
 
 The app's rules, board and tutorial are in good shape. The biggest problems
 are around the game, not in it: the game screens do not fit on one screen, a
@@ -608,6 +610,9 @@ comments on each card. It is version 2 of the same private page.
 
 ### Seen for the first time in this round
 
+Three of these four are fixed in [Round 3](#round-3-the-small-leftovers),
+and the fourth has a fix ready for the integrator.
+
 - While a game menu is open, it covers the near player's name
   ([screenshot](ui-ux-review/r2-local-menu.jpg)).
 - For a guest, a tap in "Loox iyo dhagax" repeats the sign-in line and
@@ -671,3 +676,76 @@ Run at the last code commit, `e27ced4`: `pnpm lint`, `pnpm typecheck`,
 tests. I walked every changed screen on the simulator, as a guest and with
 the local test account, except the ones listed under "What I could not check
 in round 2".
+
+## Round 3: the small leftovers
+
+Round 2 turned up four small things. The founder asked for them to be fixed
+on 8 December 2026. Three are fixed on the branch. The fourth needs one line
+in a file the integrator owns, so it is handed over and not applied.
+
+| Leftover                                              | Now                           | Commit    |
+| ----------------------------------------------------- | ----------------------------- | --------- |
+| An open game menu covers the near player's name       | Fixed                         | `20f27ae` |
+| A guest's tap in "Loox iyo dhagax" repeats the prompt | Fixed                         | `76a55e4` |
+| After signing out, the sign-in screen has no back     | Fixed                         | `13c88c7` |
+| A link that starts the app shows no back button       | Fix ready, for the integrator | none      |
+
+### What changed
+
+- **Game menu.** The menu opens in place of the bottom buttons, not above
+  them. Those buttons do nothing while a menu is open, so nothing is lost,
+  and a tap anywhere else closes it. The local and computer menus hold
+  "Ciyaar cusub" and "Is dhiib" in one row
+  ([local](ui-ux-review/r3-local-menu.jpg),
+  [computer](ui-ux-review/r3-game-menu.jpg)). The online menu holds the room
+  code and one row with "Koobi garee", "Ila ciyaar" and "Ka bax qolka"
+  ([screenshot](ui-ux-review/r3-online-menu.jpg)). The line
+  "Xiriirka · Wuu xiran yahay" is gone from it: as in the waiting room, the
+  connection line shows only while the connection is down. On this phone the
+  near seat is fully in view with every menu open.
+- **Boards and stones for a guest.** A tap on any item is answered by the
+  one prompt at the top, "Gal koontada si aad u furto." with its
+  "Gal koontada" button. The page scrolls to it, draws it as a card, and
+  tells a screen reader. Nothing is added under the grid
+  ([screenshot](ui-ux-review/r3-collection-guest-tap.jpg)).
+- **Signing out.** "Ka bax akoonka" on the account view now goes back to
+  Adiga as a guest, with the tab bar and "Gal" as the first row
+  ([screenshot](ui-ux-review/r3-after-sign-out.jpg)). Before, it replaced
+  the tabs with the sign-in screen. Opening the account route directly while
+  signed out still redirects to sign-in.
+
+No Somali text was added or changed in this round.
+
+### For the integrator: the back button after a cold-start link
+
+A link that starts the app on a stack screen, such as `shaxda://local`,
+shows that screen with nothing under it, so it has no back button. Anchoring
+the root stack on the tabs fixes it. In `mobile/app/_layout.tsx`, above
+`RootLayout`:
+
+```ts
+// A link that starts the app opens its screen over the tabs, so the screen
+// has a back button and back leads home.
+export const unstable_settings = { anchor: "(tabs)" };
+```
+
+I tried this locally and reverted it. With the app closed, `shaxda://local`
+opened the game with its back button, and back led to the Ciyaar tab. The
+mobile checks passed with the line in place. I did not check Android, the
+Apple sign-in return link, or a cold start on a tab route.
+
+### What I could not check in round 3
+
+- The new menus on a small phone. On a phone narrower than about 340 points
+  of usable width, the three online buttons wrap to two rows and the menu is
+  taller.
+- VoiceOver in use: the collection prompt's announcement, and reaching the
+  menu button while the menu covers it. Both were reviewed in code only.
+- Android.
+
+### Checks
+
+Run at the last code commit, `13c88c7`: `pnpm lint`, `pnpm typecheck`,
+`pnpm test` and `pnpm build` all pass. The mobile suite is 67 files and 552
+tests. I walked the three fixes on the simulator, as a guest and with the
+local test account, and an online game with a second player in the browser.

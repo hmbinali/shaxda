@@ -4,6 +4,11 @@ Reviewed on 2026-12-08 on one iPhone 17 simulator (iOS 26.5), using the dev
 client and the code on `main` at `48a2c32`. This is a report only. Nothing in
 the app was changed.
 
+**Update, same day.** The Group A fixes are now built on the branch
+`claude/ui-ux-review-adad3d`. Nothing is pushed. The findings below describe
+the app before the fixes. [Round 2](#round-2-what-was-fixed), at the end,
+says what each one looks like now.
+
 The app's rules, board and tutorial are in good shape. The biggest problems
 are around the game, not in it: the game screens do not fit on one screen, a
 finished game has no real ending, and Home sends a new guest to a card that
@@ -546,3 +551,123 @@ decide.
 - "Waa la dhisayaa." on a page that was not found (A19).
 - Every string in `packages/i18n/src/learn-onboarding.ts` is already marked
   for review.
+
+## Round 2: what was fixed
+
+Built on 2026-12-08 after the founder's go-ahead, on the branch
+`claude/ui-ux-review-adad3d`: 46 commits on top of this report. Nothing is
+pushed, and no dependency was added. Group B is untouched: it is input for
+the redesign.
+
+The screenshot gallery shows every screen before and after, and takes
+comments on each card. It is version 2 of the same private page.
+
+### Where each finding stands
+
+| ID  | Status         | What the app does now                                                                                                                                                                                                                              | Screenshots                                                                                                                                                                                           |
+| --- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | Fixed          | Every game is one screen that does not scroll. Online, the room code, the connection line and "Ka bax qolka" are in the "Faahfaahinta ciyaarta" menu.                                                                                              | [local](ui-ux-review/r2-local-menu.jpg), [computer](ui-ux-review/r2-ai-game.jpg), [online](ui-ux-review/r2-online-game.jpg), [online menu](ui-ux-review/r2-online-menu.jpg)                           |
+| A2  | Fixed in games | The local, computer and online games end with a result sheet: who won, how, a main "Ciyaar cusub" or "Dib u ciyaar" button and a way out. A loss has its own sound and haptic. A lesson still ends with one line of text.                          | [local](ui-ux-review/r2-local-result.jpg), [computer](ui-ux-review/r2-game-result.jpg), [online](ui-ux-review/r2-online-result.jpg)                                                                   |
+| A3  | Fixed          | A guest's main card is the lesson offer, then "La ciyaar kombiyuutarka". Quick match is a row that says it needs an account. A signed-in player keeps the quick match card, with one line under it. Home still shows no name or level.             | [guest](ui-ux-review/r2-home-continue.jpg), [signed in](ui-ux-review/r2-home-signed-in.jpg)                                                                                                           |
+| A4  | Fixed          | The computer game is saved after every move. Home shows "Sii wad ciyaartaada" for an unfinished game. A finished saved game is not restored. Leaving an online game in progress asks first.                                                        | [Home](ui-ux-review/r2-home-continue.jpg)                                                                                                                                                             |
+| A5  | Fixed          | The last move is ringed in every game. The computer waits a moment, and its rail says "Wuu fekerayaa…".                                                                                                                                            | [computer](ui-ux-review/r2-ai-game.jpg)                                                                                                                                                               |
+| A6  | Fixed          | Rails, game buttons, display headings and avatar letters stop growing at 1.3 times, so the board keeps its size. Body text scales freely. Home still keeps the old size until you leave it and come back.                                          | [game](ui-ux-review/r2-large-text-game.jpg), [account](ui-ux-review/r2-large-text-account.jpg), [Adiga](ui-ux-review/r2-large-text-adiga.jpg)                                                         |
+| A7  | Fixed          | "Samee qol" comes first. Each error sits under its field and goes when you type. The title fits guests and accounts. Fields avoid the keyboard and the return key moves on.                                                                        | [guest](ui-ux-review/r2-lobby-error.jpg), [signed in](ui-ux-review/r2-lobby-signed-in.jpg)                                                                                                            |
+| A8  | Fixed          | The waiting room opens with a spinner, the code and a full-width "Ila ciyaar". "Koobi garee" answers in its own label. The connection line shows only when something is wrong.                                                                     | [waiting room](ui-ux-review/r2-online-waiting-room.jpg)                                                                                                                                               |
+| A9  | Fixed in part  | Report and block open from a three-dot button on the opponent's seat, in a menu titled with the player's name. The e-mail alert offers "Koobi garee cinwaanka". A block answers "Ciyaaryahanka waa la xannibay.", and Adiga lists blocked players. | [menu](ui-ux-review/r2-player-menu.jpg), [report](ui-ux-review/r2-report-email.jpg)                                                                                                                   |
+| A10 | Fixed          | Dates read "8 Diseembar 2026". Confirm is the filled button, delete is a red link, and signing out asks first. The delete page is a list with a real checkbox. The account page has the round back button.                                         | [account](ui-ux-review/r2-account.jpg), [register](ui-ux-review/r2-register-actions.jpg), [delete](ui-ux-review/r2-delete-account.jpg), [sign out](ui-ux-review/r2-sign-out-question.jpg)             |
+| A11 | Fixed in part  | Each header uses the words of its Home row. The account and opponent words wait for the native reviewer.                                                                                                                                           | [Home](ui-ux-review/r2-home-continue.jpg)                                                                                                                                                             |
+| A12 | Fixed          | The picker has a heading, capitalised levels and a line for each, and it suggests the level played last. The opponent is "Kombiyuutar".                                                                                                            | [picker](ui-ux-review/r2-ai-level-picker.jpg)                                                                                                                                                         |
+| A13 | Fixed in part  | Sign-in says what an account gives, guest play is a link, and a progress line shows while signing in. The register heading fits, and the name is lower-cased and checked as typed.                                                                 | [sign-in](ui-ux-review/r2-sign-in.jpg), [progress](ui-ux-review/r2-sign-in-progress.jpg), [register](ui-ux-review/r2-register.jpg)                                                                    |
+| A14 | Fixed          | Darajo opens with the player's place, "0 / 10" and a button, shows one retry on failure and uses local time. The empty profile and history are one line and a button each.                                                                         | [Darajo](ui-ux-review/r2-darajo-new.jpg), [error](ui-ux-review/r2-darajo-error.jpg), [profile](ui-ux-review/r2-profile-empty.jpg), [history](ui-ux-review/r2-history-empty.jpg)                       |
+| A15 | Fixed in part  | Adiga has a profile card, sections, chevrons and the app version. A switch answers with a sample when it goes on.                                                                                                                                  | [guest](ui-ux-review/r2-adiga-guest.jpg), [signed in](ui-ux-review/r2-adiga-signed-in.jpg)                                                                                                            |
+| A16 | Fixed          | A tap on a locked item says which level opens it. A guest gets a real sign-in button.                                                                                                                                                              | [collection](ui-ux-review/r2-collection.jpg)                                                                                                                                                          |
+| A17 | Fixed          | "Ka bood" asks first. The first step rings four corners. The list has check marks and chevrons. A lesson on a new position says so. An empty tray is not drawn, and captured stones are a little larger.                                           | [first step](ui-ux-review/r2-lesson-first-step.jpg), [skip](ui-ux-review/r2-lesson-skip.jpg), [list](ui-ux-review/r2-learn-index.jpg)                                                                 |
+| A18 | Fixed          | Every ring is drawn over a dark edge. The colours are unchanged, and I did not measure the contrast again.                                                                                                                                         | [rings](ui-ux-review/r2-board-rings.jpg)                                                                                                                                                              |
+| A19 | Fixed in part  | Quick match has a quiet cancel button and a timer. Resigning asks in one sheet in every game. A missing page says so and leads Home. The online turn line is read out. The guest name is remembered.                                               | [search](ui-ux-review/r2-quick-match-searching.jpg), [resign](ui-ux-review/r2-resign-question.jpg), [online resign](ui-ux-review/r2-online-resign.jpg), [missing page](ui-ux-review/r2-not-found.jpg) |
+
+### Still open
+
+- **A2.** A lesson still ends with one line of text. "Ciyaaryahan ayaa is
+  dhiibay." still does not say who resigned.
+- **A3.** Home shows a signed-in player no name or level. Left for the
+  redesign.
+- **A9.** A guest's report still depends on the phone's mail app. Sending it
+  through the API is a server change. A block in the middle of a game still
+  leaves without a resignation, and a block on a guest lasts for the session.
+- **A11.** "akoon" and "koontada", and the three words for the opponent,
+  wait for the native reviewer. The history header says "Taariikhda
+  ciyaaraha" and its heading says "Ciyaarahayga".
+- **A13.** "Ku sii wad Google" has no Google mark: the project has no logo
+  file. Apple's button is drawn by iOS and follows the phone's language.
+- **A15.** Sound and haptics cannot be reached from inside a game.
+- **A19.** The app does not detect that it is offline. That needs a new
+  dependency. VoiceOver point labels still start with the raw point name:
+  plain names for 24 points need new Somali words. The dropped taps in the
+  local game were not rechecked.
+
+### Seen for the first time in this round
+
+- While a game menu is open, it covers the near player's name
+  ([screenshot](ui-ux-review/r2-local-menu.jpg)).
+- For a guest, a tap in "Loox iyo dhagax" repeats the sign-in line and
+  button that are already at the top of the page.
+- After signing out, the sign-in screen has no back button. The way on is
+  "Ku sii wad marti ahaan".
+- Opening a game screen from a link while the app is closed shows no back
+  button. The fix is in `mobile/app/_layout.tsx`, which the integrator owns.
+
+### New Somali text (native review)
+
+I wrote these lines for the fixes. Each one needs a native reviewer.
+
+- `packages/i18n/src/app-game.ts`: "Sii wad ciyaartaada", "Dooro heerka",
+  "Fudud", "Ku habboon haddii aad ciyaarta baranayso.", "Adag", "Tartan adag
+  oo u baahan feker.", "Kombiyuutar", "Wuu fekerayaa…", "Qari natiijada",
+  "Muuji natiijada", "Ciyaaryahanka waa la xannibay.", "Koobi garee
+  cinwaanka", "Xir".
+- `packages/i18n/src/app-account.ts`: "Akoonku wuxuu ku siinayaa ciyaaro
+  tartan ah, Darajo, iyo looxyo iyo dhagxaan cusub.", "Qaabka magacu waa
+  sax.", "Ma hubtaa inaad akoonka ka baxayso?".
+- `packages/i18n/src/learn-onboarding.ts`: "Ma ka boodaysaa tallaabadan?",
+  "Tallaabada “{step}” lama dhammayn. Mar kale waad ku noqon kartaa.", "Ma
+  ka boodaysaa ciyaartaada koowaad?", "Tani waa tallaabada ugu dambaysa.
+  Haddii aad ka booddo, casharku wuu xirmayaa. Mar kale waad ku noqon
+  kartaa.", "Kani waa loox cusub.".
+- `packages/i18n/src/app-records.ts`: "Ciyaartaada", "Dejinta", "Caawin iyo
+  sharci", "Ciyaartoyda aad xannibtay", "Cidna ma aadan xannibin.", "La
+  cusboonaysiiyay {time}", "{name} waxaa furaya Heerka {n}.".
+- `packages/i18n/src/app-lobby.ts`: "Waqtiga raadinta: {time}".
+
+### What I could not check in round 2
+
+- The loss sound, and the sample on the "Cod" and "Gariir" switches. They
+  are covered by tests, not heard.
+- The lobby's keyboard handling. A hardware keyboard was attached.
+- The new VoiceOver announcements.
+- Text sizes above "accessibility large".
+- A first launch. It needs a fresh install, so the first Home screenshot is
+  still the old one.
+- The block confirmation and the blocked-players list on a device.
+
+### For the integrator
+
+- The board takes one new optional prop, `viewer?: PlayerId`
+  (`mobile/src/board/types.ts`, described in `docs/mobile/board-api.md`).
+  It is additive.
+- `packages/i18n/package.json` exports four new copy files: `app-game`,
+  `app-account`, `app-lobby` and `app-records`.
+- `mobile/maestro/account.yaml` was edited by hand to follow the account
+  screens. I did not run it.
+- The string table in `docs/mobile/learn-onboarding.md` does not list the
+  new lesson lines yet.
+- The lockfile, the root `package.json`, `AGENTS.md`,
+  `packages/shared/src/index.ts` and `mobile/app/_layout.tsx` are untouched.
+
+### Checks
+
+Run at the last code commit, `e27ced4`: `pnpm lint`, `pnpm typecheck`,
+`pnpm test` and `pnpm build` all pass. The mobile suite is 67 files and 548
+tests. I walked every changed screen on the simulator, as a guest and with
+the local test account, except the ones listed under "What I could not check
+in round 2".

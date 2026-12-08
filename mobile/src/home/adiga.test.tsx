@@ -25,7 +25,11 @@ import AdigaScreen from "./AdigaScreen";
 import { homeCopy } from "./copy";
 
 jest.mock("@/auth/account", () => ({ readAccount: jest.fn() }));
-jest.mock("@/net/web", () => ({ requestApi: jest.fn() }));
+// The block list is the real store; it tells a refusal from a failure by class.
+jest.mock("@/net/web", () => ({
+  requestApi: jest.fn(),
+  ApiError: class extends Error {},
+}));
 jest.mock("@/features/share/ProfileShareCard", () => ({
   renderProfileSharePng: jest.fn(),
 }));
@@ -66,6 +70,11 @@ const guestCollection: Collection = {
 let mockCollection = guestCollection;
 jest.mock("@/features/collection/equippedSkin", () => ({
   useCollection: () => mockCollection,
+}));
+// The boards and stones row draws a small board; its picture is not under test.
+jest.mock("@/board", () => ({
+  ...jest.requireActual("@/board"),
+  Board: () => null,
 }));
 jest.mock("expo-constants", () => {
   const actual = jest.requireActual("expo-constants");
@@ -360,4 +369,66 @@ test("a guest sees sign-in first, then settings, help and the app version", asyn
     copy.sections.help,
   ]);
   expect(app.getByTestId("app-version")).toHaveTextContent("Shaxda 1.2.3");
+  // The block list belongs to an account, so a guest never asks for it.
+  expect(app.queryByTestId("account-blocked")).toBeNull();
+  expect(requestApi).not.toHaveBeenCalledWith("blockedPlayers");
+});
+
+// Last in the file: the block list it loads stays in the store afterwards.
+test("a member opens the blocked players under settings and unblocks them in place", async () => {
+  const blocked = ["zahra", "xamdi"];
+  let refuse = false;
+  jest.mocked(requestApi).mockImplementation((async (
+    id: string,
+    input?: { params: { username: string }; body: { blocked: boolean } },
+  ) => {
+    if (id === "blockedPlayers")
+      return { blocked: blocked.map((username) => ({ username })) };
+    if (id !== "setBlock" || refuse) throw new Error("refused");
+    return { username: input!.params.username, blocked: input!.body.blocked };
+  }) as never);
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const row = await app.findByTestId("account-blocked");
+  const count = (n: number) => within(row).getByText(String(n));
+  expect(count(2)).toBeVisible();
+  expect(row).toBeCollapsed();
+  expect(app.queryByTestId("account-blocked-list")).toBeNull();
+  // The row sits with the settings, above help.
+  const order = pageOrder(app, [
+    so.progression.menu.vibration,
+    copy.blocked.title,
+    copy.sections.help,
+  ]);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+
+  await fireEvent.press(row);
+  expect(row).toBeExpanded();
+  const list = within(app.getByTestId("account-blocked-list"));
+  const names = () => list.queryAllByText(/^@/).map((n) => n.props.children);
+  const unblock = (name: string) =>
+    list.getByRole("button", { name: moderation.unblock + ": @" + name });
+  expect(names()).toEqual(["@xamdi", "@zahra"]);
+
+  await fireEvent.press(unblock("xamdi"));
+  expect(requestApi).toHaveBeenLastCalledWith("setBlock", {
+    params: { username: "xamdi" },
+    body: { blocked: false },
+  });
+  expect(names()).toEqual(["@zahra"]);
+  expect(count(1)).toBeVisible();
+
+  // A failed unblock says so and keeps the name.
+  refuse = true;
+  await fireEvent.press(unblock("zahra"));
+  expect(list.getByRole("alert")).toHaveTextContent(
+    so.accountDelete.errors.requestFailed,
+  );
+  expect(names()).toEqual(["@zahra"]);
+  refuse = false;
+  await fireEvent.press(unblock("zahra"));
+  expect(list.queryByRole("alert")).toBeNull();
+  expect(list.getByText(copy.blocked.empty)).toBeVisible();
+  expect(count(0)).toBeVisible();
+  expect(app.getPathname()).toBe("/account");
 });

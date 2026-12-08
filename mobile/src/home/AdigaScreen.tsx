@@ -27,6 +27,7 @@ import { subscribeSession } from "@/auth/session";
 import { CollectionEntry } from "@/features/collection/CollectionEntry";
 import { useCollection } from "@/features/collection/equippedSkin";
 import { AccountScreen } from "@/features/account/AccountScreen";
+import { saveBlock, useBlocks } from "@/features/moderation/blocks";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { useSharePng } from "@/features/share/useSharePng";
 import {
@@ -288,6 +289,67 @@ function Preferences() {
   );
 }
 
+// UGC safety §5.2: the account's block list, with a way back for each name.
+// Before this the only place to unblock was that player's own profile.
+function BlockedPlayers() {
+  const blocks = useBlocks(true);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // No list from the server yet, so there is nothing true to show.
+  if (!blocks.available) return null;
+  const names = [...blocks.names].sort();
+  async function unblock(name: string) {
+    setFailed(false);
+    if ((await saveBlock(name, false)) !== "saved") setFailed(true);
+  }
+  return (
+    <>
+      <Pressable
+        testID="account-blocked"
+        accessibilityRole="button"
+        accessibilityLabel={copy.blocked.title + ", " + names.length}
+        accessibilityState={{ expanded: open }}
+        style={styles.row}
+        onPress={() => setOpen((value) => !value)}
+      >
+        <Text style={styles.label}>{copy.blocked.title}</Text>
+        <Text style={styles.count}>{names.length}</Text>
+        <Text
+          aria-hidden
+          style={[styles.chevron, open ? styles.pointUp : styles.pointDown]}
+        >
+          ›
+        </Text>
+      </Pressable>
+      {open && (
+        <View testID="account-blocked-list" style={styles.blocked}>
+          {!names.length && (
+            <Text style={styles.body}>{copy.blocked.empty}</Text>
+          )}
+          {names.map((name) => (
+            <View key={name} style={styles.blockedRow}>
+              <Text style={styles.blockedName}>{"@" + name}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={moderation.unblock + ": @" + name}
+                style={styles.unblock}
+                onPress={() => void unblock(name)}
+              >
+                <Text style={styles.unblockLabel}>{moderation.unblock}</Text>
+              </Pressable>
+            </View>
+          ))}
+          {failed && (
+            <Text accessibilityRole="alert" style={styles.body}>
+              {so.accountDelete.errors.requestFailed}
+            </Text>
+          )}
+        </View>
+      )}
+    </>
+  );
+}
+
 // Apple 5.1.1(i): the privacy policy and terms open from inside the app.
 function LegalEntries() {
   const legal = siteOrigin() + so.pages.legal.path;
@@ -380,6 +442,7 @@ export default function AdigaScreen() {
         />
       )}
       <Preferences />
+      {member && <BlockedPlayers />}
       <SectionTitle>{copy.sections.help}</SectionTitle>
       <Entry
         href="/learn/hage"
@@ -451,6 +514,37 @@ const styles = StyleSheet.create({
   },
   label: { ...typography.body, flex: 1, color: colors.text, fontWeight: "600" },
   chevron: { fontSize: 24, color: colors.textMuted },
+  // A row that opens in place turns its chevron down, and up once open.
+  pointDown: { transform: [{ rotate: "90deg" }] },
+  pointUp: { transform: [{ rotate: "-90deg" }] },
+  count: {
+    ...typography.body,
+    color: colors.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  blocked: {
+    gap: spacing[8],
+    paddingHorizontal: spacing[18],
+    paddingVertical: spacing[12],
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+  },
+  blockedRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing[8],
+  },
+  blockedName: { ...typography.body, flexShrink: 1, color: colors.text },
+  unblock: {
+    minHeight: sizes.iconButton,
+    justifyContent: "center",
+    paddingHorizontal: spacing[14],
+    borderRadius: radii.secondaryButton,
+    backgroundColor: palette.cream,
+  },
+  unblockLabel: { ...typography.label, color: palette.walnut },
   body: { ...typography.body, color: colors.textMuted },
   version: {
     ...typography.caption,

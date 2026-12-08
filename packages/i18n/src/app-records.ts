@@ -14,5 +14,10 @@ export const appRecords = {
       settings: "Dejinta",
       help: "Caawin iyo sharci",
     },
+    /** The account's block list, opened in place under settings. */
+    blocked: {
+      title: "Ciyaartoyda aad xannibtay",
+      empty: "Cidna ma aadan xannibin.",
+    },
   },
 } as const;

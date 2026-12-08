@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { messages, siteContent } from "@shaxda/i18n";
 import { moderation } from "@shaxda/i18n/moderation";
 import type { GameState, PlayerId } from "@shaxda/game-engine";
@@ -16,6 +16,7 @@ export function Player({
   opponent,
   hidden = false,
   rail,
+  onActions,
 }: {
   player: SeatPlayer;
   label: string;
@@ -27,6 +28,8 @@ export function Player({
     seat: PlayerId;
     counts: GameStatus["players"][PlayerId];
   };
+  /** Opens report and block for this seat (UGC safety §4). */
+  onActions?: () => void;
 }) {
   const account = player?.kind === "account" && !hidden ? player : null;
   const username = account?.username;
@@ -89,7 +92,24 @@ export function Player({
   if (rail) {
     const local = messages.so.localGame;
     return (
-      <PlayerRail state={rail.state} player={rail.seat} name={name}>
+      <PlayerRail
+        state={rail.state}
+        player={rail.seat}
+        name={name}
+        trailing={
+          onActions && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={moderation.playerActions}
+              hitSlop={6}
+              style={styles.more}
+              onPress={onActions}
+            >
+              <Text style={styles.label}>···</Text>
+            </Pressable>
+          )
+        }
+      >
         <View style={styles.row}>
           {snapshot}
           <Text style={styles.body}>

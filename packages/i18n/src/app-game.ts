@@ -9,4 +9,11 @@ export const appGame = {
     /** Brings the result sheet back. */
     show: "Muuji natiijada",
   },
+  moderation: {
+    /** Shown after a block, before the player leaves the room. */
+    blocked: "Ciyaaryahanka waa la xannibay.",
+    /** Copies the report email address when no mail app can open. */
+    copyAddress: "Koobi garee cinwaanka",
+    close: "Xir",
+  },
 } as const;

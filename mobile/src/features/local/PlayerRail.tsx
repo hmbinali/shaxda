@@ -14,12 +14,15 @@ export function PlayerRail({
   flipped = false,
   name = messages.so.localGame.playerNames[player],
   children,
+  trailing,
 }: {
   state: GameState;
   player: PlayerId;
   flipped?: boolean;
   name?: string;
   children?: ReactNode;
+  /** A small control at the end of the seat, such as the opponent's menu. */
+  trailing?: ReactNode;
 }) {
   return (
     <View
@@ -45,6 +48,7 @@ export function PlayerRail({
         </Text>
         {children}
       </View>
+      {trailing}
     </View>
   );
 }

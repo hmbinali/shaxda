@@ -166,9 +166,9 @@ export function Room({
   }, [hidden, over, theirVote, myVote, send]);
   async function openPlayerActions() {
     if (!other) return;
-    const choice = await choosePlayerAction();
+    const name = otherAccount ?? other.displayName ?? null;
+    const choice = await choosePlayerAction(name);
     if (choice === "report") {
-      const name = otherAccount ?? other.displayName ?? null;
       await reportPlayer({
         name: name ?? copy.opponentLabel,
         roomCode: invite.roomCode,
@@ -186,6 +186,7 @@ export function Room({
           Alert.alert(moderation.blockLimit);
       setBlockedHere(true);
       if (over) send({ type: "rematch", vote: "decline" });
+      Alert.alert(appGame.moderation.blocked);
       leave();
     }
   }
@@ -377,6 +378,9 @@ export function Room({
             players={presence.players}
             matchNumber={number}
             hiddenSeat={hidden ? opponent : null}
+            onActions={
+              other && !hidden ? () => void openPlayerActions() : undefined
+            }
           />
         }
         board={(size) => (
@@ -449,7 +453,6 @@ export function Room({
                   {consentChoice}
                 </>
               )}
-              {playerActions}
               <Action label={local.controls.leaveRoom} onPress={leave} />
             </StageCard>
           )
@@ -530,6 +533,7 @@ function RoomRail({
   players,
   matchNumber,
   hiddenSeat,
+  onActions,
 }: {
   seat: PlayerId;
   mine: PlayerId;
@@ -537,6 +541,7 @@ function RoomRail({
   players: NonNullable<RoomState["presence"]>["players"];
   matchNumber?: number;
   hiddenSeat: PlayerId | null;
+  onActions?: () => void;
 }) {
   const { players: counts } = buildGameStatus(state);
   return (
@@ -547,6 +552,7 @@ function RoomRail({
       opponent={seat !== mine && matchNumber !== undefined}
       hidden={seat === hiddenSeat}
       rail={{ state, seat, counts: counts[seat] }}
+      onActions={onActions}
     />
   );
 }

@@ -64,6 +64,14 @@ export const styles = StyleSheet.create({
   result: { gap: 10, paddingHorizontal: 4 },
   notices: { gap: 2, paddingBottom: 2 },
   spacer: { flex: 1 },
+  more: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: palette.cream,
+  },
   sheetScroll: { maxHeight: 420 },
   button: {
     minHeight: 44,

@@ -36,8 +36,10 @@ export const coreBeats = [
         kind: "do",
         text: copy.dhig.first,
         nudge: copy.dhig.nudge,
-        // Every point pulses once, so a newcomer sees where stones can go.
         mark: "always",
+        // Any empty point is accepted, but 24 rings at once hide the board.
+        // The four corners of the outer square are enough to show the way.
+        suggest: ["O1", "O3", "O5", "O7"],
       },
       replyWith(place("M6"), place("I4"), place("M2")),
       {

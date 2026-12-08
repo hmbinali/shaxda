@@ -20,6 +20,7 @@ import {
   acceptedActions,
   markedPoints,
   opponentReply,
+  ringedPoints,
   type Beat,
   type PlayAction,
 } from "./lessonEngine";
@@ -155,9 +156,12 @@ export function LessonBeat({
     onInvalid,
   });
 
-  const marks = showMarks ? markedPoints(accepted, selection.selected) : [];
+  const marks = showMarks
+    ? ringedPoints(step, accepted, selection.selected)
+    : [];
   const text = done ? beat.done : step.kind === "do" ? step.text : ui.waiting;
   // Speak each new instruction, with the marked points a reader cannot see.
+  // Suggested rings are not read out: they are examples, not the only points.
   const spoken = spokenLine(
     text,
     showMarks ? markedPoints(accepted, null) : [],

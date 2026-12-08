@@ -136,12 +136,13 @@ test("a new player goes from the first placement to the first game", async () =>
   const screen = await open("hage", beats.dhig.first);
   expect(screen.getByLabelText("Tallaabo 1 ee 7")).toBeVisible();
   expect(screen.queryByTestId("lesson-next")).toBeNull();
-  // The very first step marks every point, and says the line without
-  // reading out 24 names.
-  expect(marks(screen)).toHaveLength(24);
+  // The very first step rings only the four corners, not all 24 points,
+  // and says the line without reading out names: any point will do.
+  expect(marks(screen)).toEqual(["O1", "O3", "O5", "O7"]);
   expect(speak).toHaveBeenLastCalledWith(beats.dhig.first, { queue: true });
 
-  // Dhig: any empty point is accepted, and the opponent answers.
+  // Dhig: any empty point is accepted, ringed or not, and the opponent
+  // answers.
   await tap(screen, "I4");
   expect(screen.getByLabelText(`I4, ${stoneA}`)).toBeVisible();
   expect(screen.getByText(ui.waiting)).toBeVisible();

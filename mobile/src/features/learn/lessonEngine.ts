@@ -33,6 +33,12 @@ export interface DoStep {
   accepts?: (action: PlayAction, state: GameState) => boolean;
   /** When to mark the accepted points on the board. */
   mark: "always" | "afterMiss" | "never";
+  /**
+   * A few points to ring when the step accepts far more than a learner can
+   * take in at once. They only catch the eye: every accepted action still
+   * counts.
+   */
+  suggest?: readonly PointId[];
 }
 
 /** The lesson plays seat B after a short pause. */
@@ -111,6 +117,21 @@ export function markedPoints(
     else if (action.from === selected) points.add(action.to);
   }
   return [...points];
+}
+
+/**
+ * The points to ring on the board. A step with suggestions rings only those
+ * that are still open; any other step rings every marked point.
+ */
+export function ringedPoints(
+  step: DoStep,
+  accepted: readonly PlayAction[],
+  selected: PointId | null,
+): PointId[] {
+  const marked = markedPoints(accepted, selected);
+  return step.suggest
+    ? step.suggest.filter((point) => marked.includes(point))
+    : marked;
 }
 
 export type TapResult =

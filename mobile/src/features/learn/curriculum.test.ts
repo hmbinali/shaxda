@@ -12,6 +12,7 @@ import {
   interpretTap,
   markedPoints,
   opponentReply,
+  ringedPoints,
   sameAction,
   type Beat,
 } from "./lessonEngine";
@@ -42,8 +43,11 @@ function endings(lesson: Beat): GameState[] {
       expect(legal.some((item) => sameAction(item, action))).toBe(true);
       expect(action.player).toBe("A");
     }
-    if (step.mark !== "never")
+    if (step.mark !== "never") {
       expect(markedPoints(accepted, null).length).toBeGreaterThan(0);
+      // A step never asks for a tap with nothing ringed.
+      expect(ringedPoints(step, accepted, null).length).toBeGreaterThan(0);
+    }
     for (const action of accepted) walk(after(state, action), index + 1);
   }
   walk(lesson.initial, 0);
@@ -86,7 +90,21 @@ test.each(beats)(
 test("dhig accepts any empty point and answers each placement", () => {
   const [first] = beat("dhig").steps;
   if (first?.kind !== "do") throw new Error("expected a do step");
-  expect(acceptedActions(first, positions.empty)).toHaveLength(24);
+  const accepted = acceptedActions(first, positions.empty);
+  expect(accepted).toHaveLength(24);
+  // Only the corners of the outer square are ringed, and each is accepted.
+  expect(markedPoints(accepted, null)).toHaveLength(24);
+  expect(ringedPoints(first, accepted, null)).toEqual(["O1", "O3", "O5", "O7"]);
+  // A suggested point that is taken is no longer ringed.
+  const taken = after(
+    after(positions.empty, { type: "place", player: "A", point: "I1" }),
+    { type: "place", player: "B", point: "O3" },
+  );
+  expect(ringedPoints(first, acceptedActions(first, taken), null)).toEqual([
+    "O1",
+    "O5",
+    "O7",
+  ]);
   for (const end of endings(beat("dhig"))) {
     expect(stones(end, "A")).toBe(2);
     expect(stones(end, "B")).toBe(2);

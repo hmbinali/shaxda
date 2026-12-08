@@ -11,6 +11,7 @@ import {
   Label,
   Notice,
   accountDateTime,
+  confirmSignOut,
   copy,
   identityCopy,
   useAction,
@@ -82,7 +83,7 @@ export function Deletion({
         <Button
           label={copy.nav.logout}
           disabled={busy}
-          onPress={() => void run(signOut)}
+          onPress={() => confirmSignOut(() => void run(signOut))}
         />
       </>
     );

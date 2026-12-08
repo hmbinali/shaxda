@@ -13,6 +13,7 @@ import {
   Notice,
   Page,
   accountDateTime,
+  confirmSignOut,
   copy,
   identityCopy,
 } from "./controls";
@@ -89,7 +90,7 @@ export function AccountScreen({ route }: { route: Route }) {
         />
         <Button
           label={copy.nav.logout}
-          onPress={() => void signOut().catch(refresh)}
+          onPress={() => confirmSignOut(() => void signOut().catch(refresh))}
         />
       </Page>
     );

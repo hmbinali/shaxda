@@ -1,5 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { Alert, StyleSheet, type AlertButton } from "react-native";
 import { Redirect, router } from "expo-router";
+import { appAccount } from "@shaxda/i18n/app-account";
 import { responseFixtures } from "@shaxda/shared/api";
 import { accountRequest, readAccount, type AccountState } from "@/auth/account";
 import { AccountError, signOut, subscribeSession } from "@/auth/session";
@@ -9,6 +11,8 @@ import DeleteRoute from "../../../app/account/delete";
 import { Deletion } from "./Deletion";
 import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
 import { accountDate, accountDateTime, copy } from "./controls";
+import { messages } from "@shaxda/i18n";
+import { theme } from "@/theme";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn() },
@@ -30,6 +34,12 @@ jest.mock("@/auth/session", () => ({
   subscribeSession: jest.fn(),
 }));
 const api = jest.mocked(accountRequest);
+const alert = jest.spyOn(Alert, "alert");
+/** The buttons of the alert that is open, by their text. */
+function alertButton(text: string) {
+  const buttons = alert.mock.lastCall?.[2] as AlertButton[];
+  return buttons.find((button) => button.text === text)!;
+}
 const incomplete = {
   status: "incomplete",
   email: "player@example.invalid",
@@ -42,10 +52,12 @@ const owner: AccountState = {
 };
 const complete = responseFixtures.me;
 const words = copy.accountDelete;
+const { cancel } = messages.so.localGame.tabletop;
 const status = { dueAt: null, username: null, now: 1000, recent: true };
 beforeEach(() => {
   jest.resetAllMocks();
   jest.mocked(subscribeSession).mockReturnValue(() => {});
+  alert.mockImplementation(() => {});
 });
 
 test("account dates are Somali dates on the phone's clock, with the hour for a deadline", () => {
@@ -130,6 +142,62 @@ test.each(["username", "avatar"] as const)(
     expect(screen.queryByRole("alert")).toBeNull();
     expect(api).toHaveBeenCalledTimes(1);
     expect(refresh).not.toHaveBeenCalled();
+  },
+);
+test("registration fills the confirm button and keeps delete as a quiet red link below it", async () => {
+  const screen = await render(<Register me={owner} refresh={jest.fn()} />);
+  const confirm = screen.getByRole("button", {
+    name: copy.pages.register.confirm,
+  });
+  expect(StyleSheet.flatten(confirm.props.style)).toMatchObject({
+    backgroundColor: theme.palette.walnut,
+    minHeight: theme.sizes.primaryButtonMinHeight,
+  });
+  const remove = screen.getByRole("link", {
+    name: copy.pages.account.deleteLink,
+  });
+  expect(
+    screen.queryByRole("button", { name: copy.pages.account.deleteLink }),
+  ).toBeNull();
+  expect(StyleSheet.flatten(remove.props.style).borderWidth).toBeUndefined();
+  expect(
+    StyleSheet.flatten(
+      screen.getByText(copy.pages.account.deleteLink).props.style,
+    ).color,
+  ).toBe(theme.colors.danger);
+  // Delete comes last, after confirm and sign out.
+  const order = screen
+    .getAllByRole(/button|link/)
+    .map((control) => control.props.accessibilityLabel);
+  expect(order.slice(-3)).toEqual([
+    copy.pages.register.confirm,
+    copy.pages.account.logout,
+    copy.pages.account.deleteLink,
+  ]);
+  await fireEvent.press(remove);
+  expect(router.push).toHaveBeenCalledWith("/account/delete");
+});
+test.each(["register", "settings"] as const)(
+  "the %s page asks before signing out",
+  async (page) => {
+    api.mockResolvedValue(responseFixtures.progress);
+    const screen = await render(
+      page === "register" ? (
+        <Register me={owner} refresh={jest.fn()} />
+      ) : (
+        <SettingsForm settings={complete.settings} refresh={jest.fn()} />
+      ),
+    );
+    await fireEvent.press(screen.getByTestId(page + "-logout"));
+    expect(alert).toHaveBeenCalledWith(
+      appAccount.logoutPrompt,
+      undefined,
+      expect.any(Array),
+    );
+    expect(alertButton(cancel).style).toBe("cancel");
+    expect(signOut).not.toHaveBeenCalled();
+    await act(async () => alertButton(copy.pages.account.logout).onPress?.());
+    expect(signOut).toHaveBeenCalledTimes(1);
   },
 );
 test("rename clears the rejection on edit and skips the request for malformed names", async () => {

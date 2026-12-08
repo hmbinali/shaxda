@@ -7,11 +7,14 @@ import { AccountError, signOut } from "@/auth/session";
 import {
   Button,
   Field,
+  Footer,
   Heading,
   Label,
   Notice,
+  TextLink,
   accountDate,
   accountDateTime,
+  confirmSignOut,
   copy,
   displayScaleCap,
   useAction,
@@ -150,6 +153,7 @@ export function Register({
       <Notice text={error} />
       <Button
         testID="register-submit"
+        tone="primary"
         label={labels.confirm}
         disabled={busy}
         onPress={() =>
@@ -163,14 +167,19 @@ export function Register({
         }
       />
       <Button
-        label={copy.pages.account.deleteLink}
-        onPress={() => router.push("/account/delete")}
-      />
-      <Button
+        testID="register-logout"
         label={copy.pages.account.logout}
-        onPress={() => void run(signOut)}
+        onPress={() => confirmSignOut(() => void run(signOut))}
         disabled={busy}
       />
+      <Footer>
+        <TextLink
+          testID="register-delete"
+          tone="danger"
+          label={copy.pages.account.deleteLink}
+          onPress={() => router.push("/account/delete")}
+        />
+      </Footer>
     </>
   );
 }
@@ -189,6 +198,7 @@ export function AvatarSettings({ settings }: { settings: Settings }) {
       <AvatarChoice mode={mode} choose={setMode} />
       <Notice text={error} />
       <Button
+        tone="primary"
         label={copy.pages.account.saveAvatar}
         disabled={busy}
         onPress={() =>
@@ -309,17 +319,20 @@ export function SettingsForm({
         onPress={() => router.push("/account/avatar")}
       />
       <Button
-        testID="settings-delete"
-        label={labels.deleteLink}
-        onPress={() => router.push("/account/delete")}
-      />
-      <Button
         testID="settings-logout"
         label={labels.logout}
         disabled={busy}
-        onPress={() => void run(signOut)}
+        onPress={() => confirmSignOut(() => void run(signOut))}
       />
       <Notice text={error} />
+      <Footer>
+        <TextLink
+          testID="settings-delete"
+          tone="danger"
+          label={labels.deleteLink}
+          onPress={() => router.push("/account/delete")}
+        />
+      </Footer>
     </>
   );
 }

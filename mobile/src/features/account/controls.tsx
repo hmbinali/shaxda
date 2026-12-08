@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { BottomInset } from "@/features/BottomInset";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { formatSomaliDate, messages, siteContent } from "@shaxda/i18n";
+import { appAccount } from "@shaxda/i18n/app-account";
 import { AccountError } from "@/auth/session";
 import { theme } from "@/theme";
 
@@ -123,6 +125,7 @@ export function Notice({ text }: { text: string }) {
 export function Busy() {
   return <ActivityIndicator color={theme.colors.text} />;
 }
+/** `primary` is the filled button: one per page, for the page's main step. */
 export function Button({
   label,
   testID,
@@ -130,6 +133,7 @@ export function Button({
   disabled = false,
   checked,
   role = "button",
+  tone = "outline",
 }: {
   label: string;
   testID?: string;
@@ -137,7 +141,9 @@ export function Button({
   disabled?: boolean;
   checked?: boolean;
   role?: "button" | "radio" | "checkbox";
+  tone?: "outline" | "primary";
 }) {
+  const primary = tone === "primary";
   return (
     <Pressable
       testID={testID}
@@ -148,16 +154,54 @@ export function Button({
       onPress={onPress}
       style={[
         styles.button,
+        primary && styles.primary,
         checked && styles.selected,
         disabled && styles.disabled,
       ]}
     >
-      <Text style={styles.buttonText}>
+      <Text style={[styles.buttonText, primary && styles.primaryText]}>
         {checked === true ? "✓ " : ""}
         {label}
       </Text>
     </Pressable>
   );
+}
+/** A quiet text link for a way out of the page; `danger` draws it in red. */
+export function TextLink({
+  label,
+  testID,
+  onPress,
+  tone = "plain",
+}: {
+  label: string;
+  testID?: string;
+  onPress: () => void;
+  tone?: "plain" | "danger";
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityLabel={label}
+      accessibilityRole="link"
+      onPress={onPress}
+      style={styles.link}
+    >
+      <Text style={[styles.linkText, tone === "danger" && styles.dangerText]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+/** Sets the delete link apart from the page's everyday controls. */
+export function Footer({ children }: { children: ReactNode }) {
+  return <View style={styles.footer}>{children}</View>;
+}
+/** Signing out is one tap away from other controls, so it asks first. */
+export function confirmSignOut(signOut: () => void) {
+  Alert.alert(appAccount.logoutPrompt, undefined, [
+    { text: messages.so.localGame.tabletop.cancel, style: "cancel" },
+    { text: copy.pages.account.logout, onPress: signOut },
+  ]);
 }
 export function Field({
   label,
@@ -206,12 +250,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 18,
   },
+  primary: {
+    borderColor: theme.palette.walnut,
+    borderRadius: theme.radii.primaryButton,
+    backgroundColor: theme.palette.walnut,
+    minHeight: theme.sizes.primaryButtonMinHeight,
+  },
   selected: { backgroundColor: theme.palette.maple },
   disabled: { opacity: 0.5 },
   buttonText: {
     ...theme.typography.label,
     color: theme.colors.text,
     textAlign: "center",
+  },
+  primaryText: { color: theme.palette.white, fontSize: 15 },
+  link: {
+    alignSelf: "center",
+    minHeight: theme.sizes.iconButton,
+    justifyContent: "center",
+    paddingHorizontal: theme.spacing[12],
+  },
+  linkText: {
+    ...theme.typography.body,
+    color: theme.colors.text,
+    textAlign: "center",
+    textDecorationLine: "underline",
+  },
+  dangerText: { color: theme.colors.danger },
+  footer: {
+    marginTop: theme.spacing[18],
+    paddingTop: theme.spacing[10],
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.colors.textMuted,
   },
   input: {
     ...theme.typography.body,

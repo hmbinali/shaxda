@@ -1,4 +1,7 @@
 import { appLegalCopy, messages, siteContent } from "@shaxda/i18n";
+import { appRecords } from "@shaxda/i18n/app-records";
+import Constants from "expo-constants";
+import { Image } from "expo-image";
 import * as Browser from "expo-web-browser";
 import { CONTACT_EMAIL, moderation } from "@shaxda/i18n/moderation";
 import {
@@ -8,7 +11,7 @@ import {
   useLocalSearchParams,
   type Href,
 } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -22,6 +25,7 @@ import {
 import { readAccount, type AccountState } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
 import { CollectionEntry } from "@/features/collection/CollectionEntry";
+import { useCollection } from "@/features/collection/equippedSkin";
 import { AccountScreen } from "@/features/account/AccountScreen";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { useSharePng } from "@/features/share/useSharePng";
@@ -32,12 +36,38 @@ import { theme } from "@/theme";
 import { homeCopy } from "./copy";
 
 const { so } = siteContent;
+const copy = appRecords.adiga;
+type Account = AccountState | "unavailable" | null;
+type Settings = Extract<AccountState, { status: "complete" }>["settings"];
+
+// Every row that leads to another screen, the browser or a mail draft.
+function Chevron() {
+  return (
+    <Text aria-hidden style={styles.chevron}>
+      ›
+    </Text>
+  );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <Text accessibilityRole="header" style={styles.section}>
+      {children}
+    </Text>
+  );
+}
 
 function Entry({ href, label, id }: { href: Href; label: string; id: string }) {
   return (
     <Link href={href} asChild>
-      <Pressable accessibilityRole="link" testID={id} style={styles.row}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={label}
+        testID={id}
+        style={styles.row}
+      >
         <Text style={styles.label}>{label}</Text>
+        <Chevron />
       </Pressable>
     </Link>
   );
@@ -70,13 +100,11 @@ function ProfileShareEntry({ username }: { username: string }) {
   );
 }
 
-function AccountEntries() {
-  const [account, setAccount] = useState<AccountState | "unavailable" | null>(
-    null,
-  );
+// A sign-in or sign-out elsewhere drops the old state and reads again, and so
+// does coming back to the list. The last state stays on screen while it reads.
+function useAccount(active: boolean) {
+  const [account, setAccount] = useState<Account>(null);
   const [attempt, setAttempt] = useState(0);
-  // A sign-in or sign-out elsewhere drops the old state and reads again.
-  // The read effect's cleanup ignores any read the new attempt supersedes.
   useEffect(
     () =>
       subscribeSession(() => {
@@ -86,6 +114,8 @@ function AccountEntries() {
     [],
   );
   useEffect(() => {
+    if (!active) return;
+    // The cleanup ignores any read that a newer one supersedes.
     let current = true;
     void readAccount().then(
       (value) => {
@@ -98,7 +128,49 @@ function AccountEntries() {
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, active]);
+  return { account, retry: () => setAttempt((n) => n + 1) };
+}
+
+// The level and title come from the collection store, which already reads the
+// owner's progress for the boards and stones row.
+function ProfileCard({ settings }: { settings: Settings }) {
+  const { progress } = useCollection();
+  const [failed, setFailed] = useState<string | null>(null);
+  const { username, imageUrl } = settings;
+  return (
+    <View testID="account-profile-card" style={styles.profile}>
+      {settings.avatarMode === "google" && imageUrl && failed !== imageUrl ? (
+        <Image
+          accessible={false}
+          style={styles.avatar}
+          source={{ uri: imageUrl }}
+          onError={() => setFailed(imageUrl)}
+        />
+      ) : (
+        <View
+          style={[styles.avatar, { backgroundColor: settings.avatarColor }]}
+        >
+          <Text aria-hidden style={styles.initial}>
+            {settings.initial}
+          </Text>
+        </View>
+      )}
+      <View style={styles.profileWords}>
+        <Text style={styles.username}>{"@" + username}</Text>
+        {progress?.title && (
+          <Text style={styles.body}>
+            {so.progression.title[progress.title]} ·{" "}
+            {so.progression.level.label.replace("{n}", String(progress.level))}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+// The top of the page says who is playing, or how to become someone.
+function Identity({ account, retry }: { account: Account; retry: () => void }) {
   if (!account) return <ActivityIndicator color={theme.palette.walnut} />;
   if (account === "unavailable")
     return (
@@ -109,7 +181,7 @@ function AccountEntries() {
         <Pressable
           accessibilityRole="button"
           style={styles.row}
-          onPress={() => setAttempt((n) => n + 1)}
+          onPress={retry}
         >
           <Text style={styles.label}>
             {messages.so.onlineGame.identity.retry}
@@ -142,31 +214,24 @@ function AccountEntries() {
         />
       );
     case "complete":
-      return (
-        <>
-          <Text style={styles.username}>{account.settings.username}</Text>
-          <CollectionEntry />
-          <Entry
-            href={{
-              pathname: "/u/[username]",
-              params: { username: account.settings.username },
-            }}
-            label={so.pages.account.profileLink}
-            id="account-profile"
-          />
-          <ProfileShareEntry
-            key={account.settings.username}
-            username={account.settings.username}
-          />
-          <Entry href="/history" label={so.nav.history} id="account-history" />
-          <Entry
-            href={{ pathname: "/account", params: { view: "settings" } }}
-            label={so.pages.account.title}
-            id="account-settings"
-          />
-        </>
-      );
+      return <ProfileCard settings={account.settings} />;
   }
+}
+
+function PlayerEntries({ username }: { username: string }) {
+  return (
+    <>
+      <SectionTitle>{copy.sections.games}</SectionTitle>
+      <Entry
+        href={{ pathname: "/u/[username]", params: { username } }}
+        label={so.pages.account.profileLink}
+        id="account-profile"
+      />
+      <Entry href="/history" label={so.nav.history} id="account-history" />
+      <CollectionEntry />
+      <ProfileShareEntry key={username} username={username} />
+    </>
+  );
 }
 
 // The selected filter chips use walnut too; the platform default is iOS green.
@@ -198,11 +263,6 @@ function Preferences() {
           onValueChange={setHapticsEnabled}
         />
       </View>
-      <Entry
-        href="/learn/hage"
-        label={homeCopy.replayTutorial}
-        id="account-tutorial"
-      />
     </>
   );
 }
@@ -231,6 +291,7 @@ function LegalEntries() {
           key={id}
           testID={id}
           accessibilityRole="link"
+          accessibilityLabel={label}
           accessibilityHint={
             url.startsWith("mailto:") ? undefined : appLegalCopy.opensInBrowser
           }
@@ -242,16 +303,30 @@ function LegalEntries() {
           }
         >
           <Text style={styles.label}>{label}</Text>
+          <Chevron />
         </Pressable>
       ))}
     </>
   );
 }
 
+// The store version, so a player can say which build a problem is in.
+function AppVersion() {
+  const config = Constants.expoConfig;
+  if (!config?.version) return null;
+  return (
+    <Text testID="app-version" style={styles.version}>
+      {`${config.name} ${config.version}`}
+    </Text>
+  );
+}
+
 export default function AdigaScreen() {
   const focused = useIsFocused();
   const { view } = useLocalSearchParams<{ view?: string }>();
-  if (view === "settings")
+  const settings = view === "settings";
+  const { account, retry } = useAccount(focused && !settings);
+  if (settings)
     return (
       <View style={styles.page}>
         <Pressable
@@ -264,19 +339,39 @@ export default function AdigaScreen() {
         <AccountScreen route="account" />
       </View>
     );
+  const member =
+    account && account !== "unavailable" && account.status === "complete"
+      ? account.settings
+      : null;
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <Text accessibilityRole="header" style={styles.heading}>
         {so.progression.tabs.me}
       </Text>
-      {focused && <AccountEntries />}
+      <Identity account={account} retry={retry} />
+      {member && <PlayerEntries username={member.username} />}
+      <SectionTitle>{copy.sections.settings}</SectionTitle>
+      {member && (
+        <Entry
+          href={{ pathname: "/account", params: { view: "settings" } }}
+          label={so.pages.account.title}
+          id="account-settings"
+        />
+      )}
       <Preferences />
+      <SectionTitle>{copy.sections.help}</SectionTitle>
+      <Entry
+        href="/learn/hage"
+        label={homeCopy.replayTutorial}
+        id="account-tutorial"
+      />
       <LegalEntries />
+      <AppVersion />
     </ScrollView>
   );
 }
 
-const { colors, typography, radii, sizes, spacing } = theme;
+const { colors, palette, typography, radii, sizes, spacing } = theme;
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: {
@@ -291,7 +386,38 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginVertical: spacing[6],
   },
-  username: { ...typography.body, color: colors.textMuted },
+  profile: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[14],
+    padding: spacing[16],
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+  },
+  avatar: {
+    width: sizes.profileAvatar,
+    height: sizes.profileAvatar,
+    borderRadius: sizes.profileAvatar / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  initial: { ...typography.heading, color: palette.white },
+  profileWords: { flex: 1, gap: spacing[2] },
+  username: {
+    ...typography.label,
+    fontSize: 18,
+    lineHeight: 24,
+    color: colors.text,
+  },
+  section: {
+    ...typography.label,
+    fontSize: 12,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    color: colors.textMuted,
+    marginTop: spacing[10],
+    marginHorizontal: spacing[4],
+  },
   row: {
     minHeight: sizes.secondaryButtonMinHeight,
     borderRadius: radii.card,
@@ -303,5 +429,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   label: { ...typography.body, flex: 1, color: colors.text, fontWeight: "600" },
+  chevron: { fontSize: 24, color: colors.textMuted },
   body: { ...typography.body, color: colors.textMuted },
+  version: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: "center",
+    marginTop: spacing[10],
+  },
 });

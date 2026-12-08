@@ -7,4 +7,12 @@ export const appRecords = {
     /** The app shows the phone's local time, so there is no "(UTC)". */
     updatedAt: "La cusboonaysiiyay {time}",
   },
+  adiga: {
+    /** Small headings over the groups of rows on the Adiga tab. */
+    sections: {
+      games: "Ciyaartaada",
+      settings: "Dejinta",
+      help: "Caawin iyo sharci",
+    },
+  },
 } as const;

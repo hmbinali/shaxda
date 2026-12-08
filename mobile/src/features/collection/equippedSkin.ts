@@ -16,7 +16,7 @@ type Collection = {
   equipped: Equipped;
   progress:
     | (Pick<OwnerProgress, "level"> &
-        Partial<Pick<OwnerProgress, "dhibco" | "nextAt">>)
+        Partial<Pick<OwnerProgress, "dhibco" | "nextAt" | "title">>)
     | null;
   busy: boolean;
   notice: "offline" | "unavailable" | "chosen" | null;
@@ -80,9 +80,11 @@ function failure(error: unknown): Collection["notice"] {
 
 async function readProgress(session: Session) {
   try {
-    const { equipped, level, dhibco, nextAt } = await requestApi("progress");
+    // The title rides along for the Adiga profile card; no extra request.
+    const { equipped, level, dhibco, nextAt, title } =
+      await requestApi("progress");
     await confirm(session, equipped, {
-      progress: { level, dhibco, nextAt },
+      progress: { level, dhibco, nextAt, title },
       notice: null,
     });
   } catch (error) {

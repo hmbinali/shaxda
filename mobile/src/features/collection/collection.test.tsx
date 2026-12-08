@@ -11,7 +11,12 @@ import { Board } from "@/board";
 import MatchBoard from "@/features/local/MatchBoard";
 import { CollectionScreen } from "./CollectionScreen";
 import { CollectionEntry } from "./CollectionEntry";
-import { refreshCollection, startEquippedSkin } from "./equippedSkin";
+import {
+  refreshCollection,
+  startEquippedSkin,
+  useCollection,
+} from "./equippedSkin";
+import { Text } from "react-native";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
@@ -139,6 +144,18 @@ test("session start and picker focus read progress; the level gate and current p
     page.getByRole("link", { name: new RegExp(picker.title) }),
   );
   expect(router.push).toHaveBeenCalledWith("/account/collection");
+});
+
+test("the store keeps the owner's title beside the level, and drops both on sign-out", async () => {
+  function Rank() {
+    const owner = useCollection().progress;
+    return <Text>{owner ? owner.title + " " + owner.level : "guest"}</Text>;
+  }
+  await switchSession(credential);
+  const page = await render(<Rank />);
+  expect(page.getByText(progress.title + " " + progress.level)).toBeVisible();
+  await switchSession(null);
+  expect(page.getByText("guest")).toBeVisible();
 });
 
 test("equips each half independently, updates the gameplay Board only after confirmation, and resets it on sign-out", async () => {

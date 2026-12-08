@@ -1,18 +1,27 @@
+import { BASE_EQUIPPED } from "@shaxda/shared";
 import { responseFixtures } from "@shaxda/shared/api";
 import { appLegalCopy, siteContent } from "@shaxda/i18n";
+import { appRecords } from "@shaxda/i18n/app-records";
 import * as Browser from "expo-web-browser";
 import { CONTACT_EMAIL, moderation } from "@shaxda/i18n/moderation";
-import { act, fireEvent, renderRouter } from "expo-router/testing-library";
+import {
+  act,
+  fireEvent,
+  renderRouter,
+  within,
+} from "expo-router/testing-library";
 import { Linking, Text } from "react-native";
 import * as Sharing from "expo-sharing";
 import { readAccount } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
+import type { useCollection } from "@/features/collection/equippedSkin";
 import { setHapticsEnabled, setSoundEnabled } from "@/feel";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { write } from "@/features/share/testing/shareFile";
 import { siteOrigin } from "@/net/origins";
 import { requestApi } from "@/net/web";
 import AdigaScreen from "./AdigaScreen";
+import { homeCopy } from "./copy";
 
 jest.mock("@/auth/account", () => ({ readAccount: jest.fn() }));
 jest.mock("@/net/web", () => ({ requestApi: jest.fn() }));
@@ -41,8 +50,42 @@ jest.mock("@/feel", () => ({
   setHapticsEnabled: jest.fn(),
   setSoundEnabled: jest.fn(),
 }));
+// The store that the boards and stones row and the profile card both read.
+type Collection = ReturnType<typeof useCollection>;
+const guestCollection: Collection = {
+  access: "guest",
+  equipped: BASE_EQUIPPED,
+  progress: null,
+  busy: false,
+  notice: null,
+};
+let mockCollection = guestCollection;
+jest.mock("@/features/collection/equippedSkin", () => ({
+  useCollection: () => mockCollection,
+}));
+jest.mock("expo-constants", () => {
+  const actual = jest.requireActual("expo-constants");
+  return {
+    __esModule: true,
+    ...actual,
+    default: {
+      ...actual.default,
+      expoConfig: { name: "Shaxda", version: "1.2.3" },
+    },
+  };
+});
+beforeEach(() => {
+  mockCollection = guestCollection;
+});
 const target = () => <Text>destination</Text>;
-const shareName = siteContent.so.pages.account.shareProfile;
+const so = siteContent.so;
+const copy = appRecords.adiga;
+const shareName = so.pages.account.shareProfile;
+// Every text on the page in reading order, the hidden chevrons included.
+const pageOrder = (app: { toJSON: () => unknown }, texts: string[]) => {
+  const page = JSON.stringify(app.toJSON());
+  return texts.map((text) => page.indexOf(JSON.stringify(text).slice(1, -1)));
+};
 const routes = {
   account: AdigaScreen,
   login: target,
@@ -185,3 +228,96 @@ test.each([
     expect(app.getPathname()).toBe("/account");
   },
 );
+
+test("a signed-in player sees a profile card, then grouped rows that show where they lead", async () => {
+  const { username } = responseFixtures.me.settings;
+  const { title, level, dhibco, nextAt } = responseFixtures.progress;
+  mockCollection = {
+    ...guestCollection,
+    access: "owner",
+    progress: { title, level, dhibco, nextAt },
+  };
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const card = within(await app.findByTestId("account-profile-card"));
+  expect(card.getByText("@" + username)).toBeVisible();
+  expect(
+    card.getByText(
+      so.progression.title[title] +
+        " · " +
+        so.progression.level.label.replace("{n}", String(level)),
+    ),
+  ).toBeVisible();
+  expect(app.getAllByRole("header").map((h) => h.props.children)).toEqual([
+    so.progression.tabs.me,
+    copy.sections.games,
+    copy.sections.settings,
+    copy.sections.help,
+  ]);
+  const order = pageOrder(app, [
+    "@" + username,
+    copy.sections.games,
+    so.pages.account.profileLink,
+    so.nav.history,
+    so.progression.picker.title,
+    shareName,
+    copy.sections.settings,
+    so.pages.account.title,
+    so.progression.menu.sound,
+    so.progression.menu.vibration,
+    copy.sections.help,
+    homeCopy.replayTutorial,
+    appLegalCopy.privacy,
+    appLegalCopy.terms,
+    moderation.contact,
+    "Shaxda 1.2.3",
+  ]);
+  expect(order[0]).toBeGreaterThan(0);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  // A chevron marks each row that leaves the page; sharing stays on it.
+  const chevron = (row: Parameters<typeof within>[0]) =>
+    within(row).queryByText("›", { includeHiddenElements: true });
+  for (const id of [
+    "profile",
+    "history",
+    "settings",
+    "tutorial",
+    "privacy",
+    "terms",
+    "contact",
+  ])
+    expect(chevron(app.getByTestId("account-" + id))).not.toBeNull();
+  expect(
+    chevron(
+      app.getByRole("link", { name: new RegExp(so.progression.picker.title) }),
+    ),
+  ).not.toBeNull();
+  expect(chevron(app.getByRole("button", { name: shareName }))).toBeNull();
+});
+
+test("the profile card shows only the name until the level is known", async () => {
+  jest.mocked(readAccount).mockResolvedValue(responseFixtures.me);
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const card = within(await app.findByTestId("account-profile-card"));
+  expect(
+    card.getByText("@" + responseFixtures.me.settings.username),
+  ).toBeVisible();
+  expect(card.queryByText(/·/)).toBeNull();
+});
+
+test("a guest sees sign-in first, then settings, help and the app version", async () => {
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  const app = await renderRouter(routes, { initialUrl: "/account" });
+  const login = await app.findByTestId("account-login");
+  expect(
+    within(login).getByText("›", { includeHiddenElements: true }),
+  ).toBeTruthy();
+  expect(app.queryByTestId("account-profile-card")).toBeNull();
+  expect(app.queryByTestId("account-settings")).toBeNull();
+  expect(app.getAllByRole("header").map((h) => h.props.children)).toEqual([
+    so.progression.tabs.me,
+    copy.sections.settings,
+    copy.sections.help,
+  ]);
+  expect(app.getByTestId("app-version")).toHaveTextContent("Shaxda 1.2.3");
+});

@@ -274,7 +274,7 @@ Public names are held for 30 days after deletion. Statistics tokens normally exp
 
 - Make this section provider-neutral. With Apple: Shaxda receives Apple's user id and an email, which may be a private relay address. The iOS app does not request the name. On Android, Apple may send the name, but it is not stored.
 - "Shaxda does not use Google sign-in to read anything from other Google services" is accurate. The server also nulls the provider access, refresh and ID tokens instead of storing them.
-- The 7-day session matches Better Auth's default: 7 days, renewed after 1 day of use. Expired session and verification rows are not purged by a job. They stay in D1 until sign-out or account deletion. Consider adding a purge job (engineering) or wording that allows for this.
+- The 7-day session matches Better Auth's default: 7 days, renewed after 1 day of use. Expired session and verification rows are deleted by the nightly auth.purge job (migration 0014 indexes `expires_at` on both tables). Until then the session row keeps the IP address and user agent.
 - The 5-minute cookie and 10-minute state record apply to web sign-in. The app's native sign-in uses ID tokens. Android Apple sign-in uses a PKCE exchange.
 - Deletion note: on the app the user requests deletion from the Adiga tab, and cancels by signing in again with the same provider within 7 days. Apple-account users cannot sign in on the website, which is Google-only. For them the web deletion path in `#tirtirid` does not work.
 - "Restoring a database backup does not bring back a deleted account": see main gap 7.

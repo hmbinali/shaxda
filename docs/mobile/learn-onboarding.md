@@ -1,7 +1,8 @@
 # Learn onboarding (mobile)
 
-Status: plan written 2026-12-08, before the build. The walkthrough timings,
-screenshots and the Somali review list are added at the end of the work.
+Status: built on branch `claude/learn-onboarding-fd154a` (2026-12-08). The
+plan below was written before the build and then kept up to date. The
+simulator walkthrough in §12 is **not done yet**; see that section.
 
 ## 1. Goal
 
@@ -196,19 +197,20 @@ frozen).
 
 All in `mobile/src/features/learn/`.
 
-| File                | What                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `positions.ts`      | Start positions.                                                                                     |
-| `curriculum.ts`     | The beats and their steps, as data.                                                                  |
-| `lessonEngine.ts`   | Pure functions: which actions a step accepts, what a tap means, the opponent's reply.                |
-| `coach.ts`          | Pure functions for the first game: jare chances, threats, the coach line, the hint.                  |
-| `sparring.ts`       | The training partner.                                                                                |
-| `progress.ts`       | Storage.                                                                                             |
-| `LessonScreen.tsx`  | The guided run: progress bar, skip, moving between beats.                                            |
-| `LessonBeat.tsx`    | Runs one scripted beat.                                                                              |
-| `FirstGame.tsx`     | The coached game.                                                                                    |
-| `learnUi.tsx`       | Every visual piece: `CoachBubble`, `Spotlight`, `LessonProgress`, `SideChip`, buttons. Re-skin here. |
-| `TutorialOffer.tsx` | The home-screen card.                                                                                |
+| File                    | What                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `positions.ts`          | Start positions.                                                                                     |
+| `curriculum.ts`         | The beats and their steps, as data.                                                                  |
+| `lessonEngine.ts`       | Pure functions: which actions a step accepts, what a tap means, the opponent's reply.                |
+| `coach.ts`              | Pure functions for the first game: jare chances, threats, the coach line, the hint.                  |
+| `sparring.ts`           | The training partner.                                                                                |
+| `progress.ts`           | Storage.                                                                                             |
+| `LessonScreen.tsx`      | The guided run: progress bar, skip, moving between beats.                                            |
+| `LessonBeat.tsx`        | Runs one scripted beat.                                                                              |
+| `FirstGame.tsx`         | The coached game.                                                                                    |
+| `useGuidedSelection.ts` | Turns taps and drags into the actions a step accepts.                                                |
+| `learnUi.tsx`           | Every visual piece: `CoachBubble`, `Spotlight`, `LessonProgress`, `SideChip`, buttons. Re-skin here. |
+| `TutorialOffer.tsx`     | The home-screen card.                                                                                |
 
 Copy is in `packages/i18n/src/learn-onboarding.ts`, exported as
 `@shaxda/i18n/learn-onboarding`.
@@ -216,6 +218,18 @@ Copy is in `packages/i18n/src/learn-onboarding.ts`, exported as
 The look uses the existing tokens in `mobile/src/theme`. The frozen board API
 does not change: the target ring is an overlay drawn above the board from
 `POINT_COORDS` in `@shaxda/board`.
+
+Changes outside the learn feature:
+
+- `mobile/src/features/local/BoardWithTrays.tsx` takes an optional `overlay`
+  (the target ring).
+- `mobile/src/home/HomeScreen.tsx` shows the offer card above the play modes
+  instead of below them.
+- `mobile/src/home/home.test.tsx` and
+  `mobile/src/features/local/PlayerRail.test.tsx` follow the new card and the
+  new lesson screen.
+- `mobile/maestro/tutorial.yaml` follows the new flow.
+- The old `lessons.ts` is deleted. The shared fixtures it used stay.
 
 No new dependencies.
 
@@ -340,6 +354,40 @@ What the reviewer should check:
 The tutorial also reuses these existing strings without change:
 `messages.so.localGame.invalid.*` (the reason shown after a tap the rules
 forbid) and the board's spoken announcements.
+
+## 12. Walkthrough on the iOS Simulator
+
+**Not done.** A simulator was created for this work (`shaxda-learn`, iPhone
+17, iOS 26.5), but the desktop app asked the founder for access to it twice
+and got no answer, so nothing was run on it. There are no measured times and
+no screenshots yet. The simulator was never booted.
+
+What stands in for it until then:
+
+| Check                                                                                    | Result                                          |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| The app bundles for iOS with the new code (Metro, dev client)                            | Yes: 2,551 modules                              |
+| The whole guided run, tap by tap, in a jest-expo screen test                             | Passes (`learn.test.tsx`)                       |
+| Every path through every lesson is legal in the engine and reaches the end               | Passes (`curriculum.test.ts`)                   |
+| Whole first games played without the screen, coach line and hint checked at every action | Passes (`firstGame.fuzz.test.ts`)               |
+| First-game length                                                                        | About 80 actions by both seats (simulation, §5) |
+
+The time budget in §4 is therefore an estimate, not a measurement. The
+lessons need 24 to 30 taps and 6 opponent pauses of 0.7 s; the first game
+needs about 40 taps by the learner.
+
+To finish this section, on a simulator with the dev client:
+
+1. Clear the app's data, open the app, and start from the home card.
+2. Time each beat from its first coach line to the tap on "Xiga", and the
+   first game from its first placement to the result.
+3. Save one screenshot per beat, plus the home card, a missed tap, the hint,
+   and the result, under `docs/mobile/learn-onboarding/`.
+4. Check that a lesson fits one screen without scrolling, that 24 pulsing
+   rings on the first step read as "tap anywhere", and that the coach line
+   never jumps the board when it changes length.
+5. Run `mobile/maestro/tutorial.yaml` (rewritten for the new flow, not yet
+   run).
 
 ## 13. Later
 

@@ -6,6 +6,11 @@ import Ciyaar from "../../../app/(tabs)/index";
 import QuickMatchRoute from "../../../app/quickmatch";
 import { loadQueueEntry, quickMatchClient } from "./runtime";
 
+jest.mock("@react-native-async-storage/async-storage", () =>
+  jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+);
 jest.mock("@/features/learn/progress", () => ({
   shouldOfferTutorial: jest.fn(async () => false),
 }));

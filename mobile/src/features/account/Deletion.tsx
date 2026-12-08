@@ -62,6 +62,7 @@ export function Deletion({
         <Label testID="deletion-pending-deadline">
           {words.pendingBody} · {timestamp(status.dueAt)}
         </Label>
+        <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
         {status.now < status.dueAt && errorCode !== "tooLateToCancel" ? (
           <Button
             testID="deletion-cancel"
@@ -112,6 +113,9 @@ export function Deletion({
       {words.effects.map((text) => (
         <Label key={text}>{text}</Label>
       ))}
+      {/* Shown to everyone: the app does not know the linked providers, and
+          the line is conditional on signing in with Apple (auth-flow §2.3). */}
+      <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
       <Field
         testID="deletion-confirm"
         label={username ? words.confirmUsername : words.confirmEmail}

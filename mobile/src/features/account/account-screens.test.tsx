@@ -233,6 +233,9 @@ test.each([owner, complete])(
     const label =
       me.status === "incomplete" ? words.confirmEmail : words.confirmUsername;
     const value = me.status === "incomplete" ? me.email : me.settings.username;
+    expect(screen.getByTestId("deletion-apple-revoke")).toHaveTextContent(
+      words.appleRevoke,
+    );
     expect(submit).toBeDisabled();
     await fireEvent.changeText(screen.getByLabelText(label), "wrong");
     await fireEvent.press(screen.getByRole("checkbox"));
@@ -289,6 +292,9 @@ test("the deletion receipt gives the exact deadline and a return to sign-in", as
       " · " +
       timestamp(responseFixtures.requestDeletion.dueAt),
   );
+  expect(screen.getByTestId("deletion-apple-revoke")).toHaveTextContent(
+    words.appleRevoke,
+  );
   await fireEvent.press(screen.getByTestId("deletion-sign-in-again"));
   expect(router.replace).toHaveBeenCalledWith("/login");
 });
@@ -327,6 +333,9 @@ test("shows the server's late-cancel result if the deadline passes with the scre
       refresh={refresh}
       onRequested={jest.fn()}
     />,
+  );
+  expect(screen.getByTestId("deletion-apple-revoke")).toHaveTextContent(
+    words.appleRevoke,
   );
   await fireEvent.press(screen.getByRole("button", { name: words.cancel }));
   expect(screen.getByText(words.errors.tooLateToCancel)).toBeVisible();

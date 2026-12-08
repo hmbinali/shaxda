@@ -44,6 +44,7 @@
       {copy.pendingBody}
       <time datetime={new Date(due).toISOString()}>{dueText}</time>.
     </p>
+    {#if data.apple}<p>{copy.appleRevoke}</p>{/if}
     {#if form?.requested}
       <p role="status">{copy.requested}</p>
       <a
@@ -72,10 +73,15 @@
         <li>{effect}</li>
       {/each}
     </ul>
+    {#if data.apple}<p>{copy.appleRevoke}</p>{/if}
     {#if !data.recent || form?.error === "differentAccount"}
       <p>{copy.reauthBody}</p>
-      <form method="POST" action="?/reauth">
-        <Button type="submit" variant="outline">{copy.reauth}</Button>
+      <form method="POST" action="?/reauth" class="flex flex-col gap-3">
+        {#each data.reauthProviders as id (id)}
+          <Button type="submit" name="provider" value={id} variant="outline">
+            {id === "apple" ? copy.reauthApple : copy.reauth}
+          </Button>
+        {/each}
       </form>
     {:else}
       <form method="POST" action="?/request" class="space-y-4">

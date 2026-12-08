@@ -9,6 +9,7 @@ const pendingAuthPaths = new Set([
   "/api/auth/callback/google",
   "/api/auth/callback/apple",
   "/auth/native/apple",
+  "/auth/native/apple/grant",
   "/auth/native/return",
   "/auth/native/exchange",
   "/api/auth/get-session",

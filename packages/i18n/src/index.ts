@@ -449,6 +449,11 @@ export const siteContent = {
       recordedSince: "La diiwaangeliyey laga bilaabo",
       day: "Maalinta (UTC)",
       days: { "1d": "1 maalin", "7d": "7 maalmood", "30d": "30 maalmood" },
+      // TODO(translation-review): New. Apple client-secret renewal warning.
+      appleSecrets: "Sirta macmiilka Apple",
+      secretDays: "{days} maalmood ayaa ka hadhay",
+      secretUnknown: "Lama dejin ama lama akhriyi karo",
+      secretRenew: "Dib u cusboonaysii (runbook §7.1)",
     },
     errorPage: {
       forbidden: {
@@ -505,14 +510,18 @@ export const siteContent = {
       login: {
         path: "/login",
         title: "Gal Shaxda",
-        description: "Ku gal Google si aad u yeelato aqoonsi joogto ah.",
+        // TODO(translation-review): Google-or-Apple wording, new with web Apple sign-in.
+        description:
+          "Ku gal Google ama Apple si aad u yeelato aqoonsi joogto ah.",
         eyebrow: "Akoon joogto ah",
-        body: "Shaxda waxay Google uga qaadataa iimaylka la xaqiijiyay si gelitaanka loo sugo. Magacaaga Google si guud looma kaydiyo.",
+        body: "Shaxda waxay Google ama Apple uga qaadataa iimaylka la xaqiijiyay si gelitaanka loo sugo. Magacaaga si guud looma kaydiyo.",
         google: "Ku sii wad Google",
         // TODO(translation-review): Confirm the Apple sign-in button label.
         apple: "Ku sii wad Apple",
         registerLink: "Akoon cusub samayso",
         loading: "Google ayaa la furayaa…",
+        // TODO(translation-review): New with web Apple sign-in.
+        appleLoading: "Apple ayaa la furayaa…",
         failure: "Gelitaanku ma hirgelin. Fadlan mar kale isku day.",
       },
       register: {
@@ -708,10 +717,16 @@ export const siteContent = {
         "Waan fahmay in tirtiriddu noqonayso kama dambays 7 maalmood kadib.",
       submit: "Codso tirtiridda",
       reauth: "Mar kale Google ku gal",
-      reauthBody:
-        "Ammaan darteed, mar kale Google ku gal kahor intaadan codsan.",
+      // TODO(translation-review): New with web Apple sign-in; the body and
+      // `requested` became provider-neutral.
+      reauthApple: "Mar kale Apple ku gal",
+      reauthBody: "Ammaan darteed, mar kale gal kahor intaadan codsan.",
       requested:
-        "Codsiga waa la kaydiyay. Si aad uga noqoto, Google ku gal kahor waqtigaas.",
+        "Codsiga waa la kaydiyay. Si aad uga noqoto, mar kale gal kahor waqtigaas.",
+      // TODO(translation-review): New. Apple's manual revoke path (TN3194);
+      // the iOS menu names stay as the device shows them.
+      appleRevoke:
+        "Haddii aad Apple ku gashay, Apple ID-gaaga waxaad Shaxda kaga joojin kartaa iPhone-ka: Settings → magacaaga → Sign-In & Security → Sign in with Apple → Shaxda → Stop Using Apple ID.",
       pendingTitle: "Akoonkaaga waa la tirtirayaa",
       pendingBody: "Tirtiriddu waxay noqonaysaa kama dambays waqtigan",
       finalizing:

@@ -17,7 +17,7 @@ import {
   startEquippedSkin,
   useCollection,
 } from "./equippedSkin";
-import { AccessibilityInfo, Text } from "react-native";
+import { AccessibilityInfo, StyleSheet, Text } from "react-native";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
@@ -102,7 +102,7 @@ function itemLabel(name: string, n: number, state: string) {
 const openBoard = itemLabel(boards.alwaax, 2, picker.open);
 const currentBoard = itemLabel(boards.asal, 1, picker.current);
 
-test("guests browse both catalogs in order, with only the base items open; a button and every tap lead to sign-in", async () => {
+test("guests browse both catalogs in order, with only the base items open; one sign-in prompt answers every tap", async () => {
   const page = await render(<CollectionScreen />);
   const items = page.getAllByRole("button");
   const labels = [
@@ -130,17 +130,23 @@ test("guests browse both catalogs in order, with only the base items open; a but
   expect(page.queryByRole("alert")).toBeNull();
   const signIn = () => page.getAllByRole("link", { name: signInAction });
   expect(signIn()).toHaveLength(1);
+  const prompt = () =>
+    StyleSheet.flatten(page.getByTestId("collection-sign-in").props.style);
+  expect(prompt().borderWidth).toBeUndefined();
   // A locked item, the guest's own base item and a stone all answer the tap.
+  // The answer is the prompt that is already there: it is never repeated.
   for (const item of [items[1], items[0], items.at(-1)!]) {
     expect(item).toBeEnabled();
     await fireEvent.press(item);
     expect(page.getByRole("alert")).toHaveTextContent(picker.signIn);
-    expect(signIn()).toHaveLength(2);
+    expect(page.getAllByText(picker.signIn)).toHaveLength(1);
+    expect(signIn()).toHaveLength(1);
+    expect(prompt().borderWidth).toBe(2);
   }
   expect(http).not.toHaveBeenCalled();
   expect(router.push).not.toHaveBeenCalled();
-  for (const button of signIn()) await fireEvent.press(button);
-  expect(jest.mocked(router.push).mock.calls).toEqual([["/login"], ["/login"]]);
+  await fireEvent.press(signIn()[0]);
+  expect(jest.mocked(router.push).mock.calls).toEqual([["/login"]]);
 });
 
 test("session start and picker focus read progress; the level gate and current pair reach the Adiga entry", async () => {

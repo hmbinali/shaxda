@@ -4,7 +4,7 @@ import { BottomInset } from "@/features/BottomInset";
 import { COSMETIC_CATALOG } from "@shaxda/shared";
 import type { Equipped } from "@shaxda/shared/progression-view";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -168,15 +168,25 @@ export function CollectionScreen() {
     text: string;
     scope: string;
   } | null>(null);
+  // A guest has one sign-in prompt, at the top. A tap brings it into view
+  // and marks it, so the page never shows the same line and button twice.
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [asked, setAsked] = useState(false);
   function choose<K extends keyof Equipped>(
     kind: K,
     id: Equipped[K],
     name: string,
     unlockLevel: number,
   ) {
-    const text = guest
-      ? picker.signIn
-      : level !== undefined && unlockLevel > level
+    if (guest) {
+      setAsked(true);
+      page.current?.scrollTo({ y: 0, animated: true });
+      if (Platform.OS === "ios")
+        AccessibilityInfo.announceForAccessibility(picker.signIn);
+      return;
+    }
+    const text =
+      level !== undefined && unlockLevel > level
         ? copy.lockedAt
             .replace("{name}", name)
             .replace("{n}", String(unlockLevel))
@@ -254,7 +264,6 @@ export function CollectionScreen() {
             >
               {hint.text}
             </Text>
-            {guest && <SignIn />}
           </View>
         )}
       </View>
@@ -262,6 +271,7 @@ export function CollectionScreen() {
   }
   return (
     <ScrollView
+      ref={page}
       style={styles.page}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
@@ -277,8 +287,17 @@ export function CollectionScreen() {
         </View>
       </View>
       {guest && (
-        <View style={styles.hint}>
-          <Text style={styles.hintText}>{picker.signIn}</Text>
+        <View
+          testID="collection-sign-in"
+          style={[styles.hint, asked && styles.asked]}
+        >
+          <Text
+            accessibilityRole={asked ? "alert" : undefined}
+            accessibilityLiveRegion={asked ? "polite" : undefined}
+            style={styles.hintText}
+          >
+            {picker.signIn}
+          </Text>
           <SignIn />
         </View>
       )}
@@ -438,6 +457,14 @@ const styles = StyleSheet.create({
   fill: { height: "100%", backgroundColor: colors.accent },
   action: { minHeight: 44, justifyContent: "center" },
   hint: { gap: 10 },
+  // The answer to a guest's tap: the same prompt, now drawn as a card.
+  asked: {
+    padding: 14,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: palette.honey,
+    backgroundColor: colors.surface,
+  },
   hintText: { ...typography.body, color: colors.text },
   signIn: {
     minHeight: sizes.primaryButtonMinHeight,

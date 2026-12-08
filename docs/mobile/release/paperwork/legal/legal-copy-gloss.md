@@ -2,7 +2,7 @@
 
 # /legal copy with an English gloss
 
-This is the Somali text of `https://shaxda.app/legal` as it is at commit `7cdd0b0`, with an English gloss under each paragraph. The page is both the privacy policy and the terms of use. It is the Privacy Policy URL in both store listings, and its `#tirtirid` block is the public account-deletion page Google Play asks for.
+This is the Somali text of `https://shaxda.app/legal` as it is at commit `undefined`, with an English gloss under each paragraph. The page is both the privacy policy and the terms of use. It is the Privacy Policy URL in both store listings, and its `#tirtirid` block is the public account-deletion page Google Play asks for.
 
 - **Somali source:** `packages/i18n/src/content/legal.so.ts`. The deletion block at the top of the page is written directly in `web/src/routes/legal/+page.svelte`; it is glossed at the end.
 - **The gloss is a close working translation for the legal reviewer, not an authorised English version.** The site stays Somali-only. When the reviewer wants a change, they mark the English. The Somali is then rewritten and checked again by the Somali reviewer.
@@ -55,7 +55,7 @@ Legal and privacy
 
 This page explains in one place the data Shaxda holds, why it is held, how long it is kept, and the terms of use of the service.
 
-**Cusboonaysiin ugu dambeeyay:** 7 Diseembar 2026 — _Last updated: 7 December 2026_
+**Cusboonaysiin ugu dambeeyay:** 8 Diseembar 2026 — _Last updated: 8 December 2026_
 
 ## 1. What this page covers (`#guudmar`)
 
@@ -111,6 +111,12 @@ A Friendly (Saaxiibtinimo) game can be seen on the site only by its two players.
 > Maamulka Shaxda wuxuu kaydin karaa qoraallo gudaha ah oo ku saabsan dib-u-eegista ciyaaraha Tartanka iyo akoonnada; qoraalladaas lama soo bandhigo.
 
 Shaxda administrators may keep internal notes about reviews of rated games and accounts; those notes are not displayed.
+
+**Paragraph 5** (`xogta.paragraphs[4]`)
+
+> Marka aad ka warbixiso ama xannibto ciyaaryahan, Shaxda waxay kaydisaa aqoonsiga gudaha ee labada akoon, magaca aad aragtay, sababta aad dooratay, koodhka qolka haddii ay ahayd qol, iyo waqtiga. Ciyaaryahanka lagama sheego cidda ka warbixisay ama xannibtay. Warbixin la xalliyey waxaa la tirtiraa 180 maalmood kadib, tirtiridda akoonkuna waxay tirtirtaa warbixinnadiisa iyo xannibaadyadiisa.
+
+When you report or block a player, Shaxda stores the internal identifiers of both accounts, the name you saw, the reason you chose, the room code if it was in a room, and the time. The player is not told who reported or blocked them. A resolved report is deleted after 180 days, and deleting an account deletes its reports and blocks.
 
 **Bullet 1** (`xogta.bullets[0]`)
 
@@ -523,6 +529,12 @@ Somali heading: _Ciyaar caddaalad ah iyo ilaalinta adeegga_
 
 Use Shaxda lawfully, fairly and respectfully. You are responsible for the display name or public name you choose, the profile picture you choose, and the people you share a room link with.
 
+**Paragraph 2** (`isticmaal-fiican.paragraphs[1]`)
+
+> Waxaad ka warbixin kartaa ama xannibi kartaa ciyaaryahan magaciisu ama dhaqankiisu aanu habboonayn, adigoo isticmaalaya bogga ciyaaryahanka ama qolka ciyaarta. Martida iyo kuwa aan akoon ku jirin waxay warbixinta u diri karaan hi@shaxda.app. Warbixinnada waxaan dib u eegnaa 48 saac gudahood, magac jebiya shuruudahanna waan beddeli karnaa.
+
+You can report or block a player whose name or behaviour is inappropriate, from the player's profile or the game room. Guests and people without an account can send a report to hi@shaxda.app. We review reports within 48 hours, and we may change a name that breaks these terms.
+
 **Bullet 1** (`isticmaal-fiican.bullets[0]`)
 
 > Ha dooran magac bandhig ama magac dadweyne oo aflagaado, handadaad, nacayb, ama qof kale iska dhigaya.
@@ -555,7 +567,7 @@ Access to the service may be limited or withdrawn for a request, device or accou
 
 **Reviewer notes**
 
-- There is no in-app way to report an abusive username or block a player. If the founder answers Apple's age-rating question on user-generated content with Yes, App Review (guideline 1.2) may expect a report mechanism. A "report a username to hi@shaxda.app" line here and on profiles is the minimum.
+- New (UGC safety): paragraph 1 describes reporting, blocking, the 48-hour review and forced renames. The 48 hours is provisional until the founder confirms it. See `release/ugc-safety.md`.
 
 ## 13. Culture, code and brand (`#milkiyadda`)
 

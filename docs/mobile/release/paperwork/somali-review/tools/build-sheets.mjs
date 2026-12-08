@@ -246,6 +246,7 @@ const humanKey = (k) =>
     .replace(/^siteContent\.so\./, "site.")
     .replace(/^records:/, "records.")
     .replace(/^quick-match:/, "")
+    .replace(/^moderation:/, "moderation.")
     .replace(/^dates:.*/, "dates (month names, UTC)");
 const placeholders = (v) =>
   [

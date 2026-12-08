@@ -6,12 +6,14 @@
 export const CONTACT_EMAIL = "hi@shaxda.app";
 export const ACCEPTABLE_USE_URL = "https://shaxda.app/legal#isticmaal-fiican";
 
+// TODO(translation-review): new (UGC safety).
 export const reportReasons = {
   name: "Magac aan habboonayn",
   behaviour: "Dhaqan xun",
   other: "Wax kale",
 } as const;
 
+// TODO(translation-review): new (UGC safety).
 export const moderation = {
   /** Opens the action sheet under the opponent's seat. */
   playerActions: "Ciyaaryahankan",
@@ -24,10 +26,9 @@ export const moderation = {
   reportLimit: "Warbixinno badan ayaad maanta dirtay. Isku day berri.",
   /** Guests and signed-out players report through an email draft. */
   reportByEmail: `Warbixinta waxaa lagu diraa iimayl: ${CONTACT_EMAIL}`,
-  emailSubject: (name: string, roomCode: string | null) =>
-    roomCode === null
-      ? `Warbixin ciyaaryahan: ${name}`
-      : `Warbixin ciyaaryahan: ${name} (qolka ${roomCode})`,
+  /** Email draft subject; the app fills in {name} and {room}. */
+  emailSubject: "Warbixin ciyaaryahan: {name}",
+  emailSubjectRoom: "Warbixin ciyaaryahan: {name} (qolka {room})",
   blockTitle: "Ma xannibaysaa ciyaaryahankan?",
   blockBody:
     "Magaciisa waa la qarin doonaa, kulan kale lama ciyaari doono, qolkana waad ka bixi doontaa.",
@@ -43,6 +44,7 @@ export const moderation = {
   contact: "Nala soo xiriir",
 } as const;
 
+// TODO(translation-review): new (UGC safety).
 export const adminReports = {
   title: "Warbixinnada ciyaartoyda",
   intro:

@@ -82,7 +82,7 @@ export const notes = {
       "The service description omits the AI opponent, lessons, quick match, ratings, leaderboards, replays and the collection. Apple sign-in is also missing.",
     ],
     "isticmaal-fiican": [
-      'There is no in-app way to report an abusive username or block a player. If the founder answers Apple\'s age-rating question on user-generated content with Yes, App Review (guideline 1.2) may expect a report mechanism. A "report a username to hi@shaxda.app" line here and on profiles is the minimum.',
+      "New (UGC safety): paragraph 1 describes reporting, blocking, the 48-hour review and forced renames. The 48 hours is provisional until the founder confirms it. See `release/ugc-safety.md`.",
     ],
     milkiyadda: [
       "The `[RUQSADDA ASTAAMAHA]` (brand licence) placeholder was removed. Confirm all-rights-reserved is the intended position, including for the open-source code if the repository is public.",

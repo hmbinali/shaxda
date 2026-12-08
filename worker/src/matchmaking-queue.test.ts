@@ -26,6 +26,7 @@ import { RATED_DISCLOSURE_V } from "@shaxda/shared/rated-play";
 
 const bindings = env as {
   MATCH_QUEUE: DurableObjectNamespace;
+  MATCH_COORDINATOR: DurableObjectNamespace;
   ONLINE_IDENTITY_SECRET: string;
   DB: D1Database;
   TEST_MIGRATIONS: D1Migration[];

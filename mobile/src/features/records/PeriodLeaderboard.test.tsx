@@ -177,7 +177,7 @@ test.each(["public", "owner"] as const)(
 );
 
 test.each(["periodBoard", "ownerPeriodPoints"])(
-  "an invalid %s response shows a retryable error",
+  "an invalid %s response shows one retryable error for the page",
   async (endpoint) => {
     const fixture = fixtureTransport();
     let invalid = true;
@@ -193,13 +193,10 @@ test.each(["periodBoard", "ownerPeriodPoints"])(
     });
     await select("day");
     expect(
-      await screen.findByText(
-        endpoint === "periodBoard"
-          ? so.errorPage.unexpected.description
-          : leaderboard.me.error,
-      ),
+      await screen.findByText(so.errorPage.unexpected.description),
     ).toBeVisible();
     expect(screen.queryByText(board.empty)).toBeNull();
+    expect(screen.queryByText(board.heading.day)).toBeNull();
     invalid = false;
     await fireEvent.press(
       screen.getByRole("button", {

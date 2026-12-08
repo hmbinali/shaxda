@@ -12,7 +12,9 @@ import { liveFixtureClient } from "./testing/fixtureFetch";
 import { fixtureTransport } from "./fixtures";
 import LeaderboardScreen from "./LeaderboardScreen";
 import { ProfileScreen } from "./ProfileScreen";
-import { so } from "./ui";
+import { formatLocalDateTime, so } from "./ui";
+import { appRecords } from "@shaxda/i18n/app-records";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { leaderboard, profile } from "@shaxda/i18n/records";
 jest.mock("expo-router", () => ({
   Link: ({ children }: { children: ReactNode }) => children,
@@ -96,7 +98,7 @@ test("owner sees full history and a section failure never implies zero meetings"
   expect(failed.queryByText(profile.matches.history)).toBeNull();
 });
 
-test("an empty public board shows its criteria while the private card explains unranked reasons in order", async () => {
+test("a new player sees progress to ten rated games and a way to play before the empty board and its rule", async () => {
   const reasons = [
     "tooFewGames",
     "provisional",
@@ -115,6 +117,7 @@ test("an empty public board shows its criteria while the private card explains u
         status: 200,
         body: {
           ...f.leaderboardMe,
+          maintenance: true,
           standing: {
             kind: "unranked",
             ratedGames: 2,
@@ -127,14 +130,65 @@ test("an empty public board shows its criteria while the private card explains u
     return fixture(request);
   });
   expect(await screen.findByText(leaderboard.empty.title)).toBeVisible();
-  expect(screen.getByText(leaderboard.intro)).toBeVisible();
+  // Two reads report maintenance; the page says it once.
   expect(screen.getByText(leaderboard.maintenance)).toBeVisible();
-  const expected = reasons.map((reason) =>
-    leaderboard.me.reasons[reason].replace("{remaining}", "8"),
-  );
+  expect(screen.getByText("2 / 10")).toBeVisible();
+  // The bar is decoration for a screen reader; the words carry the value.
+  expect(
+    screen.getByTestId("progress-fill", { includeHiddenElements: true }),
+  ).toHaveStyle({ width: "20%" });
+  expect(screen.getByRole("link", { name: quickMatch.start })).toBeVisible();
+  // Too few games is the progress bar; the other reasons stay in words.
+  const expected = reasons
+    .slice(1)
+    .map((reason) => leaderboard.me.reasons[reason]);
   const rendered = screen.getAllByText(new RegExp(expected.join("|")));
   expect(rendered.map((row) => row.props.children)).toEqual(expected);
+  expect(screen.queryByText(/10 ayaa loo baahan yahay/)).toBeNull();
   expect(screen.queryByText("#1")).toBeNull();
+  // The update time appears once, in the phone's time zone.
+  expect(
+    screen.getByText(
+      appRecords.leaderboard.updatedAt.replace(
+        "{time}",
+        formatLocalDateTime(f.leaderboard.asOf),
+      ),
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText(/UTC/)).toBeNull();
+  // The page leads with the player and the board; the rule is small print.
+  const page = JSON.stringify(screen.toJSON());
+  const order = [
+    quickMatch.start,
+    leaderboard.empty.title,
+    leaderboard.active.title,
+    leaderboard.intro,
+  ].map((text) => page.indexOf(text));
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(order[0]).toBeGreaterThan(0);
+});
+
+test("a failed Darajo page shows one error with one retry", async () => {
+  const fixture = fixtureTransport();
+  let down = true;
+  const screen = await show(<LeaderboardScreen />, async (request) =>
+    down && request.endpoint.id !== "periodBoard"
+      ? { status: 503, body: { error: { code: "service-unavailable" } } }
+      : fixture(request),
+  );
+  expect(
+    await screen.findByText(so.errorPage.unexpected.description),
+  ).toBeVisible();
+  expect(screen.queryByText(leaderboard.me.title)).toBeNull();
+  expect(screen.queryByText(leaderboard.active.title)).toBeNull();
+  down = false;
+  // getByRole throws when a second retry button is on the page.
+  await fireEvent.press(
+    screen.getByRole("button", { name: messages.so.onlineGame.identity.retry }),
+  );
+  expect(await screen.findByText(leaderboard.active.title)).toBeVisible();
+  expect(screen.getAllByText("#1").length).toBeGreaterThan(0);
+  expect(screen.queryByText(so.errorPage.unexpected.description)).toBeNull();
 });
 
 test("the lifetime peak is marked only inside the window and the drawn events have a text alternative", async () => {

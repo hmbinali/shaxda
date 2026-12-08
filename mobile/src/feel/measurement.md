@@ -20,11 +20,19 @@ rate and the complete lines. Keep hardware results separate from simulator runs.
   8.33 ms respectively. Read the column for the confirmed refresh rate.
   Complete intervals round to the nearest refresh multiple. Partial
   intervals count only unambiguous misses. Short drags supply little evidence.
+- **Action** — two lines after each new accepted action (`kind` is `place`,
+  `move`, `capture`, `jare` or `resign`). For 600 ms, long enough for the
+  240 ms flight and the 360 ms jare glow, each thread samples animation frames:
+  `thread=ui` covers the native flight, glow and turn ring, and `thread=js`
+  covers the Skia re-render; its first interval includes the commit of the new
+  position. The fields match the drag line. A sample also ends after 160
+  frames. Neither loop runs under Jest.
 - **Release gate** — collect continuous drags on a ProMotion iPhone at 120 Hz
   and an entry-level Android phone at 60 Hz. Look for zero missed refreshes
   at the active rate. Confirm actual display presentation, jare and capture
   frames in Instruments or Android Studio System Trace. Use a cold launch
   trace on mid-range hardware to time the interactive home screen.
 
-Both probes are guarded by `__DEV__`. The frame callback runs only while
-dragging and sends a single summary to the JS console.
+All probes are guarded by `__DEV__`. The drag callback runs only while
+dragging and the action callbacks only for their window; each sends a single
+summary to the JS console.

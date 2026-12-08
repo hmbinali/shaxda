@@ -36,12 +36,18 @@ const useBoardRenderProbe = __DEV__
     (require("../feel/devBoardProbe") as typeof import("../feel/devBoardProbe"))
       .useBoardRenderProbe
   : () => {};
+type ActionProbe = typeof import("../feel/devActionProbe");
+const useActionFrameProbe = __DEV__
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
+    (require("../feel/devActionProbe") as ActionProbe).useActionFrameProbe
+  : () => {};
 
 export function Board(props: BoardProps) {
   const { state, size: fixedSize } = props;
   const [measured, setMeasured] = useState(0);
   const size = fixedSize ?? measured;
   useBoardRenderProbe(size);
+  useActionFrameProbe(props.lastAction);
   const [invalidDrops, setInvalidDrops] = useState(0);
   const invalidNonce = (props.invalidNonce ?? 0) + invalidDrops;
   useBoardFeedback({ ...props, invalidNonce });

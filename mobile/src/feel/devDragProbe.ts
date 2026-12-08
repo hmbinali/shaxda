@@ -7,7 +7,7 @@ import type { PointId } from "@shaxda/game-engine";
 type PanConfig = NonNullable<Parameters<typeof useNativePan>[0]>;
 type End = "release" | "cancel";
 
-function newSample(start: number) {
+export function newSample(start: number) {
   "worklet";
   return {
     start,
@@ -20,7 +20,7 @@ function newSample(start: number) {
     dropped120: 0,
   };
 }
-type Sample = ReturnType<typeof newSample>;
+export type Sample = ReturnType<typeof newSample>;
 
 function addGap(sample: Sample, ms: number, partial: boolean) {
   "worklet";
@@ -32,7 +32,11 @@ function addGap(sample: Sample, ms: number, partial: boolean) {
   sample.maxGap = Math.max(sample.maxGap, ms);
 }
 
-function recordFrame(sample: Sample, timestamp: number, observed: number) {
+export function recordFrame(
+  sample: Sample,
+  timestamp: number,
+  observed: number,
+) {
   "worklet";
   if (sample.frames === 0) {
     addGap(sample, observed - sample.start, true);

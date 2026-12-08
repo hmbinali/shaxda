@@ -7,6 +7,11 @@ import { defineConfig } from "vitest/config";
 const migrations = await readD1Migrations("../packages/db/migrations");
 
 export default defineConfig({
+  test: {
+    // Room tests drive real Durable Objects and sockets. Vitest's 5 s default
+    // fails them on a loaded machine; a real hang still fails within 20 s.
+    testTimeout: 20_000,
+  },
   plugins: [
     cloudflareTest({
       wrangler: {

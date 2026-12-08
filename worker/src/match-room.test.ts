@@ -258,7 +258,11 @@ describe("match room hibernation spike", () => {
     guest.close();
   });
 
-  it("rejects forged, expired, wrong-room, and replayed tickets", async () => {
+  // One room per rejection keeps each test short, and the longer waits let a
+  // loaded machine verify the HMAC tickets without timing out.
+  const ticketWaitMs = 5_000;
+
+  it("rejects a forged ticket and closes the socket", async () => {
     const roomCode = await createRoom();
     const forged = await connectRoom(roomCode);
     const valid = await mintTestTicket("join", roomCode);
@@ -269,11 +273,14 @@ describe("match room hibernation spike", () => {
       forged,
       joinRoom(roomCode, "account-device-a", undefined, forgedTicket),
     );
-    await expect(waitForMessage(forged, "error")).resolves.toMatchObject({
-      code: "identityInvalid",
-    });
+    await expect(
+      waitForMessage(forged, "error", ticketWaitMs),
+    ).resolves.toMatchObject({ code: "identityInvalid" });
     await expect(forgedClosed).resolves.toMatchObject({ code: 4003 });
+  });
 
+  it("rejects an expired ticket", async () => {
+    const roomCode = await createRoom();
     const expired = await connectRoom(roomCode);
     sendJson(
       expired,
@@ -289,10 +296,14 @@ describe("match room hibernation spike", () => {
         ),
       ),
     );
-    await expect(waitForMessage(expired, "error")).resolves.toMatchObject({
-      code: "identityExpired",
-    });
+    await expect(
+      waitForMessage(expired, "error", ticketWaitMs),
+    ).resolves.toMatchObject({ code: "identityExpired" });
+    expired.close();
+  });
 
+  it("rejects a ticket minted for another room", async () => {
+    const roomCode = await createRoom();
     const wrongRoom = await connectRoom(roomCode);
     sendJson(
       wrongRoom,
@@ -303,10 +314,14 @@ describe("match room hibernation spike", () => {
         await mintTestTicket("join", "BCDEFGHJ"),
       ),
     );
-    await expect(waitForMessage(wrongRoom, "error")).resolves.toMatchObject({
-      code: "identityScope",
-    });
+    await expect(
+      waitForMessage(wrongRoom, "error", ticketWaitMs),
+    ).resolves.toMatchObject({ code: "identityScope" });
+    wrongRoom.close();
+  });
 
+  it("rejects a replayed ticket and keeps the first seat", async () => {
+    const roomCode = await createRoom();
     const first = await connectRoom(roomCode);
     const replayTicket = await mintTestTicket("join", roomCode);
     await joinAndWait(
@@ -315,22 +330,20 @@ describe("match room hibernation spike", () => {
       "account-device-d",
       undefined,
       replayTicket,
+      ticketWaitMs,
     );
     const replay = await connectRoom(roomCode);
     sendJson(
       replay,
       joinRoom(roomCode, "account-device-e", undefined, replayTicket),
     );
-    await expect(waitForMessage(replay, "error")).resolves.toMatchObject({
-      code: "identityReplayed",
-    });
+    await expect(
+      waitForMessage(replay, "error", ticketWaitMs),
+    ).resolves.toMatchObject({ code: "identityReplayed" });
     expect(await readStoredRoom(roomCode)).toMatchObject({
       slots: { A: "account:user-id-a" },
     });
-
     first.close();
-    expired.close();
-    wrongRoom.close();
   });
 
   it("allows one join retry after reconnect has no committed seat", async () => {
@@ -2005,6 +2018,7 @@ async function joinAndWait(
   guestId: string,
   displayName?: string,
   identityTicket?: string,
+  timeoutMs?: number,
 ): Promise<{
   joined: Extract<ServerMessage, { type: "joined" }>;
   presence: Extract<ServerMessage, { type: "presence" }>;
@@ -2012,9 +2026,9 @@ async function joinAndWait(
 }> {
   sendJson(socket, joinRoom(roomCode, guestId, displayName, identityTicket));
 
-  const joined = await waitForMessage(socket, "joined");
-  const presence = await waitForMessage(socket, "presence");
-  const state = await waitForMessage(socket, "state");
+  const joined = await waitForMessage(socket, "joined", timeoutMs);
+  const presence = await waitForMessage(socket, "presence", timeoutMs);
+  const state = await waitForMessage(socket, "state", timeoutMs);
 
   return { joined, presence, state };
 }

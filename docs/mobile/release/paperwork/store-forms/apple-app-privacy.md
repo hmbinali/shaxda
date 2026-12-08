@@ -65,3 +65,53 @@ For every type, Apple asks the same three questions. Under **Purposes**, choose 
 - **Server request logs.** Cloudflare Workers Logs keeps each request for 7 days, for operations. These are not diagnostics the app sends, and they are commonly not declared. If you want to be maximally conservative, add **Diagnostics → Other Diagnostic Data**, set to App Functionality, Not linked, Not tracking.
 - **Guests.** A player who never signs in still sends the guest id, a display name in online rooms, and Turnstile signals. A player who only plays offline sends nothing.
 - **Optional disclosure.** Apple's exemption for rarely collected, optional data does not fit here: online play and accounts are core features. Declare everything above.
+
+## If ads ship (working assumption: Google AdMob)
+
+> ⚠ **Not for the current build.** The founder decided on 2026-12-08 to add ad slots, but neither the network nor the placement is chosen. This section assumes **Google AdMob via the Google Mobile Ads SDK** (`react-native-google-mobile-ads`). Redo it for any other network, and re-check it on every SDK upgrade. Facts are from Google's and Apple's pages, read on 2026-12-08; see the sources.
+
+### Data types to add
+
+Google's iOS disclosure page lists these for the Mobile Ads SDK (13.12.0):
+
+| Apple category → type                              | Purpose to add                                        | Linked? | Tracking?                             |
+| -------------------------------------------------- | ----------------------------------------------------- | ------- | ------------------------------------- |
+| Identifiers → **Device ID** (IDFA)                 | **Third-Party Advertising**, Analytics                | No¹     | **Yes**, if ATT is shown and allowed² |
+| Usage Data → **Advertising Data**                  | Third-Party Advertising, Analytics                    | No¹     | Yes²                                  |
+| Usage Data → **Product Interaction**               | Third-Party Advertising, Analytics                    | No¹     | Yes²                                  |
+| Location → **Coarse Location** (from IP)           | Third-Party Advertising, Analytics                    | No¹     | Yes²                                  |
+| Diagnostics → **Crash Data**, **Performance Data** | Third-Party Advertising, Analytics, App Functionality | No¹     | No                                    |
+
+The existing Device ID row (the guest id) stays as it is; add the new purposes to the same type.
+
+1. **Linked.** Google's page does not say whether the data is linked. Shaxda does not pass its account id to the ad SDK, so "Not linked" is defensible on Shaxda's side. Google can still combine the data with its own. Review this with the final integration.
+2. **Tracking.** Google's page does not answer this either. Apple defines tracking as linking your app's data with other companies' data for targeted ads or ad measurement. Personalised AdMob ads meet that definition. Answer **Yes** if the app requests ATT and serves personalised ads. Only if the app never requests ATT and serves only non-personalised ads can **No** be argued; get that reading confirmed.
+
+Before you answer, check the SDK's bundled `PrivacyInfo.xcprivacy` and the Xcode privacy report, including any `NSPrivacyTrackingDomains`.
+
+### App Tracking Transparency
+
+- **Needed for personalised ads using the IDFA.** Without permission the IDFA is all zeros. Google treats ATT as optional: ads still serve, without the IDFA.
+- **If used:** add `NSUserTrackingUsageDescription`. The text must be in Somali and reviewed. Show the prompt after the consent message: UMP can show the ATT alert itself.
+- **Rules:** do not gate features on the ATT answer, and do not reward users for allowing it (guideline 5.1.2(i)).
+- **SKAdNetwork:** add `SKAdNetworkItems` to `Info.plist`: Google's `cstr6suwn9.skadnetwork` plus the buyer ids Google lists.
+
+### Other Apple requirements that come with ads
+
+- **Guideline 2.5.18:**
+  - ads go in the main app only;
+  - they must suit the age rating;
+  - users must be able to see the information used to target an ad without leaving the app;
+  - no targeting on sensitive data;
+  - interstitials need a visible close button;
+  - **users must be able to report inappropriate or age-inappropriate ads.** That reporting path needs design and engineering work.
+- **Guideline 3.2.2:** the app must not be designed mainly to show ads.
+- **Privacy policy:** it must name the ad partner. See `../legal/legal-copy-gloss.md`, main gap 9.
+
+**Sources:**
+
+- [Google Mobile Ads SDK: iOS data disclosure](https://developers.google.com/admob/ios/privacy/data-disclosure)
+- [AdMob iOS privacy strategies](https://developers.google.com/admob/ios/privacy/strategies)
+- [AdMob iOS IDFA](https://developers.google.com/admob/ios/privacy/idfa)
+- [Apple: User privacy and data use](https://developer.apple.com/app-store/user-privacy-and-data-use/)
+- [App Store Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)

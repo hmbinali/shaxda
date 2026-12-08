@@ -379,6 +379,10 @@ md.push(
   `Every Somali string the app shows: **${stats.app} strings** in ${groups.length} screen groups. **${stats.newApp}** are new for the app (not on the website), **${stats.review}** carry a \`TODO(translation-review)\` marker in the code, and **${stats.literal}** are written directly in app code rather than in \`packages/i18n\`.`,
 );
 md.push("");
+md.push(
+  "> **The app will be redesigned before release (founder decision, 2026-12-08).** Screens, labels and some sentences may change, and new ones will be added. Most of these strings will survive: game terms, rules, lessons, errors and account wording. Review them now. For screen titles, home-screen cards and the Adiga tab, a quick pass is enough. Those will be sent again once the new design's copy is final. Any ad-related copy will also come later.",
+);
+md.push("");
 md.push("## How to review");
 md.push("");
 md.push(

@@ -4,6 +4,8 @@
 
 Every Somali string the app shows: **538 strings** in 16 screen groups. **202** are new for the app (not on the website), **301** carry a `TODO(translation-review)` marker in the code, and **34** are written directly in app code rather than in `packages/i18n`.
 
+> **The app will be redesigned before release (founder decision, 2026-12-08).** Screens, labels and some sentences may change, and new ones will be added. Most of these strings will survive: game terms, rules, lessons, errors and account wording. Review them now. For screen titles, home-screen cards and the Adiga tab, a quick pass is enough. Those will be sent again once the new design's copy is final. Any ad-related copy will also come later.
+
 ## How to review
 
 1. Work in `somali-ui-review.csv` (opens in Excel, Numbers or Google Sheets). This page has the same rows, grouped by screen, for reading.

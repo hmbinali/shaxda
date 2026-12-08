@@ -91,3 +91,23 @@ Answering "No" to user-generated content would be inaccurate.
 - the interactive element **"Users Interact"**.
 
 If any answer above changes, IARC re-issues the ratings.
+
+## If ads ship (working assumption: Google AdMob)
+
+> ⚠ **Not for the current build.**
+
+- **Apple:**
+  - Answer **Advertising → Yes** ("Paid promotion of products or services within the app"). Apple's age-rating definitions list it under 4+, so by itself it should not raise the rating.
+  - Guideline 2.5.18 still requires ads that suit the rating, and **a way for users to report inappropriate or age-inappropriate ads**.
+- **Google (IARC):**
+  - IARC rates only the app's own content, so the questionnaire answers above do not change.
+  - Play's Ads policy requires that ads "must be appropriate for your app's content rating". Set AdMob's maximum ad content rating to **G** (or at most **PG**) to match PEGI 3 / ESRB Everyone.
+- **Audience:** keep the 13+ target. If ads show to anyone under 13, the Families rules in `play-declarations.md` apply.
+- **Kids category (Apple):** the app is not in it. Kids-category apps may not carry third-party ads, except limited contextual ads from providers that publish kids practices (guidelines 1.3 and 5.1.4).
+
+**Sources:**
+
+- [Apple: Age ratings values and definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions)
+- [Apple: Updated age ratings requirement](https://developer.apple.com/support/upcoming-requirements/requirement-20260131a)
+- [Play: Content ratings](https://support.google.com/googleplay/android-developer/answer/188189)
+- [Play: Ads policy](https://support.google.com/googleplay/android-developer/answer/9857753)

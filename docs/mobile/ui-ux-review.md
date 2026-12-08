@@ -610,8 +610,7 @@ comments on each card. It is version 2 of the same private page.
 
 ### Seen for the first time in this round
 
-Three of these four are fixed in [Round 3](#round-3-the-small-leftovers),
-and the fourth has a fix ready for the integrator.
+All four are fixed in [Round 3](#round-3-the-small-leftovers).
 
 - While a game menu is open, it covers the near player's name
   ([screenshot](ui-ux-review/r2-local-menu.jpg)).
@@ -680,15 +679,16 @@ in round 2".
 ## Round 3: the small leftovers
 
 Round 2 turned up four small things. The founder asked for them to be fixed
-on 8 December 2026. Three are fixed on the branch. The fourth needs one line
-in a file the integrator owns, so it is handed over and not applied.
+on 8 December 2026. All four are fixed on the branch. The fourth needed one
+line in a file the integrator owns; it was handed to an integrator session,
+which applied it.
 
-| Leftover                                              | Now                           | Commit    |
-| ----------------------------------------------------- | ----------------------------- | --------- |
-| An open game menu covers the near player's name       | Fixed                         | `20f27ae` |
-| A guest's tap in "Loox iyo dhagax" repeats the prompt | Fixed                         | `76a55e4` |
-| After signing out, the sign-in screen has no back     | Fixed                         | `13c88c7` |
-| A link that starts the app shows no back button       | Fix ready, for the integrator | none      |
+| Leftover                                              | Now   | Commit    |
+| ----------------------------------------------------- | ----- | --------- |
+| An open game menu covers the near player's name       | Fixed | `20f27ae` |
+| A guest's tap in "Loox iyo dhagax" repeats the prompt | Fixed | `76a55e4` |
+| After signing out, the sign-in screen has no back     | Fixed | `13c88c7` |
+| A link that starts the app shows no back button       | Fixed | `3ee955b` |
 
 ### What changed
 
@@ -716,11 +716,11 @@ in a file the integrator owns, so it is handed over and not applied.
 
 No Somali text was added or changed in this round.
 
-### For the integrator: the back button after a cold-start link
+### The back button after a cold-start link
 
 A link that starts the app on a stack screen, such as `shaxda://local`,
-shows that screen with nothing under it, so it has no back button. Anchoring
-the root stack on the tabs fixes it. In `mobile/app/_layout.tsx`, above
+showed that screen with nothing under it, so it had no back button. The
+root stack is now anchored on the tabs. In `mobile/app/_layout.tsx`, above
 `RootLayout`:
 
 ```ts
@@ -729,10 +729,14 @@ the root stack on the tabs fixes it. In `mobile/app/_layout.tsx`, above
 export const unstable_settings = { anchor: "(tabs)" };
 ```
 
-I tried this locally and reverted it. With the app closed, `shaxda://local`
-opened the game with its back button, and back led to the Ciyaar tab. The
-mobile checks passed with the line in place. I did not check Android, the
-Apple sign-in return link, or a cold start on a tab route.
+The integrator applied this line in `3ee955b`, with a test,
+`mobile/src/navigation/rootAnchor.test.tsx`. It renders the real root layout
+at `/local` and checks that back is possible and leads to the tabs; without
+the line it fails. Before it was applied, the review tried the same line on
+the iPhone simulator: with the app closed, `shaxda://local` opened the game
+with its back button, and back led to the Ciyaar tab. Not checked: Android,
+the Apple sign-in return link in `mobile/app/+native-intent.tsx`, and a cold
+start on a tab route such as `shaxda://account`.
 
 ### What I could not check in round 3
 
@@ -749,3 +753,7 @@ Run at the last code commit, `13c88c7`: `pnpm lint`, `pnpm typecheck`,
 `pnpm test` and `pnpm build` all pass. The mobile suite is 67 files and 552
 tests. I walked the three fixes on the simulator, as a guest and with the
 local test account, and an online game with a second player in the browser.
+
+Run again at `3ee955b`, with the anchor line: `pnpm lint`, `pnpm typecheck`,
+`pnpm test` and `pnpm build` all pass, and the mobile suite is 68 files and
+553 tests. The simulator was not run again for this commit.

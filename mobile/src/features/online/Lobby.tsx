@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BottomInset } from "@/features/BottomInset";
 import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { messages } from "@shaxda/i18n";
@@ -14,6 +15,7 @@ import { readIdentity, type LobbyIdentity } from "@/net/identity";
 import { turnstileSiteKey } from "@/net/origins";
 import { Turnstile } from "./Turnstile";
 import { Action, errorText, styles } from "./controls";
+import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated } = messages.so;
 export function Lobby({
@@ -202,6 +204,7 @@ export function Lobby({
                 value={name}
                 onChangeText={setName}
                 placeholder={copy.form.namePlaceholder}
+                placeholderTextColor={theme.colors.textMuted}
               />
             </>
           )}
@@ -224,6 +227,7 @@ export function Lobby({
             value={input}
             onChangeText={setInput}
             placeholder={copy.form.codePlaceholder}
+            placeholderTextColor={theme.colors.textMuted}
           />
           <Action
             label={copy.joinRoom}
@@ -267,6 +271,7 @@ export function Lobby({
             {error}
           </Text>
         )}
+        <BottomInset />
       </ScrollView>
       {challenge && (
         <Turnstile

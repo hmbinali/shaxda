@@ -1,5 +1,6 @@
 import { responseFixtures } from "@shaxda/shared/api";
-import { siteContent } from "@shaxda/i18n";
+import { appLegalCopy, siteContent } from "@shaxda/i18n";
+import * as Browser from "expo-web-browser";
 import { act, fireEvent, renderRouter } from "expo-router/testing-library";
 import { Text } from "react-native";
 import * as Sharing from "expo-sharing";
@@ -8,6 +9,7 @@ import { subscribeSession } from "@/auth/session";
 import { setHapticsEnabled, setSoundEnabled } from "@/feel";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { write } from "@/features/share/testing/shareFile";
+import { siteOrigin } from "@/net/origins";
 import { requestApi } from "@/net/web";
 import AdigaScreen from "./AdigaScreen";
 
@@ -23,6 +25,7 @@ jest.mock("expo-sharing", () => ({
   isAvailableAsync: jest.fn(),
   shareAsync: jest.fn(),
 }));
+jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 jest.mock("@/auth/session", () => ({
   subscribeSession: jest.fn(() => () => {}),
 }));
@@ -152,3 +155,25 @@ test("a session change rereads the account entries", async () => {
   await app.unmount();
   expect(unsubscribe).toHaveBeenCalled();
 });
+
+test.each([
+  ["signed out", { status: "signedOut" }],
+  ["signed in", responseFixtures.me],
+] as const)(
+  "%s players can open the privacy policy and terms in the browser",
+  async (_, account) => {
+    jest.mocked(readAccount).mockResolvedValue(account as never);
+    const app = await renderRouter(routes, { initialUrl: "/account" });
+    const legal = siteOrigin() + "/legal";
+    for (const [name, url] of [
+      [appLegalCopy.privacy, legal],
+      [appLegalCopy.terms, legal + "#shuruudaha"],
+    ]) {
+      const row = await app.findByRole("link", { name });
+      expect(row.props.accessibilityHint).toBe(appLegalCopy.opensInBrowser);
+      await fireEvent.press(row);
+      expect(Browser.openBrowserAsync).toHaveBeenLastCalledWith(url);
+    }
+    expect(app.getPathname()).toBe("/account");
+  },
+);

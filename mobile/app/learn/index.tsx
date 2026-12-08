@@ -1,4 +1,5 @@
 import { learnContentSo, siteContent } from "@shaxda/i18n";
+import { BottomInset } from "@/features/BottomInset";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, Text } from "react-native";
@@ -50,6 +51,7 @@ export default function LearnScreen() {
           }
         />
       ))}
+      <BottomInset />
     </ScrollView>
   );
 }

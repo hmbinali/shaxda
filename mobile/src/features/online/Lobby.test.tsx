@@ -1,11 +1,13 @@
 import { runInNewContext } from "node:vm";
 import {
+  act,
   fireEvent,
   render,
   waitFor,
   within,
 } from "@testing-library/react-native";
 import { Share, StyleSheet } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Clipboard from "expo-clipboard";
 import { InviteActions } from "./InviteActions";
 import { setAuthTokenSource } from "@/net/session";
@@ -36,6 +38,12 @@ jest.mock("@/net/origins", () => ({
 jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => true),
 }));
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: jest.requireActual(
+    "@react-native-async-storage/async-storage/jest/async-storage-mock",
+  ),
+}));
 const copy = messages.so.onlineGame;
 const roomCode = "ABCDEFGH";
 const complete = {
@@ -50,8 +58,9 @@ const wire = jest.fn<Promise<unknown>, [string, RequestInit]>(async () => ({
   ok: true,
   json: async () => ({ v: 1, type: "roomCreated", roomCode: "ABCDEFGH" }),
 }));
-beforeEach(() => {
+beforeEach(async () => {
   globalThis.fetch = wire as unknown as typeof fetch;
+  await AsyncStorage.clear();
 });
 afterEach(() => {
   setAuthTokenSource(null);
@@ -237,6 +246,69 @@ test("an invited guest types a name and joins with the return key", async () => 
   await fireEvent(view.getByTestId("online-guest-name"), "submitEditing");
   await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
   expect(onJoin.mock.calls[0][0].roomCode).toBe(roomCode);
+});
+
+const savedName = "shaxda:online:guest-name:v1";
+
+test("a guest name that entered a room is there on the next visit", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const onJoin = jest.fn();
+  const first = await render(<Lobby onJoin={onJoin} />);
+  const name = await first.findByTestId("online-guest-name");
+  expect(name.props.value).toBe("");
+  // A refused name is not kept.
+  await fireEvent.changeText(name, "xaar");
+  await fireEvent.press(first.getByText(copy.createRoom));
+  expect(await AsyncStorage.getItem(savedName)).toBeNull();
+  await fireEvent.changeText(first.getByTestId("online-guest-name"), " Marti ");
+  await fireEvent.press(first.getByText(copy.createRoom));
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
+  expect(await AsyncStorage.getItem(savedName)).toBe("Marti");
+  await first.unmount();
+
+  // The name is not account data: it is offered again to any guest on this
+  // device, also after a sign-out.
+  const next = await render(<Lobby onJoin={onJoin} />);
+  await waitFor(() =>
+    expect(next.getByTestId("online-guest-name").props.value).toBe("Marti"),
+  );
+  await fireEvent.press(next.getByText(copy.createRoom));
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(2));
+  expect(onJoin.mock.lastCall[0].seat).toEqual({
+    kind: "guest",
+    displayName: "Marti",
+  });
+});
+
+test("a saved name never replaces a name that is being typed", async () => {
+  await AsyncStorage.setItem(savedName, "Marti");
+  let release = (_value: string | null) => {};
+  jest.spyOn(AsyncStorage, "getItem").mockReturnValueOnce(
+    new Promise<string | null>((resolve) => {
+      release = resolve;
+    }),
+  );
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await fireEvent.changeText(
+    await view.findByTestId("online-guest-name"),
+    "Cali",
+  );
+  await act(async () => release("Marti"));
+  expect(view.getByTestId("online-guest-name").props.value).toBe("Cali");
+});
+
+test("a device that cannot store the name still plays", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  jest.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("disk"));
+  jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("disk"));
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  const name = await view.findByTestId("online-guest-name");
+  expect(name.props.value).toBe("");
+  await fireEvent.changeText(name, "Marti");
+  await fireEvent.press(view.getByText(copy.createRoom));
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
+  expect(view.queryByRole("alert")).toBeNull();
 });
 
 test("the form avoids the keyboard; the Turnstile sheet stays outside it", async () => {

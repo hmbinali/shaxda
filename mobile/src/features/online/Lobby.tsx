@@ -31,6 +31,7 @@ import { turnstileSiteKey } from "@/net/origins";
 import { Turnstile } from "./Turnstile";
 import { TermsLine } from "@/features/moderation/TermsLine";
 import { Action, errorText, styles } from "./controls";
+import { loadGuestName, saveGuestName } from "./guestName";
 import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated } = messages.so;
@@ -92,6 +93,17 @@ export function Lobby({
     mounted.current = true;
     return () => {
       mounted.current = false;
+    };
+  }, []);
+  // A returning guest starts with the name they last played under.
+  useEffect(() => {
+    let active = true;
+    void loadGuestName().then((saved) => {
+      // Never over a name that is already being typed.
+      if (active && saved) setName((typed) => typed || saved);
+    });
+    return () => {
+      active = false;
     };
   }, []);
   const [focused, setFocused] = useState<Field | null>(null);
@@ -187,13 +199,15 @@ export function Lobby({
       const roomCode = create
         ? await createInvite(seat, token, ratedRequest)
         : roomCodeSchema.parse(input.trim().toUpperCase());
-      if (mounted.current)
-        onJoin({
-          roomCode,
-          guestId: id,
-          seat,
-          creatorRequestedRated: create && !!account && ratedRequest,
-        });
+      if (!mounted.current) return;
+      // The name got a guest into a room, so the next visit starts with it.
+      if (seat.kind === "guest") void saveGuestName(seat.displayName);
+      onJoin({
+        roomCode,
+        guestId: id,
+        seat,
+        creatorRequestedRated: create && !!account && ratedRequest,
+      });
     } catch (err) {
       if (!mounted.current) return;
       const code = err instanceof Error ? err.message : "";

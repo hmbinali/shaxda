@@ -227,6 +227,19 @@ test("settings preserve the cooldown and open the owner's history and confirmed 
   await fireEvent.press(screen.getByRole("button", { name: copy.nav.history }));
   expect(router.push).toHaveBeenLastCalledWith("/history");
 });
+test("large text settings cannot push the heading or the avatar letter past 1.3", async () => {
+  const screen = await render(
+    <AvatarSettings
+      settings={{ ...complete.settings, avatarMode: "initial" }}
+    />,
+  );
+  expect(screen.getByRole("header").props.maxFontSizeMultiplier).toBe(1.3);
+  const letter = screen.getByTestId("avatar-letter");
+  expect(letter).toHaveTextContent(
+    complete.settings.username.slice(0, 1).toUpperCase(),
+  );
+  expect(letter.props.maxFontSizeMultiplier).toBe(1.3);
+});
 test("changing the avatar submits the mode without identity fields", async () => {
   const screen = await render(<AvatarSettings settings={complete.settings} />);
   await fireEvent.press(

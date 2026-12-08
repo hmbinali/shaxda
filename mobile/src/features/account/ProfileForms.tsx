@@ -13,6 +13,7 @@ import {
   accountDate,
   accountDateTime,
   copy,
+  displayScaleCap,
   useAction,
 } from "./controls";
 import { theme } from "@/theme";
@@ -61,7 +62,11 @@ function Avatar({
         justifyContent: "center",
       }}
     >
-      <Text style={{ ...theme.typography.heading, color: theme.palette.white }}>
+      <Text
+        testID="avatar-letter"
+        maxFontSizeMultiplier={displayScaleCap}
+        style={{ ...theme.typography.heading, color: theme.palette.white }}
+      >
         {name.slice(0, 1).toUpperCase()}
       </Text>
     </View>

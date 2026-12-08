@@ -30,7 +30,6 @@ const bindings = env as {
   DB: D1Database;
   TEST_MIGRATIONS: D1Migration[];
   MATCH_ROOM: DurableObjectNamespace;
-  MATCH_COORDINATOR: DurableObjectNamespace;
 };
 const flags = { RATED_PLAY_ENABLED: "true", QUICK_MATCH_ENABLED: "true" };
 afterEach(async () => {
@@ -137,9 +136,10 @@ function fixture(state: DurableObjectState) {
 }
 type Harness = ReturnType<typeof fixture>;
 function exercise(run: (h: Harness) => Promise<void>) {
-  const host = bindings.MATCH_COORDINATOR.get(
-    bindings.MATCH_COORDINATOR.newUniqueId(),
-  );
+  // Host the harness in a queue object. Its sockets are hibernatable, so the
+  // runtime delivers their close events to the host's own class as well; a
+  // RoomCoordinator host has no webSocketClose() and logs an uncaught error.
+  const host = bindings.MATCH_QUEUE.get(bindings.MATCH_QUEUE.newUniqueId());
   return runInDurableObject(host, async (_instance, state) => {
     const h = fixture(state);
     try {

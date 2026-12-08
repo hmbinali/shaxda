@@ -6,7 +6,11 @@ import { celebrateWin } from "../feel/haptics";
 import { loadFeelPreferences } from "../feel/preferences";
 import { preloadSounds } from "../feel/sound";
 import type { BoardProps } from "./types";
-import { announcement } from "./accessibility";
+import {
+  announcement,
+  selectionAnnouncement,
+  selectionCleared,
+} from "./accessibility";
 
 export function useBoardFeedback({
   state,
@@ -17,6 +21,7 @@ export function useBoardFeedback({
   onPointPress,
   replayCue,
   jareContext,
+  selected = null,
 }: BoardProps) {
   const celebration = useRef<AbortController | null>(null);
   useLayoutEffect(
@@ -87,9 +92,25 @@ export function useBoardFeedback({
     replayCue,
     jareContext,
   ]);
+  // A screen-reader player cannot see the highlighted stone and its targets.
+  const seenSelection = useRef({ selected, state });
+  useEffect(() => {
+    const previous = seenSelection.current;
+    seenSelection.current = { selected, state };
+    if (!interactive || previous.selected === selected) return;
+    if (selected !== null)
+      AccessibilityInfo.announceForAccessibility(
+        selectionAnnouncement(state, selected),
+      );
+    // An applied move also clears the choice; its own announcement covers it.
+    else if (previous.state === state)
+      AccessibilityInfo.announceForAccessibility(selectionCleared);
+  }, [selected, state, interactive]);
   useEffect(() => {
     if (invalidNonce === seenInvalid.current) return;
     seenInvalid.current = invalidNonce;
+    // Speech for a rejected tap belongs to whoever rejected it: the selection
+    // hook names the illegal point, a lesson speaks its own retry hint.
     if (muted) return;
     void haptic("invalid");
     playSound("invalid");

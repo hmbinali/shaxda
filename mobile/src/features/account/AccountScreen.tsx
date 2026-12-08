@@ -59,6 +59,9 @@ export function AccountScreen({ route }: { route: Route }) {
         <Label testID="deletion-receipt-deadline">
           {copy.accountDelete.pendingBody} · {timestamp(receipt)}
         </Label>
+        <Label testID="deletion-apple-revoke">
+          {copy.accountDelete.appleRevoke}
+        </Label>
         <Button
           testID="deletion-sign-in-again"
           label={copy.nav.login}

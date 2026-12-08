@@ -8,6 +8,7 @@ import { messages, siteContent } from "@shaxda/i18n";
 import { quickMatch } from "@shaxda/i18n/quick-match";
 import { Lobby } from "./Lobby";
 import { turnstileSiteKey } from "@/net/origins";
+import { theme } from "@/theme";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -154,6 +155,15 @@ test("a release build without a site key refuses to create a room", async () => 
   } finally {
     globalThis.__DEV__ = dev;
   }
+});
+
+test("placeholders use the muted text token, not the faint system grey", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  const name = await view.findByTestId("online-guest-name");
+  const code = view.getByLabelText(copy.roomCodeLabel);
+  for (const input of [name, code])
+    expect(input.props.placeholderTextColor).toBe(theme.colors.textMuted);
 });
 
 test("copy uses the code alone; sharing uses the room URL", async () => {

@@ -6,11 +6,20 @@ import {
   FINALIZE_DELETION_JOB,
   RELEASE_USERNAME_JOB,
   runAccountDeletionJob,
+  AUTH_PURGE_JOB,
+  runAuthPurgeJob,
 } from "@shaxda/db";
 import { ANALYTICS_JOB_NAME, runAnalyticsNightly } from "@shaxda/db/analytics";
 import { UTC_DAY_MS } from "@shaxda/shared/analytics/events";
+import { logAppleOutcome, revokeAppleToken } from "../lib/server/auth/apple";
 
-type Environment = Pick<App.Platform["env"], "DB">;
+type Environment = Pick<
+  App.Platform["env"],
+  | "DB"
+  | "BETTER_AUTH_SECRET"
+  | "APPLE_CLIENT_SECRET"
+  | "APPLE_NATIVE_CLIENT_SECRET"
+>;
 type JobState = {
   name: string;
   last_success_at: number | null;
@@ -49,10 +58,39 @@ export const jobs: readonly ScheduledJob[] = [
       testCron: `${16 + index} 0 * * *`,
       due: nightlyDue,
       run: (env: Environment, now: number) =>
-        runAccountDeletionJob(env.DB, name, now),
+        runAccountDeletionJob(
+          env.DB,
+          name,
+          now,
+          undefined,
+          name === FINALIZE_DELETION_JOB
+            ? (userId) => revokeApple(env, userId)
+            : undefined,
+        ),
     }),
   ),
+  {
+    name: AUTH_PURGE_JOB,
+    testCron: "18 0 * * *",
+    due: nightlyDue,
+    run: (env, now) => runAuthPurgeJob(env.DB, now),
+  },
 ];
+
+// A3 §3.5 amendment: revoke the Apple refresh token before the finalize
+// batch deletes it. An account without one is covered by the manual-revoke
+// line on the deletion screens.
+async function revokeApple(env: Environment, userId: string) {
+  const { results } = await env.DB.prepare(
+    "SELECT refresh_token FROM account WHERE user_id = ?1 AND provider_id = 'apple'",
+  )
+    .bind(userId)
+    .all<{ refresh_token: string | null }>();
+  for (const { refresh_token } of results) {
+    if (refresh_token)
+      logAppleOutcome(await revokeAppleToken(env, refresh_token));
+  }
+}
 
 export function scheduled(
   controller: { cron: string; scheduledTime: number },

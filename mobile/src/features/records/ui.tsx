@@ -1,5 +1,6 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
 import { messages, siteContent } from "@shaxda/i18n";
+import { BottomInset } from "@/features/BottomInset";
 import { Image } from "expo-image";
 import { Link, Redirect, type Href } from "expo-router";
 import { useState, type ReactNode } from "react";
@@ -46,6 +47,7 @@ export function Page({ children }: { children: ReactNode }) {
       contentContainerStyle={styles.content}
     >
       {children}
+      <BottomInset />
     </ScrollView>
   );
 }

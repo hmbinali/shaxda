@@ -1,15 +1,21 @@
-import { createInitialState, POINT_IDS } from "@shaxda/game-engine";
+import {
+  applyAction,
+  createInitialState,
+  POINT_IDS,
+} from "@shaxda/game-engine";
 import {
   gameFixtures,
   learningFixtures,
   learningActionScripts,
 } from "@shaxda/shared";
 import { messages } from "@shaxda/i18n";
-import { render, renderHook } from "@testing-library/react-native";
+import { boardA11y } from "@shaxda/i18n/board-a11y";
+import { act, render, renderHook } from "@testing-library/react-native";
 import { AccessibilityInfo, Dimensions } from "react-native";
 import { Board } from "./Board";
 import type { BoardProps } from "./types";
 import { useBoardFeedback } from "./useBoardFeedback";
+import { useBoardSelection } from "./useBoardSelection";
 import { announcement } from "./accessibility";
 
 // The native accessibility tree belongs to the point controls. Skia drawing
@@ -125,4 +131,95 @@ test("the blocked turn describes space-making and names the acting opponent", ()
   expect(summary).toContain(
     game.announce.turnPrefix + ": " + game.playerNames.A,
   );
+});
+
+test("a chosen stone names the points it may move to, and cancelling is spoken", async () => {
+  const say = jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => {});
+  try {
+    const state = learningFixtures.legalMovement;
+    const initial: BoardProps = { ...base, state };
+    const hook = await renderHook(
+      (props: BoardProps) => useBoardFeedback(props),
+      { initialProps: initial },
+    );
+    expect(say).not.toHaveBeenCalled();
+    await hook.rerender({ ...initial, selected: "O1" });
+    expect(say).toHaveBeenLastCalledWith(
+      `O1, ${gallery.selectedPoint}. ${boardA11y.legalTargets}: O2, O8.`,
+    );
+    await hook.rerender({ ...initial, selected: null });
+    expect(say).toHaveBeenLastCalledWith(boardA11y.selectionCleared);
+    // A screen that rejects a tap speaks for itself, so the nonce stays quiet.
+    await hook.rerender({ ...initial, selected: null, invalidNonce: 1 });
+    expect(say).toHaveBeenCalledTimes(2);
+
+    // Applying the move clears the choice with the new position; only the
+    // action itself is announced.
+    await hook.rerender({ ...initial, selected: "O1", invalidNonce: 1 });
+    say.mockClear();
+    const moved = applyAction(state, {
+      type: "move",
+      player: "A",
+      from: "O1",
+      to: "O2",
+    });
+    if (!moved.ok) throw new Error(String(moved.error));
+    await hook.rerender({
+      ...initial,
+      invalidNonce: 1,
+      state: moved.state,
+      lastAction: {
+        action: { type: "move", player: "A", from: "O1", to: "O2" },
+        formedJare: false,
+        nonce: 1,
+      },
+    });
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say.mock.calls[0][0]).toContain(game.announce.moved);
+  } finally {
+    say.mockRestore();
+  }
+});
+
+test("an illegal tap through the selection hook names the rejection once", async () => {
+  const say = jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => {});
+  try {
+    const onAction = jest.fn();
+    const hook = await renderHook(() =>
+      useBoardSelection(learningFixtures.legalMovement, { onAction }),
+    );
+    // Nothing is chosen, so an empty point is not a legal start.
+    await act(() => hook.result.current.onPointPress("O2"));
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say).toHaveBeenLastCalledWith(game.invalid.selectMovablePiece);
+    expect(hook.result.current.invalidNonce).toBe(1);
+    expect(onAction).not.toHaveBeenCalled();
+  } finally {
+    say.mockRestore();
+  }
+});
+
+test("a seat without input stays quiet about selection and illegal taps", async () => {
+  const say = jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => {});
+  try {
+    const initial: BoardProps = {
+      ...base,
+      interactive: false,
+      state: learningFixtures.legalMovement,
+    };
+    const hook = await renderHook(
+      (props: BoardProps) => useBoardFeedback(props),
+      { initialProps: initial },
+    );
+    await hook.rerender({ ...initial, selected: "O1", invalidNonce: 1 });
+    expect(say).not.toHaveBeenCalled();
+  } finally {
+    say.mockRestore();
+  }
 });

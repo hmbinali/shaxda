@@ -12,19 +12,46 @@ import type { Actions, PageServerLoad } from "./$types";
 
 const REAUTH_MS = 15 * 60_000;
 const REAUTH_COOKIE = "shaxda-delete-reauth";
+const provider = z.enum(["google", "apple"]);
 const confirmSchema = z.object({
   confirm: z.string().trim().min(1).max(254),
   acknowledge: z.literal("on"),
 });
 
-export const load: PageServerLoad = ({ locals }) => {
+// Reauthentication offers only the providers linked to this account, and
+// Apple only while its client secret is set. `apple` also shows the manual
+// revoke line (auth-flow §2.3).
+async function linkedProviders(
+  env: App.Platform["env"] | undefined,
+  userId: string,
+) {
+  const linked = env
+    ? (
+        await (await getAuth(env).$context).internalAdapter.findAccounts(userId)
+      ).map((account) => account.providerId)
+    : [];
+  const reauth = provider.options.filter(
+    (id) =>
+      linked.includes(id) &&
+      (id === "google" || !!env?.APPLE_CLIENT_SECRET?.trim()),
+  );
+  return {
+    apple: linked.includes("apple"),
+    reauth: reauth.length ? reauth : (["google"] as const),
+  };
+}
+
+export const load: PageServerLoad = async ({ locals, platform }) => {
   const { user, session } = requireDeletionSession(locals);
   const now = Date.now();
+  const providers = await linkedProviders(platform?.env, user.id);
   return {
     username: locals.pendingDeletion ? null : (user.username ?? null),
     dueAt: locals.pendingDeletion?.dueAt ?? null,
     now,
     recent: isRecent(session.createdAt, now),
+    reauthProviders: providers.reauth,
+    apple: providers.apple,
   };
 };
 
@@ -65,6 +92,15 @@ export const actions: Actions = {
   reauth: async (event) => {
     const { user, env, origin } = trustedAction(event);
     if (event.locals.pendingDeletion) redirect(303, accountDeletePath);
+    const form = await event.request.formData().catch(() => null);
+    const chosen = provider.safeParse(form?.get("provider") ?? "google");
+    if (
+      !chosen.success ||
+      !(await linkedProviders(env, user.id)).reauth.some(
+        (id) => id === chosen.data,
+      )
+    )
+      return fail(400, { error: "requestFailed" });
     const expires = Date.now() + REAUTH_MS;
     const digest = await reauthDigest(env.BETTER_AUTH_SECRET, user.id, expires);
     const auth = getAuth(env);
@@ -72,7 +108,7 @@ export const actions: Actions = {
       asResponse: true,
       headers: event.request.headers,
       body: {
-        provider: "google",
+        provider: chosen.data,
         callbackURL: accountDeletePath,
         errorCallbackURL: accountDeletePath,
         disableRedirect: true,

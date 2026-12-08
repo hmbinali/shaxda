@@ -12,9 +12,22 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { getPlatformProxy } from "wrangler";
 import { z } from "zod";
-import { countDeletions, exportDeletions, replayDeletions } from "@shaxda/db";
+import {
+  checkDeletionTargets,
+  confirmOperatorDeletion,
+  countDeletions,
+  exportDeletions,
+  findDeletionTargets,
+  parseDeletionLookup,
+  replayDeletions,
+} from "@shaxda/db";
 
-const commands = z.enum(["counts", "export-deletions", "replay-deletions"]);
+const commands = z.enum([
+  "counts",
+  "export-deletions",
+  "replay-deletions",
+  "request-deletion",
+]);
 const databases = z.enum(["local", "preview", "production"]);
 const millis = z.number().int().nonnegative();
 const exportSchema = z
@@ -43,6 +56,15 @@ const exportSchema = z
   );
 const file = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
+// A refusal the operator should read; other failures print a generic message.
+class Refusal extends Error {}
+const refusals = {
+  notFound: "No account matches. Nothing was changed.",
+  ambiguous: "More than one account matches. Nothing was changed.",
+  pending: "This account already has a pending deletion. Nothing was changed.",
+  deleted: "This account is already deleted. Nothing was changed.",
+};
+
 async function main() {
   const args = process.argv.slice(2);
   const input = parseArgs({
@@ -53,6 +75,9 @@ async function main() {
       file: { type: "string" },
       "time-travel": { type: "string" },
       "confirm-database": { type: "string" },
+      email: { type: "string" },
+      username: { type: "string" },
+      confirm: { type: "boolean" },
     },
   });
   const command = commands.parse(input.positionals[0]);
@@ -62,9 +87,27 @@ async function main() {
   const configPath = file(`./rating-admin/wrangler.${target}.jsonc`);
   const exportPath = input.values.file;
   const bookmark = input.values["time-travel"];
+  const requesting = command === "request-deletion";
+  let lookup;
+  if (requesting) {
+    try {
+      lookup = parseDeletionLookup(input.values);
+    } catch (error) {
+      throw new Refusal(error.message);
+    }
+  }
   if (
     input.positionals.length !== 1 ||
-    (command !== "counts" && !exportPath) ||
+    (requesting
+      ? exportPath ||
+        bookmark ||
+        (remote &&
+          input.values.confirm &&
+          input.values["confirm-database"] !== database)
+      : input.values.email !== undefined ||
+        input.values.username !== undefined ||
+        input.values.confirm !== undefined) ||
+    (command !== "counts" && !requesting && !exportPath) ||
     (bookmark && (!remote || command !== "replay-deletions")) ||
     (remote &&
       command === "replay-deletions" &&
@@ -130,6 +173,35 @@ async function main() {
         },
       );
       console.log(JSON.stringify({ exported: records.length }));
+    } else if (requesting) {
+      const targets = await findDeletionTargets(db, lookup);
+      console.log(
+        JSON.stringify({
+          matches: targets.map(({ username, maskedEmail, state }) => ({
+            username,
+            email: maskedEmail,
+            state,
+          })),
+        }),
+      );
+      const check = checkDeletionTargets(targets);
+      if (!check.ok) throw new Refusal(refusals[check.reason]);
+      if (!input.values.confirm) {
+        console.log("Dry run. Rerun with --confirm to request deletion.");
+        return;
+      }
+      const dueAt = await confirmOperatorDeletion(
+        db,
+        check.target.id,
+        Date.now(),
+      );
+      if (dueAt === null) throw new Refusal(refusals.pending);
+      console.log(
+        JSON.stringify({
+          requested: true,
+          dueAt: new Date(dueAt).toISOString(),
+        }),
+      );
     } else {
       const result = await replayDeletions(db, saved.records, Date.now());
       if (bookmark) unlinkSync(exportPath);
@@ -140,9 +212,11 @@ async function main() {
   }
 }
 
-main().catch(() => {
+main().catch((error) => {
   console.error(
-    "Account deletion operation failed. Verify the database, arguments, private export, and Wrangler access.",
+    error instanceof Refusal
+      ? error.message
+      : "Account deletion operation failed. Verify the database, arguments, private export, and Wrangler access.",
   );
   process.exitCode = 1;
 });

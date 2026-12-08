@@ -20,6 +20,10 @@
       "types": "./src/records.ts",
       "default": "./src/records.ts"
     },
+    "./board-a11y": {
+      "types": "./src/board-a11y.ts",
+      "default": "./src/board-a11y.ts"
+    },
     "./quick-match": {
       "types": "./src/quick-match.ts",
       "default": "./src/quick-match.ts"

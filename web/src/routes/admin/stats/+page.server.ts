@@ -9,6 +9,7 @@ import {
   utcWeekStart,
 } from "@shaxda/shared/analytics/events";
 import { requireAdmin } from "$lib/server/admin";
+import { appleSecretDaysLeft } from "$lib/server/auth/apple";
 import type { PageServerLoad } from "./$types";
 
 export const prerender = false;
@@ -29,6 +30,12 @@ export const load = (async ({ locals, platform, setHeaders, url }) => {
 
   return {
     ...stats,
+    appleSecrets: (
+      ["APPLE_CLIENT_SECRET", "APPLE_NATIVE_CLIENT_SECRET"] as const
+    ).map((name) => ({
+      name,
+      days: appleSecretDaysLeft(env[name], Date.now()),
+    })),
     days: Array.from({ length: 30 }, (_, index) =>
       utcDay(today - (index + 1) * UTC_DAY_MS),
     ),

@@ -1,3 +1,4 @@
+import { BottomInset } from "@/features/BottomInset";
 import {
   useCallback,
   useEffect,
@@ -230,6 +231,7 @@ export default function SearchScreen() {
         )}
         {panel}
       </View>
+      <BottomInset />
     </ScrollView>
   );
 }

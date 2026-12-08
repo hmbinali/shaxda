@@ -166,6 +166,46 @@ it("sends the nonce digest to Apple and the raw nonce to Better Auth", async () 
     idToken: { token: "provider", nonce: raw },
   });
 });
+it("hands Apple's authorization code to the grant route after an iOS sign-in and ignores its failure", async () => {
+  Platform.OS = "ios";
+  jest.mocked(Crypto.digestStringAsync).mockResolvedValue("fixture-digest");
+  jest.mocked(Apple.signInAsync).mockResolvedValue({
+    identityToken: "provider",
+    authorizationCode: "single-use-code",
+  } as Apple.AppleAuthenticationCredential);
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  for (const grant of [
+    () => Promise.resolve(new Response(null, { status: 204 })),
+    () => Promise.resolve(response({ error: "grant_failed" }, 502)),
+    () => Promise.reject(new TypeError("network")),
+  ]) {
+    request.mockReset();
+    request.mockResolvedValueOnce(social()).mockImplementationOnce(grant);
+    expect(await signInWithApple()).toBe(true);
+    await settle();
+    const [url, init] = request.mock.calls[1];
+    expect(url).toBe(webOrigin + "/auth/native/apple/grant");
+    expect(init).toMatchObject({
+      method: "POST",
+      credentials: "omit",
+      headers: { Authorization: "Bearer signed" },
+    });
+    expect(JSON.parse(String(init?.body))).toEqual({
+      authorizationCode: "single-use-code",
+    });
+    expect(stored).toBe("signed");
+  }
+  // No code (or a failed sign-in) sends no grant.
+  request.mockReset();
+  jest.mocked(Apple.signInAsync).mockResolvedValue({
+    identityToken: "provider",
+    authorizationCode: null,
+  } as Apple.AppleAuthenticationCredential);
+  request.mockResolvedValueOnce(social());
+  expect(await signInWithApple()).toBe(true);
+  await settle();
+  expect(request).toHaveBeenCalledTimes(1);
+});
 it("keeps the verifier in memory and exchanges only the auth-session result", async () => {
   Platform.OS = "android";
   stored = "original";

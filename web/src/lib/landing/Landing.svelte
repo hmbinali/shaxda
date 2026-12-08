@@ -109,5 +109,6 @@
   >
     <a href={resolve("/legal")}>{nav.legal}</a>
     <a href={resolve("/legal#tirtirid")}>{accountDelete.title}</a>
+    <a href="mailto:hi@shaxda.app">hi@shaxda.app</a>
   </footer>
 </div>

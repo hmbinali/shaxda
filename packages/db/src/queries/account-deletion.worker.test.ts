@@ -264,4 +264,50 @@ describe("account deletion", () => {
       (await db.prepare("SELECT user_id FROM player_cosmetic").all()).results,
     ).toEqual([{ user_id: "fail" }]);
   });
+
+  it("calls beforeFinalize while the Apple row still exists and never lets it block", async () => {
+    for (const id of ["apple-a", "apple-b"]) {
+      await addAccount(id);
+      await requestDeletion(db, id, now);
+      await db
+        .prepare(
+          "INSERT INTO account (id, account_id, provider_id, user_id, refresh_token, updated_at) VALUES (?1, ?1, 'apple', ?1, 'sealed', 0)",
+        )
+        .bind(id)
+        .run();
+    }
+    const seen: (string | null)[] = [];
+    const beforeFinalize = async (userId: string) => {
+      seen.push(
+        await db
+          .prepare(
+            "SELECT refresh_token FROM account WHERE user_id = ?1 AND provider_id = 'apple'",
+          )
+          .bind(userId)
+          .first("refresh_token"),
+      );
+      if (userId === "apple-a") throw new TypeError("network");
+    };
+    await runAccountDeletionJob(
+      db,
+      FINALIZE_DELETION_JOB,
+      due,
+      () => due,
+      beforeFinalize,
+    );
+    expect(seen).toEqual(["sealed", "sealed"]);
+    expect((await readDeletion(db, "apple-a"))?.deleted_at).toBe(due);
+    expect((await readDeletion(db, "apple-b"))?.deleted_at).toBe(due);
+    expect(
+      await db.prepare("SELECT COUNT(*) AS n FROM account").first("n"),
+    ).toBe(0);
+    await runAccountDeletionJob(
+      db,
+      RELEASE_USERNAME_JOB,
+      due + USERNAME_HOLD_MS,
+      () => due + USERNAME_HOLD_MS,
+      beforeFinalize,
+    );
+    expect(seen).toHaveLength(2);
+  });
 });

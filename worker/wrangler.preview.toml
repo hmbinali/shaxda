@@ -10,7 +10,7 @@ enabled = true
 
 [vars]
 QUICK_MATCH_ENABLED = "false"
-RATED_PLAY_ENABLED = "false"
+RATED_PLAY_ENABLED = "true"
 ANALYTICS_ENABLED = "true"
 ALLOWED_ORIGIN = "https://shaxda-web-preview.shaxda.workers.dev"
 

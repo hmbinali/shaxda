@@ -146,6 +146,20 @@ batch also deletes the account's `player_cosmetic` row
 ([§2.6](v2-contracts.md#26-g1-extension)). G1b owns that change and its
 test.
 
+**Amendment, 2026-12-08 (Apple token revocation, approved by the lead):**
+before the finalize batch of an account with an `apple` provider row, the
+web Worker's dispatcher reads that row's encrypted refresh token and calls
+Apple's `POST https://appleid.apple.com/auth/revoke` with the stored
+`client_id` and `token_type_hint=refresh_token`. The job takes this as an
+optional `beforeFinalize(userId)` callback, so `packages/db` makes no network
+calls. The revoke never blocks the deletion. On `200`, on `400`, on a network
+error, or when the token is missing or cannot be decrypted, the batch runs
+as above and deletes the token with the `account` row. The log records only
+the outcome (`revoked`, `revoke-failed`) and never a token, id or `sub`. The
+deletion screens tell every account that signed in with Apple how to stop
+using Apple ID with Shaxda by hand. Token storage and the iOS grant are
+described in [`auth-flow.md` §2.2–2.3](../mobile/auth-flow.md#22-apple-token-grant-ios).
+
 ### 3.6 Verification audit (Better Auth 1.6.25)
 
 Read on 2026-09-29 from the pinned package's `dist/`. OAuth state is stored

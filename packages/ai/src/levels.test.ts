@@ -166,7 +166,9 @@ describe("fudud", () => {
 });
 
 describe("adag", () => {
-  it("always blocks a jare threat it can stop", () => {
+  // A fixed node budget decides the answer, so the clock only limits how long
+  // ten 5,000-node searches may take on a loaded machine.
+  it("always blocks a jare threat it can stop", { timeout: 60_000 }, () => {
     const threatened = movementState(
       { A: ["O6", "O1", "O3", "I1"], B: ["M5", "M7", "I6"] },
       "A",

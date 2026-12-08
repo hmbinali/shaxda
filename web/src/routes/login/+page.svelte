@@ -9,21 +9,21 @@
 
   let { data }: { data: PageData } = $props();
   const copy = siteContent.so.pages.login;
-  let loading = $state(false);
+  let loading = $state<"google" | "apple" | null>(null);
   let error = $state("");
 
-  async function signIn(): Promise<void> {
-    loading = true;
+  async function signIn(provider: "google" | "apple"): Promise<void> {
+    loading = provider;
     error = "";
     const callbackURL = `/login?returnTo=${encodeURIComponent(data.returnTo)}`;
     const result = await authClient.signIn.social({
-      provider: "google",
+      provider,
       callbackURL,
       errorCallbackURL: callbackURL,
     });
     if (result.error) {
       error = copy.failure;
-      loading = false;
+      loading = null;
     }
   }
 </script>
@@ -45,11 +45,21 @@
     <Button
       class="mt-7 w-full"
       variant="primary"
-      disabled={loading}
-      onclick={signIn}
+      disabled={loading !== null}
+      onclick={() => signIn("google")}
     >
-      {loading ? copy.loading : copy.google}
+      {loading === "google" ? copy.loading : copy.google}
     </Button>
+    {#if data.apple}
+      <Button
+        class="mt-3 w-full"
+        variant="primary"
+        disabled={loading !== null}
+        onclick={() => signIn("apple")}
+      >
+        {loading === "apple" ? copy.appleLoading : copy.apple}
+      </Button>
+    {/if}
     <ButtonLink
       class="mt-3 w-full"
       href={resolve(

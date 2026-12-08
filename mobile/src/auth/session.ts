@@ -85,6 +85,7 @@ type Path =
   | "/api/auth/get-session"
   | "/api/auth/sign-out"
   | "/auth/native/exchange"
+  | "/auth/native/apple/grant"
   | "/api/online/identity"
   | `/api/v1/${string}`;
 async function send(
@@ -209,6 +210,24 @@ export async function authenticate(
     });
     return true;
   });
+}
+
+// auth-flow §2.2: hand Apple's single-use authorization code to the server
+// right after an iOS Apple sign-in, so that account deletion can revoke the
+// token. Fire-and-forget: a failure is silent, never retried, and leaves the
+// user signed in.
+const appleGrant = z.strictObject({
+  authorizationCode: z.string().min(1).max(512),
+});
+export function sendAppleGrant(authorizationCode: string | null | undefined) {
+  const body = appleGrant.safeParse({ authorizationCode });
+  if (!body.success) return;
+  void credential()
+    .then(
+      (token) =>
+        token && send("/auth/native/apple/grant", "POST", body.data, token),
+    )
+    .catch(() => undefined);
 }
 
 export async function signOut() {

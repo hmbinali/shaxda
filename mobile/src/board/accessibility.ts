@@ -1,7 +1,15 @@
-import type { BoardPointView } from "@shaxda/board";
+import type {
+  BoardPointView,
+  PointInteractionInvalidReason,
+} from "@shaxda/board";
 import { buildGameStatus } from "@shaxda/shared/game-view";
-import type { GameState } from "@shaxda/game-engine";
+import {
+  legalActions,
+  type GameState,
+  type PointId,
+} from "@shaxda/game-engine";
 import { learnContentSo, messages } from "@shaxda/i18n";
+import { boardA11y } from "@shaxda/i18n/board-a11y";
 import type { BoardProps } from "./types";
 
 const game = messages.so.localGame;
@@ -84,4 +92,21 @@ export function announcement(
     if (isSpaceMaking) parts.push(copy.spaceMaking);
   }
   return parts.join(" ");
+}
+
+/** Spoken when a stone is chosen, so a screen-reader player hears where it may go. */
+export function selectionAnnouncement(state: GameState, point: PointId) {
+  const targets = legalActions(state).flatMap((action) =>
+    action.type === "move" && action.from === point ? [action.to] : [],
+  );
+  const chosen = `${point}, ${gallery.selectedPoint}.`;
+  return targets.length
+    ? `${chosen} ${boardA11y.legalTargets}: ${targets.join(", ")}.`
+    : chosen;
+}
+
+export const selectionCleared = boardA11y.selectionCleared;
+/** Spoken for a tap the board rejected, since the flash and buzz are not. */
+export function illegalInput(reason: PointInteractionInvalidReason) {
+  return game.invalid[reason];
 }

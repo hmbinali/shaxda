@@ -67,3 +67,47 @@ it("validates nested output and returns a private 503 for corrupt output or fail
     });
   }
 });
+it.each([
+  [accountEndpoints[5], "POST", "{}"],
+  [accountEndpoints[2], "PATCH", JSON.stringify({ avatarMode: "initial" })],
+] as const)(
+  "refuses a foreign Origin on $1 mutations and accepts the canonical or absent one",
+  async (endpoint, method, body) => {
+    const save = vi.fn(async () => responseFixtures[endpoint.id]);
+    const handler = route(endpoint, save);
+    // The Worker can see an internal URL; only AUTH_BASE_URL is canonical.
+    const call = (origin?: string) => {
+      const request = new Request("https://internal.test" + endpoint.path, {
+        method,
+        body,
+        headers: {
+          "content-type": "application/json",
+          ...(origin === undefined ? {} : { origin }),
+        },
+      });
+      return handler({
+        request,
+        url: new URL(request.url),
+        params: {},
+        platform: { env: { AUTH_BASE_URL: "https://shaxda.test" } },
+      } as unknown as RequestEvent);
+    };
+    for (const foreign of [
+      "https://other.test",
+      "https://internal.test",
+      "https://shaxda.test.other.test",
+      "null",
+    ]) {
+      const response = await call(foreign);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        error: { code: "invalid-request" },
+      });
+    }
+    expect(save).not.toHaveBeenCalled();
+    expect((await call("https://shaxda.test")).status).toBe(200);
+    // Native clients send no Origin header.
+    expect((await call()).status).toBe(200);
+    expect(save).toHaveBeenCalledTimes(2);
+  },
+);

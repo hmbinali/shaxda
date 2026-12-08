@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { BottomInset } from "@/features/BottomInset";
 import {
   AppState,
   ScrollView,
@@ -337,6 +338,7 @@ export function Room({
         <InviteActions code={invite.roomCode} />
       )}
       <Action label={local.controls.leaveRoom} onPress={onLeave} />
+      <BottomInset />
     </ScrollView>
   );
 }

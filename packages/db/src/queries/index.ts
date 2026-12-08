@@ -1,5 +1,12 @@
 export * from "./account";
 export * from "./account-deletion";
+export {
+  checkDeletionTargets,
+  confirmOperatorDeletion,
+  findDeletionTargets,
+  maskEmail,
+  parseDeletionLookup,
+} from "./operator-deletion";
 export * from "./history";
 export { ACTIVE_PUBLIC_USER } from "./public-profile";
 export {
@@ -7,6 +14,7 @@ export {
   RELEASE_USERNAME_JOB,
   runAccountDeletionJob,
 } from "../jobs/accountDeletion";
+export { AUTH_PURGE_JOB, runAuthPurgeJob } from "../jobs/authPurge";
 export { readOwnerSettings } from "./mobile-account";
 export { readMatchPanels } from "./match-panels";
 export { readOwnerProgress, readPublicPlayerRating } from "./owner-progress";

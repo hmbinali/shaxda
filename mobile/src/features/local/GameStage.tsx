@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   useWindowDimensions,
   View,
   type HostInstance,
@@ -160,12 +161,17 @@ export function StageCard({
   testID,
   onLayout,
   width,
+  onClose,
+  closeLabel,
 }: {
   children: ReactNode;
   testID?: string;
   onLayout?: (event: LayoutChangeEvent) => void;
   /** A menu with wrapping content needs a width of its own. */
   width?: number;
+  /** Adds a close button in the top corner. */
+  onClose?: () => void;
+  closeLabel?: string;
 }) {
   return (
     <View
@@ -173,6 +179,17 @@ export function StageCard({
       onLayout={onLayout}
       style={[styles.card, width !== undefined && { width, maxWidth: "100%" }]}
     >
+      {onClose && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={closeLabel}
+          hitSlop={8}
+          style={styles.close}
+          onPress={onClose}
+        >
+          <Text style={styles.closeGlyph}>×</Text>
+        </Pressable>
+      )}
       {children}
     </View>
   );
@@ -192,6 +209,19 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
+  close: {
+    position: "absolute",
+    top: spacing[4],
+    right: spacing[4],
+    zIndex: 1,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: palette.cream,
+  },
+  closeGlyph: { fontSize: 22, lineHeight: 24, color: colors.text },
   page: {
     flex: 1,
     backgroundColor: colors.background,

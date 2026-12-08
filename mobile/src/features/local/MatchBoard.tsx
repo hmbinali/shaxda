@@ -2,11 +2,13 @@ import type { AiLevel } from "@shaxda/ai";
 import {
   legalActions,
   type GameAction,
+  type GameState,
   type PlayerId,
 } from "@shaxda/game-engine";
-import { messages } from "@shaxda/i18n";
+import { messages, siteContent } from "@shaxda/i18n";
+import { appGame } from "@shaxda/i18n/app-game";
 import { useRef, useState, type RefObject } from "react";
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useBoardSelection } from "@/board";
 import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { colors, palette } from "@/theme/colors";
@@ -23,6 +25,8 @@ import type { Position } from "./position";
 import type { AiMoveTiming } from "./aiTiming";
 import { PlayerRail } from "./PlayerRail";
 import { BoardWithTrays } from "./BoardWithTrays";
+import { Action } from "@/features/online/controls";
+import { GameResult } from "./GameResult";
 import { GameStage, StageCard } from "./GameStage";
 
 const copy = messages.so.localGame;
@@ -31,6 +35,8 @@ interface MatchProps {
   position: Position;
   onAction: (action: GameAction) => void;
   onNewGame: () => void;
+  /** Leaves the game screen. The result sheet offers it. */
+  onExit?: () => void;
   computerLevel?: AiLevel;
   aiTiming?: RefObject<AiMoveTiming | undefined>;
 }
@@ -39,12 +45,25 @@ export default function MatchBoard({
   position,
   onAction,
   onNewGame,
+  onExit,
   computerLevel,
   aiTiming,
 }: MatchProps) {
   const { state, lastAction } = position;
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
+  // The finished position whose result sheet the player closed.
+  const [resultHidden, setResultHidden] = useState<GameState | null>(null);
+  const over = state.phase === "gameOver";
+  // A resignation belongs to the position it was asked in: a move in between
+  // withdraws the question. A new game can be confirmed at any time.
+  const [question, setQuestion] = useState<{
+    state?: GameState;
+    prompt: string;
+    onConfirm: () => void;
+  } | null>(null);
+  const asked =
+    question && (!question.state || question.state === state) ? question : null;
   const sampleMenuLayout = useRef<(() => void) | undefined>(undefined);
   const status = buildGameStatus(state);
   const enabled =
@@ -102,18 +121,29 @@ export default function MatchBoard({
       </PlayerRail>
     );
   }
-  function confirmNewGame() {
-    const start = () => {
-      setMenu(false);
-      onNewGame();
-    };
-    if (state.phase === "gameOver") return start();
-    Alert.alert(copy.prompts.newGame, undefined, [
-      { text: copy.tabletop.cancel, style: "cancel" },
-      { text: copy.tabletop.confirm, onPress: start },
-    ]);
+  function startNewGame() {
+    setMenu(false);
+    onNewGame();
   }
-
+  function confirmNewGame() {
+    if (over) return startNewGame();
+    setMenu(false);
+    setQuestion({ prompt: copy.prompts.newGame, onConfirm: startNewGame });
+  }
+  function resultText() {
+    if (state.winner === null) return { heading: copy.result.drawLabel };
+    if (computer)
+      return {
+        heading:
+          siteContent.so.pages.match.playerResult[
+            state.winner === "A" ? "win" : "loss"
+          ],
+      };
+    return {
+      label: copy.result.winnerLabel,
+      heading: copy.playerNames[state.winner],
+    };
+  }
   const toggle = (
     <Pressable
       accessibilityRole="button"
@@ -145,6 +175,7 @@ export default function MatchBoard({
           lastAction={lastAction}
           interactive={enabled}
           perspective={bottom}
+          viewer={computer ? "A" : undefined}
           {...selection}
           size={size}
         />
@@ -152,11 +183,56 @@ export default function MatchBoard({
       bottom={rail(bottom, false)}
       controls={
         <>
-          <Text style={styles.reason}>
-            {state.endReason && copy.result.reasons[state.endReason]}
-          </Text>
+          {over && (
+            <Action
+              primary
+              label={appGame.result.show}
+              onPress={() => setResultHidden(null)}
+            />
+          )}
+          <View style={styles.spacer} />
           {toggle}
         </>
+      }
+      sheet={
+        asked ? (
+          <StageCard testID="game-question">
+            <Text style={styles.body}>{asked.prompt}</Text>
+            <View style={styles.row}>
+              <Action
+                label={copy.tabletop.cancel}
+                onPress={() => setQuestion(null)}
+              />
+              <Action
+                primary
+                label={copy.tabletop.confirm}
+                onPress={() => {
+                  setQuestion(null);
+                  asked.onConfirm();
+                }}
+              />
+            </View>
+          </StageCard>
+        ) : (
+          over &&
+          resultHidden !== state && (
+            <GameResult
+              {...resultText()}
+              reason={
+                state.endReason
+                  ? copy.result.reasons[state.endReason]
+                  : undefined
+              }
+              actions={[
+                { label: copy.controls.newGame, onPress: startNewGame },
+                ...(onExit
+                  ? [{ label: copy.controls.exit, onPress: onExit }]
+                  : []),
+              ]}
+              onHide={() => setResultHidden(state)}
+            />
+          )
+        )
       }
       onDismissMenu={() => setMenu(false)}
       menu={
@@ -183,18 +259,14 @@ export default function MatchBoard({
               <Pressable
                 accessibilityRole="button"
                 style={styles.item}
-                onPress={() =>
-                  Alert.alert(copy.prompts.resign, undefined, [
-                    { text: copy.tabletop.cancel, style: "cancel" },
-                    {
-                      text: copy.tabletop.confirm,
-                      onPress: () => {
-                        setMenu(false);
-                        onAction(resignation);
-                      },
-                    },
-                  ])
-                }
+                onPress={() => {
+                  setMenu(false);
+                  setQuestion({
+                    state,
+                    prompt: copy.prompts.resign,
+                    onConfirm: () => onAction(resignation),
+                  });
+                }}
               >
                 <Text style={styles.body}>{copy.controls.resign}</Text>
               </Pressable>
@@ -209,7 +281,8 @@ export default function MatchBoard({
 const styles = StyleSheet.create({
   caption: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.text },
-  reason: { ...typography.caption, color: colors.textMuted, flex: 1 },
+  spacer: { flex: 1 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   status: { ...typography.label, color: colors.textMuted },
   acting: { color: palette.clay },
   item: {

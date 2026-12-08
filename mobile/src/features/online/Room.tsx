@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
 import { Alert, AppState, ScrollView, Text, View } from "react-native";
 import { messages } from "@shaxda/i18n";
+import { appGame } from "@shaxda/i18n/app-game";
 import { moderation } from "@shaxda/i18n/moderation";
 import {
   getActingPlayer,
@@ -200,6 +201,8 @@ export function Room({
   }
   const notice = rematchNotice();
   const [menu, setMenu] = useState(false);
+  // The match number whose result sheet the player closed.
+  const [resultHidden, setResultHidden] = useState<number | null>(null);
   const connected = room.connection === "connected";
   const problems = (
     <>
@@ -250,8 +253,13 @@ export function Room({
 
   if (showBoard) {
     const claimable = active && !over && room.status?.claimableBy === mine;
-    const sheet = over ? (
-      <StageCard testID="room-result">
+    const resultShown = over && resultHidden !== (number ?? 0);
+    const sheet = resultShown ? (
+      <StageCard
+        testID="room-result"
+        onClose={() => setResultHidden(number ?? 0)}
+        closeLabel={appGame.result.hide}
+      >
         <ScrollView
           style={styles.sheetScroll}
           contentContainerStyle={styles.gap}
@@ -290,9 +298,10 @@ export function Room({
               )}
             </>
           )}
+          <Action label={local.controls.leaveRoom} onPress={leave} />
         </ScrollView>
       </StageCard>
-    ) : active && confirmResign === game ? (
+    ) : !over && active && confirmResign === game ? (
       <StageCard>
         <Text style={styles.body}>{local.prompts.resign}</Text>
         <View style={styles.row}>
@@ -310,7 +319,7 @@ export function Room({
           />
         </View>
       </StageCard>
-    ) : confirmFriendly ? (
+    ) : !over && confirmFriendly ? (
       <StageCard>
         <Text style={styles.body}>{rated.firstMove.body}</Text>
         <View style={styles.row}>
@@ -325,7 +334,7 @@ export function Room({
           />
         </View>
       </StageCard>
-    ) : mode.voting && mineConsent === null ? (
+    ) : !over && mode.voting && mineConsent === null ? (
       <StageCard>
         <Text style={styles.body}>{rated.disclosure.rated}</Text>
         {consentChoice}
@@ -397,7 +406,13 @@ export function Room({
         }
         controls={
           <>
-            {claimable ? (
+            {over ? (
+              <Action
+                primary
+                label={appGame.result.show}
+                onPress={() => setResultHidden(null)}
+              />
+            ) : claimable ? (
               <Action
                 primary
                 label={copy.claimWin}
@@ -560,6 +575,7 @@ function RoomBoard({
       state={state}
       size={size}
       perspective={bottom}
+      viewer={mine}
       interactive={enabled}
       lastAction={lastAction}
       {...selection}

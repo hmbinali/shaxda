@@ -1,4 +1,5 @@
 import { createInitialState, type GameState } from "@shaxda/game-engine";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator } from "react-native";
 import MatchBoard from "@/features/local/MatchBoard";
@@ -7,7 +8,14 @@ import { useMatch } from "@/features/local/useMatch";
 
 function PassAndPlay({ initial }: { initial: GameState }) {
   const { position, play, restart } = useMatch(initial, saveGame);
-  return <MatchBoard position={position} onAction={play} onNewGame={restart} />;
+  return (
+    <MatchBoard
+      position={position}
+      onAction={play}
+      onNewGame={restart}
+      onExit={() => router.back()}
+    />
+  );
 }
 
 export default function LocalScreen() {

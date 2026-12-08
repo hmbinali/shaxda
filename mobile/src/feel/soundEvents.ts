@@ -8,4 +8,5 @@ export const soundEvents = [
   "win",
 ] as const;
 
-export type SoundEvent = (typeof soundEvents)[number] | "draw";
+// "draw" and "loss" have no WAV of their own: they re-strike the move cue.
+export type SoundEvent = (typeof soundEvents)[number] | "draw" | "loss";

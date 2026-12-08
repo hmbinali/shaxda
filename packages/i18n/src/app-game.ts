@@ -2,4 +2,11 @@
 // Fixes from docs/mobile/ui-ux-review.md. Somali only.
 // TODO(translation-review): A native Somali speaker reviews every string in
 // this file.
-export const appGame = {} as const;
+export const appGame = {
+  result: {
+    /** Closes the result sheet so the final position can be seen. */
+    hide: "Qari natiijada",
+    /** Brings the result sheet back. */
+    show: "Muuji natiijada",
+  },
+} as const;

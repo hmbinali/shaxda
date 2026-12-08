@@ -1,7 +1,7 @@
 import { AI_LEVELS, type AiLevel } from "@shaxda/ai";
 import { messages } from "@shaxda/i18n";
 import { createInitialState, getActingPlayer } from "@shaxda/game-engine";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import MatchBoard from "@/features/local/MatchBoard";
@@ -44,6 +44,7 @@ function ComputerGame({
       position={position}
       onAction={play}
       onNewGame={onNewGame}
+      onExit={() => router.back()}
       computerLevel={level}
       aiTiming={__DEV__ ? timing : undefined}
     />

@@ -28,6 +28,8 @@ export interface BoardProps {
   captureTrayCenters?: Partial<Record<PlayerId, { x: number; y: number }>>;
   size?: number;
   accessibilityLabel?: string;
+  /** The one seat this device plays. Without it, two players share the device. */
+  viewer?: PlayerId;
 }
 
 export interface BoardSelection {

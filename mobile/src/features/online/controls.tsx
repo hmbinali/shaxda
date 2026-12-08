@@ -60,6 +60,8 @@ export const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   gap: { gap: 10 },
+  // Room for the sheet's close button beside the headline.
+  result: { gap: 10, paddingHorizontal: 4 },
   notices: { gap: 2, paddingBottom: 2 },
   spacer: { flex: 1 },
   sheetScroll: { maxHeight: 420 },

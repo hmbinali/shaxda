@@ -27,6 +27,7 @@ import { subscribeSession } from "@/auth/session";
 import { CollectionEntry } from "@/features/collection/CollectionEntry";
 import { useCollection } from "@/features/collection/equippedSkin";
 import { AccountScreen } from "@/features/account/AccountScreen";
+import { displayScaleCap } from "@/features/account/controls";
 import { saveBlock, useBlocks } from "@/features/moderation/blocks";
 import { renderProfileSharePng } from "@/features/share/ProfileShareCard";
 import { useSharePng } from "@/features/share/useSharePng";
@@ -159,7 +160,12 @@ function ProfileCard({ settings }: { settings: Settings }) {
         <View
           style={[styles.avatar, { backgroundColor: settings.avatarColor }]}
         >
-          <Text aria-hidden style={styles.initial}>
+          {/* Past this scale the letter leaves its circle. */}
+          <Text
+            aria-hidden
+            maxFontSizeMultiplier={displayScaleCap}
+            style={styles.initial}
+          >
             {settings.initial}
           </Text>
         </View>
@@ -435,7 +441,11 @@ export default function AdigaScreen() {
       : null;
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={styles.heading}>
+      <Text
+        accessibilityRole="header"
+        maxFontSizeMultiplier={displayScaleCap}
+        style={styles.heading}
+      >
         {so.progression.tabs.me}
       </Text>
       <Identity account={account} retry={retry} />

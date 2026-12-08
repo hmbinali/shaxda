@@ -290,6 +290,12 @@ test("a signed-in player sees a profile card, then grouped rows that show where 
   const app = await renderRouter(routes, { initialUrl: "/account" });
   const card = within(await app.findByTestId("account-profile-card"));
   expect(card.getByText("@" + username)).toBeVisible();
+  // At large text sizes the avatar letter stays inside its circle.
+  expect(
+    card.getByText(responseFixtures.me.settings.initial, {
+      includeHiddenElements: true,
+    }).props.maxFontSizeMultiplier,
+  ).toBe(1.3);
   expect(
     card.getByText(
       so.progression.title[title] +

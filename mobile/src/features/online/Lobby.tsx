@@ -3,6 +3,7 @@ import { BottomInset } from "@/features/BottomInset";
 import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { messages, siteContent } from "@shaxda/i18n";
+import { appLobby } from "@shaxda/i18n/app-lobby";
 import { quickMatch } from "@shaxda/i18n/quick-match";
 import {
   guestDisplayNameSchema,
@@ -179,7 +180,9 @@ export function Lobby({
         keyboardShouldPersistTaps="handled"
         accessibilityElementsHidden={challenge}
       >
-        <Text style={styles.heading}>{copy.heading}</Text>
+        <Text accessibilityRole="header" style={styles.heading}>
+          {appLobby.heading}
+        </Text>
         <View style={styles.card}>
           {!identity && <Text style={styles.body}>{copy.form.busy}</Text>}
           {account && (

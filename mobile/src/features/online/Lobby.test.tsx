@@ -5,6 +5,7 @@ import * as Clipboard from "expo-clipboard";
 import { InviteActions } from "./InviteActions";
 import { setAuthTokenSource } from "@/net/session";
 import { messages, siteContent } from "@shaxda/i18n";
+import { appLobby } from "@shaxda/i18n/app-lobby";
 import { quickMatch } from "@shaxda/i18n/quick-match";
 import { Lobby } from "./Lobby";
 import { turnstileSiteKey } from "@/net/origins";
@@ -256,6 +257,21 @@ function order(view: Awaited<ReturnType<typeof render>>, ...marks: string[]) {
   return places;
 }
 const sorted = (places: number[]) => [...places].sort((a, b) => a - b);
+
+test.each([
+  ["a guest", { status: "signedOut" }, copy.nameLabel],
+  ["an account", complete, `${copy.identity.completePrefix} ciyaar_a`],
+])(
+  "%s sees a title that fits guests and accounts",
+  async (_who, identity, line) => {
+    stubIdentityResponse(identity);
+    const view = await render(<Lobby onJoin={jest.fn()} />);
+    await view.findByText(line);
+    expect(view.getByRole("header", { name: appLobby.heading })).toBeTruthy();
+    // "Ciyaar marti ah" told a signed-in player they were a guest.
+    expect(view.queryByText(copy.heading)).toBeNull();
+  },
+);
 
 test("a guest meets the name, then the terms, then 'create a room', then the code", async () => {
   jest.mocked(turnstileSiteKey).mockReturnValue("");

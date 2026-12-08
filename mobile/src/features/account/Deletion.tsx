@@ -4,8 +4,10 @@ import { signOut } from "@/auth/session";
 import { normalizeUsername } from "@shaxda/shared";
 import { ProviderButtons } from "./ProviderButtons";
 import {
+  Bullets,
   Busy,
   Button,
+  Checkbox,
   Field,
   Heading,
   Label,
@@ -111,9 +113,7 @@ export function Deletion({
   return (
     <>
       <Heading>{words.title}</Heading>
-      {words.effects.map((text) => (
-        <Label key={text}>{text}</Label>
-      ))}
+      <Bullets items={words.effects} />
       {/* Shown to everyone: the app does not know the linked providers, and
           the line is conditional on signing in with Apple (auth-flow §2.3). */}
       <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
@@ -123,12 +123,11 @@ export function Deletion({
         value={confirm}
         onChange={setConfirm}
       />
-      <Button
+      <Checkbox
         testID="deletion-acknowledge"
-        role="checkbox"
         label={words.acknowledge}
         checked={ack}
-        onPress={() => setAck(!ack)}
+        onChange={setAck}
       />
       <Notice text={error} />
       <Button

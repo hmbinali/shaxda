@@ -337,8 +337,18 @@ test.each([owner, complete])(
       words.appleRevoke,
     );
     expect(submit).toBeDisabled();
+    // Every disclosure stays on the page, word for word.
+    for (const effect of words.effects)
+      expect(screen.getByText(effect)).toBeVisible();
+    // The consent is a checkbox with a drawn box, not a button.
+    const consent = screen.getByRole("checkbox", { name: words.acknowledge });
+    expect(consent).not.toBeChecked();
+    expect(screen.queryByTestId("checkbox-tick")).toBeNull();
+    expect(StyleSheet.flatten(consent.props.style).borderWidth).toBeUndefined();
     await fireEvent.changeText(screen.getByLabelText(label), "wrong");
-    await fireEvent.press(screen.getByRole("checkbox"));
+    await fireEvent.press(consent);
+    expect(consent).toBeChecked();
+    expect(screen.getByTestId("checkbox-tick")).toBeVisible();
     expect(submit).toBeDisabled();
     await fireEvent.changeText(
       screen.getByLabelText(label),

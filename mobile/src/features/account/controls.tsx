@@ -140,7 +140,7 @@ export function Button({
   onPress: () => void;
   disabled?: boolean;
   checked?: boolean;
-  role?: "button" | "radio" | "checkbox";
+  role?: "button" | "radio";
   tone?: "outline" | "primary";
 }) {
   const primary = tone === "primary";
@@ -190,6 +190,49 @@ export function TextLink({
         {label}
       </Text>
     </Pressable>
+  );
+}
+/** A consent the owner ticks: a drawn box with the statement beside it. */
+export function Checkbox({
+  label,
+  testID,
+  checked,
+  onChange,
+}: {
+  label: string;
+  testID?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityLabel={label}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      onPress={() => onChange(!checked)}
+      style={styles.checkRow}
+    >
+      <View style={[styles.box, checked && styles.boxChecked]}>
+        {checked && <View testID="checkbox-tick" style={styles.tick} />}
+      </View>
+      <Text style={styles.checkLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+/** Several statements read as one list instead of a run of paragraphs. */
+export function Bullets({ items }: { items: readonly string[] }) {
+  return (
+    <View style={styles.bullets}>
+      {items.map((text) => (
+        <View key={text} style={styles.bulletRow}>
+          <Text aria-hidden style={styles.label}>
+            •
+          </Text>
+          <Text style={styles.bulletText}>{text}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 /** Sets the delete link apart from the page's everyday controls. */
@@ -283,6 +326,41 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.textMuted,
   },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: theme.spacing[12],
+    minHeight: theme.sizes.iconButton,
+    paddingVertical: theme.spacing[8],
+  },
+  box: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    borderColor: theme.colors.text,
+    borderRadius: theme.spacing[6],
+    backgroundColor: theme.colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  boxChecked: {
+    borderColor: theme.palette.walnut,
+    backgroundColor: theme.palette.walnut,
+  },
+  // Two borders of a small box, turned 45 degrees, draw the tick.
+  tick: {
+    width: 7,
+    height: 12,
+    marginTop: -2,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: theme.palette.white,
+    transform: [{ rotate: "45deg" }],
+  },
+  checkLabel: { ...theme.typography.body, flex: 1, color: theme.colors.text },
+  bullets: { gap: theme.spacing[8] },
+  bulletRow: { flexDirection: "row", gap: theme.spacing[8] },
+  bulletText: { ...theme.typography.body, flex: 1, color: theme.colors.text },
   input: {
     ...theme.typography.body,
     color: theme.colors.text,

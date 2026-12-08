@@ -36,6 +36,8 @@ describe("server auth hook", () => {
     "/online",
     "/api/analytics/active",
     "/api/analytics/event",
+    "/.well-known/apple-app-site-association",
+    "/.well-known/assetlinks.json",
   ])("resolves %s without accessing auth bindings", async (routeId) => {
     const event = requestEvent(routeId, routeId);
     const response = new Response("game");
@@ -51,6 +53,21 @@ describe("server auth hook", () => {
     });
     expect(authMocks.getAuth).not.toHaveBeenCalled();
     expect(authMocks.svelteKitHandler).not.toHaveBeenCalled();
+  });
+
+  it("serves the Apple association file when D1 is failing", async () => {
+    authMocks.getAuth.mockImplementation(() => {
+      throw new Error("D1_ERROR: database unavailable");
+    });
+    authMocks.readDeletion.mockRejectedValue(new Error("D1_ERROR"));
+    const routeId = "/.well-known/apple-app-site-association";
+    const event = requestEvent(routeId, routeId, { DB: {} });
+    const response = Response.json({ applinks: { details: [] } });
+
+    await expect(
+      handle({ event, resolve: vi.fn().mockResolvedValue(response) }),
+    ).resolves.toBe(response);
+    expect(authMocks.readDeletion).not.toHaveBeenCalled();
   });
 
   it.each([

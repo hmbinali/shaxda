@@ -2,8 +2,13 @@
 
 This runbook is for the product owner to execute after Q1 and BETA1 are signed
 off. Production uses one hostname, `https://shaxda.app`, for the site, API, and
-WebSocket traffic. Cloudflare routes `/rooms*` and `/health` to `shaxda-worker`;
-the broader `/*` route sends all other traffic to `shaxda-web`.
+WebSocket traffic. Cloudflare routes `/rooms*`, `/queue/*`, `/health` and
+`/ops/*` to `shaxda-worker`; the broader `/*` route sends all other traffic to
+`shaxda-web`.
+
+For the mobile release (the backend the app talks to), follow
+[`mobile-release-runbook.md`](mobile-release-runbook.md). It supersedes the
+deploy steps here where they differ.
 
 Do not run the live deploy until:
 
@@ -70,9 +75,12 @@ pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.production.t
 
 Use `workers.dev` to smoke-test both Workers before attaching `shaxda.app`.
 The committed preview configs enable `workers_dev` without production routes, so
-no scratch edits or later restoration are needed. The API preview allows any CORS
-origin because its web preview runs on a separate `workers.dev` hostname; the
-production config remains restricted to `https://shaxda.app`.
+no scratch edits or later restoration are needed. The preview Workers are named
+`shaxda-worker-preview` and `shaxda-web-preview`, so a preview deploy can never
+replace a production script. The preview game Worker's `ALLOWED_ORIGIN` is the
+web preview origin, `https://shaxda-web-preview.shaxda.workers.dev`; it gates
+room requests and the `/queue/ws` socket. The production config stays
+restricted to `https://shaxda.app`.
 
 Deploy the API Worker first:
 
@@ -83,7 +91,7 @@ pnpm deploy:preview:worker
 Confirm its reported URL returns the health response:
 
 ```bash
-curl https://shaxda-worker.<workers-dev-subdomain>.workers.dev/health
+curl https://shaxda-worker-preview.shaxda.workers.dev/health
 ```
 
 Expected response:
@@ -97,11 +105,17 @@ Cloudflare's always-passing Turnstile test site key. Use the matching test secre
 when prompted by `wrangler secret put`:
 
 ```bash
-PUBLIC_SITE_ORIGIN=https://shaxda-web.<workers-dev-subdomain>.workers.dev
-PUBLIC_WORKER_ORIGIN=https://shaxda-worker.<workers-dev-subdomain>.workers.dev
+PUBLIC_SITE_ORIGIN=https://shaxda-web-preview.shaxda.workers.dev
+PUBLIC_WORKER_ORIGIN=https://shaxda-worker-preview.shaxda.workers.dev
 PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 PUBLIC_CF_BEACON_TOKEN=
+PUBLIC_MOBILE_LANDING=
+PUBLIC_APP_STORE_ID=
+PUBLIC_ANDROID_APP_LINKS_SHA256=
 ```
+
+The last three stay empty on preview. What each one does is in
+[`mobile-release-runbook.md` §1.5](mobile-release-runbook.md#15-variables-and-flags).
 
 The always-passing test secret is
 `1x0000000000000000000000000000000AA`. These test credentials work on any
@@ -127,7 +141,15 @@ PUBLIC_SITE_ORIGIN=https://shaxda.app
 PUBLIC_WORKER_ORIGIN=https://shaxda.app
 PUBLIC_TURNSTILE_SITE_KEY=<turnstile-site-key>
 PUBLIC_CF_BEACON_TOKEN=<cloudflare-web-analytics-token-or-empty>
+PUBLIC_MOBILE_LANDING=
+PUBLIC_APP_STORE_ID=
+PUBLIC_ANDROID_APP_LINKS_SHA256=
 ```
+
+`PUBLIC_ANDROID_APP_LINKS_SHA256` and `PUBLIC_APP_STORE_ID` are filled once the
+Play upload and the App Store record exist, and `PUBLIC_MOBILE_LANDING` at the
+two-store launch gate; each needs a web redeploy
+([`mobile-release-runbook.md` §7](mobile-release-runbook.md#7-values-that-arrive-later)).
 
 The site key is public, but `web/.env.production` remains untracked. Never put the
 Turnstile secret in this file. If Cloudflare Web Analytics is not configured,
@@ -231,9 +253,17 @@ Rollback the affected deployment if production smoke testing finds a launch
 blocker:
 
 ```bash
-pnpm --filter @shaxda/worker exec wrangler rollback --config wrangler.production.toml
-pnpm --filter @shaxda/web exec wrangler rollback
+pnpm --filter @shaxda/worker exec wrangler rollback <version-id> --config wrangler.production.toml
+pnpm --filter @shaxda/web exec wrangler rollback <version-id>
 ```
+
+The game Worker cannot roll back to a version deployed before Durable Object
+migration `v3` (the quick-match queue): Cloudflare blocks rollbacks across a
+Durable Object class change. Once `v3` is live, pick a later version id, or
+turn the feature flags off, or deploy a fix. Without a version id, `wrangler
+rollback` picks the previous version, which right after the `v3` deploy is the
+blocked one. See
+[`mobile-release-runbook.md` §8](mobile-release-runbook.md#8-rollback).
 
 Rolling back code leaves Durable Object storage intact. Do not rename the Worker,
 edit migration tags or class names, delete either Worker, or remove the Cloudflare

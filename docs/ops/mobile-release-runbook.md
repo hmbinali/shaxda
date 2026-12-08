@@ -10,8 +10,9 @@ deploys, `wrangler secret`, or remote D1 commands. Run each block from the
 repository root unless it says otherwise. Never paste a secret value into a
 chat, an issue, a commit or a tracked file.
 
-Written 2026-12-08 against `main` at `7cdd0b0` plus the worker-test fix
-`f5dbf7f`. The [inventory](#1-inventory) records what each environment lacks,
+Written 2026-12-08 against `main` at `7cdd0b0` plus the fixes on
+`claude/backend-release-0285c8` (worker tests, and the Apple association file
+served without D1). The release commit must include them. The [inventory](#1-inventory) records what each environment lacks,
 and [§2](#2-what-was-proven-locally-on-2026-12-08) records what was proven
 locally before this runbook was handed over.
 
@@ -53,15 +54,17 @@ Read-only probes of `https://shaxda.app` on 2026-12-08:
 The `*.e2e.*` configs belong to the test harness and are never deployed.
 
 Game Worker, preview against production: only the name, `workers_dev`,
-`ALLOWED_ORIGIN`, the D1 database, the `RATINGS` target service, and the four
-production routes differ. Bindings, Durable Object classes, migration tags,
-flags and the rate-limit namespace are identical.
+`ALLOWED_ORIGIN`, `RATED_PLAY_ENABLED` (preview `"true"`), the D1 database,
+the `RATINGS` target service, and the four production routes differ. Bindings,
+Durable Object classes, migration tags, the other flags and the rate-limit
+namespace are identical.
 
 | Setting                | Preview                                                     | Production                                                                         |
 | ---------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `name`                 | `shaxda-worker-preview`                                     | `shaxda-worker`                                                                    |
 | `workers_dev`          | `true`                                                      | `false`                                                                            |
 | `ALLOWED_ORIGIN`       | `https://shaxda-web-preview.shaxda.workers.dev`             | `https://shaxda.app`                                                               |
+| `RATED_PLAY_ENABLED`   | `"true"`                                                    | `"false"`                                                                          |
 | Routes                 | none                                                        | `shaxda.app/queue/*`, `shaxda.app/rooms*`, `shaxda.app/health`, `shaxda.app/ops/*` |
 | D1 `DB`                | `shaxda-db-preview` (`5a84ac83-…`)                          | `shaxda-db` (`b84cc232-…`)                                                         |
 | `RATINGS` service      | `shaxda-web-preview` / `RatingsEntrypoint`                  | `shaxda-web` / `RatingsEntrypoint`                                                 |
@@ -129,19 +132,19 @@ docs. "Has" comes from the A2 release record and the Wave 1–2 preview
 register. Confirm with `wrangler secret list` in [§4.3](#43-secrets) and
 [§5.3](#53-secrets) before changing anything.
 
-| Secret                            | Worker | Read by                               | Preview                               | Production | Notes                                                                                                                                                                              |
-| --------------------------------- | ------ | ------------------------------------- | ------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TURNSTILE_SECRET`                | game   | `POST /rooms`                         | has (test key)                        | has        | Do not rotate in this release. Unset means Turnstile is skipped.                                                                                                                   |
-| `ONLINE_IDENTITY_SECRET`          | game   | ticket verification                   | has                                   | has        | Must equal the web value.                                                                                                                                                          |
-| `ONLINE_IDENTITY_SECRET_PREVIOUS` | game   | rotation overlap only                 | absent                                | absent     | Leave absent.                                                                                                                                                                      |
-| `MATCH_OPS_TOKEN`                 | game   | `/ops/*` and `pnpm match:ops`         | probably has (H1 rehearsal); confirm  | **lacks**  | At least 32 bytes. Keep a copy in your password manager: the CLI needs it.                                                                                                         |
-| `BETTER_AUTH_SECRET`              | web    | Better Auth                           | has                                   | has        |                                                                                                                                                                                    |
-| `GOOGLE_CLIENT_ID`                | web    | Better Auth Google provider           | has                                   | has        | The website's older web client. Unchanged.                                                                                                                                         |
-| `GOOGLE_CLIENT_SECRET`            | web    | Better Auth Google provider           | has                                   | has        |                                                                                                                                                                                    |
-| `ONLINE_IDENTITY_SECRET`          | web    | `/api/online/identity` ticket minting | has                                   | has        | Must equal the game value.                                                                                                                                                         |
-| `ANALYTICS_SALT`                  | web    | `/api/analytics/active`               | probably has (X1a rehearsal); confirm | **lacks**  | Random, at least 32 characters, distinct per environment. Missing means that route returns 503.                                                                                    |
-| `ADMIN_USER_IDS`                  | web    | `/admin/stats` allowlist              | probably has; confirm                 | **lacks**  | Comma-separated internal user ids, no spaces. Optional: missing means everyone gets 403.                                                                                           |
-| `APPLE_CLIENT_SECRET`             | web    | Better Auth Apple provider            | **lacks**                             | **lacks**  | A JWT made from the `.p8` key. Without it the Apple provider is not registered, so Apple sign-in fails on iOS and Android. Expires; see [§7.1](#71-renew-the-apple-client-secret). |
+| Secret                            | Worker | Read by                               | Preview                               | Production | Notes                                                                                                                                                                            |
+| --------------------------------- | ------ | ------------------------------------- | ------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET`                | game   | `POST /rooms`                         | has (test key)                        | has        | Do not rotate in this release. Unset means Turnstile is skipped.                                                                                                                 |
+| `ONLINE_IDENTITY_SECRET`          | game   | ticket verification                   | has                                   | has        | Must equal the web value.                                                                                                                                                        |
+| `ONLINE_IDENTITY_SECRET_PREVIOUS` | game   | rotation overlap only                 | absent                                | absent     | Leave absent.                                                                                                                                                                    |
+| `MATCH_OPS_TOKEN`                 | game   | `/ops/*` and `pnpm match:ops`         | probably has (H1 rehearsal); confirm  | **lacks**  | At least 32 bytes. Keep a copy in your password manager: the CLI needs it.                                                                                                       |
+| `BETTER_AUTH_SECRET`              | web    | Better Auth                           | has                                   | has        |                                                                                                                                                                                  |
+| `GOOGLE_CLIENT_ID`                | web    | Better Auth Google provider           | has                                   | has        | The website's older web client. Unchanged.                                                                                                                                       |
+| `GOOGLE_CLIENT_SECRET`            | web    | Better Auth Google provider           | has                                   | has        |                                                                                                                                                                                  |
+| `ONLINE_IDENTITY_SECRET`          | web    | `/api/online/identity` ticket minting | has                                   | has        | Must equal the game value.                                                                                                                                                       |
+| `ANALYTICS_SALT`                  | web    | `/api/analytics/active`               | probably has (X1a rehearsal); confirm | **lacks**  | Random, at least 32 characters, distinct per environment. Missing means that route returns 503.                                                                                  |
+| `ADMIN_USER_IDS`                  | web    | `/admin/stats` allowlist              | probably has; confirm                 | **lacks**  | Comma-separated internal user ids, no spaces. Optional: missing means everyone gets 403.                                                                                         |
+| `APPLE_CLIENT_SECRET`             | web    | Better Auth Apple provider            | **lacks**                             | **lacks**  | A JWT made from the `.p8` key. Without it the Apple provider is not registered, so Apple sign-in fails on iOS and Android. Expires; see [§3.2](#32-apple-sign-in-client-secret). |
 
 Nothing else is read as a secret. Apple's Team ID, Key ID, Services ID
 (`app.shaxda.play.signin`) and bundle id (`app.shaxda.play`) are not secret and
@@ -152,15 +155,15 @@ are already in code or in `docs/mobile/sign-in-setup.md`.
 Tracked in the Wrangler configs. A flag is on only when its value is exactly
 `"true"`.
 
-| Variable                  | Worker     | Preview config       | Production config    | Recommended launch value                                                                                                                                                               |
-| ------------------------- | ---------- | -------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ANALYTICS_ENABLED`       | game + web | `"true"`             | `"true"`             | `"true"` in both.                                                                                                                                                                      |
-| `RATED_PLAY_ENABLED`      | game       | `"false"`            | `"false"`            | Preview `"true"` now (R2 §10). Production: deploy `"false"`, then `"true"` in the enabling commit once the preview checks in [§4.6](#46-verify-preview) pass. Quick match needs it on. |
-| `QUICK_MATCH_ENABLED`     | game + web | `"false"`            | `"false"`            | Preview `"true"` for the checks. Production `"false"` until the scheduled beta play window (K1 §10); then game first, web second. Off: web first, then game.                           |
-| `PROGRESSION_ENABLED`     | web        | `"false"`            | `"false"`            | Preview `"true"`. Production `"false"` at deploy, `"true"` once store builds reach testers (G1 §10: migration → web off → app → on). Off only shows Heerka 1 defaults.                 |
-| `ALLOWED_ORIGIN`          | game       | web preview origin   | `https://shaxda.app` | As configured. Also gates `/queue/ws`: the app sends the web origin as `Origin`.                                                                                                       |
-| `AUTH_BASE_URL`           | web        | web preview origin   | `https://shaxda.app` | As configured.                                                                                                                                                                         |
-| `GOOGLE_NATIVE_AUDIENCES` | web        | `438013044678-4kn2…` | same                 | Keep. It is the web client the app's Google ID tokens are issued to. Adding the Play Android client changes nothing here.                                                              |
+| Variable                  | Worker     | Preview config       | Production config    | Recommended launch value                                                                                                                                                                      |
+| ------------------------- | ---------- | -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ANALYTICS_ENABLED`       | game + web | `"true"`             | `"true"`             | `"true"` in both.                                                                                                                                                                             |
+| `RATED_PLAY_ENABLED`      | game       | `"true"`             | `"false"`            | Preview `"true"`, committed (R2 §10). Production: deploy `"false"`, then `"true"` in the enabling commit once the preview checks in [§4.6](#46-verify-preview) pass. Quick match needs it on. |
+| `QUICK_MATCH_ENABLED`     | game + web | `"false"`            | `"false"`            | Preview `"true"` for the checks. Production `"false"` until the scheduled beta play window (K1 §10); then game first, web second. Off: web first, then game.                                  |
+| `PROGRESSION_ENABLED`     | web        | `"false"`            | `"false"`            | Preview `"true"`. Production `"false"` at deploy, `"true"` once store builds reach testers (G1 §10: migration → web off → app → on). Off only shows Heerka 1 defaults.                        |
+| `ALLOWED_ORIGIN`          | game       | web preview origin   | `https://shaxda.app` | As configured. Also gates `/queue/ws`: the app sends the web origin as `Origin`.                                                                                                              |
+| `AUTH_BASE_URL`           | web        | web preview origin   | `https://shaxda.app` | As configured.                                                                                                                                                                                |
+| `GOOGLE_NATIVE_AUDIENCES` | web        | `438013044678-4kn2…` | same                 | Keep. It is the web client the app's Google ID tokens are issued to. Adding the Play Android client changes nothing here.                                                                     |
 
 Build-time values for the web bundle live in the untracked `web/.env.production`.
 They are inlined at build time, so changing one needs a rebuild and a web deploy.
@@ -205,8 +208,12 @@ webSocketClose() method` came from our own test harness, which hosted the
   since.
 - **Not run by an agent: `wrangler deploy --dry-run`.** The shared Claude
   settings deny every `wrangler deploy` command, dry runs included. The
-  founder runs the dry runs in [§3](#3-before-you-start) and
-  [§5.4](#54-dry-runs).
+  founder runs all four dry runs in [§3.1](#31-dry-runs-first-before-any-deploy)
+  before anything else.
+- **Apple association file without D1**: `/.well-known/apple-app-site-association`
+  used to run through the session hook, so a D1 failure returned 500 for it.
+  The hook now skips both association files (covered by
+  `web/src/hooks.server.test.ts`). The fix ships with the web deploy.
 
 ## 3. Before you start
 
@@ -235,24 +242,171 @@ webSocketClose() method` came from our own test harness, which hosted the
    to a temporary file outside the repository), and a password-manager entry for
    each new `MATCH_OPS_TOKEN`.
 
-4. Dry-run the game Worker for both environments. Nothing is published:
+### 3.1 Dry runs (first, before any deploy)
 
-   ```bash
-   pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --dry-run --outdir /tmp/shaxda-dry/worker-preview
-   pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.production.toml --dry-run --outdir /tmp/shaxda-dry/worker-production
-   ```
+Run all four before touching preview or production. A dry run bundles the
+Worker and reads its config; nothing is uploaded, no migration or secret is
+checked, and nothing changes in Cloudflare. Every dry run must end with this
+line and no error above it:
 
-   Each must end without an error and list `MATCH_ROOM`, `MATCH_COORDINATOR`,
-   `MATCH_QUEUE`, `DB`, `MATCH_OPS_RATE_LIMIT`, `RATINGS` and the four
-   variables. The web dry runs need a build, so they come in
-   [§4.5](#45-deploy-the-web-worker) and [§5.4](#54-dry-runs).
+```text
+--dry-run: exiting now.
+```
+
+**Game Worker, preview and production:**
+
+```bash
+pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --dry-run --outdir /tmp/shaxda-dry/worker-preview
+pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.production.toml --dry-run --outdir /tmp/shaxda-dry/worker-production
+```
+
+Expect, for each, a `Total Upload: … KiB / gzip: … KiB` line, then "Your
+Worker has access to the following bindings:" and a table with:
+
+| Binding                                          | Resource             | Preview                                            | Production                     |
+| ------------------------------------------------ | -------------------- | -------------------------------------------------- | ------------------------------ |
+| `MATCH_ROOM`, `MATCH_COORDINATOR`, `MATCH_QUEUE` | Durable Object       | `MatchRoom`, `RoomCoordinator`, `MatchmakingQueue` | same                           |
+| `DB`                                             | D1 Database          | `shaxda-db-preview`                                | `shaxda-db`                    |
+| `RATINGS`                                        | Worker               | `shaxda-web-preview#RatingsEntrypoint`             | `shaxda-web#RatingsEntrypoint` |
+| `MATCH_OPS_RATE_LIMIT`                           | Rate Limit           | `1002`, 20 per 60 s                                | same                           |
+| `QUICK_MATCH_ENABLED`                            | Environment Variable | `"false"`                                          | `"false"`                      |
+| `RATED_PLAY_ENABLED`                             | Environment Variable | `"true"`                                           | `"false"`                      |
+| `ANALYTICS_ENABLED`                              | Environment Variable | `"true"`                                           | `"true"`                       |
+| `ALLOWED_ORIGIN`                                 | Environment Variable | `"https://shaxda-web-preview.shaxda.workers.dev"`  | `"https://shaxda.app"`         |
+
+**Web Worker, preview and production.** The web Worker is the SvelteKit build,
+so each dry run needs a build with that environment's values. Put the preview
+values from [§4.5](#45-deploy-the-web-worker) in `web/.env.production`, then:
+
+```bash
+SHAXDA_REQUIRE_PUBLIC_ENV=1 pnpm --filter @shaxda/web build
+pnpm check:bundle
+pnpm --filter @shaxda/web exec wrangler deploy --config wrangler.preview.jsonc --dry-run --outdir /tmp/shaxda-dry/web-preview
+```
+
+Then put the production values from [§5.4](#54-production-build-values) in
+`web/.env.production` and run:
+
+```bash
+SHAXDA_REQUIRE_PUBLIC_ENV=1 pnpm --filter @shaxda/web build
+pnpm check:bundle
+pnpm --filter @shaxda/web exec wrangler deploy --dry-run --outdir /tmp/shaxda-dry/web-production
+```
+
+Expect `pnpm check:bundle` to finish without an error, and each dry run to
+list:
+
+| Binding                                      | Resource             | Preview                                           | Production             |
+| -------------------------------------------- | -------------------- | ------------------------------------------------- | ---------------------- |
+| `DB`                                         | D1 Database          | `shaxda-db-preview`                               | `shaxda-db`            |
+| `ANALYTICS_RATE_LIMIT`                       | Rate Limit           | `1802`, 120 per 60 s                              | `1801`, 120 per 60 s   |
+| `ASSETS`                                     | Assets               | yes                                               | yes                    |
+| `QUICK_MATCH_ENABLED`, `PROGRESSION_ENABLED` | Environment Variable | `"false"`                                         | `"false"`              |
+| `ANALYTICS_ENABLED`                          | Environment Variable | `"true"`                                          | `"true"`               |
+| `AUTH_BASE_URL`                              | Environment Variable | `"https://shaxda-web-preview.shaxda.workers.dev"` | `"https://shaxda.app"` |
+| `GOOGLE_NATIVE_AUDIENCES`                    | Environment Variable | `"438013044678-4kn2…"`                            | same                   |
+
+These are the tracked values. Preview turns quick match and progression on
+with `--var` at deploy time ([§4.4](#44-deploy-the-game-worker),
+[§4.5](#45-deploy-the-web-worker)).
+
+If any dry run fails, stop: do not deploy anything, and send the error to the
+integrator.
+
+### 3.2 Apple sign-in client secret
+
+**What the web Worker reads.** Exactly one secret, `APPLE_CLIENT_SECRET`, in
+`web/src/lib/server/auth/options.ts` (the Better Auth Apple provider) and
+`web/src/routes/auth/native/apple/+server.ts` (Apple sign-in on Android). The
+game Worker reads nothing from Apple. When the secret is missing, the Apple
+provider is not registered and Apple sign-in fails on iOS and Android.
+
+**What Better Auth expects.** The Apple provider's `clientSecret` is a
+pre-generated JWT. Better Auth does not build it from the key pieces, and the
+code has no setting for them, so the `.p8` key never goes to Cloudflare. The JWT
+is signed with the `.p8` key (ES256) and carries:
+
+| Field              | Value                                               |
+| ------------------ | --------------------------------------------------- |
+| header `kid`       | Key ID `6W95UYN6FC`                                 |
+| claim `iss`        | Team ID `42SV97WV96`                                |
+| claim `sub`        | Services ID `app.shaxda.play.signin`                |
+| claim `aud`        | `https://appleid.apple.com`                         |
+| claims `iat`/`exp` | now, and at most six months later (Apple's maximum) |
+
+The Services ID and the bundle id `app.shaxda.play` are already in the code.
+You hold the `.p8` file. Never paste its contents into a chat, an issue, a
+commit or a tracked file; the command below reads the file itself.
+
+**Generate and set it, preview first.** In the shell you deploy from, point
+`P8` at your temporary copy of the key and define the generator. It writes a
+JWT valid for 170 days to standard output:
+
+```bash
+P8="$HOME/Desktop/AuthKey_6W95UYN6FC.p8"
+apple_jwt() {
+  node -e '
+  const fs=require("fs"),c=require("crypto");
+  const [p8,team,kid,sub]=process.argv.slice(1);
+  const b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");
+  const now=Math.floor(Date.now()/1000);
+  const h=b({alg:"ES256",kid}),q=b({iss:team,iat:now,exp:now+170*86400,aud:"https://appleid.apple.com",sub});
+  const s=c.sign("sha256",Buffer.from(h+"."+q),{key:fs.readFileSync(p8),dsaEncoding:"ieee-p1363"}).toString("base64url");
+  process.stdout.write(h+"."+q+"."+s);
+  ' "$P8" 42SV97WV96 6W95UYN6FC app.shaxda.play.signin
+}
+```
+
+Preview ([§4.3](#43-secrets)):
+
+```bash
+apple_jwt | pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET --config wrangler.preview.jsonc
+```
+
+Production ([§5.3](#53-secrets)), only after the preview checks pass:
+
+```bash
+apple_jwt | pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET
+```
+
+The JWT goes straight from the generator to Wrangler and is never shown.
+Delete the temporary key copy once both are set.
+
+**Check it.** `wrangler secret list` must show `APPLE_CLIENT_SECRET`. Once the
+web Worker with this release is live, this probe prints `302` and an
+`https://appleid.apple.com/auth/authorize?…` address when the provider is
+registered, or `302 shaxda://auth?error=failed` when the secret is missing
+(`W` is the web origin, as in [§4.6](#46-verify-preview)):
+
+```bash
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' "$W/auth/native/apple?challenge=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"
+```
+
+The probe proves the provider is registered, not that Apple accepts the JWT.
+Apple checks the JWT only when a sign-in completes through the website, which
+is how Android signs in with Apple, so a completed Apple sign-in on Android
+([§5.7](#57-verify-production)) is the real test.
+
+**Rotate it.** Put a calendar reminder 160 days after the day you set it:
+"Shaxda: renew Apple client secret (expires day 170)". To rotate, define
+`apple_jwt` again with the same key and rerun both `wrangler secret put` lines,
+preview then production. No redeploy is needed: `wrangler secret put`
+publishes a new version, and the old JWT stops being used at once. If the
+JWT expires, Apple sign-in on Android fails until it is renewed; iOS
+sign-in, which sends Apple's ID token directly, keeps working.
+
+If the `.p8` key is lost or revoked, create a new key with Sign in with Apple
+enabled in the Apple Developer account, replace the Key ID (`6W95UYN6FC`) in
+the generator, the file name and `docs/mobile/sign-in-setup.md`, and set the
+secret again for both environments.
 
 ## 4. Preview
 
 Order: capture rollback targets → D1 migrations → secrets → game Worker → web
-Worker → verify. The preview flags are switched on with `--var` at deploy
-time, which overrides the tracked `"false"` for that deploy only. A later
-plain `pnpm deploy:preview:*` puts them back to `"false"`.
+Worker → verify. Rated play is on in the preview config. Quick match and
+progression are switched on with `--var` at deploy time, which overrides the
+tracked `"false"` for that deploy only; a later plain `pnpm deploy:preview:*`
+puts them back to `"false"`.
 
 ### 4.1 Capture rollback targets
 
@@ -308,24 +462,8 @@ Game Worker should have `TURNSTILE_SECRET`, `ONLINE_IDENTITY_SECRET` and
   openssl rand -base64 48 | tr -d '\n' | pnpm --filter @shaxda/web exec wrangler secret put ANALYTICS_SALT --config wrangler.preview.jsonc
   ```
 
-- `APPLE_CLIENT_SECRET` (web), new. Replace the path with your temporary copy
-  of the key. The JWT goes straight from the generator to Wrangler; it is valid
-  for 170 days (Apple's limit is about six months):
-
-  ```bash
-  node -e '
-  const fs=require("fs"),c=require("crypto");
-  const [p8,team,kid,sub]=process.argv.slice(1);
-  const b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");
-  const now=Math.floor(Date.now()/1000);
-  const h=b({alg:"ES256",kid}),q=b({iss:team,iat:now,exp:now+170*86400,aud:"https://appleid.apple.com",sub});
-  const s=c.sign("sha256",Buffer.from(h+"."+q),{key:fs.readFileSync(p8),dsaEncoding:"ieee-p1363"}).toString("base64url");
-  process.stdout.write(h+"."+q+"."+s);
-  ' "$HOME/Desktop/AuthKey_6W95UYN6FC.p8" 42SV97WV96 6W95UYN6FC app.shaxda.play.signin | pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET --config wrangler.preview.jsonc
-  ```
-
-  Write the date in your calendar 160 days from today as "renew Apple client
-  secret". Delete the temporary key copy once production is also done.
+- `APPLE_CLIENT_SECRET` (web), new: the preview command in
+  [§3.2](#32-apple-sign-in-client-secret), then the calendar reminder.
 
 Each `wrangler secret put` publishes a new version of the code that is
 currently deployed. That is harmless here.
@@ -333,7 +471,7 @@ currently deployed. That is harmless here.
 ### 4.4 Deploy the game Worker
 
 ```bash
-pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --var RATED_PLAY_ENABLED:true QUICK_MATCH_ENABLED:true
+pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --var QUICK_MATCH_ENABLED:true
 ```
 
 Check the output:
@@ -366,12 +504,13 @@ PUBLIC_APP_STORE_ID=
 PUBLIC_ANDROID_APP_LINKS_SHA256=
 ```
 
-Build, check the bundle, dry-run, then deploy with the preview flags on:
+Rebuild (the last dry run in [§3.1](#31-dry-runs-first-before-any-deploy) left
+a production build in place), check the bundle, then deploy with the preview
+flags on:
 
 ```bash
 SHAXDA_REQUIRE_PUBLIC_ENV=1 pnpm --filter @shaxda/web build
 pnpm check:bundle
-pnpm --filter @shaxda/web exec wrangler deploy --config wrangler.preview.jsonc --dry-run --outdir /tmp/shaxda-dry/web-preview
 pnpm --filter @shaxda/web exec wrangler deploy --config wrangler.preview.jsonc --var QUICK_MATCH_ENABLED:true PROGRESSION_ENABLED:true
 ```
 
@@ -406,6 +545,7 @@ curl -sS -w ' %{http_code}\n' $W/.well-known/assetlinks.json
 ```
 
 The association file must be JSON with `"appIDs":["42SV97WV96.app.shaxda.play"]`.
+Run the Apple provider probe from [§3.2](#32-apple-sign-in-client-secret) too.
 `assetlinks.json` returns `[]` while `PUBLIC_ANDROID_APP_LINKS_SHA256` is
 empty.
 
@@ -526,10 +666,9 @@ pbpaste | pnpm --filter @shaxda/worker exec wrangler secret put MATCH_OPS_TOKEN 
 openssl rand -base64 48 | tr -d '\n' | pnpm --filter @shaxda/web exec wrangler secret put ANALYTICS_SALT
 ```
 
-`APPLE_CLIENT_SECRET`: run the same `node -e` block as in
-[§4.3](#43-secrets), but end it with
-`| pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET`
-(no `--config`, so it targets `shaxda-web`).
+`APPLE_CLIENT_SECRET`: the production command in
+[§3.2](#32-apple-sign-in-client-secret) (no `--config`, so it targets
+`shaxda-web`).
 
 `ADMIN_USER_IDS` (optional): find your production user id, then set it:
 
@@ -541,9 +680,10 @@ pnpm --filter @shaxda/web exec wrangler secret put ADMIN_USER_IDS
 Paste the id at the prompt. If you have no production account yet, skip this;
 `/admin/stats` returns 403 until it is set.
 
-### 5.4 Dry runs
+### 5.4 Production build values
 
-Write the production values into `web/.env.production`:
+Write the production values into `web/.env.production` (the same values the
+production dry run in [§3.1](#31-dry-runs-first-before-any-deploy) used):
 
 ```bash
 PUBLIC_SITE_ORIGIN=https://shaxda.app
@@ -555,12 +695,10 @@ PUBLIC_APP_STORE_ID=
 PUBLIC_ANDROID_APP_LINKS_SHA256=
 ```
 
-```bash
-pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.production.toml --dry-run --outdir /tmp/shaxda-dry/worker-production
-SHAXDA_REQUIRE_PUBLIC_ENV=1 pnpm --filter @shaxda/web build
-pnpm check:bundle
-pnpm --filter @shaxda/web exec wrangler deploy --dry-run --outdir /tmp/shaxda-dry/web-production
-```
+`PUBLIC_ANDROID_APP_LINKS_SHA256` stays empty only until the first Play upload.
+Filling it is required before the Android release:
+[§7.1](#71-android-app-links-required-after-the-first-play-upload).
+`pnpm deploy:web` builds from this file in [§5.6](#56-deploy-the-web-worker).
 
 ### 5.5 Deploy the game Worker
 
@@ -649,22 +787,71 @@ defaults. Local and guest play survive all of them.
 
 ## 7. Values that arrive later
 
-| When                                   | Value                                                                                                                                                                                                          | Where it goes                                                                          | Redeploy                                                                                                                 |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| After the first Play upload            | **App-signing key SHA-256**: Play Console → Test and release → App integrity → App signing. Format `AB:CD:…` (32 pairs). Add the upload key's SHA-256 after a comma if you install EAS-signed builds directly. | `PUBLIC_ANDROID_APP_LINKS_SHA256` in `web/.env.production`                             | `pnpm deploy:web` (the file is prerendered). Check `curl -sS https://shaxda.app/.well-known/assetlinks.json` lists it.   |
-| After the first Play upload            | App-signing key **SHA-1**                                                                                                                                                                                      | a new Google Cloud Android client, `Shaxda Android (Play)` (`sign-in-setup.md` step 4) | none: `GOOGLE_NATIVE_AUDIENCES` does not change                                                                          |
-| After the App Store Connect app record | **Apple ID** (numeric, App Information → Apple ID)                                                                                                                                                             | `PUBLIC_APP_STORE_ID` in `web/.env.production`                                         | `pnpm deploy:web`. Inert until `PUBLIC_MOBILE_LANDING=true`. Optionally also the iOS Google client's App Store ID field. |
-| Both stores public (launch gate)       | `PUBLIC_MOBILE_LANDING=true`                                                                                                                                                                                   | `web/.env.production`                                                                  | `pnpm deploy:web`                                                                                                        |
+| When                                   | Value                                              | Where it goes                                                                          | Redeploy                                                                                                                 |
+| -------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| After the first Play upload            | **App-signing key SHA-256** (required)             | `PUBLIC_ANDROID_APP_LINKS_SHA256` in `web/.env.production`                             | `pnpm deploy:web`: see [§7.1](#71-android-app-links-required-after-the-first-play-upload)                                |
+| After the first Play upload            | App-signing key **SHA-1**                          | a new Google Cloud Android client, `Shaxda Android (Play)` (`sign-in-setup.md` step 4) | none: `GOOGLE_NATIVE_AUDIENCES` does not change                                                                          |
+| After the App Store Connect app record | **Apple ID** (numeric, App Information → Apple ID) | `PUBLIC_APP_STORE_ID` in `web/.env.production`                                         | `pnpm deploy:web`. Inert until `PUBLIC_MOBILE_LANDING=true`. Optionally also the iOS Google client's App Store ID field. |
+| Both stores public (launch gate)       | `PUBLIC_MOBILE_LANDING=true`                       | `web/.env.production`                                                                  | `pnpm deploy:web`                                                                                                        |
 
 The Apple association file needs nothing from the App Store record; it is
 already served after [§5.6](#56-deploy-the-web-worker).
 
-### 7.1 Renew the Apple client secret
+### 7.1 Android app links (required after the first Play upload)
 
-The JWT stops working after 170 days. Before then, rerun the `node -e` block
-from [§4.3](#43-secrets) for preview and production. No redeploy is needed;
-`wrangler secret put` publishes it. An expired secret breaks Apple sign-in
-through the website (Android).
+Until this is done, `https://shaxda.app/.well-known/assetlinks.json` serves `[]`,
+Android does not verify the domain, and shared `shaxda.app` links (invites,
+matches, profiles) open in the browser instead of the app. Do it before the
+Android release goes beyond internal testing.
+
+1. Play Console → the Shaxda app → Test and release → App integrity → App
+   signing. Copy the **App signing key certificate** SHA-256 (32 pairs,
+   `AB:CD:…`). Not the SHA-1, and not the upload key, unless you also install
+   EAS-signed builds directly on phones; then add the upload key's SHA-256
+   after a comma.
+2. In `web/.env.production`, with the rest of the production values from
+   [§5.4](#54-production-build-values), set:
+
+   ```bash
+   PUBLIC_ANDROID_APP_LINKS_SHA256=<app-signing-sha256>
+   ```
+
+   The file is prerendered from this value, so the build fails if it is not
+   32 pairs.
+
+3. Redeploy the web Worker. The game Worker does not change:
+
+   ```bash
+   pnpm deploy:web
+   ```
+
+4. Verify. The first must print a JSON array with `"package_name":"app.shaxda.play"`
+   and your fingerprint, not `[]`; the second must show
+   `content-type: application/json`; the third is Google's own reading of the
+   file and must list the same statement:
+
+   ```bash
+   curl -sS https://shaxda.app/.well-known/assetlinks.json
+   curl -sSI https://shaxda.app/.well-known/assetlinks.json | grep -i content-type
+   curl -sS 'https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://shaxda.app&relation=delegate_permission/common.handle_all_urls'
+   ```
+
+5. On a phone with the Play build installed (USB debugging on):
+
+   ```bash
+   adb shell pm verify-app-links --re-verify app.shaxda.play
+   adb shell pm get-app-links app.shaxda.play
+   ```
+
+   Expect `shaxda.app: verified`. Then open an invite link from a chat app:
+   it must open Shaxda, not the browser.
+
+Preview stays empty: the app's links name `shaxda.app` only.
+
+### 7.2 Renew the Apple client secret
+
+See the rotation steps in [§3.2](#32-apple-sign-in-client-secret). The JWT
+stops working 170 days after it was set.
 
 ## 8. Rollback
 
@@ -674,48 +861,129 @@ Before rolling back the game Worker, check nothing is waiting to be saved:
 MATCH_OPS_TOKEN='<paste>' pnpm match:ops -- list-unsaved --database production
 ```
 
-| Part                    | How to undo                                                                                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A flag                  | Revert the flag commit and deploy that Worker, or deploy with `--var NAME:false` and follow up with the commit.                                                                                 |
-| Web Worker              | `pnpm --filter @shaxda/web exec wrangler rollback <version-id>` (preview: add `--config wrangler.preview.jsonc`). Works back to the August version: the new tables are simply unused.           |
-| Game Worker, after `v3` | Cannot roll back to a version from before `v3`. Roll back to a later version (`wrangler rollback <version-id> --config wrangler.production.toml`), or turn flags off, or deploy a fix.          |
-| D1 migrations           | Leave them. They are additive and both older builds ignore them.                                                                                                                                |
-| D1 data                 | Only for corruption, and only as a deliberate decision: `wrangler d1 time-travel restore shaxda-db --bookmark <bookmark>` replaces the whole database and loses every write after the bookmark. |
+| Part                    | How to undo                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A flag                  | Revert the flag commit and deploy that Worker, or deploy with `--var NAME:false` and follow up with the commit.                                                                        |
+| Web Worker              | `pnpm --filter @shaxda/web exec wrangler rollback <version-id>` (preview: add `--config wrangler.preview.jsonc`). Works back to the August version: the new tables are simply unused.  |
+| Game Worker, after `v3` | Cannot roll back to a version from before `v3`. Roll back to a later version (`wrangler rollback <version-id> --config wrangler.production.toml`), or turn flags off, or deploy a fix. |
+| D1 migrations           | Leave them. They are additive and both older builds ignore them.                                                                                                                       |
+| D1 data                 | Only for corruption, and only as a deliberate decision: see [§8.1](#81-restoring-d1-data).                                                                                             |
 
 Never rename a Worker, edit or delete a migration tag, rename a Durable Object
 class, delete a Worker or remove the zone as part of a rollback.
 
+### 8.1 Restoring D1 data
+
+A Time Travel restore replaces the whole database and loses every write after
+the bookmark: saved matches, rating events, new accounts. A plain restore would
+also bring back accounts that were deleted after the bookmark, which A3 forbids
+(`docs/specs/a3-account-deletion.md`). So never run `wrangler d1 time-travel
+restore` by itself. `pnpm account:ops` exports the deletion state, restores and
+then re-applies every deletion in one run.
+
+Rehearse on preview first: the same commands with `--database preview` and
+`--confirm-database shaxda-db-preview`.
+
+1. Pick the bookmark for the time you want:
+
+   ```bash
+   pnpm --filter @shaxda/web exec wrangler d1 time-travel info shaxda-db --timestamp <ISO-8601-time>
+   ```
+
+2. Write down the deletion counts before the restore:
+
+   ```bash
+   pnpm account:ops -- counts --database production
+   ```
+
+3. Immediately before the restore, export the current deletion state. The file
+   holds user ids: keep it outside the repository. The script writes it
+   readable by you only and refuses to overwrite an existing file:
+
+   ```bash
+   pnpm account:ops -- export-deletions --database production --file "$HOME/shaxda-deletions-production.json"
+   ```
+
+   Restore straight after. The replay treats this export as the truth, so a
+   deletion requested between the export and the restore would be undone.
+
+4. Restore and replay in one command:
+
+   ```bash
+   pnpm account:ops -- replay-deletions --database production --file "$HOME/shaxda-deletions-production.json" --time-travel <bookmark> --confirm-database shaxda-db
+   ```
+
+   Expect a line like `{"exported":…,"restored":…,"absent":…}`. The replay
+   finalizes again every account that was final (sessions, provider links and
+   cosmetics deleted, placeholder name and email), keeps each pending
+   account's due time and removes its sessions from before the request, and
+   writes a placeholder for a deleted account the restored copy never had.
+   It deletes the export file when it succeeds.
+
+5. Check that `pending` and `final` match step 2:
+
+   ```bash
+   pnpm account:ops -- counts --database production
+   ```
+
+   Then open one final account's match page and confirm it shows no name.
+
 ## 9. Conflicts and loose ends
 
-Against `docs/ops/launch-runbook.md`:
-
-1. Its §4 calls the preview Workers `shaxda-worker.<sub>.workers.dev` and
-   `shaxda-web.<sub>.workers.dev`. The preview configs were renamed to
-   `shaxda-worker-preview` and `shaxda-web-preview`. Use the names here.
-2. Its §4 says the preview game Worker allows any CORS origin. The preview
-   config now sets `ALLOWED_ORIGIN` to the web preview origin, which also gates
-   `/queue/ws`.
-3. Its intro and §6 list only `/rooms*` and `/health` as game Worker routes.
-   Production now also routes `/queue/*` and `/ops/*` to it.
-4. Its §8 rolls back the game Worker with plain `wrangler rollback`. After
-   `v3` that cannot reach versions from before the queue (see [§8](#8-rollback)).
-5. Its §4–§5 `web/.env.production` lists four values. The web build now also
-   reads `PUBLIC_MOBILE_LANDING`, `PUBLIC_APP_STORE_ID` and
-   `PUBLIC_ANDROID_APP_LINKS_SHA256`.
-
-Otherwise this runbook follows it: game Worker before web Worker, secrets
+`docs/ops/launch-runbook.md` had five stale points: the preview Worker names,
+the preview origin rule, the game Worker routes, rollback across `v3`, and the
+extra `PUBLIC_*` build values. They were corrected on 2026-12-08 to match this
+runbook. Both follow the same order: game Worker before web Worker, secrets
 before the deploy that needs them, migrations through the web config.
 
 Elsewhere:
 
-- `docs/specs/r2-ranked-play-rules.md` §10 says preview runs
-  `RATED_PLAY_ENABLED = "true"` from `worker/wrangler.preview.toml`, but that
-  file has `"false"`. The November preview ran `"true"` from a deploy-time
-  override. This runbook uses `--var`; committing `"true"` (and quick match and
-  progression for preview) would let `pnpm deploy:preview:*` work unchanged.
+- `worker/wrangler.preview.toml` now commits `RATED_PLAY_ENABLED = "true"`,
+  as R2 §10 says. Quick match stays `"false"` in the preview configs until it
+  is enabled (K1 §10), so [§4.4](#44-deploy-the-game-worker) and
+  [§4.5](#45-deploy-the-web-worker) turn it and progression on with `--var`
+  for the checks.
 - Preview and production game Workers share rate-limit namespace `1002`, so
   `/ops/*` requests to either count against one limit. Harmless at 20 per
   minute; give preview its own id if it ever matters.
 - Agents could not run `wrangler deploy --dry-run` (denied by
-  `.claude/settings.json`). The founder's dry runs in [§3](#3-before-you-start)
-  and [§5.4](#54-dry-runs) are the first ones on this commit.
+  `.claude/settings.json`). The founder's dry runs in
+  [§3.1](#31-dry-runs-first-before-any-deploy) are the first ones on this
+  commit.
+
+### Known gaps
+
+- **Expired sessions are never purged.** Better Auth deletes an expired
+  `session` row only when its token comes back. A device that never returns
+  leaves its row, with the IP address (`cf-connecting-ip`) and user agent,
+  until the account is deleted. Abandoned sign-in state rows in
+  `verification` stay the same way. The data summary
+  (`docs/mobile/release/paperwork/legal/data-collection-summary.md`) already
+  says so. Until a purge ships, the privacy policy and store forms must not
+  promise that session data is deleted when it expires.
+
+  Proposed fix (not in this release): a nightly job beside `a3.finalize` in
+  `web/src/worker/scheduled.ts`, under the same job lease
+  (`packages/db/src/jobs/lease.ts`). It deletes `session` and `verification`
+  rows whose `expires_at` has passed, in bounded batches. It needs a migration
+  that indexes `session (expires_at)` and `verification (expires_at)`, so the
+  delete never scans a table. That adds one pending migration to both
+  environments, so it ships in a later release unless the integrator
+  schedules it now.
+
+## 10. Later: ads
+
+The founder decided on 2026-12-08 that the app will carry ads. Nothing in this
+release changes for that. When the ads milestone starts, expect these
+backend and legal pieces:
+
+- **`app-ads.txt`** at `https://shaxda.app/app-ads.txt`, which ad networks
+  check against the developer website in both store listings. It is a static
+  file in the web Worker, so it needs a web deploy.
+- **Privacy policy** (Somali, on the website): name the ad network and the
+  data it uses, such as the advertising identifier.
+- **Store declarations**: Play's "Contains ads" and Data safety form, and the
+  App Store privacy label. If ads are personalised: Apple's App Tracking
+  Transparency prompt, and a consent form for users in the EEA and UK.
+- **Project rules**: `AGENTS.md`, the PRD and the BRD still forbid ads. They
+  must be updated in the first commit of the ads milestone.

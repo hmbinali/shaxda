@@ -18,6 +18,10 @@ const bypassAuthHook = new Set([
   // Active beacons resolve their session only after the request guards pass.
   "/api/analytics/active",
   "/api/analytics/event",
+  // App association files are static JSON. A D1 failure must not stop iOS
+  // and Android from verifying the domain.
+  "/.well-known/apple-app-site-association",
+  "/.well-known/assetlinks.json",
 ]);
 const matchHistoryRouteIds = new Set(["/history", "/match/[id]"]);
 

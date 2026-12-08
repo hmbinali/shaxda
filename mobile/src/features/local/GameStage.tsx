@@ -35,6 +35,7 @@ export function GameStage({
   menu,
   onDismissMenu,
   sheet,
+  guard,
 }: {
   /** Short notices above the far seat. */
   above?: ReactNode;
@@ -47,6 +48,8 @@ export function GameStage({
   onDismissMenu?: () => void;
   /** Sits on the bottom edge, over the controls. */
   sheet?: ReactNode;
+  /** A component with no view of its own, such as the leave guard. */
+  guard?: ReactNode;
 }) {
   const header = use(HeaderHeightContext) ?? 0;
   const inset = use(SafeAreaInsetsContext)?.bottom ?? 0;
@@ -90,6 +93,7 @@ export function GameStage({
         })
       }
     >
+      {guard}
       <View
         testID="game-area"
         style={styles.area}

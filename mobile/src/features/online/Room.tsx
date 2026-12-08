@@ -16,6 +16,7 @@ import { useBoardSelection } from "@/board";
 import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { GameStage, StageCard } from "@/features/local/GameStage";
+import { LeaveGuard, confirmLeave } from "@/navigation/LeaveGuard";
 import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
 import { RoomSocket, type RoomCommand } from "@/net/roomSocket";
@@ -252,6 +253,18 @@ export function Room({
     />
   );
 
+  // Leaving a game in progress drops the connection, and the opponent may
+  // then claim the win. A finished game and a waiting room leave freely.
+  const inGame = !!showBoard && !over;
+  const guard = (
+    <LeaveGuard active={inGame} prompt={local.prompts.leave} allow={left} />
+  );
+  const askToLeave = () => {
+    setMenu(false);
+    if (inGame) confirmLeave(local.prompts.leave, leave);
+    else leave();
+  };
+
   if (showBoard) {
     const claimable = active && !over && room.status?.claimableBy === mine;
     const resultShown = over && resultHidden !== (number ?? 0);
@@ -453,11 +466,12 @@ export function Room({
                   {consentChoice}
                 </>
               )}
-              <Action label={local.controls.leaveRoom} onPress={leave} />
+              <Action label={local.controls.leaveRoom} onPress={askToLeave} />
             </StageCard>
           )
         }
         sheet={sheet}
+        guard={guard}
       />
     );
   }

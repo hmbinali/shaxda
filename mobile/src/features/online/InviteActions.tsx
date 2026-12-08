@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Share, Text, View } from "react-native";
+import { AccessibilityInfo, Share, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { messages, siteContent } from "@shaxda/i18n";
 import { inviteUrl } from "@/net/invite";
@@ -24,6 +24,10 @@ export function InviteActions({
       else {
         const copied = await Clipboard.setStringAsync(code);
         setNotice(copied ? copy.copied : copy.connection.error);
+        // The menu shows the notice in a live region; the waiting room
+        // changes the button's label, which a screen reader does not read.
+        if (copied && !compact)
+          AccessibilityInfo.announceForAccessibility(copy.copied);
       }
     } catch {
       setNotice(copy.connection.error);
@@ -53,14 +57,27 @@ export function InviteActions({
         {status}
       </View>
     );
+  // The waiting room: sending the invite is the one thing to do, so it is
+  // the full-width primary button. The copy button answers in its own label,
+  // so the page does not move when the code is copied.
   return (
     <View style={styles.card}>
       <Text style={styles.label}>{copy.roomCodeLabel}</Text>
       <Text selectable style={styles.heading}>
         {code}
       </Text>
-      {actions}
-      {status}
+      <View style={styles.gap}>
+        <Action
+          primary
+          label={siteContent.so.progression.share.invite}
+          onPress={() => void invite(true)}
+        />
+        <Action
+          label={notice === copy.copied ? copy.copied : copy.copyLink}
+          onPress={() => void invite(false)}
+        />
+      </View>
+      {notice !== copy.copied && status}
     </View>
   );
 }

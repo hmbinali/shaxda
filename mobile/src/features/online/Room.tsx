@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
-import { Alert, AppState, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { messages } from "@shaxda/i18n";
 import { appGame } from "@shaxda/i18n/app-game";
 import { moderation } from "@shaxda/i18n/moderation";
@@ -32,6 +39,7 @@ import { Player } from "./Player";
 import { Result } from "./Result";
 import { roomMode } from "./mode";
 import { emptyRoom, receive, type RoomState } from "./roomState";
+import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated, localGame: local } = messages.so;
 export function Room({
@@ -476,6 +484,8 @@ export function Room({
     );
   }
 
+  // The room before the second player arrives.
+  const waiting = !!mine && !presence?.started;
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
@@ -483,46 +493,37 @@ export function Room({
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      {mine && !presence?.started && connected && (
-        <InviteActions code={invite.roomCode} />
-      )}
-      <View style={styles.card}>
-        <Text style={styles.label}>
-          {copy.connectionLabel} · {copy.connection[room.connection]}
-        </Text>
-        {room.connection === "error" && (
-          <Action
-            label={copy.identity.retry}
-            onPress={() => socket.current?.open()}
-          />
-        )}
-        {!!room.error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {errorText(room.error)}
+      {waiting && (
+        <View testID="room-waiting" style={styles.waiting}>
+          <ActivityIndicator color={theme.colors.textMuted} />
+          <Text accessibilityRole="header" style={styles.waitingText}>
+            {copy.waiting}
           </Text>
-        )}
-        {room.connection === "reconnecting" && (
-          <Text style={styles.body}>{copy.notices.reconnecting}</Text>
-        )}
+        </View>
+      )}
+      {waiting && connected && <InviteActions code={invite.roomCode} />}
+      <View style={styles.card}>
+        {/* The connection is only worth a line when it is not working. */}
+        {problems}
         {mine && (
           <>
             <Player
               label={copy.youLabel}
               player={presence?.players[mine] ?? null}
             />
-            <Player
-              key={number}
-              label={copy.opponentLabel}
-              player={presence?.players[opponent] ?? null}
-              opponent={number !== undefined}
-              hidden={hidden}
-            />
+            {/* The waiting line above already says the other seat is empty. */}
+            {!(waiting && !presence?.players[opponent]) && (
+              <Player
+                key={number}
+                label={copy.opponentLabel}
+                player={presence?.players[opponent] ?? null}
+                opponent={number !== undefined}
+                hidden={hidden}
+              />
+            )}
           </>
         )}
         {playerActions}
-        {mine && !presence?.started && (
-          <Text style={styles.body}>{copy.waiting}</Text>
-        )}
         {mode.label && <Text style={styles.label}>{mode.label}</Text>}
         {mode.voting && (
           <>

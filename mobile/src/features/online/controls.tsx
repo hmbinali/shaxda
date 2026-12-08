@@ -77,6 +77,8 @@ export const styles = StyleSheet.create({
   // Three drawn dots: the text font draws a row of middle dots as a dash.
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.text },
   sheetScroll: { maxHeight: 420 },
+  waiting: { flexDirection: "row", alignItems: "center", gap: 10 },
+  waitingText: { ...typography.label, flex: 1, color: colors.text },
   button: {
     minHeight: 44,
     paddingHorizontal: 16,

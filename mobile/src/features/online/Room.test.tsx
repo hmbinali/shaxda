@@ -1,5 +1,5 @@
 import { act, fireEvent, render, within } from "@testing-library/react-native";
-import { messages } from "@shaxda/i18n";
+import { messages, siteContent } from "@shaxda/i18n";
 import {
   applyAction,
   createInitialState,
@@ -359,4 +359,52 @@ test("a started game stays on one page: the room details open in a menu, and res
     { type: "gameAction", action: { type: "resign", player: "B" } },
     1,
   );
+});
+
+test("the waiting room leads with the invite and stays quiet about a working connection", async () => {
+  const view = await render(
+    <Room
+      invite={{
+        guestId,
+        roomCode,
+        seat: { kind: "guest", displayName: "Marti" },
+      }}
+      onLeave={jest.fn()}
+    />,
+  );
+  const events = jest.mocked(RoomSocket).mock.calls[0][1];
+  await act(() => {
+    events.message(
+      serverMessageSchema.parse({
+        v: 1,
+        roomCode,
+        type: "joined",
+        guestId,
+        slot: "A",
+      }),
+    );
+    events.message(
+      serverMessageSchema.parse({
+        v: 1,
+        roomCode,
+        type: "presence",
+        players: { A: { displayName: "Marti" }, B: null },
+        started: false,
+      }),
+    );
+    events.status("connected");
+  });
+  const share = siteContent.so.progression.share.invite;
+  expect(
+    within(view.getByTestId("room-waiting")).getByText(copy.waiting),
+  ).toBeVisible();
+  // Sharing is the primary button, and it comes before copying the code.
+  const text = JSON.stringify(view.toJSON());
+  expect(text.indexOf(share)).toBeGreaterThan(-1);
+  expect(text.indexOf(share)).toBeLessThan(text.indexOf(copy.copyLink));
+  expect(view.queryByText(new RegExp(copy.connectionLabel))).toBeNull();
+  expect(view.queryByText(copy.opponentLabel)).toBeNull();
+
+  await act(() => events.status("reconnecting"));
+  expect(view.getByText(new RegExp(copy.connectionLabel))).toBeVisible();
 });

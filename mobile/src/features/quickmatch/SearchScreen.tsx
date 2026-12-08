@@ -16,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { messages } from "@shaxda/i18n";
+import { appLobby } from "@shaxda/i18n/app-lobby";
 import { quickMatch as copy } from "@shaxda/i18n/quick-match";
 import { theme } from "@/theme";
 import type { QueueEntry } from "./transport";
@@ -54,6 +55,35 @@ function Action({
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+/** m:ss, for example 0:07 or 12:40. */
+function clock(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/** How long this search has run. It counts from the moment it is mounted. */
+function Elapsed() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    // Read the clock each second, so time spent in the background counts.
+    const timer = setInterval(
+      () => setSeconds(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  const time = clock(seconds);
+  return (
+    <Text
+      testID="quickmatch-elapsed"
+      accessibilityLabel={appLobby.searchElapsed.replace("{time}", time)}
+      style={styles.elapsed}
+    >
+      {time}
+    </Text>
   );
 }
 
@@ -136,13 +166,18 @@ export default function SearchScreen() {
     panel = (
       <>
         <ActivityIndicator color={theme.colors.textMuted} />
-        <Text
-          testID={`quickmatch-${search.state}`}
-          accessibilityLiveRegion="polite"
-          style={styles.heading}
-        >
-          {status}
-        </Text>
+        {/* The timer stays outside the live region, or a screen reader
+            would read it out every second. */}
+        <View style={styles.statusRow}>
+          <Text
+            testID={`quickmatch-${search.state}`}
+            accessibilityLiveRegion="polite"
+            style={[styles.heading, styles.status]}
+          >
+            {status}
+          </Text>
+          <Elapsed />
+        </View>
         {notice && (
           <Text
             testID={`quickmatch-${notice}`}
@@ -275,4 +310,16 @@ const styles = StyleSheet.create({
     borderColor: theme.palette.umber,
   },
   secondaryText: { color: theme.colors.text },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: theme.spacing[12],
+  },
+  status: { flex: 1 },
+  elapsed: {
+    ...theme.typography.body,
+    color: theme.colors.textMuted,
+    // Digits of one width, so the time does not shift as it counts.
+    fontVariant: ["tabular-nums"],
+  },
 });

@@ -5,4 +5,6 @@
 export const appLobby = {
   /** The lobby's title, for guests and accounts. The same words as the Home row. */
   heading: "La ciyaar saaxiib",
+  /** What a screen reader says for the quick-match timer; {time} is m:ss. */
+  searchElapsed: "Waqtiga raadinta: {time}",
 } as const;

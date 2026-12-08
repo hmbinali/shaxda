@@ -1,0 +1,212 @@
+# Learn onboarding (mobile)
+
+Status: plan written 2026-12-08, before the build. The walkthrough timings,
+screenshots and the Somali review list are added at the end of the work.
+
+## 1. Goal
+
+A person who has never seen Shaxda opens the app and, 5–10 minutes later, has
+finished a real game on their own. They know how to:
+
+- place a stone;
+- move a stone;
+- form a jare and capture;
+- handle the full board (each player removes one stone);
+- win (the opponent has fewer than 3 stones).
+
+The old tutorial showed a paragraph of rules and asked the player to tap the
+points a script named. The player followed instructions and made no decisions.
+
+## 2. How good games teach, and what we take from them
+
+| Pattern in strong mobile onboarding                             | What we do                                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Learn by doing; the first tap happens within seconds            | Every beat opens on a board with one thing to do. No intro screens.                                    |
+| One idea per step                                               | A beat teaches one idea. A step inside a beat is one action.                                           |
+| Limit the choices so the player cannot get lost                 | A step accepts a filtered set of the engine's legal actions. A pulsing ring marks the target.          |
+| Wrong taps cost nothing and explain themselves                  | The stone does not move, the ring pulses, and one line says what to do. Nothing is lost or reset.      |
+| Short text                                                      | One coach line per step, 15 words or fewer where Somali allows. No paragraphs.                         |
+| Release control gradually: shown, then prompted, then free      | Early steps mark the target. Later steps ask the player to find it and mark it only after a miss.      |
+| A first match the player is likely to win, with help on request | The first game is a full real game against a softer training partner, with a coach and a hint button.  |
+| Reward each small success                                       | The board's own jare glow, capture flight, haptics and sounds play. The coach confirms in one line.    |
+| Skip and resume                                                 | Each beat can be skipped. Progress is saved after every beat. The first game is saved after each move. |
+
+## 3. What a basic game needs
+
+From `docs/shaxda_game.md`, in the order a player meets it:
+
+| Rule                                                 | Section  | Needed for a first game? | Where it is taught           |
+| ---------------------------------------------------- | -------- | ------------------------ | ---------------------------- |
+| Placement, alternating turns                         | §9       | Yes                      | Beat 1                       |
+| Jare (three in a line), blocking one                 | §14      | Yes                      | Beat 2                       |
+| First advantage (horrayn)                            | §10      | One sentence             | Beat 3, when it takes effect |
+| Board full, each removes one                         | §11      | Yes                      | Beat 3                       |
+| Movement: one step along a line                      | §12, §13 | Yes                      | Beat 4                       |
+| A new jare in movement captures one stone            | §14      | Yes                      | Beat 5                       |
+| A standing jare does not capture again (open, close) | §16      | Yes                      | Beat 6                       |
+| Win below 3 stones                                   | §19      | Yes                      | Beat 6                       |
+| Irmaan                                               | §17      | No                       | Optional lesson              |
+| Blocked player, space-making                         | §18      | No (rare)                | Optional lesson              |
+| Draws                                                | §18.1    | No (rare)                | Optional reading card        |
+
+**Why open-and-close is in the core.** The task brief lists repeated jare as
+a possible optional rule. §23 of the game guide calls expecting a second
+capture from an unchanged jare the common beginner mistake, and opening and
+closing a jare is how captures after the first are made. A player who does not
+know it stalls in their first game. So it is one 35-second beat, and the same
+beat ends in the winning capture, which teaches the win condition.
+
+## 4. The curriculum
+
+The player is always seat A (dark stones, bottom of the board). The opponent
+is seat B and plays by itself after a short pause.
+
+| #   | Beat (id)                      | The player does                                                                                                                             | Budget        |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | Dhig (`dhig`)                  | Places two stones on an empty board, anywhere. The opponent answers each one.                                                               | 0:25          |
+| 2   | Jare (`jare`)                  | Completes three in a line (marked). Then blocks the opponent's two in a line (marked).                                                      | 0:35          |
+| 3   | Looxa buuxa (`buuxa`)          | Places their last stone. The board is full. Removes one opponent stone of their choice; the opponent removes one. Two points are now empty. | 0:40          |
+| 4   | Dhaqaaq (`dhaqaaq`)            | Moves a marked stone one step (the board shows where it can go). Then moves any stone.                                                      | 0:30          |
+| 5   | Qabasho (`qabasho`)            | Finds the one move that makes a jare (marked only after a miss). Captures any opponent stone.                                               | 0:30          |
+| 6   | Fur oo xir, guul (`guul`)      | Opens the standing jare, waits for the opponent's move, closes it, captures. The opponent drops below 3 stones: the player wins.            | 0:35          |
+| 7   | Ciyaartaada koowaad (`ciyaar`) | Plays a full game from an empty board against the training partner, with a coach line and a hint button.                                    | 4:00–5:30     |
+|     | Moving between beats           | One "Xiga" tap after each beat.                                                                                                             | 0:20          |
+|     | **Total**                      |                                                                                                                                             | **7:30–9:00** |
+
+Game length comes from simulation with the arena in `packages/ai`: a full
+game against `fudud` takes about 60–70 actions by both seats together (24
+placements, 2 removals, and 35–45 moves and captures).
+
+### Step kinds
+
+A beat is a list of steps over one position.
+
+- **do**: the player acts. The step accepts either one expected action or any
+  legal action that passes a filter. The set it accepts is always a subset of
+  `legalActions(state)`.
+- **reply**: the opponent acts after a short pause. The action is chosen from
+  `legalActions(state)` by a function of the position, so it is legal whatever
+  the player chose before.
+
+Every action is applied with `applyAction`. Positions that start in placement
+are built by replaying a placement log through the engine. Sparse movement
+positions are written as state fixtures, the way `packages/shared` already does
+for `learningFixtures`, and a test validates each one with `gameStateSchema`.
+
+### Mistakes
+
+| The player                                       | What happens                                                                                                           |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Taps a point the step does not accept            | Nothing moves. The target ring appears (or pulses harder) and the coach shows the step's one-line nudge. It is spoken. |
+| Taps something the rules forbid (in a free step) | The board's usual invalid feedback (shake, haptic, sound) and the game's own message for that reason.                  |
+| Misses twice or more                             | The same nudge stays. The ring stays on. There is no fail state and no reset.                                          |
+| Leaves the screen                                | The current beat restarts from its start position next time. Finished beats stay finished.                             |
+
+A tap that is legal in the rules but outside the step never plays the
+"invalid" shake, so the player does not learn that a legal move is illegal.
+
+## 5. The guided first game (beat 7)
+
+A full game from an empty board, under the real rules, on the same engine as
+every other game.
+
+- **Opponent: the training partner.** Half of its actions come from `fudud`
+  (`chooseAction` in `packages/ai`) and half are a random legal action
+  (`playableActions`). The screen names it "Tababare", not "fudud". In
+  simulation a player who takes a jare when one is on offer and otherwise
+  plays at random wins about half of these games; a player who follows the
+  coach half the time wins 29 of 30. Against plain `fudud` the same two
+  players win 3 of 30 and 19 of 30, which is too hard for a first game.
+- **Coach line.** One line above the board, chosen from the position:
+  1. the player must capture or remove: say so;
+  2. the player can make a jare now: say so, and mark the move the first two
+     times;
+  3. the opponent can make a jare next turn: warn;
+  4. the player has a standing jare: remind them to open and close it;
+  5. otherwise the plain instruction for the phase.
+- **Hint button ("Tilmaan").** Marks one good action, chosen by a depth-2
+  search from `packages/ai` (`findBestAction`). It is always available and
+  never plays the move for the player.
+- **Events.** When the phase changes (board full, movement begins) or the
+  opponent captures, the coach says what happened in one line.
+- **End.** Win: a short celebration line and two buttons, "play the computer"
+  (`/local/ai`) and "more rules". Loss or draw: "try again" first, "finish"
+  second. The guide counts as finished when the game ends, whatever the
+  result, or when the player skips the beat.
+- **Resume.** The game is saved after every action. Coming back to the guide
+  reopens the same position.
+
+## 6. Optional: "Xeerar dheeraad ah"
+
+Listed on `/learn` under the main path. None of it is needed to finish the
+guide.
+
+- **Irmaan** (lesson): the player's open jare cannot be blocked; they close it
+  and capture.
+- **Xannibaad** (lesson): the opponent has no move; the player must make
+  space, and the game goes on.
+- **Barbaro** (reading card): the draw rules in two lines.
+
+## 7. Skip, resume, return
+
+- **First launch.** The home screen shows the offer card: start, or "I know
+  the game". Starting does not dismiss the card. It stays as "continue" until
+  the guide is finished or the player dismisses it.
+- **Experienced player.** One tap on "I know the game" removes the card for
+  good. Nothing else in the app waits on the tutorial.
+- **Inside the guide.** A segmented bar shows the seven beats. "Ka bood"
+  skips the current beat without marking it done.
+- **Resume.** `/learn/hage` opens the first beat that is not done. When all
+  are done it starts again from beat 1 (this is the "replay" entry on the
+  Adiga tab).
+- **Single beats.** `/learn` lists every beat with its done mark; each opens
+  on its own at `/learn/<id>`.
+- **Storage.** AsyncStorage, the same `shaxda:learn:v1:` keys as before: one
+  flag per finished beat, `offered`, `hage`, and the saved first game.
+
+Routes do not change (`/learn`, `/learn/[lesson]`; the navigation map is
+frozen).
+
+## 8. Accessibility
+
+- The coach line is a polite live region and is also announced, so VoiceOver
+  and TalkBack speak each new instruction. The spoken form adds the names of
+  the marked points, because a pulsing ring is invisible to a screen reader.
+- The board keeps its own announcements for every action
+  (`packages/i18n/src/board-a11y.ts` and `messages.so.localGame.announce`).
+- Reduce Motion: the target ring is drawn without the pulse.
+- The opponent's pause is pacing, not motion; it stays.
+- Buttons are at least 44 pt high.
+
+## 9. Code layout
+
+All in `mobile/src/features/learn/`.
+
+| File                | What                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `positions.ts`      | Start positions.                                                                                     |
+| `curriculum.ts`     | The beats and their steps, as data.                                                                  |
+| `lessonEngine.ts`   | Pure functions: which actions a step accepts, what a tap means, the opponent's reply.                |
+| `coach.ts`          | Pure functions for the first game: jare chances, threats, the coach line, the hint.                  |
+| `sparring.ts`       | The training partner.                                                                                |
+| `progress.ts`       | Storage.                                                                                             |
+| `LessonScreen.tsx`  | The guided run: progress bar, skip, moving between beats.                                            |
+| `LessonBeat.tsx`    | Runs one scripted beat.                                                                              |
+| `FirstGame.tsx`     | The coached game.                                                                                    |
+| `learnUi.tsx`       | Every visual piece: `CoachBubble`, `Spotlight`, `LessonProgress`, `SideChip`, buttons. Re-skin here. |
+| `TutorialOffer.tsx` | The home-screen card.                                                                                |
+
+Copy is in `packages/i18n/src/learn-onboarding.ts`, exported as
+`@shaxda/i18n/learn-onboarding`.
+
+The look uses the existing tokens in `mobile/src/theme`. The frozen board API
+does not change: the target ring is an overlay drawn above the board from
+`POINT_COORDS` in `@shaxda/board`.
+
+No new dependencies.
+
+## 10. Not in this work
+
+- The web `/learn` page stays a reading page.
+- No change to `fudud` or `adag`.
+- No auto-start on first launch; the home card stays the entry.

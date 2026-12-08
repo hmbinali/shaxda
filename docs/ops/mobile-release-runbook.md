@@ -54,15 +54,17 @@ Read-only probes of `https://shaxda.app` on 2026-12-08:
 The `*.e2e.*` configs belong to the test harness and are never deployed.
 
 Game Worker, preview against production: only the name, `workers_dev`,
-`ALLOWED_ORIGIN`, the D1 database, the `RATINGS` target service, and the four
-production routes differ. Bindings, Durable Object classes, migration tags,
-flags and the rate-limit namespace are identical.
+`ALLOWED_ORIGIN`, `RATED_PLAY_ENABLED` (preview `"true"`), the D1 database,
+the `RATINGS` target service, and the four production routes differ. Bindings,
+Durable Object classes, migration tags, the other flags and the rate-limit
+namespace are identical.
 
 | Setting                | Preview                                                     | Production                                                                         |
 | ---------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `name`                 | `shaxda-worker-preview`                                     | `shaxda-worker`                                                                    |
 | `workers_dev`          | `true`                                                      | `false`                                                                            |
 | `ALLOWED_ORIGIN`       | `https://shaxda-web-preview.shaxda.workers.dev`             | `https://shaxda.app`                                                               |
+| `RATED_PLAY_ENABLED`   | `"true"`                                                    | `"false"`                                                                          |
 | Routes                 | none                                                        | `shaxda.app/queue/*`, `shaxda.app/rooms*`, `shaxda.app/health`, `shaxda.app/ops/*` |
 | D1 `DB`                | `shaxda-db-preview` (`5a84ac83-…`)                          | `shaxda-db` (`b84cc232-…`)                                                         |
 | `RATINGS` service      | `shaxda-web-preview` / `RatingsEntrypoint`                  | `shaxda-web` / `RatingsEntrypoint`                                                 |
@@ -153,15 +155,15 @@ are already in code or in `docs/mobile/sign-in-setup.md`.
 Tracked in the Wrangler configs. A flag is on only when its value is exactly
 `"true"`.
 
-| Variable                  | Worker     | Preview config       | Production config    | Recommended launch value                                                                                                                                                               |
-| ------------------------- | ---------- | -------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ANALYTICS_ENABLED`       | game + web | `"true"`             | `"true"`             | `"true"` in both.                                                                                                                                                                      |
-| `RATED_PLAY_ENABLED`      | game       | `"false"`            | `"false"`            | Preview `"true"` now (R2 §10). Production: deploy `"false"`, then `"true"` in the enabling commit once the preview checks in [§4.6](#46-verify-preview) pass. Quick match needs it on. |
-| `QUICK_MATCH_ENABLED`     | game + web | `"false"`            | `"false"`            | Preview `"true"` for the checks. Production `"false"` until the scheduled beta play window (K1 §10); then game first, web second. Off: web first, then game.                           |
-| `PROGRESSION_ENABLED`     | web        | `"false"`            | `"false"`            | Preview `"true"`. Production `"false"` at deploy, `"true"` once store builds reach testers (G1 §10: migration → web off → app → on). Off only shows Heerka 1 defaults.                 |
-| `ALLOWED_ORIGIN`          | game       | web preview origin   | `https://shaxda.app` | As configured. Also gates `/queue/ws`: the app sends the web origin as `Origin`.                                                                                                       |
-| `AUTH_BASE_URL`           | web        | web preview origin   | `https://shaxda.app` | As configured.                                                                                                                                                                         |
-| `GOOGLE_NATIVE_AUDIENCES` | web        | `438013044678-4kn2…` | same                 | Keep. It is the web client the app's Google ID tokens are issued to. Adding the Play Android client changes nothing here.                                                              |
+| Variable                  | Worker     | Preview config       | Production config    | Recommended launch value                                                                                                                                                                      |
+| ------------------------- | ---------- | -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ANALYTICS_ENABLED`       | game + web | `"true"`             | `"true"`             | `"true"` in both.                                                                                                                                                                             |
+| `RATED_PLAY_ENABLED`      | game       | `"true"`             | `"false"`            | Preview `"true"`, committed (R2 §10). Production: deploy `"false"`, then `"true"` in the enabling commit once the preview checks in [§4.6](#46-verify-preview) pass. Quick match needs it on. |
+| `QUICK_MATCH_ENABLED`     | game + web | `"false"`            | `"false"`            | Preview `"true"` for the checks. Production `"false"` until the scheduled beta play window (K1 §10); then game first, web second. Off: web first, then game.                                  |
+| `PROGRESSION_ENABLED`     | web        | `"false"`            | `"false"`            | Preview `"true"`. Production `"false"` at deploy, `"true"` once store builds reach testers (G1 §10: migration → web off → app → on). Off only shows Heerka 1 defaults.                        |
+| `ALLOWED_ORIGIN`          | game       | web preview origin   | `https://shaxda.app` | As configured. Also gates `/queue/ws`: the app sends the web origin as `Origin`.                                                                                                              |
+| `AUTH_BASE_URL`           | web        | web preview origin   | `https://shaxda.app` | As configured.                                                                                                                                                                                |
+| `GOOGLE_NATIVE_AUDIENCES` | web        | `438013044678-4kn2…` | same                 | Keep. It is the web client the app's Google ID tokens are issued to. Adding the Play Android client changes nothing here.                                                                     |
 
 Build-time values for the web bundle live in the untracked `web/.env.production`.
 They are inlined at build time, so changing one needs a rebuild and a web deploy.
@@ -267,7 +269,8 @@ Worker has access to the following bindings:" and a table with:
 | `DB`                                             | D1 Database          | `shaxda-db-preview`                                | `shaxda-db`                    |
 | `RATINGS`                                        | Worker               | `shaxda-web-preview#RatingsEntrypoint`             | `shaxda-web#RatingsEntrypoint` |
 | `MATCH_OPS_RATE_LIMIT`                           | Rate Limit           | `1002`, 20 per 60 s                                | same                           |
-| `QUICK_MATCH_ENABLED`, `RATED_PLAY_ENABLED`      | Environment Variable | `"false"`                                          | `"false"`                      |
+| `QUICK_MATCH_ENABLED`                            | Environment Variable | `"false"`                                          | `"false"`                      |
+| `RATED_PLAY_ENABLED`                             | Environment Variable | `"true"`                                           | `"false"`                      |
 | `ANALYTICS_ENABLED`                              | Environment Variable | `"true"`                                           | `"true"`                       |
 | `ALLOWED_ORIGIN`                                 | Environment Variable | `"https://shaxda-web-preview.shaxda.workers.dev"`  | `"https://shaxda.app"`         |
 
@@ -303,8 +306,8 @@ list:
 | `AUTH_BASE_URL`                              | Environment Variable | `"https://shaxda-web-preview.shaxda.workers.dev"` | `"https://shaxda.app"` |
 | `GOOGLE_NATIVE_AUDIENCES`                    | Environment Variable | `"438013044678-4kn2…"`                            | same                   |
 
-The flags read `"false"` here because these are the tracked values. Preview
-turns its flags on with `--var` at deploy time ([§4.4](#44-deploy-the-game-worker),
+These are the tracked values. Preview turns quick match and progression on
+with `--var` at deploy time ([§4.4](#44-deploy-the-game-worker),
 [§4.5](#45-deploy-the-web-worker)).
 
 If any dry run fails, stop: do not deploy anything, and send the error to the
@@ -400,9 +403,10 @@ secret again for both environments.
 ## 4. Preview
 
 Order: capture rollback targets → D1 migrations → secrets → game Worker → web
-Worker → verify. The preview flags are switched on with `--var` at deploy
-time, which overrides the tracked `"false"` for that deploy only. A later
-plain `pnpm deploy:preview:*` puts them back to `"false"`.
+Worker → verify. Rated play is on in the preview config. Quick match and
+progression are switched on with `--var` at deploy time, which overrides the
+tracked `"false"` for that deploy only; a later plain `pnpm deploy:preview:*`
+puts them back to `"false"`.
 
 ### 4.1 Capture rollback targets
 
@@ -467,7 +471,7 @@ currently deployed. That is harmless here.
 ### 4.4 Deploy the game Worker
 
 ```bash
-pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --var RATED_PLAY_ENABLED:true QUICK_MATCH_ENABLED:true
+pnpm --filter @shaxda/worker exec wrangler deploy --config wrangler.preview.toml --var QUICK_MATCH_ENABLED:true
 ```
 
 Check the output:
@@ -857,45 +861,88 @@ Before rolling back the game Worker, check nothing is waiting to be saved:
 MATCH_OPS_TOKEN='<paste>' pnpm match:ops -- list-unsaved --database production
 ```
 
-| Part                    | How to undo                                                                                                                                                                                     |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A flag                  | Revert the flag commit and deploy that Worker, or deploy with `--var NAME:false` and follow up with the commit.                                                                                 |
-| Web Worker              | `pnpm --filter @shaxda/web exec wrangler rollback <version-id>` (preview: add `--config wrangler.preview.jsonc`). Works back to the August version: the new tables are simply unused.           |
-| Game Worker, after `v3` | Cannot roll back to a version from before `v3`. Roll back to a later version (`wrangler rollback <version-id> --config wrangler.production.toml`), or turn flags off, or deploy a fix.          |
-| D1 migrations           | Leave them. They are additive and both older builds ignore them.                                                                                                                                |
-| D1 data                 | Only for corruption, and only as a deliberate decision: `wrangler d1 time-travel restore shaxda-db --bookmark <bookmark>` replaces the whole database and loses every write after the bookmark. |
+| Part                    | How to undo                                                                                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A flag                  | Revert the flag commit and deploy that Worker, or deploy with `--var NAME:false` and follow up with the commit.                                                                        |
+| Web Worker              | `pnpm --filter @shaxda/web exec wrangler rollback <version-id>` (preview: add `--config wrangler.preview.jsonc`). Works back to the August version: the new tables are simply unused.  |
+| Game Worker, after `v3` | Cannot roll back to a version from before `v3`. Roll back to a later version (`wrangler rollback <version-id> --config wrangler.production.toml`), or turn flags off, or deploy a fix. |
+| D1 migrations           | Leave them. They are additive and both older builds ignore them.                                                                                                                       |
+| D1 data                 | Only for corruption, and only as a deliberate decision: see [§8.1](#81-restoring-d1-data).                                                                                             |
 
 Never rename a Worker, edit or delete a migration tag, rename a Durable Object
 class, delete a Worker or remove the zone as part of a rollback.
 
+### 8.1 Restoring D1 data
+
+A Time Travel restore replaces the whole database and loses every write after
+the bookmark: saved matches, rating events, new accounts. A plain restore would
+also bring back accounts that were deleted after the bookmark, which A3 forbids
+(`docs/specs/a3-account-deletion.md`). So never run `wrangler d1 time-travel
+restore` by itself. `pnpm account:ops` exports the deletion state, restores and
+then re-applies every deletion in one run.
+
+Rehearse on preview first: the same commands with `--database preview` and
+`--confirm-database shaxda-db-preview`.
+
+1. Pick the bookmark for the time you want:
+
+   ```bash
+   pnpm --filter @shaxda/web exec wrangler d1 time-travel info shaxda-db --timestamp <ISO-8601-time>
+   ```
+
+2. Write down the deletion counts before the restore:
+
+   ```bash
+   pnpm account:ops -- counts --database production
+   ```
+
+3. Immediately before the restore, export the current deletion state. The file
+   holds user ids: keep it outside the repository. The script writes it
+   readable by you only and refuses to overwrite an existing file:
+
+   ```bash
+   pnpm account:ops -- export-deletions --database production --file "$HOME/shaxda-deletions-production.json"
+   ```
+
+   Restore straight after. The replay treats this export as the truth, so a
+   deletion requested between the export and the restore would be undone.
+
+4. Restore and replay in one command:
+
+   ```bash
+   pnpm account:ops -- replay-deletions --database production --file "$HOME/shaxda-deletions-production.json" --time-travel <bookmark> --confirm-database shaxda-db
+   ```
+
+   Expect a line like `{"exported":…,"restored":…,"absent":…}`. The replay
+   finalizes again every account that was final (sessions, provider links and
+   cosmetics deleted, placeholder name and email), keeps each pending
+   account's due time and removes its sessions from before the request, and
+   writes a placeholder for a deleted account the restored copy never had.
+   It deletes the export file when it succeeds.
+
+5. Check that `pending` and `final` match step 2:
+
+   ```bash
+   pnpm account:ops -- counts --database production
+   ```
+
+   Then open one final account's match page and confirm it shows no name.
+
 ## 9. Conflicts and loose ends
 
-Against `docs/ops/launch-runbook.md`:
-
-1. Its §4 calls the preview Workers `shaxda-worker.<sub>.workers.dev` and
-   `shaxda-web.<sub>.workers.dev`. The preview configs were renamed to
-   `shaxda-worker-preview` and `shaxda-web-preview`. Use the names here.
-2. Its §4 says the preview game Worker allows any CORS origin. The preview
-   config now sets `ALLOWED_ORIGIN` to the web preview origin, which also gates
-   `/queue/ws`.
-3. Its intro and §6 list only `/rooms*` and `/health` as game Worker routes.
-   Production now also routes `/queue/*` and `/ops/*` to it.
-4. Its §8 rolls back the game Worker with plain `wrangler rollback`. After
-   `v3` that cannot reach versions from before the queue (see [§8](#8-rollback)).
-5. Its §4–§5 `web/.env.production` lists four values. The web build now also
-   reads `PUBLIC_MOBILE_LANDING`, `PUBLIC_APP_STORE_ID` and
-   `PUBLIC_ANDROID_APP_LINKS_SHA256`.
-
-Otherwise this runbook follows it: game Worker before web Worker, secrets
+`docs/ops/launch-runbook.md` had five stale points: the preview Worker names,
+the preview origin rule, the game Worker routes, rollback across `v3`, and the
+extra `PUBLIC_*` build values. They were corrected on 2026-12-08 to match this
+runbook. Both follow the same order: game Worker before web Worker, secrets
 before the deploy that needs them, migrations through the web config.
 
 Elsewhere:
 
-- `docs/specs/r2-ranked-play-rules.md` §10 says preview runs
-  `RATED_PLAY_ENABLED = "true"` from `worker/wrangler.preview.toml`, but that
-  file has `"false"`. The November preview ran `"true"` from a deploy-time
-  override. This runbook uses `--var`; committing `"true"` (and quick match and
-  progression for preview) would let `pnpm deploy:preview:*` work unchanged.
+- `worker/wrangler.preview.toml` now commits `RATED_PLAY_ENABLED = "true"`,
+  as R2 §10 says. Quick match stays `"false"` in the preview configs until it
+  is enabled (K1 §10), so [§4.4](#44-deploy-the-game-worker) and
+  [§4.5](#45-deploy-the-web-worker) turn it and progression on with `--var`
+  for the checks.
 - Preview and production game Workers share rate-limit namespace `1002`, so
   `/ops/*` requests to either count against one limit. Harmless at 20 per
   minute; give preview its own id if it ever matters.
@@ -903,6 +950,26 @@ Elsewhere:
   `.claude/settings.json`). The founder's dry runs in
   [§3.1](#31-dry-runs-first-before-any-deploy) are the first ones on this
   commit.
+
+### Known gaps
+
+- **Expired sessions are never purged.** Better Auth deletes an expired
+  `session` row only when its token comes back. A device that never returns
+  leaves its row, with the IP address (`cf-connecting-ip`) and user agent,
+  until the account is deleted. Abandoned sign-in state rows in
+  `verification` stay the same way. The data summary
+  (`docs/mobile/release/paperwork/legal/data-collection-summary.md`) already
+  says so. Until a purge ships, the privacy policy and store forms must not
+  promise that session data is deleted when it expires.
+
+  Proposed fix (not in this release): a nightly job beside `a3.finalize` in
+  `web/src/worker/scheduled.ts`, under the same job lease
+  (`packages/db/src/jobs/lease.ts`). It deletes `session` and `verification`
+  rows whose `expires_at` has passed, in bounded batches. It needs a migration
+  that indexes `session (expires_at)` and `verification (expires_at)`, so the
+  delete never scans a table. That adds one pending migration to both
+  environments, so it ships in a later release unless the integrator
+  schedules it now.
 
 ## 10. Later: ads
 

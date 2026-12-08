@@ -4,6 +4,7 @@ import { ownerProgressFixtures } from "../progression-fixtures";
 import { playerRatingReadSchema } from "../rating";
 import {
   accountPrivacyFixtures,
+  blockRequest,
   cosmeticsRequest,
   endpoints,
   errorEnvelopeReadSchema,
@@ -21,6 +22,7 @@ import {
   profileReadSchema,
   progressReadSchema,
   progressSchema,
+  reportRequest,
   responseFixtures,
   standingSchema,
 } from "./index";
@@ -293,5 +295,75 @@ describe("pagination and compatibility", () => {
     expect(errorEnvelopeReadSchema.parse(addFields(envelope))).toEqual(
       envelope,
     );
+  });
+});
+
+describe("moderation requests", () => {
+  const account = { kind: "account", username: "xamdi" } as const;
+  const guest = {
+    kind: "guest",
+    displayName: "Ayaan",
+    roomCode: "ABCD2345",
+  } as const;
+
+  it("accepts account reports in both contexts and guest reports in a room", () => {
+    for (const context of ["profile", "room"] as const) {
+      expect(
+        reportRequest.body.safeParse({
+          target: account,
+          context,
+          reason: "name",
+        }).success,
+      ).toBe(true);
+    }
+    expect(
+      reportRequest.body.safeParse({
+        target: guest,
+        context: "room",
+        reason: "behaviour",
+      }).success,
+    ).toBe(true);
+    expect(
+      reportRequest.body.safeParse({
+        target: guest,
+        context: "profile",
+        reason: "other",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects ids, free text and malformed targets", () => {
+    for (const body of [
+      { target: { ...account, userId: "u1" }, context: "room", reason: "name" },
+      { target: account, context: "room", reason: "name", note: "free text" },
+      { target: account, context: "room", reason: "spam" },
+      {
+        target: { ...guest, roomCode: "abc" },
+        context: "room",
+        reason: "name",
+      },
+      {
+        target: { ...guest, displayName: "" },
+        context: "room",
+        reason: "name",
+      },
+      {
+        target: { kind: "account", username: "a" },
+        context: "room",
+        reason: "name",
+      },
+    ]) {
+      expect(reportRequest.body.safeParse(body).success).toBe(false);
+    }
+  });
+
+  it("takes exactly a boolean to block or unblock", () => {
+    expect(blockRequest.body.parse({ blocked: false })).toEqual({
+      blocked: false,
+    });
+    expect(blockRequest.body.safeParse({ blocked: "true" }).success).toBe(
+      false,
+    );
+    expect(blockRequest.body.safeParse({}).success).toBe(false);
   });
 });

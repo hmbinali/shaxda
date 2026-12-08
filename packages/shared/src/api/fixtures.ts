@@ -282,6 +282,9 @@ export const responseFixtures = {
   },
   progress: ownerProgress,
   equipCosmetics: { equipped },
+  reportPlayer: { received: true },
+  blockedPlayers: { blocked: [{ username: "xamdi" }] },
+  setBlock: { username: "xamdi", blocked: true },
 } as const satisfies Record<(typeof endpoints)[number]["id"], unknown>;
 
 // Same account, viewed by its owner and by a signed-out player.

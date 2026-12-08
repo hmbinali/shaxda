@@ -4,7 +4,7 @@ import { messages } from "@shaxda/i18n";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { a2ConformanceActionScripts } from "@shaxda/shared";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, Alert } from "react-native";
 import { haptic, playSound } from "@/feel";
 import LessonRoute from "../../../app/learn/[lesson]";
 import LearnScreen from "../../../app/learn";
@@ -65,7 +65,17 @@ jest.mock("./sparring", () => ({
 }));
 
 const speak = jest.fn();
+const { cancel } = messages.so.localGame.tabletop;
+/** Presses a button of the alert that was shown last. */
+const answer = (label: string) =>
+  act(async () => {
+    const buttons = jest.mocked(Alert.alert).mock.lastCall?.[2] ?? [];
+    const button = buttons.find(({ text }) => text === label);
+    if (!button) throw new Error(`the alert has no "${label}" button`);
+    button.onPress?.();
+  });
 beforeAll(() => {
+  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   jest
     .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
     .mockResolvedValue(true);
@@ -270,8 +280,20 @@ test("a finished guide replays from the first lesson", async () => {
   await open("hage", beats.dhig.first);
 });
 
-test("skipping moves on without marking a lesson done, and skipping the game ends the offer", async () => {
+test("skipping asks first, moves on without marking a lesson done, and skipping the game ends the offer", async () => {
   const screen = await open("hage", beats.dhig.first);
+  const skip = () => fireEvent.press(screen.getByTestId("lesson-skip"));
+  // The question names the step, and "Jooji" keeps the learner in it.
+  await skip();
+  expect(Alert.alert).toHaveBeenLastCalledWith(
+    ui.skipStep.title,
+    "Tallaabada “Dhig” lama dhammayn. Mar kale waad ku noqon kartaa.",
+    expect.any(Array),
+  );
+  await answer(cancel);
+  expect(screen.getByText(beats.dhig.first)).toBeVisible();
+  await skip();
+  await answer(ui.skip);
   for (const line of [
     beats.jare.complete,
     beats.buuxa.last,
@@ -279,18 +301,46 @@ test("skipping moves on without marking a lesson done, and skipping the game end
     beats.qabasho.find,
     beats.guul.open,
   ]) {
-    await fireEvent.press(screen.getByTestId("lesson-skip"));
     expect(screen.getByText(line)).toBeVisible();
+    await skip();
+    // Nothing moves until the learner answers.
+    expect(screen.getByText(line)).toBeVisible();
+    await answer(ui.skip);
   }
-  await fireEvent.press(screen.getByTestId("lesson-skip"));
   jest.useRealTimers();
   expect(await screen.findByText(game.place)).toBeVisible();
   expect(await completedLessons()).toEqual(new Set());
   expect(await shouldOfferTutorial()).toBe(true);
-  await fireEvent.press(screen.getByTestId("lesson-skip"));
+
+  // On the last step the guide closes, and the question says so.
+  await skip();
+  expect(Alert.alert).toHaveBeenLastCalledWith(
+    ui.skipGame.title,
+    ui.skipGame.body,
+    expect.any(Array),
+  );
+  await answer(cancel);
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+  expect(await shouldOfferTutorial()).toBe(true);
+  await skip();
+  await answer(ui.skip);
   expect(mockRouter.replace).toHaveBeenCalledWith("/learn");
   expect(await shouldOfferTutorial()).toBe(false);
   expect(await completedLessons()).toEqual(new Set());
+});
+
+test("a finished lesson is left without a question", async () => {
+  const screen = await open("hage", beats.dhig.first);
+  await tap(screen, "I4");
+  await reply();
+  await tap(screen, "O1");
+  await reply();
+  expect(screen.getByText(beats.dhig.done)).toBeVisible();
+  await fireEvent.press(screen.getByTestId("lesson-skip"));
+  expect(Alert.alert).not.toHaveBeenCalled();
+  expect(screen.getByText(beats.jare.complete)).toBeVisible();
+  jest.useRealTimers();
+  expect(await completedLessons()).toEqual(new Set(["dhig"]));
 });
 
 test("the first game coaches a jare chance, answers a hint and is saved after every action", async () => {

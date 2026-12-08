@@ -28,6 +28,17 @@ export const learnOnboarding = {
   ui: {
     next: "Xiga",
     skip: "Ka bood",
+    // Asked before "Ka bood" leaves a step that is not finished. {step} is
+    // the step's title, for example "Jare".
+    skipStep: {
+      title: "Ma ka boodaysaa tallaabadan?",
+      body: "Tallaabada “{step}” lama dhammayn. Mar kale waad ku noqon kartaa.",
+    },
+    // The last step is the first game. Skipping it closes the guide.
+    skipGame: {
+      title: "Ma ka boodaysaa ciyaartaada koowaad?",
+      body: "Tani waa tallaabada ugu dambaysa. Haddii aad ka booddo, casharku wuu xirmayaa. Mar kale waad ku noqon kartaa.",
+    },
     finish: "Dhammee",
     again: "Mar kale isku day",
     progress: "Tallaabo {current} ee {total}",

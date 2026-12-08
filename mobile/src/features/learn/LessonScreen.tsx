@@ -1,14 +1,16 @@
+import { messages } from "@shaxda/i18n";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator } from "react-native";
-import { FIRST_GAME_ID, findBeat, guideIds } from "./curriculum";
+import { ActivityIndicator, Alert } from "react-native";
+import { FIRST_GAME_ID, findBeat, guideIds, lessonTitles } from "./curriculum";
 import { FirstGame } from "./FirstGame";
 import { LessonBeat } from "./LessonBeat";
 import { LessonProgress } from "./learnUi";
 import { completeLesson, finishGuide, guideProgress } from "./progress";
 
 const ui = learnOnboarding.ui;
+const { cancel } = messages.so.localGame.tabletop;
 
 /** One lesson opened by itself from the list on /learn. */
 export function SingleLesson({ id }: { id: string }) {
@@ -57,16 +59,28 @@ export function GuidedRun() {
     setDone((ids) => new Set(ids).add(id));
     void completeLesson(id, finishedGuide);
   };
+  const last = id === FIRST_GAME_ID;
+  const skip = () => {
+    if (!last) return setIndex(index + 1);
+    // Skipping the last lesson still ends the first-launch offer.
+    void finishGuide();
+    leave();
+  };
   const header = (
     <LessonProgress
       ids={guideIds}
       current={index}
       done={done}
       onSkip={() => {
-        if (id !== FIRST_GAME_ID) return setIndex(index + 1);
-        // Skipping the last lesson still ends the first-launch offer.
-        void finishGuide();
-        leave();
+        // A finished lesson loses nothing by being left.
+        if (done.has(id)) return skip();
+        // Skipping leaves the lesson undone, and on the last one it closes
+        // the guide, so the learner is told what goes and asked once.
+        const { title, body } = last ? ui.skipGame : ui.skipStep;
+        Alert.alert(title, body.replace("{step}", lessonTitles[id] ?? id), [
+          { text: cancel, style: "cancel" },
+          { text: ui.skip, onPress: skip },
+        ]);
       }}
     />
   );

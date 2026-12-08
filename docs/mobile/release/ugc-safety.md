@@ -1,7 +1,8 @@
 # UGC safety: name filter, report, block, operator review
 
-Status: **proposal, waiting for the lead's sign-off** (2026-12-08). Nothing below
-is built yet. Section 7 is a contract-change proposal for Mobile API v1.
+Status: **signed off by the lead, 2026-12-08**, with the changes recorded in
+§9. Suspension is deferred to a later pass (migration `0014` is held for it).
+Section 7 is the approved additive contract change for Mobile API v1.
 
 ## 1. Why this exists
 
@@ -58,7 +59,7 @@ answers, it makes "yes" defensible.
 | Filter before posting (Apple)          | §3: server-side blocklist at registration, rename and guest room join                         |
 | Report + timely response (Apple, Play) | §4: in-app report on profiles and in rooms, stored in D1; §6 operator queue; published SLA    |
 | Block abusive users (Apple, Play)      | §5: in-app block; hides the name, stops rematches and room joins with them                    |
-| Act on users (Apple, Play)             | §6: operator force-rename and suspend                                                         |
+| Act on users (Apple, Play)             | §6: operator force-rename (suspension later)                                                  |
 | Published contact (Apple 1.2, 1.5)     | §6.4: `hi@shaxda.app` in the report sheet, Adiga tab and `/legal#xiriirka`                    |
 | Terms accepted before UGC (Play)       | §6.5: one consent line at registration and above the guest-name field, linking `/legal`       |
 | Objectionable content defined (Play)   | Already in `/legal#isticmaal-fiican` (offensive, threatening, hateful or impersonating names) |
@@ -192,10 +193,11 @@ CREATE UNIQUE INDEX player_report_dedupe_idx
 - **Rate limit:** at most 10 reports per reporter per rolling 24 hours,
   counted with `player_report_reporter_idx`. The 11th returns `429
 report-limit`.
-- Retention: resolved reports are deleted after 180 days by the existing jobs
-  path; A3 finalisation deletes rows where the account is the reporter, and
-  keeps rows where it is the target until resolved. `/legal` gains one line
-  (Somali review required).
+- Retention: each operator action also deletes resolved reports older than
+  180 days. A3 finalisation (`deletionScrubStatements`) deletes the account's
+  reports, as reporter or target, and its blocks in both directions.
+  `moderation_action` keeps the target id as the operator's audit record.
+  `/legal` gains one line (Somali review required).
 
 ## 5. Block a player
 
@@ -255,7 +257,6 @@ Somali like `/admin/stats`.
   - **Force rename**: sets the username to `ciyaaryahan_<6 random>`, retires
     the old name, and clears the rename cooldown so the player can choose a
     new name at once. Marks reports `actioned`.
-  - **Suspend / lift**: see 6.2. Marks reports `actioned`.
 - Every action appends to `moderation_action` (append-only: id, operator id,
   target id, action, report ids, created_at).
 
@@ -263,7 +264,12 @@ Retiring a name: `username_claim` gains `retired_at INTEGER` (same migration).
 A retired claim still blocks reuse but no longer redirects as an alias, so
 the old name stops resolving at once (`resolveProfile` treats it as missing).
 
-### 6.2 Suspension
+### 6.2 Suspension (deferred; not in this pass)
+
+The lead deferred suspension: force rename, account deletion on request and
+blocking are enough for 1.2, and leaving `/api/online/identity` and the
+public-read queries unchanged keeps risk off the launch path. Migration `0014`
+is held for it. The sketch for that later pass:
 
 `account_suspension (user_id PRIMARY KEY, reason, created_at, created_by)`.
 While a row exists:
@@ -280,9 +286,9 @@ Lifting deletes the row. Ledger and ratings are untouched.
 
 ### 6.3 Response time
 
-Commit publicly to reviewing reports within **48 hours**. The founder is the
-operator at launch; the admin page plus a daily count in `/admin/stats` is the
-alert. The founder decides the final number.
+Commit publicly to reviewing reports within **48 hours** (provisional, pending
+the founder's confirmation). The founder is the operator at launch; the admin
+page is where open reports wait.
 
 ### 6.4 Published contact
 
@@ -303,11 +309,11 @@ All additive. Lives in `packages/shared/src/api/moderation.ts`, registered in
 `packages/shared/src/api/index.ts`, with fixtures. No change to
 `packages/shared/src/index.ts`, the room protocol, or the queue protocol.
 
-| Method | Path                          | Auth  | Request                                                                                                                                                                       | Response                      | Errors (beyond `ownerErrors`)                                                                 |
-| ------ | ----------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| POST   | `/api/v1/reports`             | owner | body `{ target: { kind: "account", username } \| { kind: "guest", displayName, roomCode }, context: "profile" \| "room", reason: "name" \| "behaviour" \| "other" }` (strict) | `{ received: true }`          | `404 player-not-found`, `400 cannot-report-self`, `429 report-limit`, `403 account-suspended` |
-| GET    | `/api/v1/me/blocks`           | owner | `emptyRequest`                                                                                                                                                                | `{ blocked: [{ username }] }` | —                                                                                             |
-| PUT    | `/api/v1/me/blocks/:username` | owner | params `playerParamsSchema`, body `{ blocked: boolean }` (strict)                                                                                                             | `{ username, blocked }`       | `404 player-not-found`, `400 cannot-block-self`, `409 block-limit`                            |
+| Method | Path                          | Auth  | Request                                                                                                                                                                       | Response                      | Errors (beyond `ownerErrors`)                                        |
+| ------ | ----------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
+| POST   | `/api/v1/reports`             | owner | body `{ target: { kind: "account", username } \| { kind: "guest", displayName, roomCode }, context: "profile" \| "room", reason: "name" \| "behaviour" \| "other" }` (strict) | `{ received: true }`          | `404 player-not-found`, `400 cannot-report-self`, `429 report-limit` |
+| GET    | `/api/v1/me/blocks`           | owner | `emptyRequest`                                                                                                                                                                | `{ blocked: [{ username }] }` | —                                                                    |
+| PUT    | `/api/v1/me/blocks/:username` | owner | params `playerParamsSchema`, body `{ blocked: boolean }` (strict)                                                                                                             | `{ username, blocked }`       | `404 player-not-found`, `400 cannot-block-self`, `409 block-limit`   |
 
 Notes:
 
@@ -316,12 +322,10 @@ Notes:
   It is idempotent both ways. Unblocking an account that no longer resolves
   succeeds, so a blocker can clean up after a rename.
 - Username lookups go through `resolveProfile`, so a current alias works and a
-  retired or suspended name 404s. No request accepts a user id.
+  retired name 404s. No request accepts a user id.
 - Changed meaning, no new code: `register` and `changeUsername` return
   `reserved` for filtered names as well.
-- New code outside the registry: `POST /api/online/identity` may return
-  `403 account-suspended`. Clients already map unknown codes to generic copy;
-  the app adds Somali copy for it.
+- A signed-in account may report a guest seat (`target.kind: "guest"`).
 
 ## 8. Build slices, after sign-off
 
@@ -333,33 +337,38 @@ Each is one commit with tests, in this order.
    tests for `reserved`.
 3. `feat(worker): drop filtered guest display names` — `assignGuestSlot`;
    worker test.
-4. `feat(db): add reports, blocks, suspensions` — migration `0013`, queries,
-   worker-pool tests.
-5. `feat(shared): add moderation endpoints` — the §7 contract change (needs
-   the lead's approval first).
+4. `feat(db): add reports and blocks` — migration `0013` (`player_report`,
+   `player_block`, `moderation_action`, `username_claim.retired_at`), queries,
+   worker-pool tests, README migration table.
+5. `feat(contracts): add moderation endpoints` — the §7 contract change with
+   fixtures and `api-v1.md`; reported to the lead before slice 6.
 6. `feat(web): serve report and block routes` — route tests (auth, limit,
    dedupe, self, alias).
-7. `feat(web): add the reports admin page` — dismiss, force rename, suspend;
-   identity and public-read effects; tests.
+7. `feat(web): add the reports admin page` — dismiss and force rename; tests.
 8. `feat(mobile): report and block players` — profile, room, result,
    leaderboard and history name hiding; guest-name check; consent line;
    contact row; jest tests.
-9. `docs(legal): describe reports and blocks` — Somali copy flagged for
-   review.
+9. `docs(legal): describe reports and blocks` — Somali copy and the word
+   list added to the paperwork Somali review pack, marked "new".
+
+Slice 8 runs last, after a rebase onto `main`, and reuses whichever in-app
+legal-link row lands first.
 
 Out of scope here: web online-page report/block UI (web online play retires
 at the launch gate and is not reviewed by either store), quick-match block
 enforcement, and any free-text or chat moderation (there is none).
 
-## 9. Decisions for the lead
+## 9. Lead decisions (2026-12-08)
 
-1. Approve the §7 contract change.
-2. Migration number `0013` for `player_report`, `player_block`,
-   `account_suspension`, `moderation_action` and `username_claim.retired_at`.
-3. Keep suspension in this pass, or ship report, block, filter and force
-   rename first and add suspension later. (Force rename plus account deletion
-   on request already lets us act on a report; suspension is the stronger
-   tool if a renamed player keeps reoffending.)
-4. Guests report by email, not through the API. Acceptable?
-5. The 48-hour response commitment (founder).
-6. Who reviews the Somali word list.
+1. The §7 contract change is approved, additive only (PUT with a boolean
+   body, no DELETE). It lands as one `feat(contracts)` commit with fixtures
+   and `api-v1.md`, before the routes.
+2. Migration `0013` holds `player_report`, `player_block`, `moderation_action`
+   and `username_claim.retired_at`.
+3. Suspension is deferred: no `account_suspension`, no identity `403`, no
+   public-read filter in this pass. `0014` stays spare for it.
+4. Guests report by email. Signed-in accounts may report a guest seat through
+   the API.
+5. 48 hours, provisional pending the founder.
+6. The Somali word list and every new Somali string go into the existing
+   Somali review pack under `docs/mobile/release/paperwork/`, marked "new".

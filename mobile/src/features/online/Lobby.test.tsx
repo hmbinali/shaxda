@@ -1,6 +1,11 @@
 import { runInNewContext } from "node:vm";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
-import { Share } from "react-native";
+import {
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
+import { Share, StyleSheet } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { InviteActions } from "./InviteActions";
 import { setAuthTokenSource } from "@/net/session";
@@ -171,6 +176,93 @@ test("placeholders use the muted text token, not the faint system grey", async (
   const code = view.getByLabelText(copy.roomCodeLabel);
   for (const input of [name, code])
     expect(input.props.placeholderTextColor).toBe(theme.colors.textMuted);
+});
+
+test("a focused field shows a walnut border, and the caret is not system blue", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  const border = (testID: string) =>
+    StyleSheet.flatten(view.getByTestId(testID).props.style).borderColor;
+  await view.findByTestId("online-guest-name");
+  for (const testID of ["online-guest-name", "online-room-code"]) {
+    const input = view.getByTestId(testID);
+    expect(input.props.selectionColor).toBe(theme.palette.walnut);
+    expect(input.props.cursorColor).toBe(theme.palette.walnut);
+    expect(border(testID)).toBe("transparent");
+    await fireEvent(input, "focus");
+    expect(border(testID)).toBe(theme.palette.walnut);
+    await fireEvent(view.getByTestId(testID), "blur");
+    expect(border(testID)).toBe("transparent");
+  }
+  // A refused field is outlined in the error colour until it is edited.
+  await fireEvent.press(view.getByText(copy.createRoom));
+  expect(border("online-guest-name")).toBe(theme.colors.danger);
+  await fireEvent.changeText(view.getByTestId("online-guest-name"), "M");
+  expect(border("online-guest-name")).toBe("transparent");
+});
+
+test("the return key joins from the code field, and from the name field once a code is in place", async () => {
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  const name = await view.findByTestId("online-guest-name");
+  const code = view.getByTestId("online-room-code");
+  expect(code.props.returnKeyType).toBe("go");
+  // Without a code the name field only closes the keyboard.
+  expect(name.props.returnKeyType).toBe("done");
+  await fireEvent.changeText(name, "Marti");
+  await fireEvent(view.getByTestId("online-guest-name"), "submitEditing");
+  expect(view.queryByRole("alert")).toBeNull();
+  expect(onJoin).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(code, "abcdefgh");
+  expect(view.getByTestId("online-guest-name").props.returnKeyType).toBe("go");
+  await fireEvent(view.getByTestId("online-room-code"), "submitEditing");
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
+  expect(onJoin.mock.calls[0][0]).toMatchObject({
+    roomCode,
+    seat: { kind: "guest", displayName: "Marti" },
+  });
+  expect(wire).not.toHaveBeenCalled();
+});
+
+test("an invited guest types a name and joins with the return key", async () => {
+  const onJoin = jest.fn();
+  const view = await render(<Lobby code={roomCode} onJoin={onJoin} />);
+  const name = await view.findByTestId("online-guest-name");
+  await fireEvent(name, "submitEditing");
+  expect(view.getByTestId("online-error-name")).toHaveTextContent(
+    copy.errors.nameRequired,
+  );
+  await fireEvent.changeText(view.getByTestId("online-guest-name"), "Marti");
+  await fireEvent(view.getByTestId("online-guest-name"), "submitEditing");
+  await waitFor(() => expect(onJoin).toHaveBeenCalledTimes(1));
+  expect(onJoin.mock.calls[0][0].roomCode).toBe(roomCode);
+});
+
+test("the form avoids the keyboard; the Turnstile sheet stays outside it", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("test-key");
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await fireEvent.changeText(
+    await view.findByTestId("online-guest-name"),
+    "Marti",
+  );
+  const form = view.getByTestId("online-form");
+  // jest-expo runs as iOS, where the view pads its bottom by the keyboard.
+  expect(StyleSheet.flatten(form.props.style)).toEqual({
+    flex: 1,
+    paddingBottom: 0,
+  });
+  for (const testID of ["online-guest-name", "online-room-code"])
+    expect(within(form).getByTestId(testID)).toBeTruthy();
+  await fireEvent.press(view.getByText(copy.createRoom));
+  const hidden = { includeHiddenElements: true };
+  expect(view.getByTestId("turnstile", hidden)).toBeTruthy();
+  expect(
+    within(view.getByTestId("online-form", hidden)).queryByTestId(
+      "turnstile",
+      hidden,
+    ),
+  ).toBeNull();
 });
 
 test("copy uses the code alone; sharing uses the room URL", async () => {

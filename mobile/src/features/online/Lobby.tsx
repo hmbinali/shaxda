@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
-import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { messages, siteContent } from "@shaxda/i18n";
 import { appLobby } from "@shaxda/i18n/app-lobby";
@@ -25,6 +35,13 @@ import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated } = messages.so;
 const nameNotAllowed = siteContent.so.accountErrors.reserved;
+
+const caret = theme.palette.walnut;
+// iOS draws the caret and a soft highlight from one colour. Android paints
+// the highlight at full strength, so it gets a light colour to keep the
+// selected text readable.
+const selection = Platform.OS === "ios" ? caret : theme.palette.honey;
+type Field = "name" | "code";
 
 /** An error is shown under the field it is about, or under the action that failed. */
 type ErrorPlace = "name" | "code" | "create";
@@ -77,6 +94,31 @@ export function Lobby({
       mounted.current = false;
     };
   }, []);
+  const [focused, setFocused] = useState<Field | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  // The code and its button are last on the page. Once the keyboard is up,
+  // the page scrolls so both sit above it.
+  const codeFocused = focused === "code";
+  useEffect(() => {
+    if (!codeFocused) return;
+    const reveal = () => scroll.current?.scrollToEnd({ animated: true });
+    if (Keyboard.isVisible()) reveal();
+    const shown = Keyboard.addListener("keyboardDidShow", reveal);
+    return () => shown.remove();
+  }, [codeFocused]);
+  /** What both fields share: the theme's caret, and a border that shows focus. */
+  const field = (which: Field) => ({
+    style: [
+      styles.input,
+      local.field,
+      focused === which && local.focused,
+      error?.at === which && local.refused,
+    ],
+    selectionColor: selection,
+    cursorColor: caret,
+    onFocus: () => setFocused(which),
+    onBlur: () => setFocused((now) => (now === which ? null : now)),
+  });
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -201,132 +243,149 @@ export function Lobby({
   }
   return (
     <View style={styles.page}>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        accessibilityElementsHidden={challenge}
+      {/* Padding on iOS only; Android's own window resize is left alone.
+          The Turnstile sheet stays outside, over the whole page. */}
+      <KeyboardAvoidingView
+        testID="online-form"
+        style={local.fill}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Text accessibilityRole="header" style={styles.heading}>
-          {appLobby.heading}
-        </Text>
-        <View style={styles.card}>
-          {!identity && <Text style={styles.body}>{copy.form.busy}</Text>}
-          {account && (
-            <Text style={styles.body}>
-              {copy.identity.completePrefix} {account.username}
-            </Text>
-          )}
-          {guestNotice && (
-            <>
-              <Text style={styles.body}>{copy.identity[guestNotice]}</Text>
-              {!explicitGuest && (
-                <Action
-                  label={copy.identity.continueAsGuest}
-                  onPress={() => setExplicitGuest(true)}
-                />
-              )}
-              {guestNotice === "unavailable" && (
-                <Action
-                  label={copy.identity.retry}
-                  disabled={working}
-                  onPress={() => {
-                    setIdentity(undefined);
-                    setExplicitGuest(false);
-                    setRefresh((n) => n + 1);
-                  }}
-                />
-              )}
-            </>
-          )}
-          {guestAllowed && (
-            <>
-              <Text style={styles.label}>{copy.nameLabel}</Text>
-              <TextInput
-                testID="online-guest-name"
-                style={styles.input}
-                accessibilityLabel={copy.nameLabel}
-                editable={!working}
-                maxLength={40}
-                value={name}
-                onChangeText={(value) => {
-                  setName(value);
-                  clearError("name");
-                }}
-                placeholder={copy.form.namePlaceholder}
-                placeholderTextColor={theme.colors.textMuted}
-              />
-              <ProblemLine problem={error} at="name" />
-              {/* Last in the card, right above the two actions it governs. */}
-              <TermsLine />
-            </>
-          )}
-        </View>
-        {identity?.status === "complete" && identity.quickMatch === true && (
-          <Action
-            label={quickMatch.start}
-            disabled={working}
-            onPress={() => router.push("/quickmatch")}
-          />
-        )}
-        {/* Creating a room is the main path, so it comes before the code. */}
-        <View testID="online-create-card" style={styles.card}>
-          {account && (
-            <>
-              <Text style={styles.label}>{rated.create.legend}</Text>
-              <View style={styles.row}>
-                {[false, true].map((value) => (
-                  <Action
-                    key={String(value)}
-                    label={value ? rated.mode.rated : rated.mode.friendly}
-                    selected={ratedRequest === value}
-                    disabled={working}
-                    onPress={() => setRatedRequest(value)}
-                  />
-                ))}
-              </View>
+        <ScrollView
+          ref={scroll}
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          accessibilityElementsHidden={challenge}
+        >
+          <Text accessibilityRole="header" style={styles.heading}>
+            {appLobby.heading}
+          </Text>
+          <View style={styles.card}>
+            {!identity && <Text style={styles.body}>{copy.form.busy}</Text>}
+            {account && (
               <Text style={styles.body}>
-                {ratedRequest
-                  ? rated.disclosure.rated
-                  : rated.disclosure.friendly}
+                {copy.identity.completePrefix} {account.username}
               </Text>
-            </>
+            )}
+            {guestNotice && (
+              <>
+                <Text style={styles.body}>{copy.identity[guestNotice]}</Text>
+                {!explicitGuest && (
+                  <Action
+                    label={copy.identity.continueAsGuest}
+                    onPress={() => setExplicitGuest(true)}
+                  />
+                )}
+                {guestNotice === "unavailable" && (
+                  <Action
+                    label={copy.identity.retry}
+                    disabled={working}
+                    onPress={() => {
+                      setIdentity(undefined);
+                      setExplicitGuest(false);
+                      setRefresh((n) => n + 1);
+                    }}
+                  />
+                )}
+              </>
+            )}
+            {guestAllowed && (
+              <>
+                <Text style={styles.label}>{copy.nameLabel}</Text>
+                <TextInput
+                  testID="online-guest-name"
+                  {...field("name")}
+                  accessibilityLabel={copy.nameLabel}
+                  editable={!working}
+                  maxLength={40}
+                  value={name}
+                  onChangeText={(value) => {
+                    setName(value);
+                    clearError("name");
+                  }}
+                  // With a code in place, the name is the last thing missing.
+                  returnKeyType={input.trim() ? "go" : "done"}
+                  onSubmitEditing={() => {
+                    if (input.trim()) start(false);
+                  }}
+                  placeholder={copy.form.namePlaceholder}
+                  placeholderTextColor={theme.colors.textMuted}
+                />
+                <ProblemLine problem={error} at="name" />
+                {/* Last in the card, right above the two actions it governs. */}
+                <TermsLine />
+              </>
+            )}
+          </View>
+          {identity?.status === "complete" && identity.quickMatch === true && (
+            <Action
+              label={quickMatch.start}
+              disabled={working}
+              onPress={() => router.push("/quickmatch")}
+            />
           )}
-          <Action
-            label={copy.createRoom}
-            primary={!input}
-            disabled={!ready || working}
-            onPress={() => start(true)}
-          />
-          <ProblemLine problem={error} at="create" />
-        </View>
-        <View testID="online-join-card" style={styles.card}>
-          <Text style={styles.label}>{copy.roomCodeLabel}</Text>
-          <TextInput
-            style={styles.input}
-            accessibilityLabel={copy.roomCodeLabel}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            editable={!working}
-            value={input}
-            onChangeText={(value) => {
-              setInput(value);
-              clearError("code");
-            }}
-            placeholder={copy.form.codePlaceholder}
-            placeholderTextColor={theme.colors.textMuted}
-          />
-          <ProblemLine problem={error} at="code" />
-          <Action
-            label={copy.joinRoom}
-            primary={!!input}
-            onPress={() => start(false)}
-            disabled={!ready || working}
-          />
-        </View>
-        {working && <Text style={styles.body}>{copy.form.busy}</Text>}
-        <BottomInset />
-      </ScrollView>
+          {/* Creating a room is the main path, so it comes before the code. */}
+          <View testID="online-create-card" style={styles.card}>
+            {account && (
+              <>
+                <Text style={styles.label}>{rated.create.legend}</Text>
+                <View style={styles.row}>
+                  {[false, true].map((value) => (
+                    <Action
+                      key={String(value)}
+                      label={value ? rated.mode.rated : rated.mode.friendly}
+                      selected={ratedRequest === value}
+                      disabled={working}
+                      onPress={() => setRatedRequest(value)}
+                    />
+                  ))}
+                </View>
+                <Text style={styles.body}>
+                  {ratedRequest
+                    ? rated.disclosure.rated
+                    : rated.disclosure.friendly}
+                </Text>
+              </>
+            )}
+            <Action
+              label={copy.createRoom}
+              primary={!input}
+              disabled={!ready || working}
+              onPress={() => start(true)}
+            />
+            <ProblemLine problem={error} at="create" />
+          </View>
+          <View testID="online-join-card" style={styles.card}>
+            <Text style={styles.label}>{copy.roomCodeLabel}</Text>
+            <TextInput
+              testID="online-room-code"
+              {...field("code")}
+              accessibilityLabel={copy.roomCodeLabel}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              editable={!working}
+              value={input}
+              onChangeText={(value) => {
+                setInput(value);
+                clearError("code");
+              }}
+              returnKeyType="go"
+              onSubmitEditing={() => start(false)}
+              placeholder={copy.form.codePlaceholder}
+              placeholderTextColor={theme.colors.textMuted}
+            />
+            <ProblemLine problem={error} at="code" />
+            <Action
+              label={copy.joinRoom}
+              primary={!!input}
+              onPress={() => start(false)}
+              disabled={!ready || working}
+            />
+          </View>
+          {working && <Text style={styles.body}>{copy.form.busy}</Text>}
+          <BottomInset />
+        </ScrollView>
+      </KeyboardAvoidingView>
       {challenge && (
         <Turnstile
           siteKey={siteKey}
@@ -338,3 +397,11 @@ export function Lobby({
     </View>
   );
 }
+
+const local = StyleSheet.create({
+  fill: { flex: 1 },
+  // The border is always there, so focusing a field does not move its text.
+  field: { borderWidth: 2, borderColor: "transparent", paddingHorizontal: 12 },
+  focused: { borderColor: theme.palette.walnut },
+  refused: { borderColor: theme.colors.danger },
+});

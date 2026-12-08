@@ -24,6 +24,10 @@
       "types": "./src/board-a11y.ts",
       "default": "./src/board-a11y.ts"
     },
+    "./learn-onboarding": {
+      "types": "./src/learn-onboarding.ts",
+      "default": "./src/learn-onboarding.ts"
+    },
     "./quick-match": {
       "types": "./src/quick-match.ts",
       "default": "./src/quick-match.ts"

@@ -42,10 +42,11 @@ test.each([0, 1])(
 test("the move summary includes the longest slice and a late menu layout keeps its move number", () => {
   const log = jest.spyOn(console, "info").mockImplementation(() => {});
   const timing = new AiMoveTiming("adag", "movement");
+  jest.advanceTimersByTime(4);
   timing.slice(9, 3);
   timing.slice(7, 5);
   timing.slice(2, 1);
-  jest.advanceTimersByTime(20);
+  jest.advanceTimersByTime(16);
   timing.finish(performance.now());
   const [prefix, line] = log.mock.calls[0];
   expect(prefix).toBe("[ai]");
@@ -54,7 +55,10 @@ test("the move summary includes the longest slice and a late menu layout keeps i
     level: "adag",
     positions: 18,
     wallMs: 20,
+    queuedMs: 1,
     longestSliceMs: 5,
+    busyMs: 9,
+    slices: 3,
     menuResponseMs: null,
   });
   jest.advanceTimersByTime(5);

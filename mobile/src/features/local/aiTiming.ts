@@ -10,6 +10,9 @@ export class AiMoveTiming {
   private finishedAt?: number;
   private positions = 0;
   private longestSliceMs = 0;
+  private busyMs = 0;
+  private slices = 0;
+  private firstSliceAt?: number;
   private menuResponseMs: number | null = null;
 
   constructor(
@@ -18,7 +21,10 @@ export class AiMoveTiming {
   ) {}
 
   slice(positions: number, elapsed: number) {
+    this.firstSliceAt ??= performance.now() - elapsed;
     this.positions += positions;
+    this.busyMs += elapsed;
+    this.slices++;
     this.longestSliceMs = Math.max(this.longestSliceMs, elapsed);
   }
 
@@ -56,7 +62,11 @@ export class AiMoveTiming {
           phase: this.phase,
           positions: this.positions,
           wallMs: at - this.startedAt,
+          // Waiting before the first slice; the search deadline starts after it.
+          queuedMs: (this.firstSliceAt ?? at) - this.startedAt,
           longestSliceMs: this.longestSliceMs,
+          busyMs: this.busyMs,
+          slices: this.slices,
           menuResponseMs: this.menuResponseMs,
         }),
       );

@@ -43,6 +43,7 @@ async function signToken(
   provider: "google" | "apple",
   audience: string,
   subject = "fixture",
+  claims: Record<string, unknown> = {},
 ) {
   const now = Math.floor(Date.now() / 1000);
   const hash = await crypto.subtle.digest(
@@ -61,6 +62,7 @@ async function signToken(
     exp: now + 300,
     aud: audience,
     nonce: Buffer.from(hash).toString("hex"),
+    ...claims,
   };
   const input = [{ alg: "RS256", kid: "local" }, payload]
     .map((x) => Buffer.from(JSON.stringify(x)).toString("base64url"))
@@ -250,6 +252,31 @@ describe("native ID tokens and web sessions", () => {
       expect((await social(provider, "other")).status).toBe(401);
     },
   );
+  it.each([
+    ["no nonce", undefined],
+    ["an empty nonce", ""],
+  ])("refuses an Apple ID token with %s", async (_, supplied) => {
+    // The token carries no nonce claim either, so only Shaxda's guard can
+    // refuse it: Better Auth checks the nonce only when one is supplied.
+    const response = await getAuth(env).handler(
+      new Request(origin + "/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          provider: "apple",
+          idToken: {
+            token: await signToken("apple", "app.shaxda.play", "fixture", {
+              nonce: undefined,
+            }),
+            ...(supplied === undefined ? {} : { nonce: supplied }),
+          },
+        }),
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(response.headers.get("set-auth-token")).toBeNull();
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
   it("resolves cookie and originless bearer sessions to one owner and mints a scoped ticket", async () => {
     const response = await social("google", "web");
     const bearer = response.headers.get("set-auth-token")!;
@@ -398,8 +425,13 @@ async function browserFlow() {
   ).toBe(false);
   return { code: link.searchParams.get("code")!, token };
 }
-async function redeem(code: string, secret: unknown, bearer?: string) {
-  const headers = new Headers({ "content-type": "application/json" });
+async function redeem(
+  code: string,
+  secret: unknown,
+  bearer?: string,
+  extra: Record<string, string> = {},
+) {
+  const headers = new Headers({ "content-type": "application/json", ...extra });
   if (bearer) headers.set("authorization", "Bearer " + bearer);
   const original = await resolveAccountSession(env, headers);
   return exchange({
@@ -476,6 +508,19 @@ describe("Android Apple browser handoff", () => {
     expect(await (await redeem("x".repeat(43), verifier)).json()).toEqual({
       error: "invalid_code",
     });
+  });
+  it("refuses a cross-origin exchange without consuming the code", async () => {
+    const { code, token } = await browserFlow();
+    for (const foreign of ["https://other.test", "null"]) {
+      const refused = await redeem(code, verifier, undefined, {
+        origin: foreign,
+      });
+      expect(refused.status).toBe(403);
+      expect(refused.headers.get("cache-control")).toBe("no-store");
+    }
+    const same = await redeem(code, verifier, undefined, { origin });
+    expect(same.status).toBe(200);
+    expect(await same.json()).toEqual({ token });
   });
   it("redeems just once and keeps the signed bearer valid", async () => {
     const { code, token } = await browserFlow();
@@ -559,4 +604,63 @@ it("passes the verified pending owner to just the permitted mobile account opera
       });
     }
   }
+});
+
+it("mints an identity ticket again once the owner cancels deletion", async () => {
+  const signedIn = await social("google", "native");
+  const headers = new Headers({
+    authorization: "Bearer " + signedIn.headers.get("set-auth-token"),
+    "content-type": "application/json",
+  });
+  async function request() {
+    const url = new URL("/api/online/identity", origin);
+    const event = {
+      url,
+      request: new Request(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: "create" }),
+      }),
+      route: { id: "/api/online/identity" },
+      platform: { env },
+      locals: {},
+    } as Parameters<typeof handle>[0]["event"];
+    // Registration is L5's operation; supply its confirmed username.
+    const resolve = vi.fn(async () =>
+      ticket({
+        ...event,
+        locals: {
+          ...event.locals,
+          user: { ...event.locals.user!, username: "fixture" },
+        },
+      } as Parameters<typeof ticket>[0]),
+    );
+    return { response: await handle({ event, resolve }), resolve, event };
+  }
+  pendingDueAt = Date.now() + 7 * 86400_000;
+  const pending = await request();
+  expect(pending.response.status).toBe(403);
+  expect(await pending.response.json()).toEqual({
+    error: "account-pending-deletion",
+  });
+  expect(pending.resolve).not.toHaveBeenCalled();
+  // A cancel clears deletion_due_at; the same owner is active again.
+  pendingDueAt = null;
+  const cancelled = await request();
+  expect(cancelled.event.locals.pendingDeletion).toBeUndefined();
+  expect(cancelled.response.status).toBe(200);
+  const issued = onlineIdentityTicketResponseSchema.parse(
+    await cancelled.response.json(),
+  );
+  expect(
+    await verifyIdentityTicket(
+      issued.ticket,
+      [env.ONLINE_IDENTITY_SECRET!],
+      { allowedActions: ["create"] },
+      Date.now(),
+    ),
+  ).toMatchObject({
+    ok: true,
+    payload: { action: "create", usernameSnapshot: "fixture" },
+  });
 });

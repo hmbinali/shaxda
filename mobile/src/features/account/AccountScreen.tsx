@@ -12,9 +12,9 @@ import {
   Label,
   Notice,
   Page,
+  accountDateTime,
   copy,
   identityCopy,
-  timestamp,
 } from "./controls";
 
 type Route = "login" | "register" | "account" | "avatar" | "delete";
@@ -57,7 +57,7 @@ export function AccountScreen({ route }: { route: Route }) {
       <Page>
         <Heading>{copy.accountDelete.pendingTitle}</Heading>
         <Label testID="deletion-receipt-deadline">
-          {copy.accountDelete.pendingBody} · {timestamp(receipt)}
+          {copy.accountDelete.pendingBody} · {accountDateTime(receipt)}
         </Label>
         <Label testID="deletion-apple-revoke">
           {copy.accountDelete.appleRevoke}

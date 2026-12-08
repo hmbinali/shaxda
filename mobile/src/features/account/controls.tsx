@@ -9,14 +9,19 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { messages, siteContent } from "@shaxda/i18n";
+import { formatSomaliDate, messages, siteContent } from "@shaxda/i18n";
 import { AccountError } from "@/auth/session";
 import { theme } from "@/theme";
 
 export const copy = siteContent.so;
 export const identityCopy = messages.so.onlineGame.identity;
-export function timestamp(value: number) {
-  return new Date(value).toISOString().replace("T", " ").replace("Z", " UTC");
+/** "8 Diseembar 2026", by the phone's own clock. */
+export function accountDate(value: number) {
+  return formatSomaliDate(value, { timeZone: "local" });
+}
+/** A moment the owner waits for also needs the hour: "7 Jannaayo 2027, 14:29". */
+export function accountDateTime(value: number) {
+  return formatSomaliDate(value, { time: true, timeZone: "local" });
 }
 function errorText(error: unknown) {
   const code = error instanceof AccountError ? error.code : "";

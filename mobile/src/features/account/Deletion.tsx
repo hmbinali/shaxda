@@ -10,9 +10,9 @@ import {
   Heading,
   Label,
   Notice,
+  accountDateTime,
   copy,
   identityCopy,
-  timestamp,
   useAction,
 } from "./controls";
 
@@ -60,7 +60,7 @@ export function Deletion({
       <>
         <Heading>{words.pendingTitle}</Heading>
         <Label testID="deletion-pending-deadline">
-          {words.pendingBody} · {timestamp(status.dueAt)}
+          {words.pendingBody} · {accountDateTime(status.dueAt)}
         </Label>
         <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
         {status.now < status.dueAt && errorCode !== "tooLateToCancel" ? (

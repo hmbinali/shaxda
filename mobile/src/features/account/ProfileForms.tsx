@@ -10,8 +10,9 @@ import {
   Heading,
   Label,
   Notice,
+  accountDate,
+  accountDateTime,
   copy,
-  timestamp,
   useAction,
 } from "./controls";
 import { theme } from "@/theme";
@@ -258,7 +259,7 @@ export function SettingsForm({
         {labels.emailLabel} · {settings.email}
       </Label>
       <Label>
-        {labels.joinedLabel} · {timestamp(settings.joinedAt)}
+        {labels.joinedLabel} · {accountDate(settings.joinedAt)}
       </Label>
       <Button
         label={labels.profileLink}
@@ -283,7 +284,7 @@ export function SettingsForm({
       />
       {cooling && (
         <Label>
-          {labels.nextChangeLabel} · {timestamp(settings.nextChangeAt!)}
+          {labels.nextChangeLabel} · {accountDateTime(settings.nextChangeAt!)}
         </Label>
       )}
       <Button

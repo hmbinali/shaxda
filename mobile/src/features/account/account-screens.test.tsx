@@ -8,7 +8,7 @@ import LoginRoute from "../../../app/login";
 import DeleteRoute from "../../../app/account/delete";
 import { Deletion } from "./Deletion";
 import { Register, SettingsForm, AvatarSettings } from "./ProfileForms";
-import { copy, timestamp } from "./controls";
+import { accountDate, accountDateTime, copy } from "./controls";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn() },
@@ -46,6 +46,12 @@ const status = { dueAt: null, username: null, now: 1000, recent: true };
 beforeEach(() => {
   jest.resetAllMocks();
   jest.mocked(subscribeSession).mockReturnValue(() => {});
+});
+
+test("account dates are Somali dates on the phone's clock, with the hour for a deadline", () => {
+  const moment = new Date(2026, 11, 8, 14, 5, 11, 456).getTime();
+  expect(accountDate(moment)).toBe("8 Diseembar 2026");
+  expect(accountDateTime(moment)).toBe("8 Diseembar 2026, 14:05");
 });
 
 test("registration sends the normalized name and selected avatar in one mutation", async () => {
@@ -200,7 +206,12 @@ test("settings preserve the cooldown and open the owner's history and confirmed 
   expect(
     screen.getByRole("button", { name: copy.pages.account.saveUsername }),
   ).toBeDisabled();
-  expect(screen.getByText(new RegExp(timestamp(nextChangeAt)))).toBeVisible();
+  expect(
+    screen.getByText(new RegExp(accountDateTime(nextChangeAt))),
+  ).toBeVisible();
+  expect(
+    screen.getByText(new RegExp(accountDate(complete.settings.joinedAt))),
+  ).toBeVisible();
   expect(screen.queryByText(copy.progression.points.label)).toBeNull();
   await fireEvent.changeText(
     screen.getByLabelText(copy.pages.account.usernameLabel),
@@ -298,7 +309,7 @@ test("the deletion receipt gives the exact deadline and a return to sign-in", as
   expect(screen.getByTestId("deletion-receipt-deadline")).toHaveTextContent(
     words.pendingBody +
       " · " +
-      timestamp(responseFixtures.requestDeletion.dueAt),
+      accountDateTime(responseFixtures.requestDeletion.dueAt),
   );
   expect(screen.getByTestId("deletion-apple-revoke")).toHaveTextContent(
     words.appleRevoke,
@@ -367,7 +378,7 @@ test.each([999, 1000])(
         onRequested={jest.fn()}
       />,
     );
-    expect(screen.getByText(new RegExp(timestamp(1000)))).toBeVisible();
+    expect(screen.getByText(new RegExp(accountDateTime(1000)))).toBeVisible();
     if (now === 1000) {
       expect(screen.queryByRole("button", { name: words.cancel })).toBeNull();
       expect(screen.getByText(words.finalizing)).toBeVisible();

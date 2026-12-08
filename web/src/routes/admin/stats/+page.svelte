@@ -332,6 +332,23 @@
     </table>
   </section>
 
+  <section class="space-y-2">
+    <h2 class="text-xl font-semibold">{copy.appleSecrets}</h2>
+    <ul class="text-sm" aria-label={copy.appleSecrets}>
+      {#each data.appleSecrets as { name, days } (name)}
+        <li
+          class={days !== null && days < 30 ? "font-semibold text-red-800" : ""}
+        >
+          <code>{name}</code>:
+          {days === null
+            ? copy.secretUnknown
+            : copy.secretDays.replace("{days}", String(Math.max(days, 0)))}
+          {#if days !== null && days < 30}— {copy.secretRenew}{/if}
+        </li>
+      {/each}
+    </ul>
+  </section>
+
   <section class="space-y-4">
     <h2 class="text-xl font-semibold">{copy.cohorts}</h2>
     {#each data.cohortWindows as { event, days, pendingDay } (event)}

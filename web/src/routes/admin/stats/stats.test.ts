@@ -165,3 +165,39 @@ it("renders eight weeks and mature cohort dates with raw denominators", async ()
     screen.getByText("La diiwaangeliyey laga bilaabo 2026-10-07"),
   ).toBeVisible();
 });
+
+it("shows days left on both Apple client secrets and warns under 30 days", async () => {
+  const jwt = (exp: unknown) =>
+    `e30.${btoa(JSON.stringify({ exp })).replace(/=+$/, "")}.sig`;
+  const request = args("admin");
+  Object.assign(request.platform!.env, {
+    APPLE_CLIENT_SECRET: jwt(now / 1000 + 120 * 86_400 + 60),
+    APPLE_NATIVE_CLIENT_SECRET: jwt(now / 1000 + 12 * 86_400 + 60),
+  });
+  const data = await load(request);
+  expect(data.appleSecrets).toEqual([
+    { name: "APPLE_CLIENT_SECRET", days: 120 },
+    { name: "APPLE_NATIVE_CLIENT_SECRET", days: 12 },
+  ]);
+  render(Stats, { data: { ...data, account: null } });
+  const list = within(
+    screen.getByRole("list", { name: "Sirta macmiilka Apple" }),
+  );
+  const [service, native] = list.getAllByRole("listitem");
+  expect(service).toHaveTextContent("120 maalmood ayaa ka hadhay");
+  expect(service).not.toHaveTextContent("Dib u cusboonaysii");
+  expect(native).toHaveTextContent("12 maalmood ayaa ka hadhay");
+  expect(native).toHaveTextContent("Dib u cusboonaysii");
+
+  // Unset, unreadable, and expired secrets.
+  Object.assign(request.platform!.env, {
+    APPLE_CLIENT_SECRET: "not-a-jwt",
+    APPLE_NATIVE_CLIENT_SECRET: jwt(now / 1000 - 86_400),
+  });
+  expect((await load(request)).appleSecrets).toEqual([
+    { name: "APPLE_CLIENT_SECRET", days: null },
+    { name: "APPLE_NATIVE_CLIENT_SECRET", days: -1 },
+  ]);
+  delete request.platform!.env.APPLE_CLIENT_SECRET;
+  expect((await load(request)).appleSecrets[0].days).toBeNull();
+});

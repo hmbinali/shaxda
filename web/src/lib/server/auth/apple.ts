@@ -99,19 +99,37 @@ export async function exchangeAppleCode(
     : null;
 }
 
+function jwtPayload(token: string): unknown {
+  return JSON.parse(
+    new TextDecoder().decode(
+      Uint8Array.from(
+        atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+        (char) => char.charCodeAt(0),
+      ),
+    ),
+  );
+}
+
+// Whole days until a client-secret JWT expires, read without verifying it,
+// for the renewal warning on /admin/stats. Null when unset or unreadable.
+export function appleSecretDaysLeft(
+  value: string | undefined,
+  now: number,
+): number | null {
+  try {
+    const { exp } = z.object({ exp: z.number() }).parse(jwtPayload(value!));
+    return Math.floor((exp * 1000 - now) / 86_400_000);
+  } catch {
+    return null;
+  }
+}
+
 // Reads claims of an ID token whose signature the caller already verified.
 export function appleTokenClaims(
   token: string,
 ): { sub: string; aud: string[] } | null {
   try {
-    const payload: unknown = JSON.parse(
-      new TextDecoder().decode(
-        Uint8Array.from(
-          atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
-          (char) => char.charCodeAt(0),
-        ),
-      ),
-    );
+    const payload = jwtPayload(token);
     const claims = z
       .object({
         sub: z.string().min(1),

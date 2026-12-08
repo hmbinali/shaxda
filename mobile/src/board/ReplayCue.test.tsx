@@ -267,6 +267,28 @@ test("a live game keeps the last move marked until the next one, with motion on"
   expect(rings(palette.clay)).toEqual([at(capture.action.point)]);
 });
 
+test("every coloured ring is drawn over a dark edge", async () => {
+  const script = learningActionScripts.repeatedJareIrmaan;
+  const move = script.actions[0];
+  if (move.type !== "move") throw new Error("expected a move");
+  // The mover's stone is selected: its ring and the legal points show.
+  await render(
+    <Board
+      {...props}
+      interactive
+      state={script.initialState}
+      selected={move.from}
+    />,
+  );
+  const edge = "rgba(42, 26, 18, 0.6)";
+  const selected = rings(palette.selected);
+  expect(selected).toEqual([at(move.from)]);
+  const legal = rings(palette.legal);
+  expect(legal.length).toBeGreaterThan(0);
+  for (const ring of [...selected, ...legal])
+    expect(rings(edge)).toContainEqual(ring);
+});
+
 test("a jare pulses its connecting segment and all three points together once", async () => {
   jest.useFakeTimers();
   const timing = jest.spyOn(Animated, "timing");

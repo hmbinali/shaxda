@@ -353,24 +353,14 @@ function ActionMarks({
   function ring(id: PointId, radius: number, color: string) {
     const { x, y } = at(id);
     return (
-      <>
-        <Circle
-          cx={x}
-          cy={y}
-          r={radius * scale}
-          style="stroke"
-          strokeWidth={1.55 * scale}
-          color={RING_EDGE}
-        />
-        <Circle
-          cx={x}
-          cy={y}
-          r={radius * scale}
-          style="stroke"
-          strokeWidth={0.85 * scale}
-          color={color}
-        />
-      </>
+      <Ring
+        cx={x}
+        cy={y}
+        r={radius * scale}
+        width={0.85 * scale}
+        scale={scale}
+        color={color}
+      />
     );
   }
 
@@ -469,53 +459,103 @@ function PointMarks(props: {
         <Stone cx={cx} cy={cy} scale={scale} player={occupant} />
       )}
       {props.inJare && (
-        <Circle
+        <Ring
           cx={cx}
           cy={cy}
           r={pieceR + 0.9 * scale}
+          width={0.85 * scale}
+          scale={scale}
           color={palette.honey}
-          style="stroke"
-          strokeWidth={0.85 * scale}
         />
       )}
       {props.isMovable && !props.isSelected && (
-        <Circle
+        <Ring
           cx={cx}
           cy={cy}
           r={pieceR + 0.9 * scale}
+          width={0.5 * scale}
+          scale={scale}
           color={palette.legal}
-          style="stroke"
-          strokeWidth={0.5 * scale}
         />
       )}
       {props.isTarget && (
-        <Circle
+        <Ring
           cx={cx}
           cy={cy}
           r={pieceR + 1.1 * scale}
+          width={0.9 * scale}
+          scale={scale}
           color={palette.clay}
-          style="stroke"
-          strokeWidth={0.9 * scale}
         />
       )}
       {props.isLegalHint && (
-        <Circle
-          cx={cx}
-          cy={cy}
-          r={LEGAL_HINT_RADIUS * scale}
-          color={palette.legal}
-        />
+        <>
+          <Circle
+            cx={cx}
+            cy={cy}
+            r={(LEGAL_HINT_RADIUS + RING_EDGE_WIDTH) * scale}
+            color={RING_EDGE}
+          />
+          <Circle
+            cx={cx}
+            cy={cy}
+            r={LEGAL_HINT_RADIUS * scale}
+            color={palette.legal}
+          />
+        </>
       )}
       {(props.isSelected || props.pressed) && (
-        <Circle
+        <Ring
           cx={cx}
           cy={cy}
           r={pieceR + 1.1 * scale}
+          width={0.9 * scale}
+          scale={scale}
           color={palette.selected}
-          style="stroke"
-          strokeWidth={0.9 * scale}
         />
       )}
+    </>
+  );
+}
+
+/**
+ * A coloured ring over a dark edge. On the light wood the colours alone are
+ * between 1.2 and 2.9 to 1; the edge carries the ring where the colour
+ * cannot.
+ */
+function Ring({
+  cx,
+  cy,
+  r,
+  width,
+  scale,
+  color,
+}: {
+  cx: number;
+  cy: number;
+  r: number;
+  width: number;
+  scale: number;
+  color: string;
+}) {
+  return (
+    <>
+      <Circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        style="stroke"
+        strokeWidth={width + 2 * RING_EDGE_WIDTH * scale}
+        color={RING_EDGE}
+      />
+      <Circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        style="stroke"
+        strokeWidth={width}
+        color={color}
+      />
     </>
   );
 }
@@ -538,6 +578,8 @@ function pointLabel(
 
 // A dark edge under a coloured ring keeps it readable on light wood.
 const RING_EDGE = "rgba(42, 26, 18, 0.6)";
+/** How far the edge shows on each side of the colour, in board units. */
+const RING_EDGE_WIDTH = 0.35;
 
 const styles = StyleSheet.create({
   fill: { width: "100%", aspectRatio: 1 },

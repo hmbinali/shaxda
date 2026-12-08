@@ -41,6 +41,11 @@
           {page.secondaryCta}
         </ButtonLink>
       </div>
+      <p class="mt-8 text-sm text-board-700">
+        <a class="underline underline-offset-4" href="mailto:hi@shaxda.app"
+          >hi@shaxda.app</a
+        >
+      </p>
     </div>
   </section>
 {/if}

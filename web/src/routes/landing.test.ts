@@ -20,6 +20,10 @@ it("keeps the current home and both play modes when the flag is unset", () => {
     document.head.querySelector('meta[name="apple-itunes-app"]'),
   ).toBeNull();
   expect(view.queryByRole("link", { name: /Google Play/ })).toBeNull();
+  expect(view.getByRole("link", { name: "hi@shaxda.app" })).toHaveAttribute(
+    "href",
+    "mailto:hi@shaxda.app",
+  );
 });
 
 it("renders the discovery page, permanent destinations and both live listings", () => {
@@ -27,7 +31,13 @@ it("renders the discovery page, permanent destinations and both live listings", 
   vi.stubEnv("PUBLIC_APP_STORE_ID", "1234567890");
   const view = render(Home);
   expect(document.title).toBe("Shaxda — Ciyaarta Shaxda Soomaaliyeed");
-  for (const href of ["/learn", "/local", "/legal", "/legal#tirtirid"])
+  for (const href of [
+    "/learn",
+    "/local",
+    "/legal",
+    "/legal#tirtirid",
+    "mailto:hi@shaxda.app",
+  ])
     expect(
       view.container.querySelector(`a[href="${href}"]`),
     ).toBeInTheDocument();

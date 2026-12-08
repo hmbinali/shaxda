@@ -951,7 +951,23 @@ Elsewhere:
   [§3.1](#31-dry-runs-first-before-any-deploy) are the first ones on this
   commit.
 
+### Email deletion requests
+
+The privacy policy offers hi@shaxda.app to anyone who cannot delete their
+account in the app or on the web. The operator verifies that the sender's
+address matches the account email (for Apple accounts this may be the private
+relay address), then records the same deletion request the app makes, which
+starts the 7-day cancel window. Handle each request within 30 days. See the
+known gap below: there is no operator command for this yet.
+
 ### Known gaps
+
+- **No operator command records a deletion request.** `pnpm account:ops` has
+  only `counts`, `export-deletions` and `replay-deletions`, and A3 leaves an
+  admin deletion tool out of scope. Until a `request-deletion` command exists
+  (it would call the same query as the app, in
+  `packages/db/src/queries/account-deletion.ts`), the operator cannot complete
+  an email request, and the email route above is a promise without a tool.
 
 - **Expired sessions are never purged.** Better Auth deletes an expired
   `session` row only when its token comes back. A device that never returns

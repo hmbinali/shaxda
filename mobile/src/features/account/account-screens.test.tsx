@@ -481,6 +481,23 @@ test.each([999, 1000])(
   },
 );
 
+test("sign-in says what an account gives and offers guest play as a text link", async () => {
+  jest.mocked(readAccount).mockResolvedValue({ status: "signedOut" });
+  const screen = await render(<LoginRoute />);
+  expect(screen.getByRole("header")).toHaveTextContent(copy.pages.login.title);
+  expect(screen.getByTestId("login-benefits")).toHaveTextContent(
+    appAccount.loginBenefits,
+  );
+  expect(
+    screen.getAllByRole("button").map((b) => b.props.accessibilityLabel),
+  ).toEqual([copy.pages.login.google, copy.pages.login.apple]);
+  await fireEvent.press(
+    screen.getByRole("link", {
+      name: messages.so.onlineGame.identity.continueAsGuest,
+    }),
+  );
+  expect(router.replace).toHaveBeenCalledWith("/");
+});
 test.each([
   [owner, "/register"],
   [complete, "/account"],

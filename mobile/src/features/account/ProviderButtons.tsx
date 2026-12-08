@@ -1,5 +1,12 @@
+import { useState } from "react";
 import * as Apple from "expo-apple-authentication";
-import { Platform, StyleSheet } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { signInWithApple, signInWithGoogle } from "@/auth/providers";
 import { maestroAccount } from "@/auth/session";
 import { theme } from "@/theme";
@@ -11,9 +18,17 @@ export function ProviderButtons({
   reauthenticate?: boolean;
 }) {
   const { busy, error, run } = useAction();
+  const [provider, setProvider] = useState<"google" | "apple">("google");
   const login = copy.pages.login;
-  const google = () => void run(() => signInWithGoogle(reauthenticate));
-  const apple = () => void run(() => signInWithApple(reauthenticate));
+  const google = () => {
+    setProvider("google");
+    void run(() => signInWithGoogle(reauthenticate));
+  };
+  const apple = () => {
+    setProvider("apple");
+    void run(() => signInWithApple(reauthenticate));
+  };
+  const progress = provider === "apple" ? login.appleLoading : login.loading;
   return (
     <>
       <Button
@@ -49,6 +64,20 @@ export function ProviderButtons({
           onPress={apple}
         />
       )}
+      {busy && (
+        // Dimmed buttons alone do not say that the sign-in is still running.
+        <View
+          testID="login-progress"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={progress}
+          accessibilityLiveRegion="polite"
+          style={styles.progress}
+        >
+          <ActivityIndicator testID="login-spinner" color={theme.colors.text} />
+          <Text style={styles.progressText}>{progress}</Text>
+        </View>
+      )}
       <Notice text={error} />
     </>
   );
@@ -57,4 +86,11 @@ export function ProviderButtons({
 const styles = StyleSheet.create({
   apple: { width: "100%", height: theme.sizes.secondaryButtonMinHeight },
   busy: { opacity: 0.5 },
+  progress: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.spacing[10],
+  },
+  progressText: { ...theme.typography.body, color: theme.colors.text },
 });

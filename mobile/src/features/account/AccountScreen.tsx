@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Redirect, router, useFocusEffect } from "expo-router";
+import { appAccount } from "@shaxda/i18n/app-account";
 import { type AccountState, readAccount } from "@/auth/account";
 import { signOut, subscribeSession } from "@/auth/session";
 import { AvatarSettings, Register, SettingsForm } from "./ProfileForms";
@@ -12,6 +13,7 @@ import {
   Label,
   Notice,
   Page,
+  TextLink,
   accountDateTime,
   confirmSignOut,
   copy,
@@ -85,12 +87,12 @@ export function AccountScreen({ route }: { route: Route }) {
         <Notice text={identityCopy.unavailable} />
         <Button label={identityCopy.retry} onPress={refresh} />
         <Button
-          label={identityCopy.continueAsGuest}
-          onPress={() => router.replace("/")}
-        />
-        <Button
           label={copy.nav.logout}
           onPress={() => confirmSignOut(() => void signOut().catch(refresh))}
+        />
+        <TextLink
+          label={identityCopy.continueAsGuest}
+          onPress={() => router.replace("/")}
         />
       </Page>
     );
@@ -99,8 +101,10 @@ export function AccountScreen({ route }: { route: Route }) {
     return (
       <Page>
         <Heading>{copy.pages.login.title}</Heading>
+        <Label testID="login-benefits">{appAccount.loginBenefits}</Label>
         <ProviderButtons />
-        <Button
+        <TextLink
+          testID="login-guest"
           label={identityCopy.continueAsGuest}
           onPress={() => router.replace("/")}
         />

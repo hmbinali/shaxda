@@ -146,7 +146,10 @@ export function LessonBeat({
   const marks = showMarks ? markedPoints(accepted, selection.selected) : [];
   const text = done ? beat.done : step.kind === "do" ? step.text : ui.waiting;
   // Speak each new instruction, with the marked points a reader cannot see.
-  const spoken = spokenLine(text, showMarks ? markedPoints(accepted, null) : []);
+  const spoken = spokenLine(
+    text,
+    showMarks ? markedPoints(accepted, null) : [],
+  );
   const lastSpoken = useRef<string | null>(null);
   useEffect(() => {
     if (text === ui.waiting || lastSpoken.current === text) return;

@@ -9,10 +9,7 @@ import {
   lessonTitles,
 } from "@/features/learn/curriculum";
 import { LessonButton, styles } from "@/features/learn/learnUi";
-import {
-  guideProgress,
-  type GuideProgress,
-} from "@/features/learn/progress";
+import { guideProgress, type GuideProgress } from "@/features/learn/progress";
 
 const copy = learnOnboarding.index;
 

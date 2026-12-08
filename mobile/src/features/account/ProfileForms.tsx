@@ -142,7 +142,6 @@ function AvatarChoice({
   const labels = copy.pages.register;
   return (
     <>
-      <Label>{labels.avatarLabel}</Label>
       <Button
         testID="avatar-initial"
         role="radio"
@@ -177,7 +176,7 @@ export function Register({
   }
   return (
     <>
-      <Heading>{labels.title}</Heading>
+      <Heading fit>{labels.title}</Heading>
       <Label>{labels.body}</Label>
       <UsernameField
         testID="register-username"
@@ -193,6 +192,7 @@ export function Register({
           onPress={() => changeName(choice)}
         />
       ))}
+      <Label>{labels.avatarLabel}</Label>
       <Avatar
         name={name}
         mode={mode}

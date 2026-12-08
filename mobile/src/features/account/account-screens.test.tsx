@@ -131,6 +131,21 @@ test("registration checks the name against the shared rule as it is typed", asyn
   expect(screen.queryByRole("alert")).toBeNull();
   expect(api).not.toHaveBeenCalled();
 });
+test("registration fits its heading on one line and names the avatar above it", async () => {
+  const screen = await render(<Register me={owner} refresh={jest.fn()} />);
+  expect(screen.getByRole("header").props).toMatchObject({
+    numberOfLines: 1,
+    adjustsFontSizeToFit: true,
+  });
+  const tree = JSON.stringify(screen.toJSON());
+  const label = tree.indexOf(copy.pages.register.avatarLabel);
+  expect(label).toBeGreaterThan(-1);
+  expect(label).toBeLessThan(tree.indexOf("avatar-letter"));
+  expect(tree.indexOf("avatar-letter")).toBeLessThan(
+    tree.indexOf("avatar-initial"),
+  );
+  expect(screen.getAllByText(copy.pages.register.avatarLabel)).toHaveLength(1);
+});
 test.each(["username", "avatar"] as const)(
   "changing the registration %s clears a taken-name notice before retrying",
   async (edit) => {
@@ -330,6 +345,7 @@ test("large text settings cannot push the heading or the avatar letter past 1.3"
 });
 test("changing the avatar submits the mode without identity fields", async () => {
   const screen = await render(<AvatarSettings settings={complete.settings} />);
+  expect(screen.getAllByText(copy.pages.register.avatarLabel)).toHaveLength(1);
   await fireEvent.press(
     screen.getByRole("radio", { name: copy.pages.register.initialAvatar }),
   );

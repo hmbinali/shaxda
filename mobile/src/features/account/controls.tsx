@@ -106,11 +106,21 @@ export function Label({
 // Display type is already large. Past this scale a heading fills the screen
 // and the avatar letter leaves its circle; body text still scales freely.
 export const displayScaleCap = 1.3;
-export function Heading({ children }: { children: ReactNode }) {
+/** `fit` shrinks a long title onto one line instead of breaking the phrase. */
+export function Heading({
+  children,
+  fit = false,
+}: {
+  children: ReactNode;
+  fit?: boolean;
+}) {
   return (
     <Text
       accessibilityRole="header"
       maxFontSizeMultiplier={displayScaleCap}
+      numberOfLines={fit ? 1 : undefined}
+      adjustsFontSizeToFit={fit}
+      minimumFontScale={fit ? 0.6 : undefined}
       style={styles.heading}
     >
       {children}

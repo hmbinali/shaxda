@@ -142,8 +142,10 @@ server ► POST https://appleid.apple.com/auth/token
   ID tokens and the expiry fields stay empty, and Google keeps none at all.
 - **Android** keeps the token that Better Auth's Apple callback already
   receives from the Services ID exchange (`client_id` `app.shaxda.play.signin`).
-  **iOS** gets it from the grant (§2.2, `client_id` `app.shaxda.play`). A
-  newer token replaces an older one.
+  **iOS** gets it from the grant (§2.2, `client_id` `app.shaxda.play`). Each
+  iOS grant replaces the stored token. The callback stores one only when it
+  creates the Apple row: a returning web or Android sign-in keeps the token
+  already stored, because accounts are not updated on sign-in.
 - A3 finalization revokes it with Apple's `/auth/revoke`, using the stored
   `client_id` and its client secret, before the finalize batch deletes the
   row ([A3 §3.5](../specs/a3-account-deletion.md#35-jobs)). A failed revoke

@@ -129,19 +129,20 @@ docs. "Has" comes from the A2 release record and the Wave 1–2 preview
 register. Confirm with `wrangler secret list` in [§4.3](#43-secrets) and
 [§5.3](#53-secrets) before changing anything.
 
-| Secret                            | Worker | Read by                               | Preview                               | Production | Notes                                                                                                                                                                              |
-| --------------------------------- | ------ | ------------------------------------- | ------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TURNSTILE_SECRET`                | game   | `POST /rooms`                         | has (test key)                        | has        | Do not rotate in this release. Unset means Turnstile is skipped.                                                                                                                   |
-| `ONLINE_IDENTITY_SECRET`          | game   | ticket verification                   | has                                   | has        | Must equal the web value.                                                                                                                                                          |
-| `ONLINE_IDENTITY_SECRET_PREVIOUS` | game   | rotation overlap only                 | absent                                | absent     | Leave absent.                                                                                                                                                                      |
-| `MATCH_OPS_TOKEN`                 | game   | `/ops/*` and `pnpm match:ops`         | probably has (H1 rehearsal); confirm  | **lacks**  | At least 32 bytes. Keep a copy in your password manager: the CLI needs it.                                                                                                         |
-| `BETTER_AUTH_SECRET`              | web    | Better Auth                           | has                                   | has        |                                                                                                                                                                                    |
-| `GOOGLE_CLIENT_ID`                | web    | Better Auth Google provider           | has                                   | has        | The website's older web client. Unchanged.                                                                                                                                         |
-| `GOOGLE_CLIENT_SECRET`            | web    | Better Auth Google provider           | has                                   | has        |                                                                                                                                                                                    |
-| `ONLINE_IDENTITY_SECRET`          | web    | `/api/online/identity` ticket minting | has                                   | has        | Must equal the game value.                                                                                                                                                         |
-| `ANALYTICS_SALT`                  | web    | `/api/analytics/active`               | probably has (X1a rehearsal); confirm | **lacks**  | Random, at least 32 characters, distinct per environment. Missing means that route returns 503.                                                                                    |
-| `ADMIN_USER_IDS`                  | web    | `/admin/stats` allowlist              | probably has; confirm                 | **lacks**  | Comma-separated internal user ids, no spaces. Optional: missing means everyone gets 403.                                                                                           |
-| `APPLE_CLIENT_SECRET`             | web    | Better Auth Apple provider            | **lacks**                             | **lacks**  | A JWT made from the `.p8` key. Without it the Apple provider is not registered, so Apple sign-in fails on iOS and Android. Expires; see [§7.1](#71-renew-the-apple-client-secret). |
+| Secret                            | Worker | Read by                               | Preview                               | Production | Notes                                                                                                                                                                                             |
+| --------------------------------- | ------ | ------------------------------------- | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TURNSTILE_SECRET`                | game   | `POST /rooms`                         | has (test key)                        | has        | Do not rotate in this release. Unset means Turnstile is skipped.                                                                                                                                  |
+| `ONLINE_IDENTITY_SECRET`          | game   | ticket verification                   | has                                   | has        | Must equal the web value.                                                                                                                                                                         |
+| `ONLINE_IDENTITY_SECRET_PREVIOUS` | game   | rotation overlap only                 | absent                                | absent     | Leave absent.                                                                                                                                                                                     |
+| `MATCH_OPS_TOKEN`                 | game   | `/ops/*` and `pnpm match:ops`         | probably has (H1 rehearsal); confirm  | **lacks**  | At least 32 bytes. Keep a copy in your password manager: the CLI needs it.                                                                                                                        |
+| `BETTER_AUTH_SECRET`              | web    | Better Auth                           | has                                   | has        |                                                                                                                                                                                                   |
+| `GOOGLE_CLIENT_ID`                | web    | Better Auth Google provider           | has                                   | has        | The website's older web client. Unchanged.                                                                                                                                                        |
+| `GOOGLE_CLIENT_SECRET`            | web    | Better Auth Google provider           | has                                   | has        |                                                                                                                                                                                                   |
+| `ONLINE_IDENTITY_SECRET`          | web    | `/api/online/identity` ticket minting | has                                   | has        | Must equal the game value.                                                                                                                                                                        |
+| `ANALYTICS_SALT`                  | web    | `/api/analytics/active`               | probably has (X1a rehearsal); confirm | **lacks**  | Random, at least 32 characters, distinct per environment. Missing means that route returns 503.                                                                                                   |
+| `ADMIN_USER_IDS`                  | web    | `/admin/stats` allowlist              | probably has; confirm                 | **lacks**  | Comma-separated internal user ids, no spaces. Optional: missing means everyone gets 403.                                                                                                          |
+| `APPLE_CLIENT_SECRET`             | web    | Better Auth Apple provider            | **lacks**                             | **lacks**  | A JWT made from the `.p8` key. Without it the Apple provider is not registered, so Apple sign-in fails on iOS and Android. Expires; see [§7.1](#71-renew-the-apple-client-secret).                |
+| `APPLE_NATIVE_CLIENT_SECRET`      | web    | Apple token grant and revoke          | **lacks**                             | **lacks**  | Same kind of JWT, but `sub` = `app.shaxda.play`. Without it iOS accounts store no token to revoke at deletion (they get the manual line). Expires; see [§7.1](#71-renew-the-apple-client-secret). |
 
 Nothing else is read as a secret. Apple's Team ID, Key ID, Services ID
 (`app.shaxda.play.signin`) and bundle id (`app.shaxda.play`) are not secret and
@@ -324,8 +325,19 @@ Game Worker should have `TURNSTILE_SECRET`, `ONLINE_IDENTITY_SECRET` and
   ' "$HOME/Desktop/AuthKey_6W95UYN6FC.p8" 42SV97WV96 6W95UYN6FC app.shaxda.play.signin | pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET --config wrangler.preview.jsonc
   ```
 
-  Write the date in your calendar 160 days from today as "renew Apple client
-  secret". Delete the temporary key copy once production is also done.
+- `APPLE_NATIVE_CLIENT_SECRET` (web), new. The same block with the bundle id as
+  the last argument, so that `sub` is `app.shaxda.play`. The server uses it to
+  exchange the iPhone app's Apple code and to revoke iPhone tokens when an
+  account is deleted ([`auth-flow.md` §2.2–2.3](../mobile/auth-flow.md#22-apple-token-grant-ios)).
+  Rerun the `node -e` block, changing only its last line to:
+
+  ```bash
+  ' "$HOME/Desktop/AuthKey_6W95UYN6FC.p8" 42SV97WV96 6W95UYN6FC app.shaxda.play | pnpm --filter @shaxda/web exec wrangler secret put APPLE_NATIVE_CLIENT_SECRET --config wrangler.preview.jsonc
+  ```
+
+  Put one calendar reminder five months (150 days) from today: "renew both
+  Apple client secrets" ([§7.1](#71-renew-the-apple-client-secret)). Delete the
+  temporary key copy once production is also done.
 
 Each `wrangler secret put` publishes a new version of the code that is
 currently deployed. That is harmless here.
@@ -529,7 +541,9 @@ openssl rand -base64 48 | tr -d '\n' | pnpm --filter @shaxda/web exec wrangler s
 `APPLE_CLIENT_SECRET`: run the same `node -e` block as in
 [§4.3](#43-secrets), but end it with
 `| pnpm --filter @shaxda/web exec wrangler secret put APPLE_CLIENT_SECRET`
-(no `--config`, so it targets `shaxda-web`).
+(no `--config`, so it targets `shaxda-web`). `APPLE_NATIVE_CLIENT_SECRET`: the
+same again with `app.shaxda.play` as the last argument and
+`wrangler secret put APPLE_NATIVE_CLIENT_SECRET` at the end.
 
 `ADMIN_USER_IDS` (optional): find your production user id, then set it:
 
@@ -661,10 +675,26 @@ already served after [§5.6](#56-deploy-the-web-worker).
 
 ### 7.1 Renew the Apple client secret
 
-The JWT stops working after 170 days. Before then, rerun the `node -e` block
-from [§4.3](#43-secrets) for preview and production. No redeploy is needed;
-`wrangler secret put` publishes it. An expired secret breaks Apple sign-in
-through the website (Android).
+There are two client-secret JWTs, both made by the `node -e` block in
+[§4.3](#43-secrets): `APPLE_CLIENT_SECRET` (`sub` = `app.shaxda.play.signin`)
+and `APPLE_NATIVE_CLIENT_SECRET` (`sub` = `app.shaxda.play`).
+
+**Renewal rule.** Each JWT is valid for at most six months (the block mints
+170 days). Renew both together, for preview and production, when the calendar
+reminder fires at **five months**, then set the next reminder five months out.
+`/admin/stats` shows the days left for each and warns under 30 days. No
+redeploy is needed; `wrangler secret put` publishes it.
+
+- An expired `APPLE_CLIENT_SECRET` breaks Apple sign-in through the website:
+  Android, and the website itself.
+- An expired `APPLE_NATIVE_CLIENT_SECRET` breaks no sign-in. iPhone accounts
+  stop storing a token, and deletions stop revoking iPhone tokens. Those users
+  still see the manual-revoke line.
+
+**Later (option B).** The Worker could sign short-lived client secrets itself
+from the `.p8` (stored as one secret, with the key id and team id as plain
+variables), so nothing needs renewing. That changes how the existing Apple
+secret is set, so it is a follow-up and not part of this release.
 
 ## 8. Rollback
 

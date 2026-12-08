@@ -1,5 +1,9 @@
 import type { AudioBuffer, AudioContext } from "react-native-audio-api";
-import { feedbackEnabled, setPreference } from "./preferences";
+import {
+  feedbackEnabled,
+  loadFeelPreferences,
+  setPreference,
+} from "./preferences";
 import { soundEvents, type SoundEvent } from "./soundEvents";
 
 /* eslint-disable @typescript-eslint/no-require-imports -- Metro bundles audio assets through require(). */
@@ -19,7 +23,8 @@ let loading: Promise<void> | undefined;
 let lastEvent: SoundEvent | undefined;
 
 export function preloadSounds(): Promise<void> {
-  if (buffers.size === soundEvents.length) return Promise.resolve();
+  if (buffers.size === soundEvents.length && context?.state !== "suspended")
+    return Promise.resolve();
   return (loading ??= (async () => {
     const audio =
       // eslint-disable-next-line @typescript-eslint/no-require-imports -- Load the native audio runtime only when warming cues.
@@ -33,6 +38,13 @@ export function preloadSounds(): Promise<void> {
           buffers.set(cue, await ctx.decodeAudioData(assets[cue]));
       }),
     );
+    // A new context is suspended, and its first start() brings up the native
+    // engine. Until that finishes, the next source in the same move (the jare
+    // cue right after the move cue) blocks the JS thread for several hundred
+    // milliseconds. Starting the engine here keeps that out of the first jare.
+    await loadFeelPreferences();
+    if (ctx.state === "suspended" && feedbackEnabled("sound"))
+      await ctx.resume();
   })()
     .catch(() => {
       // Native audio can be unavailable. Gameplay stays synchronous.

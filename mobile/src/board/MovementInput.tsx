@@ -25,11 +25,13 @@ import type { BoardInputProps } from "./BoardInput";
 import { nearestPoint, pointCenter, systemEdge } from "./geometry";
 import { StoneSprite } from "./StoneSprite";
 
-const useBoardPan = __DEV__
-  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Release uses the native pan hook directly.
-    (require("../feel/devDragProbe") as typeof import("../feel/devDragProbe"))
-      .useMeasuredPan
-  : usePanGesture;
+// EXPO_PUBLIC_FEEL_PROBES=1 keeps the drag probe in a profiling release build.
+const useBoardPan =
+  __DEV__ || process.env.EXPO_PUBLIC_FEEL_PROBES === "1"
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Release uses the native pan hook directly.
+      (require("../feel/devDragProbe") as typeof import("../feel/devDragProbe"))
+        .useMeasuredPan
+    : usePanGesture;
 
 export function MovementInput({
   state,

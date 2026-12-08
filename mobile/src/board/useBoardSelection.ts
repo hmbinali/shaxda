@@ -1,6 +1,8 @@
 import { mapPointClick } from "@shaxda/board";
 import type { GameAction, GameState, PointId } from "@shaxda/game-engine";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import { illegalInput } from "./accessibility";
 import type { BoardSelection } from "./types";
 
 export function useBoardSelection(
@@ -49,6 +51,9 @@ export function useBoardSelection(
           setSelected(null);
           return;
         case "invalid":
+          AccessibilityInfo.announceForAccessibility(
+            illegalInput(result.reason),
+          );
           setInvalidNonce((nonce) => nonce + 1);
           return;
       }

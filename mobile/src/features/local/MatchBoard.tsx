@@ -114,9 +114,11 @@ export default function MatchBoard({
         >
           {state.phase === "gameOver" && state.winner === null
             ? copy.result.drawLabel
-            : instruction
-              ? copy.tabletop.instructions[instruction]
-              : copy.tabletop.states[label]}
+            : computer && player === "B" && railState === "acting"
+              ? appGame.computer.thinking
+              : instruction
+                ? copy.tabletop.instructions[instruction]
+                : copy.tabletop.states[label]}
         </Text>
       </PlayerRail>
     );

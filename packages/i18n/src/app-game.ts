@@ -9,6 +9,10 @@ export const appGame = {
     /** Brings the result sheet back. */
     show: "Muuji natiijada",
   },
+  computer: {
+    /** On the computer's seat while it chooses its move. */
+    thinking: "Wuu fekerayaa…",
+  },
   moderation: {
     /** Shown after a block, before the player leaves the room. */
     blocked: "Ciyaaryahanka waa la xannibay.",

@@ -179,8 +179,9 @@ function BoardFace({
     view.jareLines
       .filter((line) => line.isCompleted)
       .map((line) => line.points);
-  const markedAction =
-    replayCue?.action ?? (reducedMotion ? lastAction?.action : undefined);
+  // The last move stays marked until the next one, so a reply is never
+  // missed. A replay marks the frame it shows.
+  const markedAction = replayCue?.action ?? lastAction?.action;
   const litPoints = new Set(jareLines.flat());
   const jareLabel = jareDescription(jareContext);
   function press(id: PointId) {
@@ -235,7 +236,12 @@ function BoardFace({
           );
         })}
         {markedAction && (
-          <ActionMarks action={markedAction} at={at} scale={scale} />
+          <ActionMarks
+            action={markedAction}
+            at={at}
+            scale={scale}
+            live={!replayCue}
+          />
         )}
       </Canvas>
       {fading && (
@@ -336,36 +342,51 @@ function ActionMarks({
   action,
   at,
   scale,
+  live,
 }: {
   action: GameAction;
   at: (id: PointId) => { x: number; y: number };
   scale: number;
+  /** A live game marks its last move in a colour no other ring uses. */
+  live: boolean;
 }) {
   function ring(id: PointId, radius: number, color: string) {
     const { x, y } = at(id);
     return (
-      <Circle
-        cx={x}
-        cy={y}
-        r={radius * scale}
-        style="stroke"
-        strokeWidth={0.85 * scale}
-        color={color}
-      />
+      <>
+        <Circle
+          cx={x}
+          cy={y}
+          r={radius * scale}
+          style="stroke"
+          strokeWidth={1.55 * scale}
+          color={RING_EDGE}
+        />
+        <Circle
+          cx={x}
+          cy={y}
+          r={radius * scale}
+          style="stroke"
+          strokeWidth={0.85 * scale}
+          color={color}
+        />
+      </>
     );
   }
 
   // Leave room for the honey jare ring inside a marked stone.
   const stone = PIECE_RADIUS + 2;
   const socket = SOCKET_RADIUS + 1;
+  // Blue means "selected" in a live game, so the last move is drawn in paper.
+  const moved = live ? palette.paper : palette.selected;
   switch (action.type) {
     case "place":
-      return ring(action.point, stone, palette.selected);
+      return ring(action.point, stone, moved);
     case "move":
       return (
         <>
-          {ring(action.from, socket, palette.selected)}
-          {ring(action.to, stone, palette.selected)}
+          {ring(action.from, socket, moved)}
+          {ring(action.to, stone, moved)}
         </>
       );
     case "removeInitial":
@@ -514,6 +535,9 @@ function pointLabel(
     .filter(Boolean)
     .join(", ");
 }
+
+// A dark edge under a coloured ring keeps it readable on light wood.
+const RING_EDGE = "rgba(42, 26, 18, 0.6)";
 
 const styles = StyleSheet.create({
   fill: { width: "100%", aspectRatio: 1 },

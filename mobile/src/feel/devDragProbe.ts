@@ -3,6 +3,7 @@ import { usePanGesture as useNativePan } from "react-native-gesture-handler";
 import { useSharedValue, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import type { PointId } from "@shaxda/game-engine";
+import { probeLog } from "./probeLog";
 
 type PanConfig = NonNullable<Parameters<typeof useNativePan>[0]>;
 type End = "release" | "cancel";
@@ -59,12 +60,12 @@ export function recordFrame(
 function report(end: End, sample: Sample, duration: number) {
   const mean =
     sample.frames < 2 ? "na" : (sample.total / (sample.frames - 1)).toFixed(1);
-  console.info(
+  probeLog(
     `[feel] drag end=${end} durationMs=${duration.toFixed(1)} frames=${sample.frames} meanIntervalMs=${mean} maxGapMs=${sample.maxGap.toFixed(1)} maxGapAtMs=${sample.maxGapAt.toFixed(0)} dropped60=${sample.dropped60} dropped120=${sample.dropped120}`,
   );
 }
 
-// Only loaded by the development branch of MovementInput. Its callbacks wrap
+// Only loaded by the development or profiling branch of MovementInput. Its callbacks wrap
 // the same native recognizer, including cancelled and interrupted gestures.
 export function useMeasuredPan(
   config: PanConfig,

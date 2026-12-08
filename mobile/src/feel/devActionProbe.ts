@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import type { BoardProps } from "../board/types";
 import { newSample, recordFrame, type Sample } from "./devDragProbe";
+import { probeLog } from "./probeLog";
 
 /** Long enough for the 240 ms flight, the 360 ms jare glow and the commit. */
 export const ACTION_WINDOW_MS = 600;
@@ -19,7 +20,7 @@ function kindOf(event: NonNullable<BoardProps["lastAction"]>): Kind {
 function report(kind: Kind, thread: "js" | "ui", sample: Sample, extra = "") {
   const mean =
     sample.frames < 2 ? "na" : (sample.total / (sample.frames - 1)).toFixed(1);
-  console.info(
+  probeLog(
     `[feel] action kind=${kind} thread=${thread}${extra} frames=${sample.frames} meanIntervalMs=${mean} maxGapMs=${sample.maxGap.toFixed(1)} maxGapAtMs=${sample.maxGapAt.toFixed(0)} dropped60=${sample.dropped60} dropped120=${sample.dropped120}`,
   );
 }
@@ -40,7 +41,7 @@ function sampleUiThread(kind: Kind, windowMs: number, maxFrames: number) {
   requestAnimationFrame(frame);
 }
 
-// Only loaded by the development branch of Board. It samples both threads for
+// Only loaded by the development or profiling branch of Board. It samples both threads for
 // a fixed window after each new action: the UI thread drives the native
 // flight and glow, the JS thread re-renders the Skia board. The first JS frame
 // interval includes the commit of the new position.

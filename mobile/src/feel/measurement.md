@@ -33,6 +33,12 @@ rate and the complete lines. Keep hardware results separate from simulator runs.
   frames in Instruments or Android Studio System Trace. Use a cold launch
   trace on mid-range hardware to time the interactive home screen.
 
-All probes are guarded by `__DEV__`. The drag callback runs only while
-dragging and the action callbacks only for their window; each sends a single
-summary to the JS console.
+The board probes run in development builds. A release build drops them
+unless it is bundled with `EXPO_PUBLIC_FEEL_PROBES=1`, which keeps the
+drag, action and first-render probes for profiling. In that build they log
+at error level, the only level a release build keeps in the native log. The
+drag callback runs only while dragging and the action callbacks only for
+their window; each sends a single summary to the JS console. Each report
+includes `maxGapAtMs`, the time from the start of the sample to the end of
+its longest gap, so a stall can be placed at the lift, mid-drag or at the
+commit.

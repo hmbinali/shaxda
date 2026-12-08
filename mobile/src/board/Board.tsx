@@ -31,16 +31,20 @@ import { useReducedMotion } from "../feel/useReducedMotion";
 import { pointHint, jareDescription } from "./accessibility";
 import { messages } from "@shaxda/i18n";
 
-const useBoardRenderProbe = __DEV__
-  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
-    (require("../feel/devBoardProbe") as typeof import("../feel/devBoardProbe"))
-      .useBoardRenderProbe
-  : () => {};
+// EXPO_PUBLIC_FEEL_PROBES=1 keeps the probes in a release build for profiling.
+// Unset, it inlines as undefined and Metro drops the require.
+type RenderProbe = typeof import("../feel/devBoardProbe");
+const useBoardRenderProbe =
+  __DEV__ || process.env.EXPO_PUBLIC_FEEL_PROBES === "1"
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
+      (require("../feel/devBoardProbe") as RenderProbe).useBoardRenderProbe
+    : () => {};
 type ActionProbe = typeof import("../feel/devActionProbe");
-const useActionFrameProbe = __DEV__
-  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
-    (require("../feel/devActionProbe") as ActionProbe).useActionFrameProbe
-  : () => {};
+const useActionFrameProbe =
+  __DEV__ || process.env.EXPO_PUBLIC_FEEL_PROBES === "1"
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- Remove the entire probe from release bundles.
+      (require("../feel/devActionProbe") as ActionProbe).useActionFrameProbe
+    : () => {};
 
 export function Board(props: BoardProps) {
   const { state, size: fixedSize } = props;

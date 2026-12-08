@@ -39,8 +39,12 @@ const ui = learnOnboarding.ui;
 /** How long the opponent waits before it answers, so the learner sees it act. */
 export const REPLY_DELAY_MS = 700;
 
+/**
+ * The board's side. The header, coach, seats, trays and footer need about
+ * 520 pt, so on a normal phone the lesson fits one screen without scrolling.
+ */
 export function boardSize(width: number, height: number) {
-  return Math.min(588, width - 32, height * 0.5);
+  return Math.min(588, width - 32, Math.max(260, height - 520));
 }
 
 /** Runs one scripted lesson: the learner's steps and the opponent's replies. */
@@ -98,14 +102,21 @@ export function LessonBeat({
     return () => clearTimeout(timer);
   }, [step]);
 
+  // Two quick taps can both arrive before the next render. Only the first
+  // one belongs to this step.
+  const acted = useRef<Position | null>(null);
   const onAction = useCallback(
     (action: PlayAction) => {
-      setPosition((current) => advance(current, action));
+      if (acted.current === position) return;
+      const next = advance(position, action);
+      if (next === position) return;
+      acted.current = position;
+      setPosition(next);
       setStepIndex((index) => index + 1);
       setMisses(0);
       setMessage(null);
     },
-    [setPosition],
+    [position],
   );
   const showMarks =
     step?.kind === "do" &&

@@ -63,7 +63,7 @@ is seat B and plays by itself after a short pause.
 
 | #   | Beat (id)                      | The player does                                                                                                                             | Budget        |
 | --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 1   | Dhig (`dhig`)                  | Places two stones on an empty board, anywhere. The opponent answers each one.                                                               | 0:25          |
+| 1   | Dhig (`dhig`)                  | Places two stones on an empty board, anywhere; every point pulses for the first one. The opponent answers each.                             | 0:25          |
 | 2   | Jare (`jare`)                  | Completes three in a line (marked). Then blocks the opponent's two in a line (marked).                                                      | 0:35          |
 | 3   | Looxa buuxa (`buuxa`)          | Places their last stone. The board is full. Removes one opponent stone of their choice; the opponent removes one. Two points are now empty. | 0:40          |
 | 4   | Dhaqaaq (`dhaqaaq`)            | Moves a marked stone one step (the board shows where it can go). Then moves any stone.                                                      | 0:30          |
@@ -149,8 +149,8 @@ guide.
 
 ## 7. Skip, resume, return
 
-- **First launch.** The home screen shows the offer card: start, or "I know
-  the game". Starting does not dismiss the card. It stays as "continue" until
+- **First launch.** The home screen shows the offer card above the play
+  modes: start, or "I know the game". Starting does not dismiss the card. It stays as "continue" until
   the guide is finished or the player dismisses it.
 - **Experienced player.** One tap on "I know the game" removes the card for
   good. Nothing else in the app waits on the tutorial.
@@ -326,3 +326,37 @@ What the reviewer should check:
 The tutorial also reuses these existing strings without change:
 `messages.so.localGame.invalid.*` (the reason shown after a tap the rules
 forbid) and the board's spoken announcements.
+
+## 13. Later
+
+### After the redesign
+
+- Re-skin the tutorial in `mobile/src/features/learn/learnUi.tsx`. The coach
+  bubble, the target ring, the progress bar, the seat rows and the buttons
+  are all there; no lesson logic is in that file.
+- The dhaqaaq lesson calls the legal-move marks "dhibcaha" (the dots). If the
+  new board draws them differently, change `beats.dhaqaaq.first`.
+- Give the coach a face, and show a hand that performs the tap or the drag on
+  the first move lesson.
+- Add a short celebration at the end of each beat and a larger one at the
+  first win. Skia is already in the app, so this needs no new package.
+- Consider opening the guide by itself on first launch instead of the home
+  card. That changes the home route and every end-to-end flow that starts on
+  the home screen, so it is left for the integrator.
+
+### With a new dependency (none was added)
+
+- Recorded Somali voice lines for the coach would help players who read
+  slowly. `react-native-audio-api` can already play them; what is missing is
+  the recordings, not a package.
+- A Lottie or Rive player would let a designer deliver coach and celebration
+  animations as files. Not needed until there is a designer's animation to
+  play.
+
+### Tuning
+
+- The training partner's random share (`RANDOM_SHARE` in `sparring.ts`) was
+  set from simulation. Once the app has players, the share should follow the
+  real win rate of first games. That needs two analytics counters (first game
+  finished, first game won); X1a's event list is fixed, so they were not
+  added here.

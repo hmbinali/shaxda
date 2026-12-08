@@ -4,7 +4,8 @@ import {
   midPlacementFixture,
 } from "@shaxda/shared";
 import { responseFixtures } from "@shaxda/shared/api";
-import { siteContent } from "@shaxda/i18n";
+import { messages, siteContent } from "@shaxda/i18n";
+import { appRecords } from "@shaxda/i18n/app-records";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Board } from "@/board";
@@ -16,7 +17,7 @@ import {
   startEquippedSkin,
   useCollection,
 } from "./equippedSkin";
-import { Text } from "react-native";
+import { AccessibilityInfo, Text } from "react-native";
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
@@ -59,12 +60,20 @@ jest.mock("@/net/session", () => ({
 }));
 
 const { picker, boards, stones, level } = siteContent.so.progression;
+const { signInAction } = messages.so.onlineGame.identity;
+const lockedAt = (name: string, n: number) =>
+  appRecords.collection.lockedAt
+    .replace("{name}", name)
+    .replace("{n}", String(n));
 const { progress, equipCosmetics } = responseFixtures;
 const credential = "test-session-one";
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status });
 const http = jest.fn<Promise<Response>, [string, RequestInit]>();
 const originalFetch = globalThis.fetch;
+const announce = jest
+  .spyOn(AccessibilityInfo, "announceForAccessibility")
+  .mockImplementation(() => {});
 
 async function switchSession(token: string | null) {
   await act(async () => {
@@ -93,7 +102,7 @@ function itemLabel(name: string, n: number, state: string) {
 const openBoard = itemLabel(boards.alwaax, 2, picker.open);
 const currentBoard = itemLabel(boards.asal, 1, picker.current);
 
-test("guests browse both catalogs in order, with only the base items open and a link to sign in", async () => {
+test("guests browse both catalogs in order, with only the base items open; a button and every tap lead to sign-in", async () => {
   const page = await render(<CollectionScreen />);
   const items = page.getAllByRole("button");
   const labels = [
@@ -116,10 +125,22 @@ test("guests browse both catalogs in order, with only the base items open and a 
   expect(page.getAllByText(picker.openCount.replace("{n}", "1"))).toHaveLength(
     2,
   );
-  await fireEvent.press(items[1]);
+  // Before any tap: one line that says why, and one real button.
+  expect(page.getAllByText(picker.signIn)).toHaveLength(1);
+  expect(page.queryByRole("alert")).toBeNull();
+  const signIn = () => page.getAllByRole("link", { name: signInAction });
+  expect(signIn()).toHaveLength(1);
+  // A locked item, the guest's own base item and a stone all answer the tap.
+  for (const item of [items[1], items[0], items.at(-1)!]) {
+    expect(item).toBeEnabled();
+    await fireEvent.press(item);
+    expect(page.getByRole("alert")).toHaveTextContent(picker.signIn);
+    expect(signIn()).toHaveLength(2);
+  }
   expect(http).not.toHaveBeenCalled();
-  await fireEvent.press(page.getByRole("link", { name: picker.signIn }));
-  expect(router.push).toHaveBeenCalledWith("/login");
+  expect(router.push).not.toHaveBeenCalled();
+  for (const button of signIn()) await fireEvent.press(button);
+  expect(jest.mocked(router.push).mock.calls).toEqual([["/login"], ["/login"]]);
 });
 
 test("session start and picker focus read progress; the level gate and current pair reach the Adiga entry", async () => {
@@ -136,10 +157,31 @@ test("session start and picker focus read progress; the level gate and current p
     page.getAllByText(picker.openCount.replace("{n}", String(progress.level))),
   ).toHaveLength(2);
   expect(page.getByLabelText(openBoard)).toBeEnabled();
-  const locked = page.getByLabelText(itemLabel(boards.dheri, 5, picker.locked));
-  expect(locked).toBeDisabled();
-  await fireEvent.press(locked);
+  // A locked item answers a tap with the level that opens it, in its section.
+  expect(page.queryByRole("alert")).toBeNull();
+  await fireEvent.press(
+    page.getByLabelText(itemLabel(boards.dheri, 5, picker.locked)),
+  );
+  expect(page.getByRole("alert")).toHaveTextContent(lockedAt(boards.dheri, 5));
+  await fireEvent.press(
+    page.getByLabelText(itemLabel(stones.luul, 8, picker.locked)),
+  );
+  expect(page.getByRole("alert")).toHaveTextContent(lockedAt(stones.luul, 8));
+  // VoiceOver does not read a new alert by itself.
+  expect(announce.mock.calls).toEqual([
+    [lockedAt(boards.dheri, 5)],
+    [lockedAt(stones.luul, 8)],
+  ]);
   expect(http).toHaveBeenCalledTimes(2);
+  expect(page.queryByRole("link", { name: signInAction })).toBeNull();
+  // The current item has nothing to say, and choosing an open one clears it.
+  expect(page.getByLabelText(currentBoard)).toBeDisabled();
+  http.mockResolvedValueOnce(
+    json({ equipped: { board: "alwaax", stones: "qori" } }),
+  );
+  await fireEvent.press(page.getByLabelText(openBoard));
+  expect(page.getByRole("alert")).toHaveTextContent(picker.chosen);
+  expect(http).toHaveBeenCalledTimes(3);
   await fireEvent.press(
     page.getByRole("link", { name: new RegExp(picker.title) }),
   );
@@ -266,9 +308,13 @@ test.each([
       expect(
         http.mock.calls.slice(beforeTap).map(([, init]) => init.method),
       ).toEqual(["PUT", "GET"]);
-      expect(
+      // The reread level locks the item again, and a tap now names its level.
+      await fireEvent.press(
         page.getByLabelText(itemLabel(boards.alwaax, 2, picker.locked)),
-      ).toBeDisabled();
+      );
+      expect(page.getByTestId("collection-hint")).toHaveTextContent(
+        lockedAt(boards.alwaax, 2),
+      );
       expect(
         page.queryByRole("link", { name: new RegExp(picker.title) }) === null,
       ).toBe(mode === "progressionDisabled");

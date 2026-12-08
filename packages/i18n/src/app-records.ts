@@ -20,4 +20,8 @@ export const appRecords = {
       empty: "Cidna ma aadan xannibin.",
     },
   },
+  collection: {
+    /** Answers a tap on a locked board or stones: "Dheri" and its level. */
+    lockedAt: "{name} waxaa furaya Heerka {n}.",
+  },
 } as const;

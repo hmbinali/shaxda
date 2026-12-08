@@ -2,6 +2,7 @@ import { applyAction, legalActions, type GameState } from "@shaxda/game-engine";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { blockedPlayerFixture, initialRemovalFixture } from "@shaxda/shared";
 import {
+  blockingMoves,
   blockingPlacements,
   coachTip,
   eventLine,
@@ -10,7 +11,7 @@ import {
   opponentThreatens,
 } from "./coach";
 import { after, sameAction } from "./lessonEngine";
-import { positions } from "./positions";
+import { movementPosition, positions } from "./positions";
 import { QUIET_SHARE, quietAction } from "./sparring";
 
 const copy = learnOnboarding.game;
@@ -106,15 +107,42 @@ test("movement tips: a jare chance, a standing jare, a plain move", () => {
   expect(coachTip(positions.openBoard).kind).toBe("move");
 });
 
-test("a movement threat is a warning without a mark", () => {
-  // Seat B is one move from closing the top side.
+test("a movement threat the learner cannot stop is not announced", () => {
+  // Seat B is one move from closing the top side, and no seat A stone is near.
   const mirrored = swapSeats(positions.oneMoveFromJare);
   expect(opponentThreatens(mirrored)).toBe(true);
+  expect(blockingMoves(mirrored)).toEqual([]);
   expect(coachTip(mirrored)).toEqual({
-    kind: "threat",
-    text: copy.threat,
+    kind: "move",
+    text: copy.move,
     actions: [],
   });
+});
+
+test("a movement threat the learner can stop marks the blocking move", () => {
+  // Seat B needs M2 for the spoke O2-M2-I2. Seat A can step in from M3.
+  const state = movementPosition({
+    O2: "B",
+    I2: "B",
+    M1: "B",
+    O5: "B",
+    I5: "B",
+    M3: "A",
+    O7: "A",
+    M6: "A",
+    I7: "A",
+    O4: "A",
+  });
+  const block = { type: "move", player: "A", from: "M3", to: "M2" } as const;
+  expect(opponentThreatens(state)).toBe(true);
+  expect(blockingMoves(state)).toEqual([block]);
+  expect(coachTip(state)).toEqual({
+    kind: "threat",
+    text: copy.threat,
+    actions: [block],
+  });
+  // The hint button points at the same move as the coach.
+  expect(hintAction(state)).toEqual(block);
 });
 
 test("a blocked opponent asks for space, and a blocked learner waits", () => {

@@ -29,7 +29,9 @@ function placed(points: readonly PointId[]): GameState {
 }
 
 /** A movement position with few stones, seat A to move. */
-function movement(pieces: Partial<Record<PointId, PlayerId>>): GameState {
+export function movementPosition(
+  pieces: Partial<Record<PointId, PlayerId>>,
+): GameState {
   const board = Object.fromEntries(
     POINT_IDS.map((point) => [point, pieces[point] ?? null]),
   ) as BoardOccupancy;
@@ -84,7 +86,7 @@ export const positions = {
     "I7",
   ]),
   /** Beat 4: three stones each, nothing close to a jare. */
-  openBoard: movement({
+  openBoard: movementPosition({
     M6: "A",
     O7: "A",
     I4: "A",
@@ -93,7 +95,7 @@ export const positions = {
     I8: "B",
   }),
   /** Beat 5: O4 to O3 is the one move that completes a jare. */
-  oneMoveFromJare: movement({
+  oneMoveFromJare: movementPosition({
     O1: "A",
     O2: "A",
     O4: "A",
@@ -106,7 +108,7 @@ export const positions = {
     I3: "B",
   }),
   /** Beat 6: seat A's jare stands on the top side; seat B is down to three. */
-  standingJare: movement({
+  standingJare: movementPosition({
     O1: "A",
     O2: "A",
     O3: "A",

@@ -128,8 +128,10 @@ nickname, so `siil` must be token-only.
 - **Somali:** vulgar and sexual terms (for example `wasmo`, `qaxbad`,
   `dhillo`), insults aimed at a group (clan, religion, sexuality), and
   impersonation words (`maamule`, `maamulka`). About 40 entries to start.
-- **Impersonation:** the existing `RESERVED_USERNAMES` plus `staff`,
-  `moderator`, `shaxda_*`, `official*`.
+- **Impersonation:** the existing `RESERVED_USERNAMES` (exact) plus the
+  whole words `admin`, `moderator`, `mod`, `staff`, `support`, `system` and
+  anything containing `official` or `maamul`. `shaxda` stays exact-only, so
+  fan names such as `cabdi_shaxda` still work.
 
 The Somali list is marked `TODO(translation-review)` and goes to the same
 fluent reviewer as `somali-review/`. Mild insults (`doqon`, `nacas`) stay

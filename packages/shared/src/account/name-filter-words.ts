@@ -91,7 +91,6 @@ export const NAME_FILTER_TOKENS: readonly string[] = [
   "staff",
   "support",
   "system",
-  "shaxda",
 ];
 
 export const NAME_FILTER_ALLOWED: readonly string[] = [

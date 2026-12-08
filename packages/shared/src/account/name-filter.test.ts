@@ -11,6 +11,7 @@ describe("isNameAllowed", () => {
     "ayaan_2026",
     "jare_master",
     "irmaan",
+    "cabdi_shaxda", // fans may use the game's name
     "shax_ciyaaryahan",
     "doqon", // mild banter stays allowed
     "nacas",
@@ -69,7 +70,6 @@ describe("isNameAllowed", () => {
     "xaar",
     // Impersonation
     "admin_ali",
-    "Shaxda",
     "shaxda_support",
     "maamulka",
     "officialali",

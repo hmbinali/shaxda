@@ -6,7 +6,7 @@ import {
   avatarModeSchema,
   canChangeUsername,
   nextUsernameChangeAt,
-  validateUsername,
+  validateChosenUsername,
 } from "@shaxda/shared";
 import { formatSomaliDate } from "@shaxda/i18n";
 import { requireCompleteAccount } from "$lib/server/account";
@@ -55,7 +55,7 @@ export const actions: Actions = {
       throw new Error("D1 binding is unavailable.");
     const form = await request.formData();
     const rawUsername = String(form.get("username") ?? "");
-    const validation = validateUsername(rawUsername);
+    const validation = validateChosenUsername(rawUsername);
     if (!validation.ok) {
       return fail(400, {
         source: "username",

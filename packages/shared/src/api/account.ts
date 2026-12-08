@@ -3,7 +3,7 @@ import { avatarModeSchema } from "../account/avatar";
 import {
   normalizeUsername,
   usernameSchema,
-  validateUsername,
+  validateChosenUsername,
 } from "../account/username";
 import {
   type ApiEndpoint,
@@ -20,7 +20,7 @@ const chosenUsername = z
   .string()
   .transform(normalizeUsername)
   .pipe(usernameSchema)
-  .refine((name) => validateUsername(name).ok);
+  .refine((name) => validateChosenUsername(name).ok);
 export const registrationBodySchema = z.strictObject({
   username: chosenUsername,
   avatarMode: avatarModeSchema,

@@ -72,6 +72,7 @@ describe("/register confirm action", () => {
     ["ab", "invalid"],
     ["magac-qof", "invalid"],
     ["admin", "reserved"],
+    ["wasmo_99", "reserved"],
   ])("rejects %j without writing anything", async (username, error) => {
     claimUsername.mockClear();
 

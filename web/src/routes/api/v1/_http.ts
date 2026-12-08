@@ -1,5 +1,5 @@
 import { errorEnvelopeSchema, type ApiEndpoint } from "@shaxda/shared/api";
-import { validateUsername } from "@shaxda/shared";
+import { validateChosenUsername } from "@shaxda/shared";
 import type { RequestEvent, RequestHandler } from "@sveltejs/kit";
 import type { z } from "zod";
 
@@ -68,7 +68,7 @@ function invalidBody(
     "username" in raw &&
     typeof raw.username === "string"
   ) {
-    const checked = validateUsername(raw.username);
+    const checked = validateChosenUsername(raw.username);
     if (!checked.ok && checked.reason === "reserved") reject("reserved");
   }
   reject("invalid-request");

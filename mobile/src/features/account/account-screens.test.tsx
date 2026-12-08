@@ -320,15 +320,11 @@ test("settings preserve the cooldown and open the owner's history and confirmed 
     "unsaved",
   );
   expect(screen.queryByTestId("username-check")).toBeNull();
-  await fireEvent.press(
-    screen.getByRole("button", { name: copy.pages.account.profileLink }),
-  );
-  expect(router.push).toHaveBeenCalledWith({
-    pathname: "/u/[username]",
-    params: { username: complete.settings.username },
-  });
-  await fireEvent.press(screen.getByRole("button", { name: copy.nav.history }));
-  expect(router.push).toHaveBeenLastCalledWith("/history");
+  // The profile and history links live on the Adiga tab, not here as well.
+  expect(
+    screen.queryByRole("button", { name: copy.pages.account.profileLink }),
+  ).toBeNull();
+  expect(screen.queryByRole("button", { name: copy.nav.history })).toBeNull();
 });
 test("large text settings cannot push the heading or the avatar letter past 1.3", async () => {
   const screen = await render(

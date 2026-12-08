@@ -412,13 +412,20 @@ export default function AdigaScreen() {
   if (settings)
     return (
       <View style={styles.page}>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.row}
-          onPress={() => router.setParams({ view: undefined })}
-        >
-          <Text style={styles.label}>{so.progression.tabs.me}</Text>
-        </Pressable>
+        {/* The account page is a view of this tab, so it has no stack
+            header. This is the same round back button, drawn here. */}
+        <View style={styles.backBar}>
+          <Pressable
+            testID="account-back"
+            accessibilityRole="button"
+            accessibilityLabel={so.progression.tabs.me}
+            hitSlop={8}
+            style={styles.back}
+            onPress={() => router.setParams({ view: undefined })}
+          >
+            <View style={styles.backMark} />
+          </Pressable>
+        </View>
         <AccountScreen route="account" />
       </View>
     );
@@ -458,6 +465,30 @@ export default function AdigaScreen() {
 const { colors, palette, typography, radii, sizes, spacing } = theme;
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
+  backBar: { paddingHorizontal: spacing[16], paddingVertical: spacing[4] },
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surface,
+    shadowColor: palette.walnut,
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  // A chevron drawn from two edges of a turned square.
+  backMark: {
+    width: 11,
+    height: 11,
+    marginLeft: 4,
+    borderLeftWidth: 2.2,
+    borderBottomWidth: 2.2,
+    borderColor: colors.text,
+    transform: [{ rotate: "45deg" }],
+  },
   content: {
     width: "100%",
     maxWidth: 620,

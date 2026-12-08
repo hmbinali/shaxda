@@ -332,19 +332,6 @@ export function SettingsForm({
       <Label>
         {labels.joinedLabel} · {accountDate(settings.joinedAt)}
       </Label>
-      <Button
-        label={labels.profileLink}
-        onPress={() =>
-          router.push({
-            pathname: "/u/[username]",
-            params: { username: settings.username },
-          })
-        }
-      />
-      <Button
-        label={copy.nav.history}
-        onPress={() => router.push("/history")}
-      />
       <UsernameField
         value={name}
         check={!cooling && name !== settings.username}

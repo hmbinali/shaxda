@@ -211,7 +211,6 @@ export function Lobby({
           )}
           {guestAllowed && (
             <>
-              <TermsLine />
               <Text style={styles.label}>{copy.nameLabel}</Text>
               <TextInput
                 testID="online-guest-name"
@@ -224,6 +223,8 @@ export function Lobby({
                 placeholder={copy.form.namePlaceholder}
                 placeholderTextColor={theme.colors.textMuted}
               />
+              {/* Last in the card, right above the two actions it governs. */}
+              <TermsLine />
             </>
           )}
         </View>
@@ -234,27 +235,8 @@ export function Lobby({
             onPress={() => router.push("/quickmatch")}
           />
         )}
-        <View style={styles.card}>
-          <Text style={styles.label}>{copy.roomCodeLabel}</Text>
-          <TextInput
-            style={styles.input}
-            accessibilityLabel={copy.roomCodeLabel}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            editable={!working}
-            value={input}
-            onChangeText={setInput}
-            placeholder={copy.form.codePlaceholder}
-            placeholderTextColor={theme.colors.textMuted}
-          />
-          <Action
-            label={copy.joinRoom}
-            primary={!!input}
-            onPress={() => start(false)}
-            disabled={!ready || working}
-          />
-        </View>
-        <View style={styles.card}>
+        {/* Creating a room is the main path, so it comes before the code. */}
+        <View testID="online-create-card" style={styles.card}>
           {account && (
             <>
               <Text style={styles.label}>{rated.create.legend}</Text>
@@ -281,6 +263,26 @@ export function Lobby({
             primary={!input}
             disabled={!ready || working}
             onPress={() => start(true)}
+          />
+        </View>
+        <View testID="online-join-card" style={styles.card}>
+          <Text style={styles.label}>{copy.roomCodeLabel}</Text>
+          <TextInput
+            style={styles.input}
+            accessibilityLabel={copy.roomCodeLabel}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            editable={!working}
+            value={input}
+            onChangeText={setInput}
+            placeholder={copy.form.codePlaceholder}
+            placeholderTextColor={theme.colors.textMuted}
+          />
+          <Action
+            label={copy.joinRoom}
+            primary={!!input}
+            onPress={() => start(false)}
+            disabled={!ready || working}
           />
         </View>
         {working && <Text style={styles.body}>{copy.form.busy}</Text>}

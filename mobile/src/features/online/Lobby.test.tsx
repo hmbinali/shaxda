@@ -247,3 +247,42 @@ test("a filtered guest name is refused locally, under the terms line", async () 
   expect(view.getByText(siteContent.so.accountErrors.reserved)).toBeTruthy();
   expect(onJoin).not.toHaveBeenCalled();
 });
+
+/** Where each of these first appears on the screen, top to bottom. */
+function order(view: Awaited<ReturnType<typeof render>>, ...marks: string[]) {
+  const tree = JSON.stringify(view.toJSON());
+  const places = marks.map((mark) => tree.indexOf(JSON.stringify(mark)));
+  expect(places).not.toContain(-1);
+  return places;
+}
+const sorted = (places: number[]) => [...places].sort((a, b) => a - b);
+
+test("a guest meets the name, then the terms, then 'create a room', then the code", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await view.findByTestId("online-guest-name");
+  const places = order(
+    view,
+    "online-guest-name",
+    "terms-line-link",
+    copy.createRoom,
+    copy.roomCodeLabel,
+    copy.joinRoom,
+  );
+  expect(places).toEqual(sorted(places));
+});
+
+test("a signed-in player chooses the kind of game and creates a room before the code", async () => {
+  stubIdentityResponse(complete);
+  const view = await render(<Lobby onJoin={jest.fn()} />);
+  await view.findByText(`${copy.identity.completePrefix} ciyaar_a`);
+  expect(view.queryByTestId("terms-line-link")).toBeNull();
+  const places = order(
+    view,
+    messages.so.ratedPlay.create.legend,
+    copy.createRoom,
+    copy.roomCodeLabel,
+    copy.joinRoom,
+  );
+  expect(places).toEqual(sorted(places));
+});

@@ -12,6 +12,10 @@ initializeAuth(setAuthTokenSource);
 startEquippedSkin();
 configureQuickMatchSession(getAuthTokenSource);
 
+// A link that starts the app opens its screen over the tabs, so the screen
+// has a back button and back leads home.
+export const unstable_settings = { anchor: "(tabs)" };
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useShaxdaFonts();
   if (!fontsLoaded && !fontError) return null;

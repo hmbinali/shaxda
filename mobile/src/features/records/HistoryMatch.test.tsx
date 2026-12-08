@@ -1,6 +1,8 @@
+import { messages } from "@shaxda/i18n";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { matchStats, matchReplay } from "@shaxda/i18n/records";
 import { Redirect } from "expo-router";
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import {
   responseFixtures as f,
   friendlyMatchFixture,
@@ -23,13 +25,45 @@ const withTransport = (element: ReactNode, transport: RecordsTransport) => (
   </RecordsProvider>
 );
 
-test("an empty history filter retains the unfiltered summary", async () => {
+test("an empty history filter retains the unfiltered summary and the filters", async () => {
   const screen = await render(
     withTransport(<HistoryScreen />, fixtureTransport()),
   );
   await fireEvent.press(screen.getByText(h.filters.losses));
   expect(screen.getByText(h.emptyFiltered)).toBeVisible();
   expect(screen.getByText(h.summary.caption)).toBeVisible();
+  expect(screen.getByRole("button", { name: h.filters.all })).toBeVisible();
+  expect(screen.queryByTestId("history-play")).toBeNull();
+});
+test("an account with no saved game sees one line and a way to play instead of filters", async () => {
+  const screen = await render(
+    withTransport(<HistoryScreen />, fixtureTransport("unrelated")),
+  );
+  expect(await screen.findByText(h.empty.title)).toBeVisible();
+  expect(screen.getByRole("link", { name: quickMatch.start })).toBeVisible();
+  expect(screen.queryByText(h.empty.body, { exact: false })).toBeNull();
+  for (const name of Object.values(h.filters))
+    expect(screen.queryByText(name)).toBeNull();
+});
+test("the filters stay in place while another filter loads", async () => {
+  const fixture = fixtureTransport();
+  let finish!: () => void;
+  const screen = await render(
+    withTransport(<HistoryScreen />, async (request) => {
+      if (request.query.filter === "losses")
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+      return fixture(request);
+    }),
+  );
+  const losses = () => screen.getByRole("button", { name: h.filters.losses });
+  await fireEvent.press(losses());
+  expect(screen.getByText(messages.so.onlineGame.form.busy)).toBeVisible();
+  expect(losses()).toBeSelected();
+  await act(async () => finish());
+  expect(screen.getByText(h.emptyFiltered)).toBeVisible();
+  expect(losses()).toBeSelected();
 });
 test("the older history page shows the neutral opponent and a return to page one", async () => {
   const transport = jest.fn(fixtureTransport());

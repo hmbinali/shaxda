@@ -2,19 +2,13 @@ import type { AiLevel } from "@shaxda/ai";
 import {
   legalActions,
   type GameAction,
+  type GameState,
   type PlayerId,
 } from "@shaxda/game-engine";
-import { messages } from "@shaxda/i18n";
+import { messages, siteContent } from "@shaxda/i18n";
+import { appGame } from "@shaxda/i18n/app-game";
 import { useRef, useState, type RefObject } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useBoardSelection } from "@/board";
 import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { colors, palette } from "@/theme/colors";
@@ -29,8 +23,11 @@ import {
 } from "@shaxda/shared/game-view";
 import type { Position } from "./position";
 import type { AiMoveTiming } from "./aiTiming";
-import { PlayerRail } from "./PlayerRail";
+import { PlayerRail, SeatText } from "./PlayerRail";
 import { BoardWithTrays } from "./BoardWithTrays";
+import { Action } from "@/features/online/controls";
+import { GameResult } from "./GameResult";
+import { GameStage, StageCard } from "./GameStage";
 
 const copy = messages.so.localGame;
 
@@ -38,6 +35,8 @@ interface MatchProps {
   position: Position;
   onAction: (action: GameAction) => void;
   onNewGame: () => void;
+  /** Leaves the game screen. The result sheet offers it. */
+  onExit?: () => void;
   computerLevel?: AiLevel;
   aiTiming?: RefObject<AiMoveTiming | undefined>;
 }
@@ -46,14 +45,26 @@ export default function MatchBoard({
   position,
   onAction,
   onNewGame,
+  onExit,
   computerLevel,
   aiTiming,
 }: MatchProps) {
   const { state, lastAction } = position;
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
+  // The finished position whose result sheet the player closed.
+  const [resultHidden, setResultHidden] = useState<GameState | null>(null);
+  const over = state.phase === "gameOver";
+  // A resignation belongs to the position it was asked in: a move in between
+  // withdraws the question. A new game can be confirmed at any time.
+  const [question, setQuestion] = useState<{
+    state?: GameState;
+    prompt: string;
+    onConfirm: () => void;
+  } | null>(null);
+  const asked =
+    question && (!question.state || question.state === state) ? question : null;
   const sampleMenuLayout = useRef<(() => void) | undefined>(undefined);
-  const { width, height } = useWindowDimensions();
   const status = buildGameStatus(state);
   const enabled =
     state.phase !== "gameOver" && (!computer || status.actingPlayer === "A");
@@ -70,7 +81,6 @@ export default function MatchBoard({
     ? { orientation: "solo", viewer: "A" }
     : { orientation: "shared" };
   const { top, bottom, rotateTop } = resolveSeating(seating);
-  const size = Math.min(width - 32, height * 0.6, 580);
 
   // TODO(translation-review): Check the order of the phase and stone counts on both rails.
   function rail(player: PlayerId, flipped: boolean) {
@@ -78,7 +88,7 @@ export default function MatchBoard({
       ? copy.playerNames[player]
       : player === "A"
         ? messages.so.onlineGame.youLabel
-        : messages.so.onlineGame.opponentLabel;
+        : appGame.computer.name;
     const railState = railStateFor(status, player);
     const label = railStateLabelKeyFor(
       railState,
@@ -89,85 +99,149 @@ export default function MatchBoard({
     return (
       <PlayerRail state={state} player={player} flipped={flipped} name={name}>
         {computer && player === "B" && (
-          <Text style={styles.status}>
-            {messages.so.aiLevels[computerLevel]}
-          </Text>
+          <SeatText style={styles.status}>
+            {appGame.computer.levels[computerLevel].name}
+          </SeatText>
         )}
-        <Text style={styles.caption}>
+        <SeatText style={styles.caption}>
           {copy.phases[state.phase]} · {copy.inHandLabel}{" "}
           {state.players[player].inHand} · {copy.capturedLabel}{" "}
           {state.players[player].captured}
-        </Text>
-        <Text
+        </SeatText>
+        <SeatText
           accessibilityLiveRegion="polite"
           style={[styles.status, railState === "acting" && styles.acting]}
         >
           {state.phase === "gameOver" && state.winner === null
             ? copy.result.drawLabel
-            : instruction
-              ? copy.tabletop.instructions[instruction]
-              : copy.tabletop.states[label]}
-        </Text>
+            : computer && player === "B" && railState === "acting"
+              ? appGame.computer.thinking
+              : instruction
+                ? copy.tabletop.instructions[instruction]
+                : copy.tabletop.states[label]}
+        </SeatText>
       </PlayerRail>
     );
   }
-  function confirmNewGame() {
-    const start = () => {
-      setMenu(false);
-      onNewGame();
-    };
-    if (state.phase === "gameOver") return start();
-    Alert.alert(copy.prompts.newGame, undefined, [
-      { text: copy.tabletop.cancel, style: "cancel" },
-      { text: copy.tabletop.confirm, onPress: start },
-    ]);
+  function startNewGame() {
+    setMenu(false);
+    onNewGame();
   }
+  function confirmNewGame() {
+    if (over) return startNewGame();
+    setMenu(false);
+    setQuestion({ prompt: copy.prompts.newGame, onConfirm: startNewGame });
+  }
+  function resultText() {
+    if (state.winner === null) return { heading: copy.result.drawLabel };
+    if (computer)
+      return {
+        heading:
+          siteContent.so.pages.match.playerResult[
+            state.winner === "A" ? "win" : "loss"
+          ],
+      };
+    return {
+      label: copy.result.winnerLabel,
+      heading: copy.playerNames[state.winner],
+    };
+  }
+  const toggle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: menu }}
+      style={styles.control}
+      onPress={(event) => {
+        if (__DEV__ && aiTiming) {
+          const timing = aiTiming.current;
+          const releasedAt = event?.nativeEvent?.timestamp;
+          sampleMenuLayout.current =
+            !menu && timing && typeof releasedAt === "number"
+              ? () => timing.menuOpened(releasedAt)
+              : undefined;
+        }
+        setMenu(!menu);
+      }}
+    >
+      <SeatText style={styles.body}>{copy.tabletop.details}</SeatText>
+    </Pressable>
+  );
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      style={styles.page}
-      contentContainerStyle={styles.content}
-    >
-      <View style={{ width: size }}>
-        {rail(top, rotateTop)}
+    <GameStage
+      top={rail(top, rotateTop)}
+      board={(size) => (
         <BoardWithTrays
           skin={equipped}
           state={state}
           lastAction={lastAction}
           interactive={enabled}
           perspective={bottom}
+          viewer={computer ? "A" : undefined}
           {...selection}
           size={size}
         />
-        {rail(bottom, false)}
-        {state.endReason && (
-          <Text style={styles.body}>
-            {copy.result.reasons[state.endReason]}
-          </Text>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: menu }}
-          style={styles.control}
-          onPress={(event) => {
-            if (__DEV__ && aiTiming) {
-              const timing = aiTiming.current;
-              const releasedAt = event?.nativeEvent?.timestamp;
-              sampleMenuLayout.current =
-                !menu && timing && typeof releasedAt === "number"
-                  ? () => timing.menuOpened(releasedAt)
-                  : undefined;
-            }
-            setMenu(!menu);
-          }}
-        >
-          <Text style={styles.body}>{copy.tabletop.details}</Text>
-        </Pressable>
-        {menu && (
-          <View
+      )}
+      bottom={rail(bottom, false)}
+      controls={
+        <>
+          {over && (
+            <Action
+              primary
+              label={appGame.result.show}
+              onPress={() => setResultHidden(null)}
+            />
+          )}
+          <View style={styles.spacer} />
+          {toggle}
+        </>
+      }
+      sheet={
+        asked ? (
+          <StageCard testID="game-question">
+            <Text style={styles.body}>{asked.prompt}</Text>
+            <View style={styles.row}>
+              <Action
+                label={copy.tabletop.cancel}
+                onPress={() => setQuestion(null)}
+              />
+              <Action
+                primary
+                label={copy.tabletop.confirm}
+                onPress={() => {
+                  setQuestion(null);
+                  asked.onConfirm();
+                }}
+              />
+            </View>
+          </StageCard>
+        ) : (
+          over &&
+          resultHidden !== state && (
+            <GameResult
+              {...resultText()}
+              reason={
+                state.endReason
+                  ? copy.result.reasons[state.endReason]
+                  : undefined
+              }
+              actions={[
+                { label: copy.controls.newGame, onPress: startNewGame },
+                ...(onExit
+                  ? [{ label: copy.controls.exit, onPress: onExit }]
+                  : []),
+              ]}
+              onHide={() => setResultHidden(state)}
+            />
+          )
+        )
+      }
+      onDismissMenu={() => setMenu(false)}
+      menu={
+        menu && (
+          <StageCard
+            dense
             testID="match-menu"
-            style={styles.menu}
             onLayout={
               __DEV__ && aiTiming
                 ? () => {
@@ -177,60 +251,55 @@ export default function MatchBoard({
                 : undefined
             }
           >
-            <Pressable
-              accessibilityRole="button"
-              style={styles.control}
-              onPress={confirmNewGame}
-            >
-              <Text style={styles.body}>{copy.controls.newGame}</Text>
-            </Pressable>
-            {resignation && (
+            {/* One row, so the menu stays below the near seat. It wraps
+                only when large text leaves no room. */}
+            <View style={styles.row}>
               <Pressable
                 accessibilityRole="button"
-                style={styles.control}
-                onPress={() =>
-                  Alert.alert(copy.prompts.resign, undefined, [
-                    { text: copy.tabletop.cancel, style: "cancel" },
-                    {
-                      text: copy.tabletop.confirm,
-                      onPress: () => {
-                        setMenu(false);
-                        onAction(resignation);
-                      },
-                    },
-                  ])
-                }
+                style={styles.item}
+                onPress={confirmNewGame}
               >
-                <Text style={styles.body}>{copy.controls.resign}</Text>
+                <Text style={styles.body}>{copy.controls.newGame}</Text>
               </Pressable>
-            )}
-          </View>
-        )}
-      </View>
-    </ScrollView>
+              {resignation && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={styles.item}
+                  onPress={() => {
+                    setMenu(false);
+                    setQuestion({
+                      state,
+                      prompt: copy.prompts.resign,
+                      onConfirm: () => onAction(resignation),
+                    });
+                  }}
+                >
+                  <Text style={styles.body}>{copy.controls.resign}</Text>
+                </Pressable>
+              )}
+            </View>
+          </StageCard>
+        )
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 16,
-  },
   caption: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.text },
+  spacer: { flex: 1 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   status: { ...typography.label, color: colors.textMuted },
   acting: { color: palette.clay },
-  menu: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: 8,
+  item: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: palette.cream,
   },
   control: {
-    alignSelf: "flex-end",
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 16,

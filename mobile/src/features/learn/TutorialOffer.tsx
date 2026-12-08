@@ -1,6 +1,6 @@
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { LessonButton, styles } from "./learnUi";
 import {
@@ -15,9 +15,16 @@ const copy = learnOnboarding.offer;
  * The home-screen card for a new player. It stays, as "continue", until the
  * guide is finished or the player says they know the game.
  */
-export default function TutorialOffer() {
+export default function TutorialOffer({
+  onShownChange,
+}: {
+  /** Tells the home screen whether the card is on screen. */
+  onShownChange?: (shown: boolean) => void;
+} = {}) {
   const router = useRouter();
   const [offer, setOffer] = useState<"start" | "resume" | null>(null);
+  const shown = offer !== null;
+  useEffect(() => onShownChange?.(shown), [shown, onShownChange]);
   useFocusEffect(
     useCallback(() => {
       let active = true;

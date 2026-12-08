@@ -122,3 +122,46 @@ test("a terminal nonce announces the winner and plays the capture and victory cu
     jest.restoreAllMocks();
   }
 });
+
+test.each([
+  ["B", [["capture"], ["loss"]], "loss"],
+  ["A", [["capture"], ["win"]], null],
+  [undefined, [["capture"], ["win"]], null],
+] as const)(
+  "a device that plays seat %s hears %j when seat A wins",
+  async (viewer, cues, felt) => {
+    const { haptic } = jest.requireMock("../feel") as {
+      haptic: jest.Mock;
+    };
+    const sound = jest.mocked(playSound);
+    const victory = jest.mocked(celebrateWin);
+    jest
+      .spyOn(AccessibilityInfo, "announceForAccessibility")
+      .mockImplementation(() => {});
+    try {
+      sound.mockClear();
+      victory.mockClear();
+      haptic.mockClear();
+      const state = gameFixtures.capturePending;
+      const action = { type: "capture", player: "A", point: "O5" } as const;
+      const result = applyAction(state, action);
+      if (!result.ok) throw new Error(result.error);
+      const props = { state, selected: null, size: 300, interactive: false };
+      const { rerender } = await renderHook(
+        (props: BoardProps) => useBoardFeedback(props),
+        { initialProps: { ...props, viewer } },
+      );
+      await rerender({
+        ...props,
+        viewer,
+        state: result.state,
+        lastAction: { nonce: 1, action, formedJare: false },
+      });
+      expect(sound.mock.calls).toEqual(cues);
+      expect(victory).toHaveBeenCalledTimes(felt ? 0 : 1);
+      expect(haptic.mock.calls).toEqual(felt ? [[felt]] : []);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  },
+);

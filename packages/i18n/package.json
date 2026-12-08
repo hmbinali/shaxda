@@ -36,6 +36,22 @@
       "types": "./src/moderation.ts",
       "default": "./src/moderation.ts"
     },
+    "./app-game": {
+      "types": "./src/app-game.ts",
+      "default": "./src/app-game.ts"
+    },
+    "./app-account": {
+      "types": "./src/app-account.ts",
+      "default": "./src/app-account.ts"
+    },
+    "./app-records": {
+      "types": "./src/app-records.ts",
+      "default": "./src/app-records.ts"
+    },
+    "./app-lobby": {
+      "types": "./src/app-lobby.ts",
+      "default": "./src/app-lobby.ts"
+    },
     "./articles": {
       "types": "./src/articles/index.ts",
       "default": "./src/articles/index.ts"

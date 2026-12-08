@@ -2,6 +2,8 @@
 // (docs/mobile/release/ugc-safety.md §4–§5). No new dependencies: iOS uses
 // ActionSheetIOS, Android an Alert.
 import { ActionSheetIOS, Alert, Linking, Platform } from "react-native";
+import * as Clipboard from "expo-clipboard";
+import { appGame } from "@shaxda/i18n/app-game";
 import { CONTACT_EMAIL, moderation as copy } from "@shaxda/i18n/moderation";
 import { ApiError, requestApi } from "@/net/web";
 
@@ -57,8 +59,11 @@ export function choose(
   });
 }
 
-export async function choosePlayerAction(): Promise<"report" | "block" | null> {
-  const index = await choose(copy.playerActions, [
+/** The sheet names the player when the room knows a name. */
+export async function choosePlayerAction(
+  name?: string | null,
+): Promise<"report" | "block" | null> {
+  const index = await choose(name || copy.playerActions, [
     { label: copy.report },
     { label: copy.block, destructive: true },
   ]);
@@ -115,7 +120,15 @@ async function sendByEmail(subject: ReportSubject, reason: Reason) {
   try {
     await Linking.openURL(reportEmailUrl(subject, reason));
   } catch {
-    Alert.alert(copy.reportByEmail);
+    // No mail app is set up. Nothing was sent, so say where to write and
+    // let the player take the address with them.
+    Alert.alert(copy.reportByEmail, undefined, [
+      {
+        text: appGame.moderation.copyAddress,
+        onPress: () => void Clipboard.setStringAsync(CONTACT_EMAIL),
+      },
+      { text: appGame.moderation.close, style: "cancel" },
+    ]);
   }
 }
 

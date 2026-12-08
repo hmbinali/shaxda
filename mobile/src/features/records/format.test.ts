@@ -1,6 +1,7 @@
 import {
   computeStreak,
   formatDuration,
+  formatLocalDateTime,
   formatMatchDate,
   formatMatchDateTime,
 } from "./format";
@@ -18,6 +19,12 @@ describe("history formatting", () => {
     const instant = Date.UTC(2026, 10, 14, 23, 29);
     expect(formatMatchDate(instant)).toBe("14 Noofeembar 2026");
     expect(formatMatchDateTime(instant)).toBe("14 Noofeembar 2026, 23:29");
+  });
+
+  it("formats the board's update time in the phone's time zone", () => {
+    // The Date constructor reads these fields in the local zone.
+    const instant = new Date(2026, 11, 8, 14, 5).getTime();
+    expect(formatLocalDateTime(instant)).toBe("8 Diseembar 2026, 14:05");
   });
 
   it("counts the newest streak and caps a full form window", () => {

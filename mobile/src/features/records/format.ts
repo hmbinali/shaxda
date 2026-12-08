@@ -12,6 +12,11 @@ export function formatMatchDateTime(timestamp: number): string {
   return formatSomaliDate(timestamp, { time: true });
 }
 
+/** The phone's own time zone, for a time shown without a "(UTC)" label. */
+export function formatLocalDateTime(timestamp: number): string {
+  return formatSomaliDate(timestamp, { time: true, timeZone: "local" });
+}
+
 export function formatDuration(milliseconds: number): string {
   const seconds = Math.floor(milliseconds / 1_000);
   const hours = Math.floor(seconds / 3_600);

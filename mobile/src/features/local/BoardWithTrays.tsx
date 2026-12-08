@@ -53,7 +53,9 @@ export function BoardWithTrays(
         testID={`capture-tray-${owner}`}
         aria-hidden
         onLayout={(event) => measure(side, event)}
-        style={styles.tray}
+        // An empty tray keeps its place, for the capture animation, but
+        // draws nothing: an empty outlined pill reads as a mystery control.
+        style={[styles.tray, removed > 0 && styles.filled]}
       >
         {Array.from({ length: removed }, (_, index) => (
           <View
@@ -90,22 +92,23 @@ export function BoardWithTrays(
 const styles = StyleSheet.create({
   group: { alignItems: "center", gap: 4 },
   board: { zIndex: 1 },
+  // Wide enough for every stone a player can lose.
   tray: {
-    width: 112,
+    width: 140,
     height: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: palette.umber,
-    backgroundColor: palette.cream,
+    borderColor: "transparent",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
   },
+  filled: { borderColor: palette.umber, backgroundColor: palette.cream },
   stone: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: palette.walnut,
   },

@@ -137,8 +137,12 @@ export function Result({ room }: { room: RoomState }) {
       ? "win"
       : "loss";
   return (
-    <View style={styles.card}>
-      <Text style={styles.heading}>
+    <View style={styles.result}>
+      <Text
+        accessibilityRole="header"
+        maxFontSizeMultiplier={1.3}
+        style={styles.heading}
+      >
         {siteContent.so.pages.match.playerResult[outcome]}
       </Text>
       {room.end ? (

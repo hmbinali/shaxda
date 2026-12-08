@@ -20,6 +20,7 @@ import {
   acceptedActions,
   markedPoints,
   opponentReply,
+  ringedPoints,
   type Beat,
   type PlayAction,
 } from "./lessonEngine";
@@ -52,12 +53,18 @@ export function boardSize(width: number, height: number) {
 export function LessonBeat({
   beat,
   header,
+  opening,
   nextLabel,
   onDone,
   onNext,
 }: {
   beat: Beat;
   header?: ReactNode;
+  /**
+   * A remark about the position the lesson opens on, shown and spoken until
+   * the first action changes the board.
+   */
+  opening?: string;
   /** The button shown once the lesson is finished. */
   nextLabel: string;
   /** Called once, when the last step is finished. */
@@ -155,11 +162,16 @@ export function LessonBeat({
     onInvalid,
   });
 
-  const marks = showMarks ? markedPoints(accepted, selection.selected) : [];
+  const marks = showMarks
+    ? ringedPoints(step, accepted, selection.selected)
+    : [];
   const text = done ? beat.done : step.kind === "do" ? step.text : ui.waiting;
+  // The remark is about the opening position, so it goes with the first move.
+  const remark = position.lastAction === null && opening ? opening : null;
   // Speak each new instruction, with the marked points a reader cannot see.
+  // Suggested rings are not read out: they are examples, not the only points.
   const spoken = spokenLine(
-    text,
+    remark ? `${remark} ${text}` : text,
     showMarks ? markedPoints(accepted, null) : [],
   );
   const lastSpoken = useRef<string | null>(null);
@@ -175,7 +187,14 @@ export function LessonBeat({
   return (
     <Stage
       header={header}
-      coach={<CoachBubble title={beat.title} text={text} nudge={message} />}
+      coach={
+        <CoachBubble
+          title={beat.title}
+          remark={remark}
+          text={text}
+          nudge={message}
+        />
+      }
       top={
         <SideChip
           state={state}

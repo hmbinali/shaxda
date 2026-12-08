@@ -68,6 +68,11 @@ export interface BoardProps {
   size?: number;
   /** Somali label read by VoiceOver and TalkBack. */
   accessibilityLabel?: string;
+  /** The one seat this device plays: the human against the computer, or
+   * the player's own seat online. When the other seat wins, the board plays
+   * the loss sound and haptic in place of the win cues. Leave it out when
+   * two players share the device. Added 2026-12-08 (additive, optional). */
+  viewer?: PlayerId;
 }
 ```
 

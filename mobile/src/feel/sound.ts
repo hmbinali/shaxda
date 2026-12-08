@@ -72,7 +72,9 @@ export function playSound(event: SoundEvent): void {
   if (!feedbackEnabled("sound")) return;
   lastEvent = event;
   const ctx = context;
-  const buffer = buffers.get(event === "draw" ? "move" : event);
+  const buffer = buffers.get(
+    event === "draw" || event === "loss" ? "move" : event,
+  );
   if (!ctx || !buffer) {
     // Warm the next event. Never play this one late after a scrub or mute.
     void preloadSounds();
@@ -100,6 +102,12 @@ export function playSound(event: SoundEvent): void {
       const now = ctx.currentTime;
       strike(ctx, buffer, now, 0.85);
       strike(ctx, buffer, now + 0.14, 0.68);
+    } else if (event === "loss") {
+      // Three falling knocks, lower and slower than a draw.
+      const now = ctx.currentTime;
+      strike(ctx, buffer, now, 0.75);
+      strike(ctx, buffer, now + 0.18, 0.6);
+      strike(ctx, buffer, now + 0.36, 0.47);
     } else {
       strike(ctx, buffer, 0, 1);
     }

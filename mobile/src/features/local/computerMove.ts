@@ -7,6 +7,9 @@ import type { AiMoveTiming } from "./aiTiming";
 export const computerBudget = { maxNodes: 20_000, timeBudgetMs: 750 } as const;
 const sliceMs = 5;
 const nodesPerSlice = 128;
+// A reply that lands at once is easy to miss and feels like a machine.
+// The computer waits at least this long from the start of its turn.
+export const minReplyMs = 600;
 
 export function scheduleComputerMove(
   state: GameState,
@@ -16,6 +19,7 @@ export function scheduleComputerMove(
   timing?: AiMoveTiming,
 ): () => void {
   const now = () => performance.now();
+  const startedAt = now();
   const search = chooseAction(
     state,
     { level, seed, ...computerBudget, now },
@@ -36,7 +40,10 @@ export function scheduleComputerMove(
       if (result.done) timing.finish(end);
     }
     if (result.done) {
-      onMove(result.value);
+      const action = result.value;
+      const wait = minReplyMs - (now() - startedAt);
+      if (wait > 0) timer = setTimeout(() => onMove(action), wait);
+      else onMove(action);
       return;
     }
     timer = setTimeout(runSlice, 0);

@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { Platform, StyleSheet } from "react-native";
 import { signInWithApple, signInWithGoogle } from "@/auth/providers";
 import { ProviderButtons } from "./ProviderButtons";
@@ -48,6 +48,35 @@ test("iOS shows Apple's system button with the Somali label at the Google button
   await fireEvent.press(google);
   expect(signInWithGoogle).toHaveBeenCalledWith(true);
 });
+
+test.each(["google", "apple"] as const)(
+  "a %s sign-in shows a spinner and its own line until it settles",
+  async (provider) => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    let settle!: () => void;
+    const pending = new Promise<boolean>((resolve) => {
+      settle = () => resolve(true);
+    });
+    jest
+      .mocked(provider === "google" ? signInWithGoogle : signInWithApple)
+      .mockReturnValueOnce(pending);
+    const screen = await render(<ProviderButtons />);
+    expect(screen.queryByTestId("login-progress")).toBeNull();
+    if (provider === "google")
+      await fireEvent.press(screen.getByRole("button", { name: login.google }));
+    else await fireEvent(screen.getByTestId("login-apple"), "touchEnd");
+    const progress = screen.getByTestId("login-progress");
+    expect(progress).toHaveTextContent(
+      provider === "google" ? login.loading : login.appleLoading,
+    );
+    expect(progress.props.accessibilityRole).toBe("progressbar");
+    expect(screen.getByTestId("login-spinner")).toBeVisible();
+    expect(screen.getByRole("button", { name: login.google })).toBeDisabled();
+    await act(async () => settle());
+    expect(screen.queryByTestId("login-progress")).toBeNull();
+    expect(screen.getByRole("button", { name: login.google })).toBeEnabled();
+  },
+);
 
 test("Android keeps the plain Apple button, labelled like Google's", async () => {
   jest.replaceProperty(Platform, "OS", "android");

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { messages, siteContent } from "@shaxda/i18n";
 import { moderation } from "@shaxda/i18n/moderation";
 import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { allowedGoogleAvatarUrl, type ServerMessage } from "@shaxda/shared";
 import type { GameStatus } from "@shaxda/shared/game-view";
-import { PlayerRail } from "@/features/local/PlayerRail";
+import { PlayerRail, SeatText } from "@/features/local/PlayerRail";
 import { requestApi } from "@/net/web";
 import { styles } from "./controls";
 
@@ -16,6 +16,7 @@ export function Player({
   opponent,
   hidden = false,
   rail,
+  onActions,
 }: {
   player: SeatPlayer;
   label: string;
@@ -27,6 +28,8 @@ export function Player({
     seat: PlayerId;
     counts: GameStatus["players"][PlayerId];
   };
+  /** Opens report and block for this seat (UGC safety §4). */
+  onActions?: () => void;
 }) {
   const account = player?.kind === "account" && !hidden ? player : null;
   const username = account?.username;
@@ -89,26 +92,45 @@ export function Player({
   if (rail) {
     const local = messages.so.localGame;
     return (
-      <PlayerRail state={rail.state} player={rail.seat} name={name}>
+      <PlayerRail
+        state={rail.state}
+        player={rail.seat}
+        name={name}
+        trailing={
+          onActions && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={moderation.playerActions}
+              hitSlop={6}
+              style={styles.more}
+              onPress={onActions}
+            >
+              <View style={styles.dot} />
+              <View style={styles.dot} />
+              <View style={styles.dot} />
+            </Pressable>
+          )
+        }
+      >
         <View style={styles.row}>
           {snapshot}
-          <Text style={styles.body}>
+          <SeatText style={styles.body}>
             {label}
             {rating ? " · " + rating : ""}
-          </Text>
+          </SeatText>
         </View>
         <View style={styles.row}>
           {rail.state.phase === "placement" && (
-            <Text style={styles.label}>
+            <SeatText style={styles.label}>
               {local.inHandLabel} {rail.counts.inHand}
-            </Text>
+            </SeatText>
           )}
-          <Text style={styles.label}>
+          <SeatText style={styles.label}>
             {local.onBoardLabel} {rail.counts.onBoard}
-          </Text>
-          <Text style={styles.label}>
+          </SeatText>
+          <SeatText style={styles.label}>
             {local.capturedLabel} {rail.counts.captured}
-          </Text>
+          </SeatText>
         </View>
       </PlayerRail>
     );

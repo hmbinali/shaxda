@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Redirect, router, useFocusEffect } from "expo-router";
+import { appAccount } from "@shaxda/i18n/app-account";
 import { type AccountState, readAccount } from "@/auth/account";
 import { signOut, subscribeSession } from "@/auth/session";
 import { AvatarSettings, Register, SettingsForm } from "./ProfileForms";
@@ -12,13 +13,26 @@ import {
   Label,
   Notice,
   Page,
+  TextLink,
+  accountDateTime,
+  confirmSignOut,
   copy,
   identityCopy,
-  timestamp,
 } from "./controls";
 
 type Route = "login" | "register" | "account" | "avatar" | "delete";
-export function AccountScreen({ route }: { route: Route }) {
+export function AccountScreen({
+  route,
+  onSignedOut,
+}: {
+  route: Route;
+  /**
+   * The Adiga tab shows the account page as a view of the tab. A redirect
+   * from there would replace the tabs with the sign-in screen and leave no
+   * way back, so the tab closes the view itself.
+   */
+  onSignedOut?: () => void;
+}) {
   const [state, setState] = useState<AccountState | "unavailable" | null>(null);
   const reload = useRef<() => void>(() => {});
   const [receipt, setReceipt] = useState<number>();
@@ -52,12 +66,16 @@ export function AccountScreen({ route }: { route: Route }) {
       };
     }, []),
   );
+  const signedOut =
+    state !== null && state !== "unavailable" && state.status === "signedOut";
+  const leave = signedOut && receipt === undefined ? onSignedOut : undefined;
+  useEffect(() => leave?.(), [leave]);
   if (receipt !== undefined)
     return (
       <Page>
         <Heading>{copy.accountDelete.pendingTitle}</Heading>
         <Label testID="deletion-receipt-deadline">
-          {copy.accountDelete.pendingBody} · {timestamp(receipt)}
+          {copy.accountDelete.pendingBody} · {accountDateTime(receipt)}
         </Label>
         <Label testID="deletion-apple-revoke">
           {copy.accountDelete.appleRevoke}
@@ -84,22 +102,30 @@ export function AccountScreen({ route }: { route: Route }) {
         <Notice text={identityCopy.unavailable} />
         <Button label={identityCopy.retry} onPress={refresh} />
         <Button
+          label={copy.nav.logout}
+          onPress={() => confirmSignOut(() => void signOut().catch(refresh))}
+        />
+        <TextLink
           label={identityCopy.continueAsGuest}
           onPress={() => router.replace("/")}
-        />
-        <Button
-          label={copy.nav.logout}
-          onPress={() => void signOut().catch(refresh)}
         />
       </Page>
     );
   if (state.status === "signedOut") {
+    if (onSignedOut)
+      return (
+        <Page>
+          <Busy />
+        </Page>
+      );
     if (route !== "login") return <Redirect href="/login" />;
     return (
       <Page>
         <Heading>{copy.pages.login.title}</Heading>
+        <Label testID="login-benefits">{appAccount.loginBenefits}</Label>
         <ProviderButtons />
-        <Button
+        <TextLink
+          testID="login-guest"
           label={identityCopy.continueAsGuest}
           onPress={() => router.replace("/")}
         />

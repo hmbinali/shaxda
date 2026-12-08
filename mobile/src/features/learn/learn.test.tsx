@@ -4,7 +4,7 @@ import { messages } from "@shaxda/i18n";
 import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import { a2ConformanceActionScripts } from "@shaxda/shared";
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, Alert } from "react-native";
 import { haptic, playSound } from "@/feel";
 import LessonRoute from "../../../app/learn/[lesson]";
 import LearnScreen from "../../../app/learn";
@@ -65,7 +65,17 @@ jest.mock("./sparring", () => ({
 }));
 
 const speak = jest.fn();
+const { cancel } = messages.so.localGame.tabletop;
+/** Presses a button of the alert that was shown last. */
+const answer = (label: string) =>
+  act(async () => {
+    const buttons = jest.mocked(Alert.alert).mock.lastCall?.[2] ?? [];
+    const button = buttons.find(({ text }) => text === label);
+    if (!button) throw new Error(`the alert has no "${label}" button`);
+    button.onPress?.();
+  });
 beforeAll(() => {
+  jest.spyOn(Alert, "alert").mockImplementation(() => {});
   jest
     .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
     .mockResolvedValue(true);
@@ -126,12 +136,15 @@ test("a new player goes from the first placement to the first game", async () =>
   const screen = await open("hage", beats.dhig.first);
   expect(screen.getByLabelText("Tallaabo 1 ee 7")).toBeVisible();
   expect(screen.queryByTestId("lesson-next")).toBeNull();
-  // The very first step marks every point, and says the line without
-  // reading out 24 names.
-  expect(marks(screen)).toHaveLength(24);
+  // The very first step rings only the four corners, not all 24 points,
+  // and says the line without reading out names: any point will do.
+  expect(marks(screen)).toEqual(["O1", "O3", "O5", "O7"]);
   expect(speak).toHaveBeenLastCalledWith(beats.dhig.first, { queue: true });
+  // Nothing came before the first lesson, so its board is not "new".
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
 
-  // Dhig: any empty point is accepted, and the opponent answers.
+  // Dhig: any empty point is accepted, ringed or not, and the opponent
+  // answers.
   await tap(screen, "I4");
   expect(screen.getByLabelText(`I4, ${stoneA}`)).toBeVisible();
   expect(screen.getByText(ui.waiting)).toBeVisible();
@@ -156,14 +169,19 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.jare.complete)).toBeVisible();
   expect(screen.getByLabelText("Tallaabo 2 ee 7")).toBeVisible();
   expect(marks(screen)).toEqual(["O3"]);
+  // The stones are not where the last lesson left them. The coach says so
+  // beside the title, and aloud before the instruction.
+  expect(screen.getByTestId("coach-remark")).toHaveTextContent(ui.newPosition);
   expect(speak).toHaveBeenLastCalledWith(
-    `${beats.jare.complete} Barta la calaamadeeyay: O3.`,
+    `${ui.newPosition} ${beats.jare.complete} Barta la calaamadeeyay: O3.`,
     { queue: true },
   );
   jest.mocked(haptic).mockClear();
   await tap(screen, "I8");
   expect(screen.getByLabelText(`I8, ${empty}`)).toBeVisible();
   expect(screen.getByText(beats.jare.completeNudge)).toBeVisible();
+  // A miss leaves the board as it was, so the remark stays.
+  expect(screen.getByTestId("coach-remark")).toBeVisible();
   // The tap was legal under the rules, so the board does not shake.
   expect(haptic).toHaveBeenCalledWith("select");
   expect(haptic).not.toHaveBeenCalledWith("invalid");
@@ -173,6 +191,8 @@ test("a new player goes from the first placement to the first game", async () =>
   );
   await tap(screen, "O3");
   expect(screen.queryByText(beats.jare.completeNudge)).toBeNull();
+  // The remark goes with the first move.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(playSound).toHaveBeenCalledWith("jare");
   await reply();
   expect(screen.getByLabelText(`M5, ${stoneB}`)).toBeVisible();
@@ -197,14 +217,20 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.buuxa.done)).toBeVisible();
   await next(screen);
 
-  // Dhaqaaq: the marked stone, then any of the points it can reach.
+  // Dhaqaaq: the marked stone, then any of the points it can reach. The
+  // last lesson ended with eleven stones each and this one opens with
+  // three, so the coach says the board is a new one.
   expect(screen.getByText(beats.dhaqaaq.first)).toBeVisible();
+  expect(screen.getByTestId("coach-remark")).toHaveTextContent(ui.newPosition);
   expect(marks(screen)).toEqual(["M6"]);
   await tap(screen, "O7");
   expect(screen.getByText(beats.dhaqaaq.firstNudge)).toBeVisible();
   await tap(screen, "M6");
   expect(marks(screen).sort()).toEqual(["I6", "M5", "M7", "O6"]);
+  // Choosing a stone has not changed the board yet.
+  expect(screen.getByTestId("coach-remark")).toBeVisible();
   await tap(screen, "M5");
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   await reply();
   expect(screen.getByLabelText(`O4, ${stoneB}`)).toBeVisible();
   expect(screen.getByText(beats.dhaqaaq.second)).toBeVisible();
@@ -249,6 +275,8 @@ test("a new player goes from the first placement to the first game", async () =>
   expect(screen.getByText(beats.ciyaar.title)).toBeVisible();
   expect(screen.getByText(ui.trainer)).toBeVisible();
   expect(screen.getByTestId("lesson-hint")).toBeEnabled();
+  // An empty board under "your first game" needs no remark.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(await completedLessons()).toEqual(
     new Set(["dhig", "jare", "buuxa", "dhaqaaq", "qabasho", "guul"]),
   );
@@ -261,6 +289,8 @@ test("the guide resumes at the first lesson that is not done", async () => {
   await completeLesson("jare", false);
   const screen = await open("hage", beats.buuxa.last);
   expect(screen.getByLabelText("Tallaabo 3 ee 7")).toBeVisible();
+  // No board was on screen before this one, so it is not called new.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
 });
 
 test("a finished guide replays from the first lesson", async () => {
@@ -270,8 +300,20 @@ test("a finished guide replays from the first lesson", async () => {
   await open("hage", beats.dhig.first);
 });
 
-test("skipping moves on without marking a lesson done, and skipping the game ends the offer", async () => {
+test("skipping asks first, moves on without marking a lesson done, and skipping the game ends the offer", async () => {
   const screen = await open("hage", beats.dhig.first);
+  const skip = () => fireEvent.press(screen.getByTestId("lesson-skip"));
+  // The question names the step, and "Jooji" keeps the learner in it.
+  await skip();
+  expect(Alert.alert).toHaveBeenLastCalledWith(
+    ui.skipStep.title,
+    "Tallaabada “Dhig” lama dhammayn. Mar kale waad ku noqon kartaa.",
+    expect.any(Array),
+  );
+  await answer(cancel);
+  expect(screen.getByText(beats.dhig.first)).toBeVisible();
+  await skip();
+  await answer(ui.skip);
   for (const line of [
     beats.jare.complete,
     beats.buuxa.last,
@@ -279,18 +321,50 @@ test("skipping moves on without marking a lesson done, and skipping the game end
     beats.qabasho.find,
     beats.guul.open,
   ]) {
-    await fireEvent.press(screen.getByTestId("lesson-skip"));
     expect(screen.getByText(line)).toBeVisible();
+    // A skipped lesson also leaves its board behind.
+    expect(screen.getByTestId("coach-remark")).toHaveTextContent(
+      ui.newPosition,
+    );
+    await skip();
+    // Nothing moves until the learner answers.
+    expect(screen.getByText(line)).toBeVisible();
+    await answer(ui.skip);
   }
-  await fireEvent.press(screen.getByTestId("lesson-skip"));
   jest.useRealTimers();
   expect(await screen.findByText(game.place)).toBeVisible();
   expect(await completedLessons()).toEqual(new Set());
   expect(await shouldOfferTutorial()).toBe(true);
-  await fireEvent.press(screen.getByTestId("lesson-skip"));
+
+  // On the last step the guide closes, and the question says so.
+  await skip();
+  expect(Alert.alert).toHaveBeenLastCalledWith(
+    ui.skipGame.title,
+    ui.skipGame.body,
+    expect.any(Array),
+  );
+  await answer(cancel);
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+  expect(await shouldOfferTutorial()).toBe(true);
+  await skip();
+  await answer(ui.skip);
   expect(mockRouter.replace).toHaveBeenCalledWith("/learn");
   expect(await shouldOfferTutorial()).toBe(false);
   expect(await completedLessons()).toEqual(new Set());
+});
+
+test("a finished lesson is left without a question", async () => {
+  const screen = await open("hage", beats.dhig.first);
+  await tap(screen, "I4");
+  await reply();
+  await tap(screen, "O1");
+  await reply();
+  expect(screen.getByText(beats.dhig.done)).toBeVisible();
+  await fireEvent.press(screen.getByTestId("lesson-skip"));
+  expect(Alert.alert).not.toHaveBeenCalled();
+  expect(screen.getByText(beats.jare.complete)).toBeVisible();
+  jest.useRealTimers();
+  expect(await completedLessons()).toEqual(new Set(["dhig"]));
 });
 
 test("the first game coaches a jare chance, answers a hint and is saved after every action", async () => {
@@ -447,6 +521,8 @@ test("a draw in the first game gives the reason and offers another try", async (
 test("irmaan: the open jare closes whatever the opponent does, and the line is named", async () => {
   const screen = await open("irmaan", beats.irmaan.close);
   expect(screen.getByLabelText(`I7, ${stoneB}`)).toBeVisible();
+  // A lesson opened from the list follows no other board.
+  expect(screen.queryByTestId("coach-remark")).toBeNull();
   expect(screen.queryAllByLabelText(/, Irmaan$/)).toHaveLength(0);
   expect(marks(screen)).toEqual(["M2"]);
   await tap(screen, "M2", "O2");
@@ -531,6 +607,9 @@ test("the lesson list shows progress, the rare rules, and opens each lesson", as
   ).toBeVisible();
   expect(fresh.getByText(indexCopy.moreHeading)).toBeVisible();
   expect(fresh.getByText(indexCopy.drawBody)).toBeVisible();
+  // Every row shows that it opens a page; none is finished yet.
+  expect(fresh.getAllByTestId(/^lesson-\w+-chevron$/)).toHaveLength(9);
+  expect(fresh.queryAllByTestId(/^lesson-\w+-done$/)).toEqual([]);
   await fireEvent.press(fresh.getByRole("button", { name: "Irmaan" }));
   expect(mockRouter.push).toHaveBeenCalledWith({
     pathname: "/learn/[lesson]",
@@ -545,9 +624,19 @@ test("the lesson list shows progress, the rare rules, and opens each lesson", as
   expect(
     await started.findByRole("button", { name: indexCopy.resume }),
   ).toBeVisible();
+  // A finished lesson gets a check mark. The words stay for a screen reader
+  // only, so the name is no longer followed by "· La dhammeeyey" on screen.
   expect(
     started.getByRole("button", { name: "1. Dhig · La dhammeeyey" }),
   ).toBeVisible();
+  expect(started.getByText("1. Dhig")).toBeVisible();
+  expect(started.queryByText(/La dhammeeyey/)).toBeNull();
+  expect(
+    started
+      .getAllByTestId(/^lesson-\w+-done$/)
+      .map((mark) => mark.props.testID),
+  ).toEqual(["lesson-dhig-done"]);
+  expect(started.getAllByTestId(/^lesson-\w+-chevron$/)).toHaveLength(9);
   await started.unmount();
 
   for (const id of ["jare", "buuxa", "dhaqaaq", "qabasho", "guul"])

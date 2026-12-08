@@ -22,6 +22,7 @@ export function useBoardFeedback({
   replayCue,
   jareContext,
   selected = null,
+  viewer,
 }: BoardProps) {
   const celebration = useRef<AbortController | null>(null);
   useLayoutEffect(
@@ -75,8 +76,15 @@ export function useBoardFeedback({
     if (cue !== "resign") playSound(cue);
     if (formedJare) playSound("jare");
     if (state.phase === "gameOver") {
-      playSound(state.winner === null ? "draw" : "win");
-      if (state.winner !== null) {
+      // On a shared device the winner is always in the room. A device that
+      // plays one seat hears a loss when the other seat wins.
+      const lost =
+        viewer !== undefined &&
+        state.winner !== null &&
+        state.winner !== viewer;
+      playSound(state.winner === null ? "draw" : lost ? "loss" : "win");
+      if (lost) void haptic("loss");
+      else if (state.winner !== null) {
         celebration.current = new AbortController();
         void celebrateWin(celebration.current.signal);
       } else if (cue !== "resign") void haptic(cue);
@@ -91,6 +99,7 @@ export function useBoardFeedback({
     onPointPress,
     replayCue,
     jareContext,
+    viewer,
   ]);
   // A screen-reader player cannot see the highlighted stone and its targets.
   const seenSelection = useRef({ selected, state });

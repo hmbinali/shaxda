@@ -1,4 +1,6 @@
 // TODO(translation-review): Review composed Somali labels with the shared records copy.
+import { appRecords } from "@shaxda/i18n/app-records";
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { leaderboard as copy } from "@shaxda/i18n/records";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -15,13 +17,16 @@ import { useRecords, useResource } from "./resource";
 import { useBlocks } from "@/features/moderation/blocks";
 import {
   Button,
-  formatMatchDateTime,
+  formatLocalDateTime,
   Card,
   Heading,
   IdentityRow,
   Metric,
   Nav,
+  Note,
   Page,
+  PageError,
+  Progress,
   ReadView,
   Words,
   historyCopy as h,
@@ -33,6 +38,8 @@ type Row = Ranking["rows"][number];
 const boardCopy = so.progression.board;
 const filters = ["day", "week", "month", "all"] as const;
 type Filter = (typeof filters)[number];
+// R3: a place on the all-time board needs ten rated games.
+const RANKED_GAMES = 10;
 export function Form({ form }: { form: Row["form"] }) {
   if (!form.length) return null;
   return (
@@ -98,6 +105,17 @@ function RankedPlayer({ row }: { row: Row | PeriodBoard["rows"][number] }) {
     </Card>
   );
 }
+/** One update time for the page, in the phone's own time zone. */
+function Updated({ asOf }: { asOf: number }) {
+  return (
+    <Note>
+      {appRecords.leaderboard.updatedAt.replace(
+        "{time}",
+        formatLocalDateTime(asOf),
+      )}
+    </Note>
+  );
+}
 function PersonalStanding({ data }: { data: Standing }) {
   if (data.status === "signedOut")
     return (
@@ -114,16 +132,10 @@ function PersonalStanding({ data }: { data: Standing }) {
   if (data.status === "incomplete")
     return <Nav href="/register" label={copy.me.incomplete} />;
   const me = data.standing;
-  const updated = copy.updatedAt.replace(
-    "{time}",
-    formatMatchDateTime(data.asOf),
-  );
   if (me.kind === "ranked")
     return (
       <>
         <Words>{copy.me.rank.replace("{rank}", String(me.rank))}</Words>
-        <Words>{updated}</Words>
-        {data.maintenance && <Words>{copy.maintenance}</Words>}
         <Heading>{copy.me.around}</Heading>
         {[...me.above, me.row, ...me.below].map((row) => (
           <RankedPlayer key={row.rank} row={row} />
@@ -132,35 +144,45 @@ function PersonalStanding({ data }: { data: Standing }) {
     );
   return (
     <Card>
-      <Words>{updated}</Words>
-      {data.maintenance && <Words>{copy.maintenance}</Words>}
       <Words>{copy.me.unranked}</Words>
-      <Metric
-        label={so.rating.label}
-        value={
-          me.rating === null
-            ? copy.me.notRated
-            : me.rating +
-              (me.provisional ? "? · " + copy.me.provisionalLabel : "")
-        }
+      {/* Too few games is shown as progress; the other reasons stay in words. */}
+      {me.reasons.includes("tooFewGames") ? (
+        <Progress
+          label={copy.columns.games}
+          value={me.ratedGames}
+          of={RANKED_GAMES}
+        />
+      ) : (
+        <Metric label={copy.columns.games} value={me.ratedGames} />
+      )}
+      {me.rating !== null && (
+        <Metric
+          label={so.rating.label}
+          value={
+            me.rating +
+            (me.provisional ? "? · " + copy.me.provisionalLabel : "")
+          }
+        />
+      )}
+      {me.reasons.map(
+        (key) =>
+          key !== "tooFewGames" && (
+            <Words key={key}>{copy.me.reasons[key]}</Words>
+          ),
+      )}
+      <Nav
+        primary
+        testID="standing-play"
+        href="/quickmatch"
+        label={quickMatch.start}
       />
-      <Metric label={copy.columns.games} value={me.ratedGames} />
-      {me.reasons.map((key) => (
-        <Words key={key}>
-          {copy.me.reasons[key].replace(
-            "{remaining}",
-            String(Math.max(0, 10 - me.ratedGames)),
-          )}
-        </Words>
-      ))}
     </Card>
   );
 }
-function EmptyBoard({ title, body }: { title: string; body?: string }) {
+function EmptyBoard({ title }: { title: string }) {
   return (
     <Card>
       <Heading>{title}</Heading>
-      {body && <Words>{body}</Words>}
     </Card>
   );
 }
@@ -175,17 +197,30 @@ function AllTimeBoard({
     useCallback(() => read(leaderboard, { query: { cursor } }), [read, cursor]),
   );
   const week = useResource(useCallback(() => read(active), [read]));
+  const maintenance =
+    (list.value.kind === "ready" && list.value.data.maintenance) ||
+    (week.value.kind === "ready" && week.value.data.maintenance) ||
+    (me.value.kind === "ready" &&
+      me.value.data.status === "complete" &&
+      me.value.data.maintenance);
   return (
-    <>
-      <Words>{copy.intro}</Words>
+    <PageError of={[list, me, week]}>
+      {maintenance && <Words>{copy.maintenance}</Words>}
+      <Heading>{copy.me.title}</Heading>
+      <ReadView
+        resource={me.value}
+        retry={me.retry}
+        loadingLabel={copy.me.loading}
+      >
+        {(data) => <PersonalStanding data={data} />}
+      </ReadView>
+      <Heading>{copy.title}</Heading>
       <ReadView resource={list.value} retry={list.retry}>
         {(page) => (
           <>
-            <Words>
-              {copy.updatedAt.replace("{time}", formatMatchDateTime(page.asOf))}
-            </Words>
-            {page.maintenance && <Words>{copy.maintenance}</Words>}
-            {!page.rows.length && !cursor && <EmptyBoard {...copy.empty} />}
+            {!page.rows.length && !cursor && (
+              <EmptyBoard title={copy.empty.title} />
+            )}
             {cursor && !page.nextCursor && <Words>{copy.endOfList}</Words>}
             {page.rows.map((row) => (
               <RankedPlayer key={row.rank} row={row} />
@@ -203,21 +238,11 @@ function AllTimeBoard({
       {cursor && (
         <Button label={copy.backToTop} onPress={() => setCursor(undefined)} />
       )}
-      <Heading>{copy.me.title}</Heading>
-      <ReadView
-        resource={me.value}
-        retry={me.retry}
-        loadingLabel={copy.me.loading}
-        errorLabel={copy.me.error}
-      >
-        {(data) => <PersonalStanding data={data} />}
-      </ReadView>
       <Heading>{copy.active.title}</Heading>
       <Words>{copy.active.note}</Words>
       <ReadView resource={week.value} retry={week.retry}>
         {(data) => (
           <>
-            {data.maintenance && <Words>{copy.maintenance}</Words>}
             {!data.rows.length && <Words>{so.adminStats.unrecorded}</Words>}
             {data.rows.map((row) => (
               <Card key={row.username}>
@@ -230,7 +255,10 @@ function AllTimeBoard({
           </>
         )}
       </ReadView>
-    </>
+      {list.value.kind === "ready" && <Updated asOf={list.value.data.asOf} />}
+      {/* The listing rule is small print: the page leads with the players. */}
+      <Note>{copy.intro}</Note>
+    </PageError>
   );
 }
 
@@ -290,32 +318,11 @@ export default function LeaderboardScreen() {
       {selected === "all" ? (
         <AllTimeBoard me={me} />
       ) : (
-        <>
-          <Heading>{boardCopy.heading[selected]}</Heading>
-          <ReadView resource={period.value} retry={period.retry}>
-            {({ board, state }) => (
-              <>
-                <Words>
-                  {copy.updatedAt.replace(
-                    "{time}",
-                    formatMatchDateTime(board.asOf),
-                  )}
-                </Words>
-                {state === "ratings-updating" && (
-                  <Words>{copy.maintenance}</Words>
-                )}
-                {!board.rows.length && <EmptyBoard title={boardCopy.empty} />}
-                {board.rows.map((row) => (
-                  <RankedPlayer key={row.rank} row={row} />
-                ))}
-              </>
-            )}
-          </ReadView>
+        <PageError of={[period, me, own]}>
           <ReadView
             resource={me.value.kind === "ready" ? own.value : me.value}
             retry={me.value.kind === "ready" ? own.retry : me.retry}
             loadingLabel={copy.me.loading}
-            errorLabel={copy.me.error}
           >
             {(totals) =>
               totals && (
@@ -335,7 +342,22 @@ export default function LeaderboardScreen() {
               )
             }
           </ReadView>
-        </>
+          <Heading>{boardCopy.heading[selected]}</Heading>
+          <ReadView resource={period.value} retry={period.retry}>
+            {({ board, state }) => (
+              <>
+                {state === "ratings-updating" && (
+                  <Words>{copy.maintenance}</Words>
+                )}
+                {!board.rows.length && <EmptyBoard title={boardCopy.empty} />}
+                {board.rows.map((row) => (
+                  <RankedPlayer key={row.rank} row={row} />
+                ))}
+                <Updated asOf={board.asOf} />
+              </>
+            )}
+          </ReadView>
+        </PageError>
       )}
     </Page>
   );

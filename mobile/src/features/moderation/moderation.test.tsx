@@ -7,7 +7,9 @@ import {
   Platform,
   type AlertButton,
 } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { messages } from "@shaxda/i18n";
+import { appGame } from "@shaxda/i18n/app-game";
 import { CONTACT_EMAIL, moderation } from "@shaxda/i18n/moderation";
 import { applyAction, createInitialState } from "@shaxda/game-engine";
 import { serverMessageSchema } from "@shaxda/shared";
@@ -25,6 +27,7 @@ import { choose, reportEmailUrl, reportPlayer } from "./actions";
 import { isBlocked, refreshBlocks, saveBlock } from "./blocks";
 
 jest.mock("@/net/roomSocket");
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 jest.mock("@/board", () => ({
   ...jest.requireActual("@/board"),
   Board: jest.fn(() => null),
@@ -222,7 +225,15 @@ describe("reports", () => {
     openURL.mockRejectedValueOnce(new Error("no mail app"));
     pick(0);
     await reportPlayer({ ...guest, target: null });
-    expect(alert).toHaveBeenCalledWith(moderation.reportByEmail);
+    // Nothing was sent, so the alert lets the player copy the address.
+    const [title, , buttons] = alert.mock.calls.at(-1)!;
+    expect(title).toBe(moderation.reportByEmail);
+    expect(buttons?.map((button) => button.text)).toEqual([
+      appGame.moderation.copyAddress,
+      appGame.moderation.close,
+    ]);
+    buttons?.[0]?.onPress?.();
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(CONTACT_EMAIL);
   });
 
   test("Android uses a dialog; three choices cancel by tapping outside", async () => {
@@ -422,8 +433,10 @@ describe("online room", () => {
       events.status("connected");
     });
     pick(1);
-    await fireEvent.press(view.getByText(moderation.playerActions));
+    // In a game the action sits on the opponent's seat.
+    await fireEvent.press(view.getByLabelText(moderation.playerActions));
     await waitFor(() => expect(onLeave).toHaveBeenCalledTimes(1));
+    expect(alert).toHaveBeenCalledWith(appGame.moderation.blocked);
     expect(send).toHaveBeenCalledWith({ type: "rematch", vote: "decline" }, 1);
     expect(wire.filter((call) => call.method !== "GET")).toEqual([]);
   });
@@ -437,8 +450,11 @@ describe("online room", () => {
     });
     pick(0);
     pick(1);
+    // Before the game starts there are no seats yet: the action is a button.
     await fireEvent.press(view.getByText(moderation.playerActions));
     await waitFor(() => expect(openURL).toHaveBeenCalled());
+    // The sheet names the player it is about.
+    expect(sheet.mock.calls[0]![0].title).toBe("Marti A");
     expect(new URL(openURL.mock.calls[0]![0]).searchParams.get("subject")).toBe(
       "Warbixin ciyaaryahan: Marti A (qolka ABCDEFGH)",
     );

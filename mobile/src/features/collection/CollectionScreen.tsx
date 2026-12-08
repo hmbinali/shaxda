@@ -1,11 +1,14 @@
 import { messages, siteContent } from "@shaxda/i18n";
+import { appRecords } from "@shaxda/i18n/app-records";
 import { BottomInset } from "@/features/BottomInset";
 import { COSMETIC_CATALOG } from "@shaxda/shared";
 import type { Equipped } from "@shaxda/shared/progression-view";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { colors, palette } from "@/theme/colors";
+import { radii, sizes } from "@/theme/layout";
 import { typography } from "@/theme/typography";
 import {
   equipCosmetic,
@@ -24,7 +28,20 @@ import { BoardPreview, StonePreview } from "./Previews";
 
 const words = siteContent.so.progression;
 const { picker } = words;
-const retry = messages.so.onlineGame.identity.retry;
+const { retry, signInAction } = messages.so.onlineGame.identity;
+const copy = appRecords.collection;
+
+function SignIn() {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      style={styles.signIn}
+      onPress={() => router.push("/login")}
+    >
+      <Text style={styles.signInLabel}>{signInAction}</Text>
+    </Pressable>
+  );
+}
 
 function NextLevel({
   level,
@@ -59,6 +76,8 @@ type TileProps = {
   name: string;
   unlockLevel: number;
   level?: number;
+  /** A guest may tap every item: each tap answers with the way to sign in. */
+  guest: boolean;
   selected: boolean;
   busy: boolean;
   onPress: () => void;
@@ -69,6 +88,7 @@ function Tile({
   name,
   unlockLevel,
   level,
+  guest,
   selected,
   busy,
   onPress,
@@ -84,7 +104,8 @@ function Tile({
       : locked
         ? picker.locked
         : picker.open;
-  const disabled = selected || locked || busy || level === undefined;
+  // A locked item stays enabled, so a tap can say which level opens it.
+  const disabled = !guest && (selected || busy || level === undefined);
   return (
     <Pressable
       accessibilityRole="button"
@@ -138,7 +159,47 @@ export function CollectionScreen() {
   );
   const itemWidth = Math.floor(available / columns);
   const size = Math.min(62, itemWidth - 8);
-  const level = access === "guest" ? 1 : progress?.level;
+  const guest = access === "guest";
+  const level = guest ? 1 : progress?.level;
+  // One hint answers the last tap. A sign-in or a new level makes it stale.
+  const scope = access + ":" + level;
+  const [hint, setHint] = useState<{
+    kind: keyof Equipped;
+    text: string;
+    scope: string;
+  } | null>(null);
+  // A guest has one sign-in prompt, at the top. A tap brings it into view
+  // and marks it, so the page never shows the same line and button twice.
+  const page = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [asked, setAsked] = useState(false);
+  function choose<K extends keyof Equipped>(
+    kind: K,
+    id: Equipped[K],
+    name: string,
+    unlockLevel: number,
+  ) {
+    if (guest) {
+      setAsked(true);
+      page.current?.scrollTo({ y: 0, animated: true });
+      if (Platform.OS === "ios")
+        AccessibilityInfo.announceForAccessibility(picker.signIn);
+      return;
+    }
+    const text =
+      level !== undefined && unlockLevel > level
+        ? copy.lockedAt
+            .replace("{name}", name)
+            .replace("{n}", String(unlockLevel))
+        : null;
+    if (!text) {
+      setHint(null);
+      void equipCosmetic(kind, id);
+      return;
+    }
+    setHint({ kind, text, scope });
+    // TalkBack reads the live region below; VoiceOver needs to be told.
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
+  }
   function section(kind: keyof Equipped) {
     return (
       <View style={styles.section}>
@@ -160,9 +221,12 @@ export function CollectionScreen() {
                   name={words.boards[id]}
                   unlockLevel={unlockLevel}
                   level={level}
+                  guest={guest}
                   selected={id === equipped.board}
                   busy={busy}
-                  onPress={() => void equipCosmetic("board", id)}
+                  onPress={() =>
+                    choose("board", id, words.boards[id], unlockLevel)
+                  }
                   width={itemWidth}
                 >
                   <BoardPreview
@@ -178,20 +242,36 @@ export function CollectionScreen() {
                   name={words.stones[id]}
                   unlockLevel={unlockLevel}
                   level={level}
+                  guest={guest}
                   selected={id === equipped.stones}
                   busy={busy}
-                  onPress={() => void equipCosmetic("stones", id)}
+                  onPress={() =>
+                    choose("stones", id, words.stones[id], unlockLevel)
+                  }
                   width={itemWidth}
                 >
                   <StonePreview id={id} size={size} />
                 </Tile>
               ))}
         </View>
+        {hint?.kind === kind && hint.scope === scope && (
+          <View style={styles.hint}>
+            <Text
+              testID="collection-hint"
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={styles.hintText}
+            >
+              {hint.text}
+            </Text>
+          </View>
+        )}
       </View>
     );
   }
   return (
     <ScrollView
+      ref={page}
       style={styles.page}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
@@ -206,14 +286,20 @@ export function CollectionScreen() {
           </Text>
         </View>
       </View>
-      {access === "guest" && (
-        <Pressable
-          style={styles.action}
-          accessibilityRole="link"
-          onPress={() => router.push("/login")}
+      {guest && (
+        <View
+          testID="collection-sign-in"
+          style={[styles.hint, asked && styles.asked]}
         >
-          <Text style={styles.actionLabel}>{picker.signIn}</Text>
-        </Pressable>
+          <Text
+            accessibilityRole={asked ? "alert" : undefined}
+            accessibilityLiveRegion={asked ? "polite" : undefined}
+            style={styles.hintText}
+          >
+            {picker.signIn}
+          </Text>
+          <SignIn />
+        </View>
       )}
       {busy && <ActivityIndicator color={palette.walnut} />}
       {notice && (
@@ -370,6 +456,30 @@ const styles = StyleSheet.create({
   },
   fill: { height: "100%", backgroundColor: colors.accent },
   action: { minHeight: 44, justifyContent: "center" },
+  hint: { gap: 10 },
+  // The answer to a guest's tap: the same prompt, now drawn as a card.
+  asked: {
+    padding: 14,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: palette.honey,
+    backgroundColor: colors.surface,
+  },
+  hintText: { ...typography.body, color: colors.text },
+  signIn: {
+    minHeight: sizes.primaryButtonMinHeight,
+    borderRadius: radii.primaryButton,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: palette.walnut,
+  },
+  signInLabel: {
+    ...typography.label,
+    color: palette.white,
+    textAlign: "center",
+  },
   actionLabel: { ...typography.label, color: "#155B9B" },
   status: { gap: 4 },
 });

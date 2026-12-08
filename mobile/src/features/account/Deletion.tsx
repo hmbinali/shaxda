@@ -4,15 +4,18 @@ import { signOut } from "@/auth/session";
 import { normalizeUsername } from "@shaxda/shared";
 import { ProviderButtons } from "./ProviderButtons";
 import {
+  Bullets,
   Busy,
   Button,
+  Checkbox,
   Field,
   Heading,
   Label,
   Notice,
+  accountDateTime,
+  confirmSignOut,
   copy,
   identityCopy,
-  timestamp,
   useAction,
 } from "./controls";
 
@@ -60,7 +63,7 @@ export function Deletion({
       <>
         <Heading>{words.pendingTitle}</Heading>
         <Label testID="deletion-pending-deadline">
-          {words.pendingBody} · {timestamp(status.dueAt)}
+          {words.pendingBody} · {accountDateTime(status.dueAt)}
         </Label>
         <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
         {status.now < status.dueAt && errorCode !== "tooLateToCancel" ? (
@@ -82,7 +85,7 @@ export function Deletion({
         <Button
           label={copy.nav.logout}
           disabled={busy}
-          onPress={() => void run(signOut)}
+          onPress={() => confirmSignOut(() => void run(signOut))}
         />
       </>
     );
@@ -110,24 +113,22 @@ export function Deletion({
   return (
     <>
       <Heading>{words.title}</Heading>
-      {words.effects.map((text) => (
-        <Label key={text}>{text}</Label>
-      ))}
+      <Bullets items={words.effects} />
       {/* Shown to everyone: the app does not know the linked providers, and
           the line is conditional on signing in with Apple (auth-flow §2.3). */}
       <Label testID="deletion-apple-revoke">{words.appleRevoke}</Label>
       <Field
         testID="deletion-confirm"
         label={username ? words.confirmUsername : words.confirmEmail}
+        keyboardType={username ? "default" : "email-address"}
         value={confirm}
         onChange={setConfirm}
       />
-      <Button
+      <Checkbox
         testID="deletion-acknowledge"
-        role="checkbox"
         label={words.acknowledge}
         checked={ack}
-        onPress={() => setAck(!ack)}
+        onChange={setAck}
       />
       <Notice text={error} />
       <Button

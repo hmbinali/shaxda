@@ -99,3 +99,19 @@ test("storage failures leave the next local game writable", async () => {
   await saveGame(initialRemovalFixture);
   expect(await loadGame()).toEqual(initialRemovalFixture);
 });
+
+test("a finished or untouched saved game is not restored: the screen opens a fresh board", async () => {
+  await saveGame(capturePendingFixture);
+  const first = await render(<LocalScreen />);
+  await fireEvent.press(await first.findByTestId("board-point-O5"));
+  expect(await loadGame()).toMatchObject({ phase: "gameOver" });
+  await first.unmount();
+  const next = await render(<LocalScreen />);
+  expect(await next.findByTestId("board-point-O5")).toBeEnabled();
+  expect(next.queryByTestId("game-result")).toBeNull();
+  expect(
+    within(next.getByTestId("rail-A")).getByText(
+      messages.so.localGame.tabletop.instructions.place,
+    ),
+  ).toBeVisible();
+});

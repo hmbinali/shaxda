@@ -24,6 +24,7 @@ import { isBlocked, useBlocks } from "@/features/moderation/blocks";
 export {
   computeStreak,
   formatDuration,
+  formatLocalDateTime,
   formatMatchDate,
   formatMatchDateTime,
 } from "./format";
@@ -66,11 +67,42 @@ export function Heading({ children }: { children: ReactNode }) {
 export function Words({ children }: { children: ReactNode }) {
   return <Text style={styles.body}>{children}</Text>;
 }
+/** Small print under the content: the update time and the listing rule. */
+export function Note({ children }: { children: ReactNode }) {
+  return <Text style={styles.note}>{children}</Text>;
+}
 export function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
     <View style={styles.metric}>
       <Text style={styles.label}>{label}</Text>
       <Text style={styles.value}>{value}</Text>
+    </View>
+  );
+}
+/** "3 / 10" with a bar. The words carry the value; the bar is decoration. */
+export function Progress({
+  label,
+  value,
+  of,
+}: {
+  label: string;
+  value: number;
+  of: number;
+}) {
+  const done = Math.max(0, Math.min(value, of));
+  return (
+    <View style={styles.progress}>
+      <Metric label={label} value={done + " / " + of} />
+      <View
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        style={styles.track}
+      >
+        <View
+          testID="progress-fill"
+          style={[styles.fill, { width: `${(100 * done) / of}%` }]}
+        />
+      </View>
     </View>
   );
 }
@@ -109,24 +141,73 @@ export function Button({
     </Pressable>
   );
 }
-export function Nav({ href, label }: { href: Href; label: string }) {
+export function Nav({
+  href,
+  label,
+  primary,
+  testID,
+}: {
+  href: Href;
+  label: string;
+  /** The one action a screen invites: a filled, full-width button. */
+  primary?: boolean;
+  testID?: string;
+}) {
   return (
     <Link asChild href={href}>
-      <Pressable accessibilityRole="link" style={styles.button}>
-        <Text style={styles.buttonLabel}>{label}</Text>
+      {/* Link asChild rejects a style array, so each look is one style. */}
+      <Pressable
+        testID={testID}
+        accessibilityRole="link"
+        style={primary ? styles.primary : styles.button}
+      >
+        <Text style={[styles.buttonLabel, primary && styles.primaryLabel]}>
+          {label}
+        </Text>
       </Pressable>
     </Link>
   );
+}
+function ErrorCard({ retry }: { retry: () => void }) {
+  return (
+    <Card>
+      <Words>{so.errorPage.unexpected.description}</Words>
+      <Button label={messages.so.onlineGame.identity.retry} onPress={retry} />
+    </Card>
+  );
+}
+// ReadView answers these itself, with a link or a redirect.
+const answered = new Set([
+  "signed-out",
+  "incomplete-account",
+  "account-pending-deletion",
+  "player-not-found",
+  "match-not-found",
+]);
+/**
+ * A page that reads several resources shows one error and one retry in place
+ * of its sections. The retry reloads only the reads that failed.
+ */
+export function PageError({
+  of,
+  children,
+}: {
+  of: readonly { value: Resource<unknown>; retry: () => void }[];
+  children: ReactNode;
+}) {
+  const failed = of.filter(
+    ({ value }) => value.kind === "error" && !answered.has(value.code),
+  );
+  if (!failed.length) return <>{children}</>;
+  return <ErrorCard retry={() => failed.forEach((read) => read.retry())} />;
 }
 export function ReadView<T>({
   resource,
   retry,
   children,
   loadingLabel = messages.so.onlineGame.form.busy,
-  errorLabel = so.errorPage.unexpected.description,
 }: {
   loadingLabel?: string;
-  errorLabel?: string;
   resource: Resource<T>;
   retry: () => void;
   children: (value: T) => ReactNode;
@@ -150,15 +231,7 @@ export function ReadView<T>({
     case "match-not-found":
       return <Redirect href="/+not-found" />;
     default:
-      return (
-        <Card>
-          <Words>{errorLabel}</Words>
-          <Button
-            label={messages.so.onlineGame.identity.retry}
-            onPress={retry}
-          />
-        </Card>
-      );
+      return <ErrorCard retry={retry} />;
   }
 }
 type Participant = History["rows"][number]["opponent"];
@@ -300,6 +373,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   heading: { ...theme.typography.heading, color: theme.colors.text },
   body: { ...theme.typography.body, color: theme.colors.text },
+  note: { ...theme.typography.caption, color: theme.colors.textMuted },
   label: {
     ...theme.typography.label,
     color: theme.colors.textMuted,
@@ -329,6 +403,24 @@ export const styles = StyleSheet.create({
     maxWidth: "100%",
   },
   selected: { backgroundColor: theme.palette.walnut },
+  primary: {
+    backgroundColor: theme.palette.walnut,
+    borderRadius: theme.radii.primaryButton,
+    minHeight: theme.sizes.primaryButtonMinHeight,
+    paddingHorizontal: theme.spacing[16],
+    paddingVertical: theme.spacing[8],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  primaryLabel: { color: theme.palette.white, textAlign: "center" },
+  progress: { gap: theme.spacing[6] },
+  track: {
+    backgroundColor: theme.palette.cream,
+    height: theme.sizes.progressHeight,
+    borderRadius: theme.radii.progress,
+    overflow: "hidden",
+  },
+  fill: { height: "100%", backgroundColor: theme.colors.accent },
   disabled: { opacity: 0.5 },
   light: { color: theme.palette.paper },
   buttonLabel: { ...theme.typography.label, color: theme.palette.walnut },

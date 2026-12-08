@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { router } from "expo-router";
-import { validateChosenUsername } from "@shaxda/shared";
+import { appAccount } from "@shaxda/i18n/app-account";
+import { normalizeUsername, validateChosenUsername } from "@shaxda/shared";
 import { type AccountState, accountRequest } from "@/auth/account";
 import { AccountError, signOut } from "@/auth/session";
 import {
   Button,
   Field,
+  Footer,
   Heading,
   Label,
   Notice,
+  TextLink,
+  accountDate,
+  accountDateTime,
+  confirmSignOut,
   copy,
-  timestamp,
+  displayScaleCap,
   useAction,
 } from "./controls";
 import { theme } from "@/theme";
@@ -28,6 +34,62 @@ function selectedName(input: string) {
       result.reason === "reserved" ? "reserved" : "invalid",
     );
   return result.username;
+}
+// What the owner reads under the name field while typing. The rule is the
+// shared one that `selectedName` and the server run; nothing is decided here.
+function nameCheck(name: string) {
+  if (!name) return null;
+  const result = validateChosenUsername(name);
+  if (result.ok)
+    return { tone: "ok", text: "✓ " + appAccount.usernameFormatOk } as const;
+  if (result.reason === "reserved")
+    return { tone: "error", text: copy.accountErrors.reserved } as const;
+  // A name that is only too short is still being typed: the rule, not in red.
+  return {
+    tone: result.reason === "tooShort" ? "hint" : "error",
+    text: copy.accountErrors.invalid,
+  } as const;
+}
+const checkColors = {
+  ok: theme.colors.text,
+  hint: theme.colors.textMuted,
+  error: theme.colors.danger,
+} as const;
+/** The public name field: lower case as it is typed, checked as it is typed. */
+function UsernameField({
+  testID,
+  value,
+  onChange,
+  check = true,
+}: {
+  testID?: string;
+  value: string;
+  onChange: (value: string) => void;
+  check?: boolean;
+}) {
+  const state = check ? nameCheck(value) : null;
+  return (
+    <View style={{ gap: theme.spacing[6] }}>
+      <Field
+        testID={testID}
+        label={copy.pages.register.usernameLabel}
+        value={value}
+        onChange={(text) => onChange(normalizeUsername(text))}
+      />
+      {state && (
+        <Text
+          testID="username-check"
+          accessibilityLiveRegion="polite"
+          style={{
+            ...theme.typography.caption,
+            color: checkColors[state.tone],
+          }}
+        >
+          {state.text}
+        </Text>
+      )}
+    </View>
+  );
 }
 function Avatar({
   mode,
@@ -60,7 +122,11 @@ function Avatar({
         justifyContent: "center",
       }}
     >
-      <Text style={{ ...theme.typography.heading, color: theme.palette.white }}>
+      <Text
+        testID="avatar-letter"
+        maxFontSizeMultiplier={displayScaleCap}
+        style={{ ...theme.typography.heading, color: theme.palette.white }}
+      >
         {name.slice(0, 1).toUpperCase()}
       </Text>
     </View>
@@ -76,7 +142,6 @@ function AvatarChoice({
   const labels = copy.pages.register;
   return (
     <>
-      <Label>{labels.avatarLabel}</Label>
       <Button
         testID="avatar-initial"
         role="radio"
@@ -111,11 +176,10 @@ export function Register({
   }
   return (
     <>
-      <Heading>{labels.title}</Heading>
+      <Heading fit>{labels.title}</Heading>
       <Label>{labels.body}</Label>
-      <Field
+      <UsernameField
         testID="register-username"
-        label={labels.usernameLabel}
         value={name}
         onChange={changeName}
       />
@@ -128,6 +192,7 @@ export function Register({
           onPress={() => changeName(choice)}
         />
       ))}
+      <Label>{labels.avatarLabel}</Label>
       <Avatar
         name={name}
         mode={mode}
@@ -144,8 +209,9 @@ export function Register({
       <Notice text={error} />
       <Button
         testID="register-submit"
+        tone="primary"
         label={labels.confirm}
-        disabled={busy}
+        disabled={busy || !validateChosenUsername(name).ok}
         onPress={() =>
           void run(async () => {
             await accountRequest("register", {
@@ -157,14 +223,19 @@ export function Register({
         }
       />
       <Button
-        label={copy.pages.account.deleteLink}
-        onPress={() => router.push("/account/delete")}
-      />
-      <Button
+        testID="register-logout"
         label={copy.pages.account.logout}
-        onPress={() => void run(signOut)}
+        onPress={() => confirmSignOut(() => void run(signOut))}
         disabled={busy}
       />
+      <Footer>
+        <TextLink
+          testID="register-delete"
+          tone="danger"
+          label={copy.pages.account.deleteLink}
+          onPress={() => router.push("/account/delete")}
+        />
+      </Footer>
     </>
   );
 }
@@ -183,6 +254,7 @@ export function AvatarSettings({ settings }: { settings: Settings }) {
       <AvatarChoice mode={mode} choose={setMode} />
       <Notice text={error} />
       <Button
+        tone="primary"
         label={copy.pages.account.saveAvatar}
         disabled={busy}
         onPress={() =>
@@ -258,24 +330,11 @@ export function SettingsForm({
         {labels.emailLabel} · {settings.email}
       </Label>
       <Label>
-        {labels.joinedLabel} · {timestamp(settings.joinedAt)}
+        {labels.joinedLabel} · {accountDate(settings.joinedAt)}
       </Label>
-      <Button
-        label={labels.profileLink}
-        onPress={() =>
-          router.push({
-            pathname: "/u/[username]",
-            params: { username: settings.username },
-          })
-        }
-      />
-      <Button
-        label={copy.nav.history}
-        onPress={() => router.push("/history")}
-      />
-      <Field
-        label={labels.usernameLabel}
+      <UsernameField
         value={name}
+        check={!cooling && name !== settings.username}
         onChange={(value) => {
           if (value !== name) clearError();
           setName(value);
@@ -283,12 +342,12 @@ export function SettingsForm({
       />
       {cooling && (
         <Label>
-          {labels.nextChangeLabel} · {timestamp(settings.nextChangeAt!)}
+          {labels.nextChangeLabel} · {accountDateTime(settings.nextChangeAt!)}
         </Label>
       )}
       <Button
         label={labels.saveUsername}
-        disabled={busy || cooling}
+        disabled={busy || cooling || !validateChosenUsername(name).ok}
         onPress={() =>
           void run(async () => {
             await accountRequest("changeUsername", {
@@ -303,17 +362,20 @@ export function SettingsForm({
         onPress={() => router.push("/account/avatar")}
       />
       <Button
-        testID="settings-delete"
-        label={labels.deleteLink}
-        onPress={() => router.push("/account/delete")}
-      />
-      <Button
         testID="settings-logout"
         label={labels.logout}
         disabled={busy}
-        onPress={() => void run(signOut)}
+        onPress={() => confirmSignOut(() => void run(signOut))}
       />
       <Notice text={error} />
+      <Footer>
+        <TextLink
+          testID="settings-delete"
+          tone="danger"
+          label={labels.deleteLink}
+          onPress={() => router.push("/account/delete")}
+        />
+      </Footer>
     </>
   );
 }

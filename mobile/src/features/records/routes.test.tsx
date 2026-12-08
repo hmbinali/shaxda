@@ -1,3 +1,4 @@
+import { quickMatch } from "@shaxda/i18n/quick-match";
 import { matchReplay, profile } from "@shaxda/i18n/records";
 import { friendlyMatchFixture, responseFixtures } from "@shaxda/shared/api";
 import { fireEvent, renderRouter } from "expo-router/testing-library";
@@ -5,7 +6,7 @@ import { Slot } from "expo-router";
 import { RecordsSession } from "@/navigation/RecordsSession";
 import { setAuthTokenSource } from "@/net/session";
 import { webOrigin } from "@/net/origins";
-import { fixtureTransport } from "./fixtures";
+import { fixtureTransport, type FixtureViewer } from "./fixtures";
 import { fixtureFetch } from "./testing/fixtureFetch";
 import { Text } from "react-native";
 import HistoryRoute from "../../../app/history";
@@ -30,6 +31,7 @@ const routes = {
   "match/[id]/replay": ReplayRoute,
   "u/[username]": ProfileRoute,
   leaderboard: LeaderboardRoute,
+  quickmatch: () => <Text>{quickMatch.title}</Text>,
   "+not-found": () => <Text>{routeTitles["+not-found"]}</Text>,
 };
 const id = responseFixtures.matchDetail.match.id;
@@ -39,7 +41,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-async function openRecords(initialUrl: string, signedIn = false) {
+async function openRecords(
+  initialUrl: string,
+  signedIn = false,
+  member: FixtureViewer = "owner",
+) {
   if (signedIn)
     setAuthTokenSource({
       getToken: async () => "fixture-session",
@@ -47,7 +53,7 @@ async function openRecords(initialUrl: string, signedIn = false) {
     });
 
   const guest = fixtureFetch(fixtureTransport("signedOut"));
-  const owner = fixtureFetch(fixtureTransport("owner"));
+  const owner = fixtureFetch(fixtureTransport(member));
   const request = jest
     .spyOn(globalThis, "fetch")
     .mockImplementation(async (input, init) => {
@@ -83,6 +89,17 @@ test("opens an owner's saved game and steps into its native replay via the route
   expect(await app.findByText(/^1 \/ 4/)).toBeVisible();
   expect(request).toHaveBeenCalledTimes(reads);
 });
+test.each(["/history", "/leaderboard"])(
+  "a new account's empty %s leads to quick match through a native link",
+  async (url) => {
+    const { app } = await openRecords(url, true, "unrelated");
+    await fireEvent.press(
+      await app.findByRole("link", { name: quickMatch.start }),
+    );
+    expect(await app.findByText(quickMatch.title)).toBeVisible();
+    expect(app.getPathname()).toBe("/quickmatch");
+  },
+);
 test("Darajo opens a public profile and fetches the selected chart window", async () => {
   const { username } = responseFixtures.profile.profile;
   const profilePath = "/api/v1/players/" + username;

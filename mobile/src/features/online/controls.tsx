@@ -9,17 +9,23 @@ export function Action({
   disabled = false,
   primary = false,
   selected,
+  expanded,
+  scaleCap,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   primary?: boolean;
   selected?: boolean;
+  /** Set on a button that opens a menu. */
+  expanded?: boolean;
+  /** The largest text scale, for a button beside the board. */
+  scaleCap?: number;
 }) {
   return (
     <Pressable
       accessibilityRole={selected === undefined ? "button" : "radio"}
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled, selected, expanded }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -28,7 +34,10 @@ export function Action({
         (disabled || pressed) && styles.dim,
       ]}
     >
-      <Text style={[styles.label, (primary || selected) && styles.light]}>
+      <Text
+        maxFontSizeMultiplier={scaleCap}
+        style={[styles.label, (primary || selected) && styles.light]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -56,6 +65,26 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  gap: { gap: 10 },
+  // Room for the sheet's close button beside the headline.
+  result: { gap: 10, paddingHorizontal: 4 },
+  notices: { gap: 2, paddingBottom: 2 },
+  spacer: { flex: 1 },
+  more: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    flexDirection: "row",
+    gap: 3,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: palette.cream,
+  },
+  // Three drawn dots: the text font draws a row of middle dots as a dash.
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.text },
+  sheetScroll: { maxHeight: 420 },
+  waiting: { flexDirection: "row", alignItems: "center", gap: 10 },
+  waitingText: { ...typography.label, flex: 1, color: colors.text },
   button: {
     minHeight: 44,
     paddingHorizontal: 16,

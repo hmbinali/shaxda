@@ -220,10 +220,12 @@ test("Reduce Motion keeps both last-move endpoints visible and replaces an illeg
     lastAction: move,
   };
   await screen.rerender(<Board {...position} invalidNonce={1} />);
-  expect(rings(palette.selected)).toEqual([
+  // A live game marks the last move in paper: blue means "selected" there.
+  expect(rings(palette.paper)).toEqual([
     at(move.action.from),
     at(move.action.to),
   ]);
+  expect(rings(palette.selected)).toEqual([]);
   expect(litLines()).toHaveLength(1);
   const warning = () =>
     screen.queryByTestId("board-invalid-outline", {
@@ -232,12 +234,59 @@ test("Reduce Motion keeps both last-move endpoints visible and replaces an illeg
   expect(warning()).toHaveStyle({ opacity: 1 });
   await act(async () => jest.advanceTimersByTime(600));
   expect(warning()).toHaveStyle({ opacity: 0 });
-  expect(rings(palette.selected)).toHaveLength(2);
+  expect(rings(palette.paper)).toHaveLength(2);
   expect(timing).not.toHaveBeenCalled();
   await screen.rerender(
     <Board {...position} invalidNonce={1} lastAction={null} />,
   );
-  expect(rings(palette.selected)).toEqual([]);
+  expect(rings(palette.paper)).toEqual([]);
+});
+
+test("a live game keeps the last move marked until the next one, with motion on", async () => {
+  const script = learningActionScripts.repeatedJareIrmaan;
+  const live = { ...props, interactive: true, muted: true };
+  await render(<Board {...live} state={script.initialState} />);
+  expect(rings(palette.paper)).toEqual([]);
+  const move = { action: script.actions[0], formedJare: true, nonce: 1 };
+  const moved = learningFixtures.repeatedJareFormed;
+  await screen.rerender(<Board {...live} state={moved} lastAction={move} />);
+  expect(rings(palette.paper)).toEqual([
+    at(move.action.from),
+    at(move.action.to),
+  ]);
+  const capture = { action: script.actions[1], formedJare: false, nonce: 2 };
+  if (capture.action.type !== "capture") throw new Error("expected a capture");
+  await screen.rerender(
+    <Board
+      {...live}
+      state={after(moved, capture.action)}
+      lastAction={capture}
+    />,
+  );
+  expect(rings(palette.paper)).toEqual([]);
+  expect(rings(palette.clay)).toEqual([at(capture.action.point)]);
+});
+
+test("every coloured ring is drawn over a dark edge", async () => {
+  const script = learningActionScripts.repeatedJareIrmaan;
+  const move = script.actions[0];
+  if (move.type !== "move") throw new Error("expected a move");
+  // The mover's stone is selected: its ring and the legal points show.
+  await render(
+    <Board
+      {...props}
+      interactive
+      state={script.initialState}
+      selected={move.from}
+    />,
+  );
+  const edge = "rgba(42, 26, 18, 0.6)";
+  const selected = rings(palette.selected);
+  expect(selected).toEqual([at(move.from)]);
+  const legal = rings(palette.legal);
+  expect(legal.length).toBeGreaterThan(0);
+  for (const ring of [...selected, ...legal])
+    expect(rings(edge)).toContainEqual(ring);
 });
 
 test("a jare pulses its connecting segment and all three points together once", async () => {

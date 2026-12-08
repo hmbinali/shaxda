@@ -25,6 +25,30 @@ import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated } = messages.so;
 const nameNotAllowed = siteContent.so.accountErrors.reserved;
+
+/** An error is shown under the field it is about, or under the action that failed. */
+type ErrorPlace = "name" | "code" | "create";
+type Problem = { at: ErrorPlace; text: string };
+
+function ProblemLine({
+  problem,
+  at,
+}: {
+  problem: Problem | null;
+  at: ErrorPlace;
+}) {
+  if (problem?.at !== at) return null;
+  return (
+    <Text
+      testID={`online-error-${at}`}
+      accessibilityRole="alert"
+      style={styles.error}
+    >
+      {problem.text}
+    </Text>
+  );
+}
+
 export function Lobby({
   code = "",
   onJoin,
@@ -38,7 +62,10 @@ export function Lobby({
   const [identity, setIdentity] = useState<LobbyIdentity>();
   const [explicitGuest, setExplicitGuest] = useState(false);
   const [ratedRequest, setRatedRequest] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Problem | null>(null);
+  // Typing in a field answers the error under it.
+  const clearError = (at: ErrorPlace) =>
+    setError((shown) => (shown?.at === at ? null : shown));
   const [working, setWorking] = useState(false);
   const [challenge, setChallenge] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -70,7 +97,7 @@ export function Lobby({
           if (active)
             onJoin({ roomCode: code, guestId: id, seat: { kind: "account" } });
         } catch {
-          if (active) setError(copy.connection.error);
+          if (active) setError({ at: "code", text: copy.connection.error });
         } finally {
           if (active) {
             busy.current = false;
@@ -101,7 +128,7 @@ export function Lobby({
   }, []);
   const failedCheck = useCallback(() => {
     cancel();
-    setError(copy.errors.turnstileFailed);
+    setError({ at: "create", text: copy.errors.turnstileFailed });
   }, [cancel]);
 
   async function enter(create: boolean, token?: string) {
@@ -128,7 +155,7 @@ export function Lobby({
     } catch (err) {
       if (!mounted.current) return;
       const code = err instanceof Error ? err.message : "";
-      setError(errorText(code));
+      setError({ at: create ? "create" : "code", text: errorText(code) });
       if (account) {
         setIdentity(undefined);
         setRatedRequest(false);
@@ -143,27 +170,27 @@ export function Lobby({
   }
   function start(create: boolean) {
     if (!ready || busy.current) return;
-    setError("");
+    setError(null);
     if (!account && !guestDisplayNameSchema.safeParse(name.trim()).success) {
-      setError(copy.errors.nameRequired);
+      setError({ at: "name", text: copy.errors.nameRequired });
       return;
     }
     // UGC safety §3: the server drops a filtered name; say why first.
     if (!account && !isNameAllowed(name.trim())) {
-      setError(nameNotAllowed);
+      setError({ at: "name", text: nameNotAllowed });
       return;
     }
     if (
       !create &&
       !roomCodeSchema.safeParse(input.trim().toUpperCase()).success
     ) {
-      setError(copy.errors.roomNotFound);
+      setError({ at: "code", text: copy.errors.roomNotFound });
       return;
     }
     if (create && !siteKey && !__DEV__) {
       // Only local builds may skip Turnstile; the server rejects a release
       // request without a token.
-      setError(copy.errors.createFailed);
+      setError({ at: "create", text: copy.errors.createFailed });
       return;
     }
     Keyboard.dismiss();
@@ -222,10 +249,14 @@ export function Lobby({
                 editable={!working}
                 maxLength={40}
                 value={name}
-                onChangeText={setName}
+                onChangeText={(value) => {
+                  setName(value);
+                  clearError("name");
+                }}
                 placeholder={copy.form.namePlaceholder}
                 placeholderTextColor={theme.colors.textMuted}
               />
+              <ProblemLine problem={error} at="name" />
               {/* Last in the card, right above the two actions it governs. */}
               <TermsLine />
             </>
@@ -267,6 +298,7 @@ export function Lobby({
             disabled={!ready || working}
             onPress={() => start(true)}
           />
+          <ProblemLine problem={error} at="create" />
         </View>
         <View testID="online-join-card" style={styles.card}>
           <Text style={styles.label}>{copy.roomCodeLabel}</Text>
@@ -277,10 +309,14 @@ export function Lobby({
             autoCorrect={false}
             editable={!working}
             value={input}
-            onChangeText={setInput}
+            onChangeText={(value) => {
+              setInput(value);
+              clearError("code");
+            }}
             placeholder={copy.form.codePlaceholder}
             placeholderTextColor={theme.colors.textMuted}
           />
+          <ProblemLine problem={error} at="code" />
           <Action
             label={copy.joinRoom}
             primary={!!input}
@@ -289,11 +325,6 @@ export function Lobby({
           />
         </View>
         {working && <Text style={styles.body}>{copy.form.busy}</Text>}
-        {!!error && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        )}
         <BottomInset />
       </ScrollView>
       {challenge && (

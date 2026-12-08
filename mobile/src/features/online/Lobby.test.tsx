@@ -118,7 +118,10 @@ test("a valid invite joins by code without running Turnstile; a bad widget messa
     "message",
     { nativeEvent: { data: "bad" } },
   );
-  expect(view.getByText(copy.errors.turnstileFailed)).toBeTruthy();
+  // A failed attempt is reported under the button that made it.
+  expect(view.getByTestId("online-error-create")).toHaveTextContent(
+    copy.errors.turnstileFailed,
+  );
   expect(wire).not.toHaveBeenCalled();
 });
 
@@ -150,7 +153,9 @@ test("a release build without a site key refuses to create a room", async () => 
       "Marti",
     );
     await fireEvent.press(view.getByText(copy.createRoom));
-    expect(view.getByText(copy.errors.createFailed)).toBeTruthy();
+    expect(view.getByTestId("online-error-create")).toHaveTextContent(
+      copy.errors.createFailed,
+    );
     expect(view.queryByTestId("turnstile")).toBeNull();
     expect(wire).not.toHaveBeenCalled();
     expect(onJoin).not.toHaveBeenCalled();
@@ -236,19 +241,6 @@ test.each([
   expect(view.queryByText(quickMatch.start)).toBeNull();
 });
 
-test("a filtered guest name is refused locally, under the terms line", async () => {
-  const onJoin = jest.fn();
-  const view = await render(<Lobby code={roomCode} onJoin={onJoin} />);
-  await fireEvent.changeText(
-    await view.findByLabelText(copy.nameLabel),
-    "xaar",
-  );
-  expect(view.getByTestId("terms-line-link")).toBeTruthy();
-  await fireEvent.press(view.getByText(copy.joinRoom));
-  expect(view.getByText(siteContent.so.accountErrors.reserved)).toBeTruthy();
-  expect(onJoin).not.toHaveBeenCalled();
-});
-
 /** Where each of these first appears on the screen, top to bottom. */
 function order(view: Awaited<ReturnType<typeof render>>, ...marks: string[]) {
   const tree = JSON.stringify(view.toJSON());
@@ -257,6 +249,79 @@ function order(view: Awaited<ReturnType<typeof render>>, ...marks: string[]) {
   return places;
 }
 const sorted = (places: number[]) => [...places].sort((a, b) => a - b);
+
+test("a filtered guest name is refused locally, under the name field and above the terms line", async () => {
+  const onJoin = jest.fn();
+  const view = await render(<Lobby code={roomCode} onJoin={onJoin} />);
+  await fireEvent.changeText(
+    await view.findByLabelText(copy.nameLabel),
+    "xaar",
+  );
+  expect(view.getByTestId("terms-line-link")).toBeTruthy();
+  await fireEvent.press(view.getByText(copy.joinRoom));
+  expect(view.getByTestId("online-error-name")).toHaveTextContent(
+    siteContent.so.accountErrors.reserved,
+  );
+  // The reason sits with the name; the terms stay in view below it.
+  const places = order(
+    view,
+    "online-guest-name",
+    "online-error-name",
+    "terms-line-link",
+    copy.createRoom,
+  );
+  expect(places).toEqual(sorted(places));
+  expect(onJoin).not.toHaveBeenCalled();
+});
+
+test("a missing name is reported under the name field and goes away on typing", async () => {
+  jest.mocked(turnstileSiteKey).mockReturnValue("");
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  const name = await view.findByTestId("online-guest-name");
+  await fireEvent.press(view.getByText(copy.createRoom));
+  expect(view.getByRole("alert")).toHaveTextContent(copy.errors.nameRequired);
+  const places = order(
+    view,
+    "online-guest-name",
+    "online-error-name",
+    "terms-line-link",
+  );
+  expect(places).toEqual(sorted(places));
+  // Typing the code does not answer a question about the name.
+  await fireEvent.changeText(view.getByLabelText(copy.roomCodeLabel), "AB");
+  expect(view.getByText(copy.errors.nameRequired)).toBeTruthy();
+  await fireEvent.changeText(name, "M");
+  expect(view.queryByText(copy.errors.nameRequired)).toBeNull();
+  expect(view.queryByRole("alert")).toBeNull();
+  expect(onJoin).not.toHaveBeenCalled();
+  expect(wire).not.toHaveBeenCalled();
+});
+
+test("a code that cannot be a room is reported under the code field and goes away on typing", async () => {
+  const onJoin = jest.fn();
+  const view = await render(<Lobby onJoin={onJoin} />);
+  await fireEvent.changeText(
+    await view.findByTestId("online-guest-name"),
+    "Marti",
+  );
+  const code = view.getByLabelText(copy.roomCodeLabel);
+  await fireEvent.changeText(code, "abc");
+  await fireEvent.press(view.getByText(copy.joinRoom));
+  expect(view.getByTestId("online-error-code")).toHaveTextContent(
+    copy.errors.roomNotFound,
+  );
+  const places = order(
+    view,
+    copy.roomCodeLabel,
+    "online-error-code",
+    copy.joinRoom,
+  );
+  expect(places).toEqual(sorted(places));
+  await fireEvent.changeText(code, "abcd");
+  expect(view.queryByRole("alert")).toBeNull();
+  expect(onJoin).not.toHaveBeenCalled();
+});
 
 test.each([
   ["a guest", { status: "signedOut" }, copy.nameLabel],

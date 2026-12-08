@@ -3,12 +3,14 @@ import { BottomInset } from "@/features/BottomInset";
 import {
   ActivityIndicator,
   Alert,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type KeyboardTypeOptions,
 } from "react-native";
 import { formatSomaliDate, messages, siteContent } from "@shaxda/i18n";
 import { appAccount } from "@shaxda/i18n/app-account";
@@ -251,11 +253,13 @@ export function Field({
   testID,
   value,
   onChange,
+  keyboardType,
 }: {
   label: string;
   testID?: string;
   value: string;
   onChange: (value: string) => void;
+  keyboardType?: KeyboardTypeOptions;
 }) {
   return (
     <View>
@@ -265,6 +269,12 @@ export function Field({
         accessibilityLabel={label}
         autoCapitalize="none"
         autoCorrect={false}
+        spellCheck={false}
+        keyboardType={keyboardType}
+        // Each form has one field, and its buttons sit under the keyboard.
+        // The return key closes the keyboard; it never submits the form.
+        returnKeyType="done"
+        onSubmitEditing={() => Keyboard.dismiss()}
         value={value}
         onChangeText={onChange}
         style={styles.input}

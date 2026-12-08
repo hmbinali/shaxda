@@ -120,6 +120,7 @@ export function Deletion({
       <Field
         testID="deletion-confirm"
         label={username ? words.confirmUsername : words.confirmEmail}
+        keyboardType={username ? "default" : "email-address"}
         value={confirm}
         onChange={setConfirm}
       />

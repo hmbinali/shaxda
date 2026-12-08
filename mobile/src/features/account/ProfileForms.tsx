@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { router } from "expo-router";
-import { validateChosenUsername } from "@shaxda/shared";
+import { appAccount } from "@shaxda/i18n/app-account";
+import { normalizeUsername, validateChosenUsername } from "@shaxda/shared";
 import { type AccountState, accountRequest } from "@/auth/account";
 import { AccountError, signOut } from "@/auth/session";
 import {
@@ -33,6 +34,62 @@ function selectedName(input: string) {
       result.reason === "reserved" ? "reserved" : "invalid",
     );
   return result.username;
+}
+// What the owner reads under the name field while typing. The rule is the
+// shared one that `selectedName` and the server run; nothing is decided here.
+function nameCheck(name: string) {
+  if (!name) return null;
+  const result = validateChosenUsername(name);
+  if (result.ok)
+    return { tone: "ok", text: "✓ " + appAccount.usernameFormatOk } as const;
+  if (result.reason === "reserved")
+    return { tone: "error", text: copy.accountErrors.reserved } as const;
+  // A name that is only too short is still being typed: the rule, not in red.
+  return {
+    tone: result.reason === "tooShort" ? "hint" : "error",
+    text: copy.accountErrors.invalid,
+  } as const;
+}
+const checkColors = {
+  ok: theme.colors.text,
+  hint: theme.colors.textMuted,
+  error: theme.colors.danger,
+} as const;
+/** The public name field: lower case as it is typed, checked as it is typed. */
+function UsernameField({
+  testID,
+  value,
+  onChange,
+  check = true,
+}: {
+  testID?: string;
+  value: string;
+  onChange: (value: string) => void;
+  check?: boolean;
+}) {
+  const state = check ? nameCheck(value) : null;
+  return (
+    <View style={{ gap: theme.spacing[6] }}>
+      <Field
+        testID={testID}
+        label={copy.pages.register.usernameLabel}
+        value={value}
+        onChange={(text) => onChange(normalizeUsername(text))}
+      />
+      {state && (
+        <Text
+          testID="username-check"
+          accessibilityLiveRegion="polite"
+          style={{
+            ...theme.typography.caption,
+            color: checkColors[state.tone],
+          }}
+        >
+          {state.text}
+        </Text>
+      )}
+    </View>
+  );
 }
 function Avatar({
   mode,
@@ -122,9 +179,8 @@ export function Register({
     <>
       <Heading>{labels.title}</Heading>
       <Label>{labels.body}</Label>
-      <Field
+      <UsernameField
         testID="register-username"
-        label={labels.usernameLabel}
         value={name}
         onChange={changeName}
       />
@@ -155,7 +211,7 @@ export function Register({
         testID="register-submit"
         tone="primary"
         label={labels.confirm}
-        disabled={busy}
+        disabled={busy || !validateChosenUsername(name).ok}
         onPress={() =>
           void run(async () => {
             await accountRequest("register", {
@@ -289,9 +345,9 @@ export function SettingsForm({
         label={copy.nav.history}
         onPress={() => router.push("/history")}
       />
-      <Field
-        label={labels.usernameLabel}
+      <UsernameField
         value={name}
+        check={!cooling && name !== settings.username}
         onChange={(value) => {
           if (value !== name) clearError();
           setName(value);
@@ -304,7 +360,7 @@ export function SettingsForm({
       )}
       <Button
         label={labels.saveUsername}
-        disabled={busy || cooling}
+        disabled={busy || cooling || !validateChosenUsername(name).ok}
         onPress={() =>
           void run(async () => {
             await accountRequest("changeUsername", {

@@ -66,13 +66,17 @@ test("account dates are Somali dates on the phone's clock, with the hour for a d
   expect(accountDateTime(moment)).toBe("8 Diseembar 2026, 14:05");
 });
 
-test("registration sends the normalized name and selected avatar in one mutation", async () => {
+test("registration lower-cases the name as it is typed and sends it with the selected avatar", async () => {
   const refresh = jest.fn();
   const screen = await render(<Register me={owner} refresh={refresh} />);
-  await fireEvent.changeText(
-    screen.getByLabelText(copy.pages.register.usernameLabel),
-    " Board_7 ",
-  );
+  const field = screen.getByLabelText(copy.pages.register.usernameLabel);
+  expect(field.props).toMatchObject({
+    autoCapitalize: "none",
+    autoCorrect: false,
+    returnKeyType: "done",
+  });
+  await fireEvent.changeText(field, " Board_7 ");
+  expect(field).toHaveDisplayValue("board_7");
   await fireEvent.press(
     screen.getByRole("radio", { name: copy.pages.register.googleAvatar }),
   );
@@ -85,35 +89,45 @@ test("registration sends the normalized name and selected avatar in one mutation
   });
   expect(refresh).toHaveBeenCalled();
 });
-test("registration rejects invalid and reserved names locally and clears the notice on edits", async () => {
+test("registration checks the name against the shared rule as it is typed", async () => {
   const screen = await render(<Register me={owner} refresh={jest.fn()} />);
   const field = screen.getByLabelText(copy.pages.register.usernameLabel);
   const submit = screen.getByRole("button", {
     name: copy.pages.register.confirm,
   });
+  const check = () => screen.getByTestId("username-check");
+  const color = () => StyleSheet.flatten(check().props.style).color;
+  // Nothing to check yet, and nothing to confirm.
+  expect(screen.queryByTestId("username-check")).toBeNull();
+  expect(submit).toBeDisabled();
+
+  // A name that is only too short gets the rule as a hint, not an error.
   await fireEvent.changeText(field, "a!");
-  await fireEvent.press(submit);
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    copy.accountErrors.invalid,
-  );
+  expect(check()).toHaveTextContent(copy.accountErrors.invalid);
+  expect(color()).toBe(theme.colors.textMuted);
+  await fireEvent.changeText(field, "a!b");
+  expect(check()).toHaveTextContent(copy.accountErrors.invalid);
+  expect(color()).toBe(theme.colors.danger);
+  expect(submit).toBeDisabled();
 
   await fireEvent.changeText(field, " ADMIN ");
-  expect(screen.queryByRole("alert")).toBeNull();
-  await fireEvent.press(submit);
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    copy.accountErrors.reserved,
-  );
-
+  expect(field).toHaveDisplayValue("admin");
+  expect(check()).toHaveTextContent(copy.accountErrors.reserved);
   // The name filter answers with the same reserved copy (UGC safety §3).
   await fireEvent.changeText(field, "xaar");
+  expect(check()).toHaveTextContent(copy.accountErrors.reserved);
+  expect(color()).toBe(theme.colors.danger);
+  expect(submit).toBeDisabled();
   await fireEvent.press(submit);
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    copy.accountErrors.reserved,
-  );
   expect(screen.getByTestId("terms-line-link")).toBeTruthy();
+
   await fireEvent.press(
     screen.getByRole("button", { name: owner.suggestions[0] }),
   );
+  expect(check()).toHaveTextContent("✓ " + appAccount.usernameFormatOk);
+  expect(color()).toBe(theme.colors.text);
+  expect(submit).toBeEnabled();
+  // The check is not an alert: it does not interrupt on every key.
   expect(screen.queryByRole("alert")).toBeNull();
   expect(api).not.toHaveBeenCalled();
 });
@@ -221,14 +235,17 @@ test("rename clears the rejection on edit and skips the request for malformed na
   expect(screen.getByRole("alert")).toHaveTextContent(copy.accountErrors.taken);
   await fireEvent.changeText(field, "x");
   expect(screen.queryByRole("alert")).toBeNull();
-  await fireEvent.press(submit);
-  expect(screen.getByRole("alert")).toHaveTextContent(
+  // A malformed name cannot be sent; the live check says why.
+  expect(submit).toBeDisabled();
+  expect(screen.getByTestId("username-check")).toHaveTextContent(
     copy.accountErrors.invalid,
   );
+  await fireEvent.press(submit);
   expect(api.mock.calls.filter(([id]) => id === "changeUsername")).toHaveLength(
     1,
   );
   await fireEvent.changeText(field, " LOOX_8 ");
+  expect(field).toHaveDisplayValue("loox_8");
   expect(screen.queryByRole("alert")).toBeNull();
   await fireEvent.press(submit);
   expect(api).toHaveBeenLastCalledWith("changeUsername", {
@@ -281,10 +298,13 @@ test("settings preserve the cooldown and open the owner's history and confirmed 
     screen.getByText(new RegExp(accountDate(complete.settings.joinedAt))),
   ).toBeVisible();
   expect(screen.queryByText(copy.progression.points.label)).toBeNull();
+  // The current name is not checked, and nothing is while renaming is closed.
+  expect(screen.queryByTestId("username-check")).toBeNull();
   await fireEvent.changeText(
     screen.getByLabelText(copy.pages.account.usernameLabel),
     "unsaved",
   );
+  expect(screen.queryByTestId("username-check")).toBeNull();
   await fireEvent.press(
     screen.getByRole("button", { name: copy.pages.account.profileLink }),
   );
@@ -345,6 +365,10 @@ test.each([owner, complete])(
     expect(consent).not.toBeChecked();
     expect(screen.queryByTestId("checkbox-tick")).toBeNull();
     expect(StyleSheet.flatten(consent.props.style).borderWidth).toBeUndefined();
+    expect(screen.getByLabelText(label).props).toMatchObject({
+      keyboardType: me.status === "incomplete" ? "email-address" : "default",
+      returnKeyType: "done",
+    });
     await fireEvent.changeText(screen.getByLabelText(label), "wrong");
     await fireEvent.press(consent);
     expect(consent).toBeChecked();

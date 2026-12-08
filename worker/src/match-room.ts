@@ -18,6 +18,7 @@ import {
   avatarInitial,
   echoBroadcastServerMessageSchema,
   guestIdSchema,
+  isNameAllowed,
   joinedServerMessageSchema,
   matchEndedServerMessageSchema,
   matchStatusServerMessageSchema,
@@ -1491,13 +1492,20 @@ export class MatchRoom implements DurableObject {
 
     const existing = room.seats[slot];
     const connectionEpoch = Math.max(existing?.connectionEpoch ?? 0, 1);
+    // A name the offensive-name filter rejects is dropped, as if none was
+    // sent: the seat keeps its earlier name or shows the default seat label.
+    // Dropping it needs no new protocol error (UGC safety §3.1).
+    const chosenName =
+      displayName !== undefined && isNameAllowed(displayName)
+        ? displayName
+        : undefined;
     const seat: SeatIdentity = {
       kind: "guest",
-      ...(displayName === undefined
+      ...(chosenName === undefined
         ? existing?.kind === "guest" && existing.displayName !== undefined
           ? { displayName: existing.displayName }
           : {}
-        : { displayName }),
+        : { displayName: chosenName }),
       connectionEpoch,
       usedTickets: [],
     };

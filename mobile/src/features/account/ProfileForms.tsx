@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { router } from "expo-router";
-import {
-  normalizeUsername,
-  RESERVED_USERNAMES,
-  usernameSchema,
-} from "@shaxda/shared";
+import { validateChosenUsername } from "@shaxda/shared";
 import { type AccountState, accountRequest } from "@/auth/account";
 import { AccountError, signOut } from "@/auth/session";
 import {
@@ -19,15 +15,19 @@ import {
   useAction,
 } from "./controls";
 import { theme } from "@/theme";
+import { TermsLine } from "@/features/moderation/TermsLine";
 
 type Mode = "google" | "initial";
 type Incomplete = Extract<AccountState, { status: "incomplete" }>;
 type Settings = Extract<AccountState, { status: "complete" }>["settings"];
+// The same check the server runs, including the name filter (UGC safety §3).
 function selectedName(input: string) {
-  const result = usernameSchema.safeParse(normalizeUsername(input));
-  if (!result.success) throw new AccountError("invalid");
-  if (RESERVED_USERNAMES.has(result.data)) throw new AccountError("reserved");
-  return result.data;
+  const result = validateChosenUsername(input);
+  if (!result.ok)
+    throw new AccountError(
+      result.reason === "reserved" ? "reserved" : "invalid",
+    );
+  return result.username;
 }
 function Avatar({
   mode,
@@ -119,6 +119,7 @@ export function Register({
         value={name}
         onChange={changeName}
       />
+      <TermsLine />
       {!!me.suggestions.length && <Label>{labels.suggestionsLabel}</Label>}
       {me.suggestions.map((choice) => (
         <Button

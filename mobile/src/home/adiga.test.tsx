@@ -1,8 +1,9 @@
 import { responseFixtures } from "@shaxda/shared/api";
 import { appLegalCopy, siteContent } from "@shaxda/i18n";
 import * as Browser from "expo-web-browser";
+import { CONTACT_EMAIL, moderation } from "@shaxda/i18n/moderation";
 import { act, fireEvent, renderRouter } from "expo-router/testing-library";
-import { Text } from "react-native";
+import { Linking, Text } from "react-native";
 import * as Sharing from "expo-sharing";
 import { readAccount } from "@/auth/account";
 import { subscribeSession } from "@/auth/session";
@@ -174,6 +175,13 @@ test.each([
       await fireEvent.press(row);
       expect(Browser.openBrowserAsync).toHaveBeenLastCalledWith(url);
     }
+    // UGC safety §6.4: the published contact opens an email draft.
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await fireEvent.press(
+      await app.findByRole("link", { name: moderation.contact }),
+    );
+    expect(openURL).toHaveBeenCalledWith("mailto:" + CONTACT_EMAIL);
+    openURL.mockRestore();
     expect(app.getPathname()).toBe("/account");
   },
 );

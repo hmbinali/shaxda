@@ -2,6 +2,7 @@
 import { useCallback } from "react";
 import { matchDetail, matchRating, type Match } from "./client";
 import { useRecords, useResource } from "./resource";
+import { useBlocks } from "@/features/moderation/blocks";
 import {
   Card,
   Heading,
@@ -92,6 +93,7 @@ function MatchRating({ data }: { data: Match }) {
 }
 export function MatchScreen({ id }: { id: string }) {
   const read = useRecords();
+  useBlocks(true);
   const load = useCallback(
     () => read(matchDetail, { params: { id } }),
     [read, id],

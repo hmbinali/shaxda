@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import { profile, type Profile } from "./client";
 import { useRecords, useResource } from "./resource";
 import {
+  Button,
   Card,
   Heading,
   IdentityRow,
@@ -23,6 +24,61 @@ import {
 } from "./ui";
 import { RecordCounts } from "./LeaderboardScreen";
 import { RatingChart, HeadToHead, type Days } from "./RatingChart";
+import { Alert } from "react-native";
+import { moderation } from "@shaxda/i18n/moderation";
+import { saveBlock, useBlocks } from "@/features/moderation/blocks";
+import { confirmBlock, reportPlayer } from "@/features/moderation/actions";
+
+// UGC safety §4.1 and §5.2: report or block from someone else's profile.
+function ProfileModeration({
+  username,
+  blocked,
+  canBlock,
+}: {
+  username: string;
+  blocked: boolean;
+  canBlock: boolean;
+}) {
+  async function block() {
+    if (!(await confirmBlock())) return;
+    if ((await saveBlock(username, true)) === "limit")
+      Alert.alert(moderation.blockLimit);
+  }
+  if (blocked)
+    return (
+      <Card>
+        <Heading>{moderation.blockedName}</Heading>
+        <Words>{moderation.blockedProfile}</Words>
+        <Button
+          testID="profile-unblock"
+          label={moderation.unblock}
+          onPress={() => void saveBlock(username, false)}
+        />
+      </Card>
+    );
+  return (
+    <Card>
+      <Button
+        testID="profile-report"
+        label={moderation.report}
+        onPress={() =>
+          void reportPlayer({
+            name: "@" + username,
+            target: { kind: "account", username },
+            context: "profile",
+          })
+        }
+      />
+      {canBlock && (
+        <Button
+          testID="profile-block"
+          label={moderation.block}
+          onPress={() => void block()}
+        />
+      )}
+    </Card>
+  );
+}
 
 function PublicStats({ stats }: { stats: Profile["stats"] }) {
   const text = copy.stats;
@@ -81,6 +137,7 @@ export function ProfileScreen({
   onDaysChange: (days: Days) => void;
 }) {
   const read = useRecords();
+  const blocks = useBlocks(true);
   const load = useCallback(
     () => read(profile, { params: { username }, query: { days } }),
     [read, username, days],
@@ -110,6 +167,16 @@ export function ProfileScreen({
               />
             );
           const { record } = data;
+          const blocked =
+            !data.isOwner && blocks.names.has(data.profile.username);
+          if (blocked)
+            return (
+              <ProfileModeration
+                username={data.profile.username}
+                blocked
+                canBlock={blocks.available}
+              />
+            );
           return (
             <>
               <Card>
@@ -169,6 +236,13 @@ export function ProfileScreen({
                   </>
                 )}
               </Card>
+              {!data.isOwner && (
+                <ProfileModeration
+                  username={data.profile.username}
+                  blocked={false}
+                  canBlock={blocks.available}
+                />
+              )}
               <RatingChart
                 history={data.ratingHistory}
                 days={days}

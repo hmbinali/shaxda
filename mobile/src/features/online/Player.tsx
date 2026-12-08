@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { messages, siteContent } from "@shaxda/i18n";
+import { moderation } from "@shaxda/i18n/moderation";
 import type { GameState, PlayerId } from "@shaxda/game-engine";
 import { allowedGoogleAvatarUrl, type ServerMessage } from "@shaxda/shared";
 import type { GameStatus } from "@shaxda/shared/game-view";
@@ -13,18 +14,21 @@ export function Player({
   player,
   label,
   opponent,
+  hidden = false,
   rail,
 }: {
   player: SeatPlayer;
   label: string;
   opponent?: boolean;
+  /** A blocked player: no name, avatar or rating (UGC safety §5.2). */
+  hidden?: boolean;
   rail?: {
     state: GameState;
     seat: PlayerId;
     counts: GameStatus["players"][PlayerId];
   };
 }) {
-  const account = player?.kind === "account" ? player : null;
+  const account = player?.kind === "account" && !hidden ? player : null;
   const username = account?.username;
   const [record, setRecord] = useState<{ username: string; label: string }>();
   const rating =
@@ -56,10 +60,11 @@ export function Player({
   const avatar = account?.avatar;
   const url =
     avatar?.mode === "google" && allowedGoogleAvatarUrl(avatar.imageUrl);
-  const name =
-    account?.username ??
-    player?.displayName ??
-    messages.so.onlineGame.emptySlot;
+  const name = hidden
+    ? moderation.blockedName
+    : (account?.username ??
+      player?.displayName ??
+      messages.so.onlineGame.emptySlot);
   const snapshot = url ? (
     <Image
       source={{ uri: url }}

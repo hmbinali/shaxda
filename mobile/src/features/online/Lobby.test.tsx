@@ -212,3 +212,16 @@ test.each([
   await waitFor(() => expect(view.queryByText(copy.form.busy)).toBeNull());
   expect(view.queryByText(quickMatch.start)).toBeNull();
 });
+
+test("a filtered guest name is refused locally, under the terms line", async () => {
+  const onJoin = jest.fn();
+  const view = await render(<Lobby code={roomCode} onJoin={onJoin} />);
+  await fireEvent.changeText(
+    await view.findByLabelText(copy.nameLabel),
+    "xaar",
+  );
+  expect(view.getByTestId("terms-line-link")).toBeTruthy();
+  await fireEvent.press(view.getByText(copy.joinRoom));
+  expect(view.getByText(siteContent.so.accountErrors.reserved)).toBeTruthy();
+  expect(onJoin).not.toHaveBeenCalled();
+});

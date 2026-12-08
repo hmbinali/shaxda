@@ -1,5 +1,6 @@
 import { appLegalCopy, messages, siteContent } from "@shaxda/i18n";
 import * as Browser from "expo-web-browser";
+import { CONTACT_EMAIL, moderation } from "@shaxda/i18n/moderation";
 import {
   Link,
   router,
@@ -10,6 +11,7 @@ import {
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -215,6 +217,12 @@ function LegalEntries() {
       label: appLegalCopy.terms,
       url: legal + "#shuruudaha",
     },
+    // UGC safety §6.4: the published contact, also the Support URL's address.
+    {
+      id: "account-contact",
+      label: moderation.contact,
+      url: "mailto:" + CONTACT_EMAIL,
+    },
   ];
   return (
     <>
@@ -223,9 +231,15 @@ function LegalEntries() {
           key={id}
           testID={id}
           accessibilityRole="link"
-          accessibilityHint={appLegalCopy.opensInBrowser}
+          accessibilityHint={
+            url.startsWith("mailto:") ? undefined : appLegalCopy.opensInBrowser
+          }
           style={styles.row}
-          onPress={() => void Browser.openBrowserAsync(url)}
+          onPress={() =>
+            void (url.startsWith("mailto:")
+              ? Linking.openURL(url).catch(() => undefined)
+              : Browser.openBrowserAsync(url))
+          }
         >
           <Text style={styles.label}>{label}</Text>
         </Pressable>

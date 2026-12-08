@@ -2,9 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
 import { Keyboard, ScrollView, Text, TextInput, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
-import { messages } from "@shaxda/i18n";
+import { messages, siteContent } from "@shaxda/i18n";
 import { quickMatch } from "@shaxda/i18n/quick-match";
-import { guestDisplayNameSchema, roomCodeSchema } from "@shaxda/shared";
+import {
+  guestDisplayNameSchema,
+  isNameAllowed,
+  roomCodeSchema,
+} from "@shaxda/shared";
 import {
   createInvite,
   guestId,
@@ -14,10 +18,12 @@ import {
 import { readIdentity, type LobbyIdentity } from "@/net/identity";
 import { turnstileSiteKey } from "@/net/origins";
 import { Turnstile } from "./Turnstile";
+import { TermsLine } from "@/features/moderation/TermsLine";
 import { Action, errorText, styles } from "./controls";
 import { theme } from "@/theme";
 
 const { onlineGame: copy, ratedPlay: rated } = messages.so;
+const nameNotAllowed = siteContent.so.accountErrors.reserved;
 export function Lobby({
   code = "",
   onJoin,
@@ -141,6 +147,11 @@ export function Lobby({
       setError(copy.errors.nameRequired);
       return;
     }
+    // UGC safety §3: the server drops a filtered name; say why first.
+    if (!account && !isNameAllowed(name.trim())) {
+      setError(nameNotAllowed);
+      return;
+    }
     if (
       !create &&
       !roomCodeSchema.safeParse(input.trim().toUpperCase()).success
@@ -194,6 +205,7 @@ export function Lobby({
           )}
           {guestAllowed && (
             <>
+              <TermsLine />
               <Text style={styles.label}>{copy.nameLabel}</Text>
               <TextInput
                 testID="online-guest-name"

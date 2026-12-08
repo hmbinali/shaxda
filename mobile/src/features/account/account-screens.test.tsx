@@ -85,6 +85,14 @@ test("registration rejects invalid and reserved names locally and clears the not
   expect(screen.getByRole("alert")).toHaveTextContent(
     copy.accountErrors.reserved,
   );
+
+  // The name filter answers with the same reserved copy (UGC safety §3).
+  await fireEvent.changeText(field, "xaar");
+  await fireEvent.press(submit);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    copy.accountErrors.reserved,
+  );
+  expect(screen.getByTestId("terms-line-link")).toBeTruthy();
   await fireEvent.press(
     screen.getByRole("button", { name: owner.suggestions[0] }),
   );

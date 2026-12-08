@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
 import {
+  Alert,
   AppState,
   ScrollView,
   Text,
@@ -8,6 +9,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { messages } from "@shaxda/i18n";
+import { moderation } from "@shaxda/i18n/moderation";
 import {
   getActingPlayer,
   type GameAction,
@@ -22,6 +24,12 @@ import { BoardWithTrays } from "@/features/local/BoardWithTrays";
 import { quickMatchClient } from "@/features/quickmatch/runtime";
 import type { RoomInvite } from "@/net/invite";
 import { RoomSocket, type RoomCommand } from "@/net/roomSocket";
+import { saveBlock, useBlocks } from "@/features/moderation/blocks";
+import {
+  choosePlayerAction,
+  confirmBlock,
+  reportPlayer,
+} from "@/features/moderation/actions";
 import { Action, errorText, styles } from "./controls";
 import { InviteActions } from "./InviteActions";
 import { Player } from "./Player";
@@ -136,6 +144,56 @@ export function Room({
   }
   const myVote = mine && room.rematch?.votes[mine];
   const theirVote = room.rematch?.votes[opponent];
+  // UGC safety §5.2: a blocked opponent is hidden, never rematched, and a
+  // blocked account taking the other seat before play makes us leave.
+  const blocks = useBlocks(true);
+  const [blockedHere, setBlockedHere] = useState(false);
+  const other = (mine && presence?.players[opponent]) || null;
+  const otherAccount =
+    other?.kind === "account" ? (other.username ?? null) : null;
+  const hidden =
+    blockedHere || (!!otherAccount && blocks.names.has(otherAccount));
+  const left = useRef(false);
+  const leave = useCallback(() => {
+    if (left.current) return;
+    left.current = true;
+    onLeave();
+  }, [onLeave]);
+  useEffect(() => {
+    if (hidden && !blockedHere && !presence?.started) {
+      Alert.alert(moderation.blockedJoined);
+      leave();
+    }
+  }, [hidden, blockedHere, presence?.started, leave]);
+  useEffect(() => {
+    if (hidden && over && theirVote === "accept" && myVote !== "decline")
+      send({ type: "rematch", vote: "decline" });
+  }, [hidden, over, theirVote, myVote, send]);
+  async function openPlayerActions() {
+    if (!other) return;
+    const choice = await choosePlayerAction();
+    if (choice === "report") {
+      const name = otherAccount ?? other.displayName ?? null;
+      await reportPlayer({
+        name: name ?? copy.opponentLabel,
+        roomCode: invite.roomCode,
+        context: "room",
+        target: otherAccount
+          ? { kind: "account", username: otherAccount }
+          : name
+            ? { kind: "guest", displayName: name, roomCode: invite.roomCode }
+            : null,
+      });
+    }
+    if (choice === "block" && (await confirmBlock())) {
+      if (otherAccount && blocks.available)
+        if ((await saveBlock(otherAccount, true)) === "limit")
+          Alert.alert(moderation.blockLimit);
+      setBlockedHere(true);
+      if (over) send({ type: "rematch", vote: "decline" });
+      leave();
+    }
+  }
   function rematchNotice() {
     if (myVote === "accept") return copy.rematch.notices.requested;
     if (theirVote === "accept")
@@ -187,8 +245,15 @@ export function Room({
               label={copy.opponentLabel}
               player={presence?.players[opponent] ?? null}
               opponent={number !== undefined}
+              hidden={hidden}
             />
           </>
+        )}
+        {other && !hidden && (
+          <Action
+            label={moderation.playerActions}
+            onPress={() => void openPlayerActions()}
+          />
         )}
         {mine && !presence?.started && (
           <Text style={styles.body}>{copy.waiting}</Text>
@@ -245,6 +310,7 @@ export function Room({
             mine={mine}
             players={presence.players}
             matchNumber={number}
+            hiddenSeat={hidden ? opponent : null}
             enabled={
               active &&
               !over &&
@@ -273,7 +339,7 @@ export function Room({
           )}
           {over && (
             <>
-              {active && (
+              {active && !hidden && (
                 <View style={styles.card}>
                   {notice && <Text style={styles.body}>{notice}</Text>}
                   {(mode.quick || (mode.accounts && mode.requested)) &&
@@ -337,7 +403,7 @@ export function Room({
       {presence?.started && room.connection === "connected" && (
         <InviteActions code={invite.roomCode} />
       )}
-      <Action label={local.controls.leaveRoom} onPress={onLeave} />
+      <Action label={local.controls.leaveRoom} onPress={leave} />
       <BottomInset />
     </ScrollView>
   );
@@ -348,6 +414,7 @@ function RoomBoard({
   mine,
   players,
   matchNumber,
+  hiddenSeat,
   enabled,
   onAction,
   lastAction,
@@ -356,6 +423,7 @@ function RoomBoard({
   mine: PlayerId;
   players: NonNullable<RoomState["presence"]>["players"];
   matchNumber?: number;
+  hiddenSeat: PlayerId | null;
   enabled: boolean;
   onAction: (action: GameAction) => void;
   lastAction: typeof emptyRoom.lastAction;
@@ -373,6 +441,7 @@ function RoomBoard({
         label={seat === mine ? copy.youLabel : copy.opponentLabel}
         player={players[seat]}
         opponent={seat !== mine && matchNumber !== undefined}
+        hidden={seat === hiddenSeat}
         rail={{ state, seat, counts: counts[seat] }}
       />
     );

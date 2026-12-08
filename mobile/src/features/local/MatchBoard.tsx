@@ -6,15 +6,7 @@ import {
 } from "@shaxda/game-engine";
 import { messages } from "@shaxda/i18n";
 import { useRef, useState, type RefObject } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Alert, Pressable, StyleSheet, Text } from "react-native";
 import { useBoardSelection } from "@/board";
 import { useEquippedSkin } from "@/features/collection/equippedSkin";
 import { colors, palette } from "@/theme/colors";
@@ -31,6 +23,7 @@ import type { Position } from "./position";
 import type { AiMoveTiming } from "./aiTiming";
 import { PlayerRail } from "./PlayerRail";
 import { BoardWithTrays } from "./BoardWithTrays";
+import { GameStage, StageCard } from "./GameStage";
 
 const copy = messages.so.localGame;
 
@@ -53,7 +46,6 @@ export default function MatchBoard({
   const computer = computerLevel !== undefined;
   const [menu, setMenu] = useState(false);
   const sampleMenuLayout = useRef<(() => void) | undefined>(undefined);
-  const { width, height } = useWindowDimensions();
   const status = buildGameStatus(state);
   const enabled =
     state.phase !== "gameOver" && (!computer || status.actingPlayer === "A");
@@ -70,7 +62,6 @@ export default function MatchBoard({
     ? { orientation: "solo", viewer: "A" }
     : { orientation: "shared" };
   const { top, bottom, rotateTop } = resolveSeating(seating);
-  const size = Math.min(width - 32, height * 0.6, 580);
 
   // TODO(translation-review): Check the order of the phase and stone counts on both rails.
   function rail(player: PlayerId, flipped: boolean) {
@@ -123,14 +114,31 @@ export default function MatchBoard({
     ]);
   }
 
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      style={styles.page}
-      contentContainerStyle={styles.content}
+  const toggle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: menu }}
+      style={styles.control}
+      onPress={(event) => {
+        if (__DEV__ && aiTiming) {
+          const timing = aiTiming.current;
+          const releasedAt = event?.nativeEvent?.timestamp;
+          sampleMenuLayout.current =
+            !menu && timing && typeof releasedAt === "number"
+              ? () => timing.menuOpened(releasedAt)
+              : undefined;
+        }
+        setMenu(!menu);
+      }}
     >
-      <View style={{ width: size }}>
-        {rail(top, rotateTop)}
+      <Text style={styles.body}>{copy.tabletop.details}</Text>
+    </Pressable>
+  );
+
+  return (
+    <GameStage
+      top={rail(top, rotateTop)}
+      board={(size) => (
         <BoardWithTrays
           skin={equipped}
           state={state}
@@ -140,34 +148,21 @@ export default function MatchBoard({
           {...selection}
           size={size}
         />
-        {rail(bottom, false)}
-        {state.endReason && (
-          <Text style={styles.body}>
-            {copy.result.reasons[state.endReason]}
+      )}
+      bottom={rail(bottom, false)}
+      controls={
+        <>
+          <Text style={styles.reason}>
+            {state.endReason && copy.result.reasons[state.endReason]}
           </Text>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: menu }}
-          style={styles.control}
-          onPress={(event) => {
-            if (__DEV__ && aiTiming) {
-              const timing = aiTiming.current;
-              const releasedAt = event?.nativeEvent?.timestamp;
-              sampleMenuLayout.current =
-                !menu && timing && typeof releasedAt === "number"
-                  ? () => timing.menuOpened(releasedAt)
-                  : undefined;
-            }
-            setMenu(!menu);
-          }}
-        >
-          <Text style={styles.body}>{copy.tabletop.details}</Text>
-        </Pressable>
-        {menu && (
-          <View
+          {toggle}
+        </>
+      }
+      onDismissMenu={() => setMenu(false)}
+      menu={
+        menu && (
+          <StageCard
             testID="match-menu"
-            style={styles.menu}
             onLayout={
               __DEV__ && aiTiming
                 ? () => {
@@ -179,7 +174,7 @@ export default function MatchBoard({
           >
             <Pressable
               accessibilityRole="button"
-              style={styles.control}
+              style={styles.item}
               onPress={confirmNewGame}
             >
               <Text style={styles.body}>{copy.controls.newGame}</Text>
@@ -187,7 +182,7 @@ export default function MatchBoard({
             {resignation && (
               <Pressable
                 accessibilityRole="button"
-                style={styles.control}
+                style={styles.item}
                 onPress={() =>
                   Alert.alert(copy.prompts.resign, undefined, [
                     { text: copy.tabletop.cancel, style: "cancel" },
@@ -204,33 +199,28 @@ export default function MatchBoard({
                 <Text style={styles.body}>{copy.controls.resign}</Text>
               </Pressable>
             )}
-          </View>
-        )}
-      </View>
-    </ScrollView>
+          </StageCard>
+        )
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background },
-  content: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 16,
-  },
   caption: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.text },
+  reason: { ...typography.caption, color: colors.textMuted, flex: 1 },
   status: { ...typography.label, color: colors.textMuted },
   acting: { color: palette.clay },
-  menu: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: 8,
+  item: {
+    minWidth: 180,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: palette.cream,
   },
   control: {
-    alignSelf: "flex-end",
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 16,

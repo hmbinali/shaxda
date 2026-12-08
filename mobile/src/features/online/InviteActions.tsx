@@ -5,7 +5,17 @@ import { messages, siteContent } from "@shaxda/i18n";
 import { inviteUrl } from "@/net/invite";
 import { Action, styles } from "./controls";
 
-export function InviteActions({ code }: { code: string }) {
+/**
+ * The room code with its copy and share actions. `compact` is the short
+ * form for the menu of a game that has already started.
+ */
+export function InviteActions({
+  code,
+  compact = false,
+}: {
+  code: string;
+  compact?: boolean;
+}) {
   const [notice, setNotice] = useState("");
   const copy = messages.so.onlineGame;
   async function invite(share: boolean) {
@@ -19,24 +29,38 @@ export function InviteActions({ code }: { code: string }) {
       setNotice(copy.connection.error);
     }
   }
+  const actions = (
+    <View style={styles.row}>
+      <Action label={copy.copyLink} onPress={() => void invite(false)} />
+      <Action
+        label={siteContent.so.progression.share.invite}
+        onPress={() => void invite(true)}
+      />
+    </View>
+  );
+  const status = !!notice && (
+    <Text accessibilityLiveRegion="polite" style={styles.body}>
+      {notice}
+    </Text>
+  );
+  if (compact)
+    return (
+      <View style={styles.gap}>
+        <Text selectable style={styles.label}>
+          {copy.roomCodeLabel} · {code}
+        </Text>
+        {actions}
+        {status}
+      </View>
+    );
   return (
     <View style={styles.card}>
       <Text style={styles.label}>{copy.roomCodeLabel}</Text>
       <Text selectable style={styles.heading}>
         {code}
       </Text>
-      <View style={styles.row}>
-        <Action label={copy.copyLink} onPress={() => void invite(false)} />
-        <Action
-          label={siteContent.so.progression.share.invite}
-          onPress={() => void invite(true)}
-        />
-      </View>
-      {!!notice && (
-        <Text accessibilityLiveRegion="polite" style={styles.body}>
-          {notice}
-        </Text>
-      )}
+      {actions}
+      {status}
     </View>
   );
 }

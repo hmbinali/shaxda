@@ -9,17 +9,20 @@ export function Action({
   disabled = false,
   primary = false,
   selected,
+  expanded,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   primary?: boolean;
   selected?: boolean;
+  /** Set on a button that opens a menu. */
+  expanded?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole={selected === undefined ? "button" : "radio"}
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled, selected, expanded }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -56,6 +59,10 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  gap: { gap: 10 },
+  notices: { gap: 2, paddingBottom: 2 },
+  spacer: { flex: 1 },
+  sheetScroll: { maxHeight: 420 },
   button: {
     minHeight: 44,
     paddingHorizontal: 16,

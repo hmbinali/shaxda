@@ -338,3 +338,25 @@ test("old clients leave consent pending; rated rematches send a fresh version an
   });
   expect(view.getByText(rated.rematch.startedFriendly)).toBeTruthy();
 });
+
+test("a started game stays on one page: the room details open in a menu, and resigning asks in a sheet", async () => {
+  const { view } = await setup(false);
+  const local = messages.so.localGame;
+  expect(JSON.stringify(view.toJSON())).not.toContain("ScrollView");
+  expect(view.queryByText(local.controls.leaveRoom)).toBeNull();
+  expect(view.queryByText(new RegExp(roomCode))).toBeNull();
+  await fireEvent.press(view.getByText(local.tabletop.details));
+  const menu = within(view.getByTestId("room-menu"));
+  expect(menu.getByText(new RegExp(roomCode))).toBeVisible();
+  expect(menu.getByText(local.controls.leaveRoom)).toBeVisible();
+  await fireEvent.press(view.getByTestId("game-menu-backdrop"));
+  expect(view.queryByTestId("room-menu")).toBeNull();
+
+  await fireEvent.press(view.getByText(local.controls.resign));
+  expect(view.getByText(local.prompts.resign)).toBeVisible();
+  await fireEvent.press(view.getByText(local.tabletop.confirm));
+  expect(send).toHaveBeenLastCalledWith(
+    { type: "gameAction", action: { type: "resign", player: "B" } },
+    1,
+  );
+});

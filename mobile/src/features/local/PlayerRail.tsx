@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { PlayerTurnRing } from "@/feel";
 import { colors } from "@/theme/colors";
-import { sizes } from "@/theme/layout";
 import { typography } from "@/theme/typography";
+
+const AVATAR = 36;
 
 export function PlayerRail({
   state,
@@ -39,7 +40,9 @@ export function PlayerRail({
         <PlayerTurnRing state={state} player={player} />
       </View>
       <View style={styles.details}>
-        <Text style={styles.name}>{name}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={styles.name}>
+          {name}
+        </Text>
         {children}
       </View>
     </View>
@@ -50,15 +53,18 @@ const styles = StyleSheet.create({
   rail: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: 6,
     gap: 10,
   },
   flipped: { transform: [{ rotate: "180deg" }] },
-  avatar: {
-    width: sizes.avatar,
-    height: sizes.avatar,
-    borderRadius: sizes.avatar / 2,
+  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 },
+  details: { flex: 1 },
+  // The seat is a caption for the board, so the name is smaller than a
+  // page heading.
+  name: {
+    ...typography.heading,
+    fontSize: 20,
+    lineHeight: 24,
+    color: colors.text,
   },
-  details: { flex: 1, gap: 2 },
-  name: { ...typography.heading, color: colors.text },
 });

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BottomInset } from "@/features/BottomInset";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
   AppState,
+  Platform,
   ScrollView,
   Text,
   View,
@@ -280,6 +282,20 @@ export function Room({
     else leave();
   };
 
+  // Whose turn it is, as the line above the board says it.
+  const turn =
+    inGame && game
+      ? getActingPlayer(game) === mine
+        ? local.tabletop.states.acting
+        : local.tabletop.states.opponentActing
+      : null;
+  // Android reads the line's live region. iOS has none, so a screen reader
+  // is told when the turn changes hands.
+  useEffect(() => {
+    if (turn && Platform.OS === "ios")
+      AccessibilityInfo.announceForAccessibility(turn);
+  }, [turn]);
+
   if (showBoard) {
     const claimable = active && !over && room.status?.claimableBy === mine;
     const resultShown = over && resultHidden !== (number ?? 0);
@@ -390,12 +406,9 @@ export function Room({
                 {copy.notices.claimAvailable}
               </SeatText>
             )}
-            {!over && (
-              <SeatText style={styles.label}>
-                {local.phases[game.phase]} ·{" "}
-                {getActingPlayer(game) === mine
-                  ? local.tabletop.states.acting
-                  : local.tabletop.states.opponentActing}
+            {turn && (
+              <SeatText accessibilityLiveRegion="polite" style={styles.label}>
+                {local.phases[game.phase]} · {turn}
               </SeatText>
             )}
           </View>

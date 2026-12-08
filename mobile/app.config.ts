@@ -69,6 +69,12 @@ function checkReleaseEnv(production: boolean) {
       "EXPO_PUBLIC_MAESTRO_ACCOUNT is for local test builds only.",
     );
   }
+  // Board probes log at error level; preview builds may keep them for profiling.
+  if (production && process.env.EXPO_PUBLIC_FEEL_PROBES) {
+    throw new Error(
+      "EXPO_PUBLIC_FEEL_PROBES is for profiling builds only; production must leave it unset.",
+    );
+  }
 }
 
 // A local dev client can verify a device-reachable HTTPS host with its own

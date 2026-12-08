@@ -9,6 +9,7 @@ const envNames = [
   "EXPO_PUBLIC_SITE_ORIGIN",
   "EXPO_PUBLIC_TURNSTILE_SITE_KEY",
   "EXPO_PUBLIC_MAESTRO_ACCOUNT",
+  "EXPO_PUBLIC_FEEL_PROBES",
 ] as const;
 type Env = Partial<Record<(typeof envNames)[number], string>>;
 
@@ -152,6 +153,20 @@ it("keeps Cloudflare test keys and the Maestro account out of production", () =>
       EXPO_PUBLIC_MAESTRO_ACCOUNT: "1",
     }),
   ).toThrow("EXPO_PUBLIC_MAESTRO_ACCOUNT");
+});
+
+it("keeps the board probes out of production but lets preview profile", () => {
+  const probes = { EXPO_PUBLIC_FEEL_PROBES: "1" };
+  expect(() =>
+    readConfigWith({ ...releaseEnv, ...probes, EAS_BUILD_PROFILE: "preview" }),
+  ).not.toThrow();
+  expect(() =>
+    readConfigWith({
+      ...releaseEnv,
+      ...probes,
+      EAS_BUILD_PROFILE: "production",
+    }),
+  ).toThrow("EXPO_PUBLIC_FEEL_PROBES");
 });
 
 it("ships the brand icons and drops prompts and permissions the app never uses", () => {

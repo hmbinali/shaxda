@@ -409,8 +409,9 @@ test("losing the first game still finishes the guide and offers another try", as
     { type: "move", player: "B", from: "M2", to: "O2" },
     { type: "capture", player: "B", point: "O6" },
   );
-  // The opponent opens its jare; the coach warns that it can close it again.
-  const screen = await open("ciyaar", game.threat);
+  // The opponent opens its jare. No learner stone can reach O2, so the coach
+  // does not warn about a jare the learner cannot stop.
+  const screen = await open("ciyaar", game.move);
   expect(screen.getByLabelText(`M2, ${stoneB}`)).toBeVisible();
   await tap(screen, "I7", "I8");
   await reply();

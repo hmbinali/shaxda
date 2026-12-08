@@ -13,6 +13,7 @@ import { learnOnboarding } from "@shaxda/i18n/learn-onboarding";
 import {
   LEARNER,
   OPPONENT,
+  after,
   formsJare,
   playable,
   type PlayAction,
@@ -74,6 +75,18 @@ export function opponentThreatens(state: GameState): boolean {
   );
 }
 
+/**
+ * The learner's moves that leave the opponent without a jare to complete.
+ * In movement a threat can only be stopped by stepping into its gap.
+ */
+export function blockingMoves(state: GameState): PlayAction[] {
+  if (state.phase !== "movement" || !opponentThreatens(state)) return [];
+  return playable(state, LEARNER).filter((action) => {
+    const next = after(state, action);
+    return next.phase === "movement" && !opponentThreatens(next);
+  });
+}
+
 function hasStandingJare(state: GameState): boolean {
   return JARE_LINES.some((line) =>
     line.every((point) => state.board[point] === LEARNER),
@@ -99,8 +112,12 @@ export function coachTip(state: GameState): CoachTip {
     return tip("makeSpace", copy.makeSpace);
   const [chance] = jareChances(state);
   if (chance) return tip("jareChance", copy.jareChance, [chance]);
-  if (opponentThreatens(state))
-    return tip("threat", copy.threat, blockingPlacements(state).slice(0, 1));
+  // A warning is only useful when the learner can do something about it.
+  const [block] =
+    state.phase === "placement"
+      ? blockingPlacements(state)
+      : blockingMoves(state);
+  if (block) return tip("threat", copy.threat, [block]);
   if (state.phase === "placement") return tip("place", copy.place);
   return hasStandingJare(state)
     ? tip("openClose", copy.openClose)
@@ -130,8 +147,9 @@ const HINT_LIMITS = { maxDepth: 2, maxNodes: 4_000 } as const;
 export function hintAction(state: GameState): PlayAction | null {
   if (state.phase === "gameOver" || getActingPlayer(state) !== LEARNER)
     return null;
-  const [chance] = jareChances(state);
-  if (chance) return chance;
+  // The coach's own suggestion comes first: a jare to make or to stop.
+  const [suggested] = coachTip(state).actions;
+  if (suggested) return suggested;
   // A fixed seed: asking twice in one position marks the same action.
   const { action } = findBestAction(state, HINT_LIMITS, createRng(1));
   return action.type === "resign" ? null : action;

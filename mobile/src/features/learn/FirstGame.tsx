@@ -249,6 +249,8 @@ function CoachedGame({
         <BoardWithTrays
           state={state}
           lastAction={turn.lastAction}
+          // The learner's own result decides the closing cue.
+          viewer={LEARNER}
           interactive={acting === LEARNER}
           selected={selection.selected}
           onPointPress={selection.onPointPress}
